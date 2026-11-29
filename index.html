@@ -172,7 +172,7 @@
             <button onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button onclick="showSection('finance',this)">আয় ব্যয় হিসাব</button>
-            <button class="active" onclick="showSection('records',this)">প্রাণী তালিকা</button>
+            <button onclick="showSection('records',this)">প্রাণী তালিকা</button>
             <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button onclick="exportCSV();selectNavButton(this)">CSV রিপোর্ট</button>
         </div>
@@ -714,8 +714,8 @@
             document.getElementById('sectionBackbar').classList.add('visible');
         }
         function goBackToSections() {
+            // Return to the home/dashboard view; keep every content section hidden.
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById('records').classList.add('active');
             document.querySelectorAll('#mainNav button').forEach(b => {
                 b.classList.remove('active', 'is-hidden');
             });
