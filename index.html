@@ -27,6 +27,10 @@
         .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1e3c72; outline: none; }
         .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .animal-extra-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .animal-extra-row .form-group { min-width: 0; }
+        .animal-extra-row .form-group label { display: block; white-space: normal; }
+        .animal-extra-row input { min-width: 0; padding: 9px 7px; }
         .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s; }
         .btn-primary { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(30,60,114,0.4); }
@@ -238,6 +242,12 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group" style="grid-column:1 / -1"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
+                        </div>
+                        <div class="animal-extra-row">
+                            <div class="form-group"><label>সংখ্যা</label><input type="number" id="animalCount" min="0" step="1" placeholder="সংখ্যা"></div>
+                            <div class="form-group"><label>ওজন (কেজি)</label><input type="number" id="animalWeight" min="0" step="any" placeholder="কেজি"></div>
+                            <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
+                            <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"><datalist id="animalHealthOptions"><option value="সুস্থ"><option value="অসুস্থ"><option value="চিকিৎসাধীন"></datalist></div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
@@ -533,10 +543,10 @@
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
                     '<td>' + (r.breed || '-') + '</td>' +
-                    '<td>' + (r.count || 0) + '</td>' +
-                    '<td>' + (r.weight || '-') + '</td>' +
-                    '<td>৳' + (r.purchase_price || 0) + '</td>' +
-                    '<td><span class="badge ' + (r.health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (r.health || '-') + '</span></td>' +
+                    '<td>' + (getAnimalMeta(r).count ?? 0) + '</td>' +
+                    '<td>' + (getAnimalMeta(r).weight || '-') + '</td>' +
+                    '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
+                    '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
                     '<td><button class="btn btn-warning" style="padding:5px 10px" onclick="editSavedAnimal(' + r.id + ')">✏️</button></td>' +
                 '</tr>').join('');
@@ -549,7 +559,7 @@
                 const raw = record && record.notes ? JSON.parse(record.notes) : {};
                 if (raw && raw.__agroFishAnimalMeta) return raw;
             } catch (_) {}
-            return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '' };
+            return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '', count: 0, weight: '', purchasePrice: 0, health: '' };
         }
         function getAnimalType(record) {
             const meta = getAnimalMeta(record);
@@ -588,6 +598,10 @@
             document.getElementById('animalIdNumber').value = m.idNumber || '';
             document.getElementById('animalType').value = getAnimalType(r);
             document.getElementById('animalDetails').value = r.breed || '';
+            document.getElementById('animalCount').value = m.count ?? 0;
+            document.getElementById('animalWeight').value = m.weight ?? '';
+            document.getElementById('animalPurchasePrice').value = m.purchasePrice ?? 0;
+            document.getElementById('animalHealth').value = m.health || '';
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
@@ -611,7 +625,11 @@
                 note: '',
                 date: document.getElementById('recordDate').value,
                 photoPath,
-                type: document.getElementById('animalType').value.trim()
+                type: document.getElementById('animalType').value.trim(),
+                count: document.getElementById('animalCount').value === '' ? 0 : Number(document.getElementById('animalCount').value),
+                weight: document.getElementById('animalWeight').value.trim(),
+                purchasePrice: document.getElementById('animalPurchasePrice').value === '' ? 0 : Number(document.getElementById('animalPurchasePrice').value),
+                health: document.getElementById('animalHealth').value.trim()
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
