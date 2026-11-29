@@ -251,12 +251,46 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
     <script>
         // Supabase Configuration - using actual existing project
         const SUPABASE_URL = "https://zwxcqlygxsjssjppohae.supabase.co";
         const SUPABASE_KEY = "sb_publishable_6UhTOQ_fihU9XY7RKLZQcw_AYcEpjVh";
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let supabase = null;
+
+        // Load Supabase reliably, with a backup CDN if the first one is unavailable.
+        async function ensureSupabaseClient() {
+            if (supabase && supabase.auth) return supabase;
+            if (window.supabase && window.supabase.createClient) {
+                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                return supabase;
+            }
+            const sources = [
+                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+                'https://unpkg.com/@supabase/supabase-js@2'
+            ];
+            let lastError;
+            for (const src of sources) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = src;
+                        script.async = true;
+                        script.onload = resolve;
+                        script.onerror = () => reject(new Error('লাইব্রেরি লোড হয়নি: ' + src));
+                        document.head.appendChild(script);
+                    });
+                    if (window.supabase && window.supabase.createClient) {
+                        supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                        return supabase;
+                    }
+                    throw new Error('Supabase লাইব্রেরি পাওয়া যায়নি।');
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+            throw new Error('লগইন লাইব্রেরি লোড হয়নি। ইন্টারনেট/CDN সংযোগ পরীক্ষা করুন। ' + (lastError?.message || ''));
+        }
 
         // App State
         let records = [];
@@ -267,12 +301,25 @@
 
         // Authentication Functions
         async function checkSession() {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session) {
-                currentUser = session.user;
-                showApp();
-                loadData();
-            } else {
+            const status = document.getElementById('authStatus');
+            showAuth();
+            status.style.color = '#555';
+            status.textContent = 'সার্ভারের সঙ্গে সংযোগ হচ্ছে...';
+            try {
+                await ensureSupabaseClient();
+                const { data: { session }, error } = await supabase.auth.getSession();
+                if (error) throw error;
+                if (session) {
+                    currentUser = session.user;
+                    showApp();
+                    await loadData();
+                } else {
+                    status.textContent = '';
+                    showAuth();
+                }
+            } catch (error) {
+                status.style.color = '#b00020';
+                status.textContent = 'সংযোগ সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
                 showAuth();
             }
         }
@@ -300,9 +347,7 @@
             status.textContent = 'যাচাই করা হচ্ছে...';
             submitButton.disabled = true;
             try {
-                if (!window.supabase || !supabase || !supabase.auth) {
-                    throw new Error('লগইন সার্ভার সংযোগ হচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
-                }
+                await ensureSupabaseClient();
                 if (isSignUp) {
                     const { data, error } = await supabase.auth.signUp({ email, password });
                     if (error) throw error;
