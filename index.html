@@ -537,7 +537,7 @@
                 '<tr>' +
                     '<td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
-                    '<td>' + (r.type || '-') + '</td>' +
+                    '<td>' + (getAnimalType(r) || '-') + '</td>' +
                     '<td>' + (r.breed || '-') + '</td>' +
                     '<td>' + (r.count || 0) + '</td>' +
                     '<td>' + (r.weight || '-') + '</td>' +
@@ -559,6 +559,10 @@
                 if (raw && raw.__agroFishAnimalMeta) return raw;
             } catch (_) {}
             return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '' };
+        }
+        function getAnimalType(record) {
+            const meta = getAnimalMeta(record);
+            return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
             document.getElementById('animalEntryCard').classList.remove('hidden');
@@ -598,7 +602,7 @@
             editingAnimalId = r.id;
             document.getElementById('animalName').value = r.name || '';
             document.getElementById('animalIdNumber').value = m.idNumber || '';
-            document.getElementById('animalType').value = r.type || '';
+            document.getElementById('animalType').value = getAnimalType(r);
             document.getElementById('animalDetails').value = r.breed || '';
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
@@ -622,11 +626,11 @@
                 age: '',
                 note: '',
                 date: document.getElementById('recordDate').value,
-                photoPath
+                photoPath,
+                type: document.getElementById('animalType').value.trim()
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
-                type: document.getElementById('animalType').value.trim(),
                 breed: document.getElementById('animalDetails').value.trim(),
                 notes: JSON.stringify(meta),
                 owner_id: currentUser.id
@@ -647,14 +651,14 @@
         function updateStats() {
             document.getElementById('totalRecords').textContent = records.length;
             document.getElementById('totalAnimals').textContent = records.reduce((s, r) => s + (r.count || 0), 0);
-            document.getElementById('totalFish').textContent = records.filter(r => r.type === 'Fish').length;
+            document.getElementById('totalFish').textContent = records.filter(r => getAnimalType(r) === 'Fish' || getAnimalType(r) === 'মাছ').length;
 
             document.getElementById('summaryTotalRecords').textContent = records.length;
             document.getElementById('summaryActive').textContent = records.filter(r => r.status === 'Active').length;
             document.getElementById('summaryInactive').textContent = records.filter(r => r.status === 'Inactive').length;
 
             const typeCounts = {};
-            records.forEach(r => { typeCounts[r.type] = (typeCounts[r.type] || 0) + 1; });
+            records.forEach(r => { const type = getAnimalType(r); typeCounts[type] = (typeCounts[type] || 0) + 1; });
             document.getElementById('typeBreakdown').innerHTML = Object.entries(typeCounts).map(([type, count]) =>
                 '<div>' + type + ': ' + count + '</div>').join('');
 
@@ -787,7 +791,7 @@
             const health = document.getElementById('searchHealth').value;
             const filtered = records.filter(r => {
                 const matchQuery = r.name && (r.name.toLowerCase().includes(query) || r.breed && r.breed.toLowerCase().includes(query));
-                const matchType = !type || r.type === type;
+                const matchType = !type || getAnimalType(r) === type;
                 const matchHealth = !health || r.health === health;
                 return matchQuery && matchType && matchHealth;
             });
@@ -795,7 +799,7 @@
             tbody.innerHTML = filtered.map(r =>
                 '<tr>' +
                     '<td>' + (r.name || '-') + '</td>' +
-                    '<td>' + (r.type || '-') + '</td>' +
+                    '<td>' + (getAnimalType(r) || '-') + '</td>' +
                     '<td>' + (r.breed || '-') + '</td>' +
                     '<td>' + (r.count || 0) + '</td>' +
                     '<td>' + (r.weight || '-') + '</td>' +
@@ -838,7 +842,7 @@
         }
         function globalSearchRecords() {
             const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
-            const filtered = records.filter(r => [r.name,r.type,r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
+            const filtered = records.filter(r => [r.name,getAnimalType(r),r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
             const tbody = document.getElementById('recordsBody');
             tbody.innerHTML = filtered.map(r => '<tr><td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td><td>' + (r.name || '-') + '</td><td>' + (r.type || '-') + '</td><td>' + (r.breed || '-') + '</td><td>' + (r.count || 0) + '</td><td>' + (r.weight || '-') + '</td><td>৳' + (r.purchase_price || 0) + '</td><td>' + (r.health || '-') + '</td><td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td><td></td></tr>').join('');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -932,7 +936,7 @@
         function exportCSV() {
             let csv = 'Name,Type,Breed,Count,Weight,Purchase Price,Health,Status,Created At\n';
             records.forEach(r => {
-                csv += '"' + (r.name||'') + '","' + (r.type||'') + '","' + (r.breed||'') + '","' + (r.count||0) + '","' + (r.weight||'') + '","' + (r.purchase_price||0) + '","' + (r.health||'') + '","' + (r.status||'') + '","' + (r.created_at||'') + '"\n';
+                csv += '"' + (r.name||'') + '","' + (getAnimalType(r)||'') + '","' + (r.breed||'') + '","' + (r.count||0) + '","' + (r.weight||'') + '","' + (r.purchase_price||0) + '","' + (r.health||'') + '","' + (r.status||'') + '","' + (r.created_at||'') + '"\n';
             });
             const blob = new Blob([csv], { type: 'text/csv' });
             const a = document.createElement('a');
