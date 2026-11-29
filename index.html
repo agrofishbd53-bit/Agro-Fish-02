@@ -248,7 +248,7 @@
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                         </div>
                         <div class="animal-form-row-3">
-                            <div class="form-group"><label>ওজন (কেজি)</label><input type="number" id="animalWeight" min="0" step="any" placeholder="কেজি"></div>
+                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
                             <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"><datalist id="animalHealthOptions"><option value="সুস্থ"><option value="অসুস্থ"><option value="চিকিৎসাধীন"></datalist></div>
                         </div>
@@ -265,7 +265,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table">
-                        <thead><tr><th>মার্ক</th><th>ID</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
@@ -542,7 +542,7 @@
             tbody.innerHTML = displayRecords.map(r =>
                 '<tr>' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
-                    '<td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td>' +
+                    '<td>' + (getAnimalMeta(r).idNumber || '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
                     '<td>' + (r.breed || '-') + '</td>' +
