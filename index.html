@@ -12,12 +12,15 @@
         .header img { width: 40px; height: 40px; border-radius: 5px; }
         .nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
-        .nav button.active { background: #fff2b3; color: #14532d; } .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
+        .nav button.active { background: #fff2b3; color: #14532d; } #homeNavButton, #homeNavButton.active, #homeNavButton:hover { background: #0f5128; color: #fff; } .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         .section-backbar { display:none; margin: 0 0 14px; }
         .section-backbar.visible { display:none; }
         .back-button { padding:9px 18px; border:0; border-radius:8px; background:#fff2b3; color:#333; font-weight:600; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .back-button:hover { background:#ffe88a; }
+        .page-breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 14px; padding:10px 14px; background:#e8f1eb; border-left:4px solid #0f5128; border-radius:7px; color:#315b40; font-size:14px; }
+        .page-breadcrumb strong { color:#0f5128; }
+        .breadcrumb-separator { color:#789080; font-weight:700; }
         .section { display: none; }
         .section.active { display: block; }
         .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
@@ -235,6 +238,7 @@
 
             <!-- Add Record Section -->
             <div id="addRecord" class="section">
+                <div class="page-breadcrumb" id="animalEntryBreadcrumb"><span>হোম</span><span class="breadcrumb-separator">›</span><strong>প্রাণী যোগ</strong></div>
                 <div class="card" id="animalEntryCard">
                     <h2>প্রাণীর তথ্য যোগ করুন</h2>
                     <form id="recordForm" onsubmit="saveRecord(event)">
@@ -257,6 +261,7 @@
                     </form>
                 </div>
                 <div class="card hidden" id="savedAnimalsCard">
+                    <div class="page-breadcrumb"><span>হোম</span><span class="breadcrumb-separator">›</span><span>প্রাণী যোগ</span><span class="breadcrumb-separator">›</span><strong>প্রাণী সংরক্ষণ</strong></div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
                         <h2 style="margin:0">প্রাণী সংরক্ষণ</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
@@ -838,7 +843,7 @@
         function goHome() {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
-            document.getElementById('homeNavButton').classList.add('active');
+            document.getElementById('homeNavButton').classList.remove('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
         }
