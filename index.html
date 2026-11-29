@@ -240,17 +240,15 @@
                     <form id="recordForm" onsubmit="saveRecord(event)">
                         <div class="form-row">
                             <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate" required></div>
-                            <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" required placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
+                            <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
                             <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group"><label>প্রাণীর ধরন</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="মৎস্য"><option value="গবাদি পশু"><option value="মুরগি/পাখি"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
                             <div class="form-group"><label>প্রাণীর ছবি</label><input type="file" id="animalPhoto" accept="image/*"></div>
-                            <div class="form-group"><label>জাত</label><input type="text" id="breed" placeholder="জাত লিখুন"></div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group"><label>বয়স</label><input type="text" id="animalAge" placeholder="বয়স লিখুন"></div>
-                            <div class="form-group"><label>নোট</label><textarea id="animalNote" rows="2" placeholder="অতিরিক্ত তথ্য লিখুন"></textarea></div>
+                            <div class="form-group" style="grid-column:1 / -1"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
@@ -587,7 +585,7 @@
                     if (data && data.signedUrl) photo = '<img src="' + data.signedUrl + '" alt="প্রাণীর ছবি" style="width:64px;height:64px;object-fit:cover;border-radius:6px">';
                 }
                 return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd">' +
-                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (r.type || '-') + ' | জাত: ' + (r.breed || '-') + ' | বয়স: ' + (m.age || '-') + '</div><div>' + (m.note || '') + '</div></div>' +
+                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (r.type || '-') + ' | জাত/বয়স/নোট: ' + (r.breed || '-') + '</div></div>' +
                     '<button class="btn btn-warning" type="button" onclick="editSavedAnimal(' + r.id + ')">এডিট</button>' +
                     '<button class="btn btn-danger" type="button" onclick="deleteRecord(' + r.id + ').then(renderSavedAnimals)">ডিলিট</button></div>';
             }));
@@ -602,8 +600,7 @@
             document.getElementById('animalIdNumber').value = m.idNumber || '';
             document.getElementById('animalType').value = r.type || '';
             document.getElementById('breed').value = r.breed || '';
-            document.getElementById('animalAge').value = m.age || '';
-            document.getElementById('animalNote').value = m.note || '';
+            document.getElementById('animalDetails').value = r.breed || '';
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
@@ -623,15 +620,15 @@
             const meta = {
                 __agroFishAnimalMeta: true,
                 idNumber: document.getElementById('animalIdNumber').value.trim(),
-                age: document.getElementById('animalAge').value.trim(),
-                note: document.getElementById('animalNote').value.trim(),
+                age: '',
+                note: '',
                 date: document.getElementById('recordDate').value,
                 photoPath
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
                 type: document.getElementById('animalType').value.trim(),
-                breed: document.getElementById('breed').value.trim(),
+                breed: document.getElementById('animalDetails').value.trim(),
                 count: 1,
                 health: 'Healthy',
                 status: 'Active',
