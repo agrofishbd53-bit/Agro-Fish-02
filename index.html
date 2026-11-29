@@ -1,10 +1,10 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="bn"&gt;
-&lt;head&gt;
-    &lt;meta charset="UTF-8"&gt;
-    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-    &lt;title&gt;এগ্রো ফিশ ম্যানেজমেন্ট সিস্টেম&lt;/title&gt;
-    &lt;style&gt;
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro Fish BD 02</title>
+    <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
         .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
@@ -12,7 +12,7 @@
         .header img { width: 40px; height: 40px; border-radius: 5px; }
         .nav { display: flex; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow-x: auto; }
         .nav button { padding: 10px 20px; border: none; background: #e8e8e8; border-radius: 25px; cursor: pointer; font-size: 14px; white-space: nowrap; transition: all 0.3s; }
-        .nav button.active, .nav button:hover { backgro    und: #1e3c72; color: white; }
+        .nav button.active { background: #fff2b3; color: #333; } .nav button:hover { background: #fff7d6; color: #333; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#fff2b3; cursor:pointer; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         .section { display: none; }
         .section.active { display: block; }
@@ -56,200 +56,202 @@
         .auth-container h2 { margin-bottom: 20px; color: #1e3c72; text-align: center; }
         .hidden { display: none; }
         @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .header h1 { font-size: 1.2em; } .nav { padding: 10px; } .nav button { padding: 8px 15px; font-size: 12px; } }
-    &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-    &lt;!-- Auth Container --&gt;
-    &lt;div class="auth-container" id="authContainer"&gt;
-        &lt;h2&gt;এগ্রো ফিশ ম্যানেজমেন্ট&lt;/h2&gt;
-        &lt;form id="authForm" onsubmit="handleAuth(event)"&gt;
-            &lt;div class="form-group"&gt;
-                &lt;label&gt;ইমেইল&lt;/label&gt;
-                &lt;input type="email" id="authEmail" required placeholder="ইমেইল লিখুন"&gt;
-            &lt;/div&gt;
-            &lt;div class="form-group"&gt;
-                &lt;label&gt;পাসওয়াৰ্ড&lt;/label&gt;
-                &lt;input type="password" id="authPassword" required placeholder="পাসওয়াৰ্ড লিখুন"&gt;
-            &lt;/div&gt;
-            &lt;button type="submit" class="btn btn-primary" style="width:100%"&gt;সাইন ইন&lt;/button&gt;
-        &lt;/form&gt;
-        &lt;p style="margin-top:15px;text-align:center;"&gt;
-            &lt;a href="#" onclick="toggleAuthMode();return false;" id="authToggleLink"&gt;নতুন একাউন্ট তৈরি করুন&lt;/a&gt;
-        &lt;/p&gt;
-    &lt;/div&gt;
+    </style>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer">
+        <h2>এগ্রো ফিশ ম্যানেজমেন্ট</h2>
+        <form id="authForm" onsubmit="handleAuth(event)">
+            <div class="form-group">
+                <label>ইমেইল</label>
+                <input type="email" id="authEmail" required placeholder="ইমেইল লিখুন">
+            </div>
+            <div class="form-group">
+                <label>পাসওয়াৰ্ড</label>
+                <input type="password" id="authPassword" required placeholder="পাসওয়াৰ্ড লিখুন">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">সাইন ইন</button>
+        </form>
+        <p style="margin-top:15px;text-align:center;">
+            <a href="#" onclick="toggleAuthMode();return false;" id="authToggleLink">নতুন একাউন্ট তৈরি করুন</a>
+        </p>
+    </div>
 
-    &lt;!-- Main App Container --&gt;
-    &lt;div id="appContainer" class="hidden"&gt;
-        &lt;div class="header"&gt;
-            &lt;h1&gt;
-                &lt;img src="agrofish-logo.png" alt="Logo"&gt;
-                এগ্রো ফিশ ম্যানেজমেন্ট
-            &lt;/h1&gt;
-            &lt;div&gt;
-                &lt;span id="welcomeMsg" style="margin-right:15px;"&gt;স্বাগতম!&lt;/span&gt;
-                &lt;button onclick="handleSignOut()" class="btn btn-danger" style="padding:8px 16px;"&gt;সাইন আউট&lt;/button&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
+    <!-- Main App Container -->
+    <div id="appContainer" class="hidden">
+        <div class="header">
+            <h1>
+                <img src="agrofish-logo.png" alt="Logo">
+                Agro Fish BD 02
+            </h1>
+            <div class="top-actions">
+                <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
+                <button onclick="location.reload()" class="btn btn-warning" style="padding:8px 16px;">রিফ্রেশ</button>
+                <button onclick="handleSignOut()" class="btn btn-danger" style="padding:8px 16px;">লগআউট</button>
+            </div>
+        </div>
 
-        &lt;div class="nav"&gt;
-            &lt;button class="active" onclick="showSection('records')"&gt;🐟 রেকর্ড&lt;/button&gt;
-            &lt;button onclick="showSection('addRecord')"&gt;➕ নতুন রেকর্ড&lt;/button&gt;
-            &lt;button onclick="showSection('documents')"&gt;📄 ডকুমেন্ট&lt;/button&gt;
-            &lt;button onclick="showSection('finance')"&gt;💰 আয়-ব্যয়&lt;/button&gt;
-            &lt;button onclick="showSection('summary')"&gt;📊 সারাংশ&lt;/button&gt;
-            &lt;button onclick="showSection('search')"&gt;🔍 অনুসন্ধান&lt;/button&gt;
-            &lt;button onclick="exportCSV()"&gt;📥 CSV রপ্তানি&lt;/button&gt;
-        &lt;/div&gt;
+        <div class="nav" id="mainNav">
+            <button class="active" onclick="showSection('records',this)">প্রাণী তালিকা</button>
+            <button onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
+            <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
+            <button onclick="showSection('finance',this)">আয় ব্যয় হিসাব</button>
+            <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
+            <button onclick="exportCSV();selectNavButton(this)">CSV রিপোর্ট</button>
+        </div>
 
-        &lt;div class="container"&gt;
-            &lt;!-- Records Section --&gt;
-            &lt;div id="records" class="section active"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;🐟 সকল রেকর্ড (নতুন আগে)&lt;/h2&gt;
-                    &lt;div class="stats-grid"&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="totalRecords"&gt;0&lt;/h3&gt;&lt;p&gt;মোট রেকর্ড&lt;/p&gt;&lt;/div&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="totalAnimals"&gt;0&lt;/h3&gt;&lt;p&gt;মোট প্রাণী&lt;/p&gt;&lt;/div&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="totalFish"&gt;0&lt;/h3&gt;&lt;p&gt;মোট মৎস্য&lt;/p&gt;&lt;/div&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="totalIncome"&gt;৳0&lt;/h3&gt;&lt;p&gt;মোট আয়&lt;/p&gt;&lt;/div&gt;
-                    &lt;/div&gt;
-                    &lt;table class="records-table"&gt;
-                        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;পরিচিতি&lt;/th&gt;&lt;th&gt;ধরন&lt;/th&gt;&lt;th&gt;জাত&lt;/th&gt;&lt;th&gt;সংখ্যা&lt;/th&gt;&lt;th&gt;ওজন (কেজি)&lt;/th&gt;&lt;th&gt;ক্রয় মূল্য&lt;/th&gt;&lt;th&gt;স্বাস্থ্য&lt;/th&gt;&lt;th&gt;তারিখ&lt;/th&gt;&lt;th&gt;অ্যাকশন&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-                        &lt;tbody id="recordsBody"&gt;&lt;/tbody&gt;
-                    &lt;/table&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+        <div class="container">
+            <div class="global-search"><input id="globalSearchInput" type="search" placeholder="খুঁজুন..." onkeydown="if(event.key==='Enter')globalSearchRecords()"><button onclick="globalSearchRecords()">সার্চ</button></div>
+            <div class="stats-grid" id="dashboardStats">
+                <div class="stat-card"><h3 id="dashboardIncome">৳ ০.০০</h3><p>মোট আয়</p></div>
+                <div class="stat-card"><h3 id="dashboardExpense">৳ ০.০০</h3><p>মোট ব্যয়</p></div>
+                <div class="stat-card"><h3 id="dashboardBalance">৳ ০.০০</h3><p>বর্তমান ব্যালেন্স</p></div>
+                <div class="stat-card"><h3 id="dashboardTransactions">০</h3><p>লেনদেন</p></div>
+            </div>
+            <!-- Records Section -->
+            <div id="records" class="section active">
+                <div class="card">
+                    <h2>প্রাণী তালিকা</h2>
+                    <div class="hidden"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
+                    <table class="records-table">
+                        <thead><tr><th>ID</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+                        <tbody id="recordsBody"></tbody>
+                    </table>
+                </div>
+            </div>
 
-            &lt;!-- Add Record Section --&gt;
-            &lt;div id="addRecord" class="section"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;➕ নতুন রেকর্ড যোগ করুন&lt;/h2&gt;
-                    &lt;form id="recordForm" onsubmit="saveRecord(event)"&gt;
-                        &lt;div class="form-row"&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;পরিচিতি (Name) *&lt;/label&gt;&lt;input type="text" id="animalName" required placeholder="উদাহরণ: হুদা পোয়া"&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;ধরন (Type) *&lt;/label&gt;&lt;select id="animalType" required&gt;&lt;option value=""&gt;বাছাই করুন&lt;/option&gt;&lt;option value="Fish"&gt;মৎস্য&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি/পাখি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;জাত (Breed) *&lt;/label&gt;&lt;input type="text" id="breed" required placeholder="জাতের নাম"&gt;&lt;/div&gt;
-                        &lt;/div&gt;
-                        &lt;div class="form-row"&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;সংখ্যা (Count) *&lt;/label&gt;&lt;input type="number" id="count" required min="1" value="1"&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;ওজন (Weight in kg)&lt;/label&gt;&lt;input type="number" id="weight" step="0.1" placeholder="কেজিতে ওজন"&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;ক্রয় মূল্য (৳)&lt;/label&gt;&lt;input type="number" id="purchasePrice" step="0.01" placeholder="টাকায় মূল্য"&gt;&lt;/div&gt;
-                        &lt;/div&gt;
-                        &lt;div class="form-row"&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;স্বাস্থ্য অবস্থা (Health) *&lt;/label&gt;&lt;select id="health" required&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;স্ট্যাটাস (Status) *&lt;/label&gt;&lt;select id="status" required&gt;&lt;option value="Active"&gt;সক্রিয়&lt;/option&gt;&lt;option value="Inactive"&gt;নিষ্ক্রিয়&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;তারিখ (Date) *&lt;/label&gt;&lt;input type="date" id="recordDate" required&gt;&lt;/div&gt;
-                        &lt;/div&gt;
-                        &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ (Notes)&lt;/label&gt;&lt;textarea id="notes" rows="3" placeholder="অতিরিক্ত তথ্য..."&gt;&lt;/textarea&gt;&lt;/div&gt;
-                        &lt;button type="submit" class="btn btn-primary"&gt;💾 রেকর্ড সংরক্ষণ করুন&lt;/button&gt;
-                    &lt;/form&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+            <!-- Add Record Section -->
+            <div id="addRecord" class="section">
+                <div class="card">
+                    <h2>➕ নতুন রেকর্ড যোগ করুন</h2>
+                    <form id="recordForm" onsubmit="saveRecord(event)">
+                        <div class="form-row">
+                            <div class="form-group"><label>পরিচিতি (Name) *</label><input type="text" id="animalName" required placeholder="উদাহরণ: হুদা পোয়া"></div>
+                            <div class="form-group"><label>ধরন (Type) *</label><select id="animalType" required><option value="">বাছাই করুন</option><option value="Fish">মৎস্য</option><option value="Livestock">গবাদি পশু</option><option value="Poultry">মুরগি/পাখি</option><option value="Other">অন্যান্য</option></select></div>
+                            <div class="form-group"><label>জাত (Breed) *</label><input type="text" id="breed" required placeholder="জাতের নাম"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>সংখ্যা (Count) *</label><input type="number" id="count" required min="1" value="1"></div>
+                            <div class="form-group"><label>ওজন (Weight in kg)</label><input type="number" id="weight" step="0.1" placeholder="কেজিতে ওজন"></div>
+                            <div class="form-group"><label>ক্রয় মূল্য (৳)</label><input type="number" id="purchasePrice" step="0.01" placeholder="টাকায় মূল্য"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>স্বাস্থ্য অবস্থা (Health) *</label><select id="health" required><option value="Healthy">সুস্থ</option><option value="Sick">রোগাক্রান্ত</option><option value="Recovering">সুস্থ হচ্ছে</option></select></div>
+                            <div class="form-group"><label>স্ট্যাটাস (Status) *</label><select id="status" required><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option></select></div>
+                            <div class="form-group"><label>তারিখ (Date) *</label><input type="date" id="recordDate" required></div>
+                        </div>
+                        <div class="form-group"><label>বিবরণ (Notes)</label><textarea id="notes" rows="3" placeholder="অতিরিক্ত তথ্য..."></textarea></div>
+                        <button type="submit" class="btn btn-primary">💾 রেকর্ড সংরক্ষণ করুন</button>
+                    </form>
+                </div>
+            </div>
 
-            &lt;!-- Documents Section --&gt;
-            &lt;div id="documents" class="section"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;📄 ডকুমেন্ট আপলোড&lt;/h2&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;রেকর্ড নির্বাচন করুন&lt;/label&gt;&lt;select id="docRecordSelect"&gt;&lt;option value=""&gt;রেকর্ড বাছাই করুন&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;ডকুমেন্ট শিরোনাম&lt;/label&gt;&lt;input type="text" id="docTitle" placeholder="ডকুমেন্টের নাম"&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;ডকুমেন্ট আপলোড করুন&lt;/label&gt;&lt;input type="file" id="docFile" accept="*/*"&gt;&lt;/div&gt;
-                    &lt;button onclick="uploadDocument()" class="btn btn-success"&gt;📤 আপলোড করুন&lt;/button&gt;
-                    &lt;div id="documentList" class="document-list"&gt;&lt;/div&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+            <!-- Documents Section -->
+            <div id="documents" class="section">
+                <div class="card">
+                    <h2>ডকুমেন্ট আপলোড</h2>
+                    <div class="form-group"><label>রেকর্ড নির্বাচন করুন</label><select id="docRecordSelect"><option value="">রেকর্ড বাছাই করুন</option></select></div>
+                    <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="docTitle" placeholder="ডকুমেন্টের নাম"></div>
+                    <div class="form-group"><label>ডকুমেন্ট আপলোড করুন</label><input type="file" id="docFile" accept="*/*"></div>
+                    <button onclick="uploadDocument()" class="btn btn-success">📤 আপলোড করুন</button>
+                    <div id="documentList" class="document-list"></div>
+                </div>
+            </div>
 
-            &lt;!-- Finance Section --&gt;
-            &lt;div id="finance" class="section"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;💰 আয়-ব্যয় ট্র্যাকিং&lt;/h2&gt;
-                    &lt;form id="financeForm" onsubmit="saveFinance(event)"&gt;
-                        &lt;div class="form-row"&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;টাইপ (Type) *&lt;/label&gt;&lt;select id="finType" required&gt;&lt;option value="Income"&gt;আয় (Income)&lt;/option&gt;&lt;option value="Expense"&gt;ব্যয় (Expense)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;পরিমাণ (৳) *&lt;/label&gt;&lt;input type="number" id="finAmount" required step="0.01" placeholder="টাকার পরিমাণ"&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ (Description)&lt;/label&gt;&lt;input type="text" id="finDesc" placeholder="কী জন্য আয়/ব্যয়?"&gt;&lt;/div&gt;
-                        &lt;/div&gt;
-                        &lt;div class="form-row"&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;তারিখ (Date) *&lt;/label&gt;&lt;input type="date" id="finDate" required&gt;&lt;/div&gt;
-                            &lt;div class="form-group"&gt;&lt;label&gt;শ্রেণি (Category)&lt;/label&gt;&lt;select id="finCategory"&gt;&lt;option value="Feed"&gt;খাদ্য&lt;/option&gt;&lt;option value="Medicine"&gt;ঔষধ&lt;/option&gt;&lt;option value="Equipment"&gt;উপকরণ&lt;/option&gt;&lt;option value="Sales"&gt;বিক্রয়&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                        &lt;/div&gt;
-                        &lt;button type="submit" class="btn btn-primary"&gt;💾 সংরক্ষণ করুন&lt;/button&gt;
-                    &lt;/form&gt;
-                    &lt;table class="records-table"&gt;
-                        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;তারিখ&lt;/th&gt;&lt;th&gt;টাইপ&lt;/th&gt;&lt;th&gt;পরিমাণ&lt;/th&gt;&lt;th&gt;বিবরণ&lt;/th&gt;&lt;th&gt;শ্রেণি&lt;/th&gt;&lt;th&gt;অ্যাকশন&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-                        &lt;tbody id="financeBody"&gt;&lt;/tbody&gt;
-                    &lt;/table&gt;
-                    &lt;div class="summary-card"&gt;
-                        &lt;h3&gt;মোট সারাংশ&lt;/h3&gt;
-                        &lt;p&gt;মোট আয়: ৳&lt;span id="totalIncomeDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;
-                        &lt;p&gt;মোট ব্যয়: ৳&lt;span id="totalExpenseDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;
-                        &lt;p&gt;নিট লাভ/ক্ষতি: ৳&lt;span id="netProfitDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;
-                    &lt;/div&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+            <!-- Finance Section -->
+            <div id="finance" class="section">
+                <div class="card">
+                    <h2>আয় ব্যয় হিসাব</h2>
+                    <form id="financeForm" onsubmit="saveFinance(event)">
+                        <div class="form-row">
+                            <div class="form-group"><label>টাইপ (Type) *</label><select id="finType" required><option value="Income">আয় (Income)</option><option value="Expense">ব্যয় (Expense)</option></select></div>
+                            <div class="form-group"><label>পরিমাণ (৳) *</label><input type="number" id="finAmount" required step="0.01" placeholder="টাকার পরিমাণ"></div>
+                            <div class="form-group"><label>বিবরণ (Description)</label><input type="text" id="finDesc" placeholder="কী জন্য আয়/ব্যয়?"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label>তারিখ (Date) *</label><input type="date" id="finDate" required></div>
+                            <div class="form-group"><label>শ্রেণি (Category)</label><select id="finCategory"><option value="Feed">খাদ্য</option><option value="Medicine">ঔষধ</option><option value="Equipment">উপকরণ</option><option value="Sales">বিক্রয়</option><option value="Other">অন্যান্য</option></select></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">💾 সংরক্ষণ করুন</button>
+                    </form>
+                    <table class="records-table">
+                        <thead><tr><th>তারিখ</th><th>টাইপ</th><th>পরিমাণ</th><th>বিবরণ</th><th>শ্রেণি</th><th>অ্যাকশন</th></tr></thead>
+                        <tbody id="financeBody"></tbody>
+                    </table>
+                    <div class="summary-card">
+                        <h3>মোট সারাংশ</h3>
+                        <p>মোট আয়: ৳<span id="totalIncomeDisplay">0</span></p>
+                        <p>মোট ব্যয়: ৳<span id="totalExpenseDisplay">0</span></p>
+                        <p>নিট লাভ/ক্ষতি: ৳<span id="netProfitDisplay">0</span></p>
+                    </div>
+                </div>
+            </div>
 
-            &lt;!-- Summary Section --&gt;
-            &lt;div id="summary" class="section"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;📊 ব্যবসায়িক সারাংশ&lt;/h2&gt;
-                    &lt;div class="stats-grid"&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="summaryTotalRecords"&gt;0&lt;/h3&gt;&lt;p&gt;মোট রেকর্ড&lt;/p&gt;&lt;/div&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="summaryActive"&gt;0&lt;/h3&gt;&lt;p&gt;সক্রিয় রেকর্ড&lt;/p&gt;&lt;/div&gt;
-                        &lt;div class="stat-card"&gt;&lt;h3 id="summaryInactive"&gt;0&lt;/h3&gt;&lt;p&gt;নিষ্ক্রিয় রেকর্ড&lt;/p&gt;&lt;/div&gt;
-                    &lt;/div&gt;
-                    &lt;div class="summary-card"&gt;&lt;h3&gt;প্রাণী ধরন অনুযায়ী&lt;/h3&gt;&lt;div id="typeBreakdown"&gt;&lt;/div&gt;&lt;/div&gt;
-                    &lt;div class="summary-card"&gt;&lt;h3&gt;স্বাস্থ্য অবস্থা&lt;/h3&gt;&lt;div id="healthBreakdown"&gt;&lt;/div&gt;&lt;/div&gt;
-                    &lt;div class="summary-card"&gt;&lt;h3&gt;পূর্ববর্তী ৩০ দিনের আয়-ব্যয়&lt;/h3&gt;&lt;p&gt;আয়: ৳&lt;span id="monthIncome"&gt;0&lt;/span&gt; | ব্যয়: ৳&lt;span id="monthExpense"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
+            <!-- Summary Section -->
+            <div id="summary" class="section">
+                <div class="card">
+                    <h2>সারসংক্ষেপ</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><h3 id="summaryTotalRecords">0</h3><p>মোট রেকর্ড</p></div>
+                        <div class="stat-card"><h3 id="summaryActive">0</h3><p>সক্রিয় রেকর্ড</p></div>
+                        <div class="stat-card"><h3 id="summaryInactive">0</h3><p>নিষ্ক্রিয় রেকর্ড</p></div>
+                    </div>
+                    <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown"></div></div>
+                    <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown"></div></div>
+                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p>আয়: ৳<span id="monthIncome">0</span> | ব্যয়: ৳<span id="monthExpense">0</span></p></div>
+                </div>
+            </div>
 
-            &lt;!-- Search Section --&gt;
-            &lt;div id="search" class="section"&gt;
-                &lt;div class="card"&gt;
-                    &lt;h2&gt;🔍 রেকর্ড অনুসন্ধান&lt;/h2&gt;
-                    &lt;div class="search-bar"&gt;
-                        &lt;input type="text" id="searchInput" placeholder="পরিচিতি, জাত, বা টাইপ দিয়ে অনুসন্ধান করুন..." oninput="searchRecords()"&gt;
-                        &lt;select id="searchType" onchange="searchRecords()"&gt;&lt;option value=""&gt;সকল ধরন&lt;/option&gt;&lt;option value="Fish"&gt;মৎস্য&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;
-                        &lt;select id="searchHealth" onchange="searchRecords()"&gt;&lt;option value=""&gt;সকল স্বাস্থ্য&lt;/option&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;
-                    &lt;/div&gt;
-                    &lt;table class="records-table"&gt;
-                        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;পরিচিতি&lt;/th&gt;&lt;th&gt;ধরন&lt;/th&gt;&lt;th&gt;জাত&lt;/th&gt;&lt;th&gt;সংখ্যা&lt;/th&gt;&lt;th&gt;ওজন&lt;/th&gt;&lt;th&gt;মূল্য&lt;/th&gt;&lt;th&gt;স্বাস্থ্য&lt;/th&gt;&lt;th&gt;তারিখ&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
-                        &lt;tbody id="searchResults"&gt;&lt;/tbody&gt;
-                    &lt;/table&gt;
-                &lt;/div&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
+            <!-- Search Section -->
+            <div id="search" class="section">
+                <div class="card">
+                    <h2>🔍 রেকর্ড অনুসন্ধান</h2>
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="পরিচিতি, জাত, বা টাইপ দিয়ে অনুসন্ধান করুন..." oninput="searchRecords()">
+                        <select id="searchType" onchange="searchRecords()"><option value="">সকল ধরন</option><option value="Fish">মৎস্য</option><option value="Livestock">গবাদি পশু</option><option value="Poultry">মুরগি</option><option value="Other">অন্যান্য</option></select>
+                        <select id="searchHealth" onchange="searchRecords()"><option value="">সকল স্বাস্থ্য</option><option value="Healthy">সুস্থ</option><option value="Sick">রোগাক্রান্ত</option><option value="Recovering">সুস্থ হচ্ছে</option></select>
+                    </div>
+                    <table class="records-table">
+                        <thead><tr><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন</th><th>মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th></tr></thead>
+                        <tbody id="searchResults"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    &lt;!-- Edit Modal --&gt;
-    &lt;div class="modal" id="editModal"&gt;
-        &lt;div class="modal-content"&gt;
-            &lt;span class="close-btn" onclick="closeModal()"&gt;×&lt;/span&gt;
-            &lt;h2&gt;✏️ রেকর্ড সম্পাদনা&lt;/h2&gt;
-            &lt;form id="editForm" onsubmit="updateRecord(event)"&gt;
-                &lt;input type="hidden" id="editId"&gt;
-                &lt;div class="form-row"&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;পরিচিতি&lt;/label&gt;&lt;input type="text" id="editName" required&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;ধরন&lt;/label&gt;&lt;select id="editType" required&gt;&lt;option value="Fish"&gt;মৎস্য&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class="form-row"&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;জাত&lt;/label&gt;&lt;input type="text" id="editBreed" required&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;সংখ্যা&lt;/label&gt;&lt;input type="number" id="editCount" required min="1"&gt;&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class="form-row"&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;ওজন (kg)&lt;/label&gt;&lt;input type="number" id="editWeight" step="0.1"&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;ক্রয় মূল্য (৳)&lt;/label&gt;&lt;input type="number" id="editPrice" step="0.01"&gt;&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class="form-row"&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;স্বাস্থ্য&lt;/label&gt;&lt;select id="editHealth" required&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                    &lt;div class="form-group"&gt;&lt;label&gt;স্ট্যাটাস&lt;/label&gt;&lt;select id="editStatus" required&gt;&lt;option value="Active"&gt;সক্রিয়&lt;/option&gt;&lt;option value="Inactive"&gt;নিষ্ক্রিয়&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ&lt;/label&gt;&lt;textarea id="editNotes" rows="3"&gt;&lt;/textarea&gt;&lt;/div&gt;
-                &lt;button type="submit" class="btn btn-primary"&gt;💾 আপডেট করুন&lt;/button&gt;
-            &lt;/form&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">×</span>
+            <h2>✏️ রেকর্ড সম্পাদনা</h2>
+            <form id="editForm" onsubmit="updateRecord(event)">
+                <input type="hidden" id="editId">
+                <div class="form-row">
+                    <div class="form-group"><label>পরিচিতি</label><input type="text" id="editName" required></div>
+                    <div class="form-group"><label>ধরন</label><select id="editType" required><option value="Fish">মৎস্য</option><option value="Livestock">গবাদি পশু</option><option value="Poultry">মুরগি</option><option value="Other">অন্যান্য</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>জাত</label><input type="text" id="editBreed" required></div>
+                    <div class="form-group"><label>সংখ্যা</label><input type="number" id="editCount" required min="1"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>ওজন (kg)</label><input type="number" id="editWeight" step="0.1"></div>
+                    <div class="form-group"><label>ক্রয় মূল্য (৳)</label><input type="number" id="editPrice" step="0.01"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>স্বাস্থ্য</label><select id="editHealth" required><option value="Healthy">সুস্থ</option><option value="Sick">রোগাক্রান্ত</option><option value="Recovering">সুস্থ হচ্ছে</option></select></div>
+                    <div class="form-group"><label>স্ট্যাটাস</label><select id="editStatus" required><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option></select></div>
+                </div>
+                <div class="form-group"><label>বিবরণ</label><textarea id="editNotes" rows="3"></textarea></div>
+                <button type="submit" class="btn btn-primary">💾 আপডেট করুন</button>
+            </form>
+        </div>
+    </div>
 
-    &lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;
-    &lt;script&gt;
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
         // Supabase Configuration - using actual existing project
         const SUPABASE_URL = "https://zwxcqlygxsjssjppohae.supabase.co";
         const SUPABASE_KEY = "sb_publishable_6UhTOQ_fihU9XY7RKLZQcw_AYcEpjVh";
@@ -342,21 +344,21 @@
         function renderRecords() {
             const tbody = document.getElementById('recordsBody');
             tbody.innerHTML = records.map(r =>
-                '&lt;tr&gt;' +
-                    '&lt;td&gt;' + (r.id ? String(r.id).slice(0,6) : '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.name || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.type || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.breed || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.count || 0) + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.weight || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;৳' + (r.purchase_price || 0) + '&lt;/td&gt;' +
-                    '&lt;td&gt;&lt;span class="badge ' + (r.health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '"&gt;' + (r.health || '-') + '&lt;/span&gt;&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' +
-                        '&lt;button class="btn btn-warning" style="padding:5px 10px" onclick="editRecord(' + r.id + ')"&gt;✏️&lt;/button&gt; ' +
-                        '&lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteRecord(' + r.id + ')"&gt;🗑️&lt;/button&gt;' +
-                    '&lt;/td&gt;' +
-                '&lt;/tr&gt;').join('');
+                '<tr>' +
+                    '<td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td>' +
+                    '<td>' + (r.name || '-') + '</td>' +
+                    '<td>' + (r.type || '-') + '</td>' +
+                    '<td>' + (r.breed || '-') + '</td>' +
+                    '<td>' + (r.count || 0) + '</td>' +
+                    '<td>' + (r.weight || '-') + '</td>' +
+                    '<td>৳' + (r.purchase_price || 0) + '</td>' +
+                    '<td><span class="badge ' + (r.health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (r.health || '-') + '</span></td>' +
+                    '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td>' +
+                        '<button class="btn btn-warning" style="padding:5px 10px" onclick="editRecord(' + r.id + ')">✏️</button> ' +
+                        '<button class="btn btn-danger" style="padding:5px 10px" onclick="deleteRecord(' + r.id + ')">🗑️</button>' +
+                    '</td>' +
+                '</tr>').join('');
         }
 
         // SAVE ANIMAL RECORD
@@ -398,12 +400,12 @@
             const typeCounts = {};
             records.forEach(r => { typeCounts[r.type] = (typeCounts[r.type] || 0) + 1; });
             document.getElementById('typeBreakdown').innerHTML = Object.entries(typeCounts).map(([type, count]) =>
-                '&lt;div&gt;' + type + ': ' + count + '&lt;/div&gt;').join('');
+                '<div>' + type + ': ' + count + '</div>').join('');
 
             const healthCounts = {};
             records.forEach(r => { healthCounts[r.health] = (healthCounts[r.health] || 0) + 1; });
             document.getElementById('healthBreakdown').innerHTML = Object.entries(healthCounts).map(([health, count]) =>
-                '&lt;div&gt;' + health + ': ' + count + '&lt;/div&gt;').join('');
+                '<div>' + health + ': ' + count + '</div>').join('');
         }
 
         // LOAD TRANSACTIONS (finance)
@@ -418,14 +420,14 @@
         function renderFinance() {
             const tbody = document.getElementById('financeBody');
             tbody.innerHTML = financeData.map(f =>
-                '&lt;tr&gt;' +
-                    '&lt;td&gt;' + (f.date ? new Date(f.date).toLocaleDateString('bn-BD') : '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;&lt;span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '"&gt;' + (f.type || '-') + '&lt;/span&gt;&lt;/td&gt;' +
-                    '&lt;td&gt;৳' + (f.amount || 0) + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (f.description || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (f.category || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;&lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteFinance(' + f.id + ')"&gt;🗑️&lt;/button&gt;&lt;/td&gt;' +
-                '&lt;/tr&gt;').join('');
+                '<tr>' +
+                    '<td>' + (f.date ? new Date(f.date).toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td><span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + (f.type || '-') + '</span></td>' +
+                    '<td>৳' + (f.amount || 0) + '</td>' +
+                    '<td>' + (f.description || '-') + '</td>' +
+                    '<td>' + (f.category || '-') + '</td>' +
+                    '<td><button class="btn btn-danger" style="padding:5px 10px" onclick="deleteFinance(' + f.id + ')">🗑️</button></td>' +
+                '</tr>').join('');
         }
 
         // SAVE TRANSACTION
@@ -458,6 +460,10 @@
             document.getElementById('totalExpenseDisplay').textContent = expense.toFixed(2);
             document.getElementById('netProfitDisplay').textContent = (income - expense).toFixed(2);
             document.getElementById('totalIncome').textContent = '৳' + income.toFixed(2);
+            document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('dashboardBalance').textContent = '৳ ' + (income-expense).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('bn-BD');
             document.getElementById('monthIncome').textContent = income.toFixed(2);
             document.getElementById('monthExpense').textContent = expense.toFixed(2);
         }
@@ -473,10 +479,10 @@
         function renderDocuments() {
             const div = document.getElementById('documentList');
             div.innerHTML = documents.map(d =>
-                '&lt;div class="document-item"&gt;' +
-                    '&lt;span&gt;📄 ' + (d.title || '-') + ' - ' + (d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-') + ' - ' + (d.owner_email || 'অজ্ঞাত') + '&lt;/span&gt;' +
-                    '&lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(' + d.id + ')"&gt;🗑️&lt;/button&gt;' +
-                '&lt;/div&gt;').join('');
+                '<div class="document-item">' +
+                    '<span>📄 ' + (d.title || '-') + ' - ' + (d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-') + ' - ' + (d.owner_email || 'অজ্ঞাত') + '</span>' +
+                    '<button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(' + d.id + ')">🗑️</button>' +
+                '</div>').join('');
         }
 
         // UPLOAD DOCUMENT
@@ -530,30 +536,41 @@
             });
             const tbody = document.getElementById('searchResults');
             tbody.innerHTML = filtered.map(r =>
-                '&lt;tr&gt;' +
-                    '&lt;td&gt;' + (r.name || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.type || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.breed || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.count || 0) + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.weight || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;৳' + (r.purchase_price || 0) + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.health || '-') + '&lt;/td&gt;' +
-                    '&lt;td&gt;' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '&lt;/td&gt;' +
-                '&lt;/tr&gt;').join('');
+                '<tr>' +
+                    '<td>' + (r.name || '-') + '</td>' +
+                    '<td>' + (r.type || '-') + '</td>' +
+                    '<td>' + (r.breed || '-') + '</td>' +
+                    '<td>' + (r.count || 0) + '</td>' +
+                    '<td>' + (r.weight || '-') + '</td>' +
+                    '<td>৳' + (r.purchase_price || 0) + '</td>' +
+                    '<td>' + (r.health || '-') + '</td>' +
+                    '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td>' +
+                '</tr>').join('');
         }
 
         function updateSearchDropdown() {
             const sel = document.getElementById('docRecordSelect');
-            sel.innerHTML = '&lt;option value=""&gt;রেকর্ড বাছাই করুন&lt;/option&gt;' +
-                records.map(r => '&lt;option value="' + r.id + '"&gt;' + (r.name || 'অজ্ঞাত') + ' (' + (r.breed || '') + ')&lt;/option&gt;').join('');
+            sel.innerHTML = '<option value="">রেকর্ড বাছাই করুন</option>' +
+                records.map(r => '<option value="' + r.id + '">' + (r.name || 'অজ্ঞাত') + ' (' + (r.breed || '') + ')</option>').join('');
         }
 
         // Section navigation
-        function showSection(id) {
+        function selectNavButton(button) {
+            document.querySelectorAll('#mainNav button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
+            button.classList.remove('is-hidden'); button.classList.add('active');
+        }
+        function showSection(id, button) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
+            if (button) selectNavButton(button);
+        }
+        function globalSearchRecords() {
+            const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
+            const filtered = records.filter(r => [r.name,r.type,r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
+            const tbody = document.getElementById('recordsBody');
+            tbody.innerHTML = filtered.map(r => '<tr><td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td><td>' + (r.name || '-') + '</td><td>' + (r.type || '-') + '</td><td>' + (r.breed || '-') + '</td><td>' + (r.count || 0) + '</td><td>' + (r.weight || '-') + '</td><td>৳' + (r.purchase_price || 0) + '</td><td>' + (r.health || '-') + '</td><td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td><td></td></tr>').join('');
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('records').classList.add('active');
         }
 
         // Edit record
@@ -655,6 +672,6 @@
         document.getElementById('recordDate').valueAsDate = new Date();
         document.getElementById('finDate').valueAsDate = new Date();
         checkSession();
-    &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+    </script>
+</body>
+</html>
