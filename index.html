@@ -1,0 +1,425 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang="bn"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;এগ্রো ফিশ ম্যানেজমেন্ট সিস্টেম&lt;/title&gt;
+    &lt;style&gt;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; }
+        .header img { width: 40px; height: 40px; border-radius: 5px; }
+        .nav { display: flex; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow-x: auto; }
+        .nav button { padding: 10px 20px; border: none; background: #e8e8e8; border-radius: 25px; cursor: pointer; font-size: 14px; white-space: nowrap; transition: all 0.3s; }
+        .nav button.active, .nav button:hover { background: #1e3c72; color: white; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h2 { margin-bottom: 15px; color: #1e3c72; font-size: 1.3em; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1e3c72; outline: none; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(30,60,114,0.4); }
+        .btn-success { background: linear-gradient(135deg, #28a745, #20c997); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #dc3545, #e74c3c); color: white; }
+        .btn-warning { background: linear-gradient(135deg, #ffc107, #fd7e14); color: white; }
+        .btn-info { background: linear-gradient(135deg, #17a2b8, #007bff); color: white; }
+        .records-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .records-table th, .records-table td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        .records-table th { background: #f8f9fa; font-weight: 600; color: #1e3c72; }
+        .records-table tr:hover { background: #f8f9fa; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .stat-card h3 { font-size: 2em; color: #1e3c72; margin-bottom: 5px; }
+        .stat-card p { color: #666; font-size: 14px; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-bar input { flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; }
+        .search-bar input:focus { border-color: #1e3c72; outline: none; }
+        .badge { padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: 600; }
+        .badge-active { background: #d4edda; color: #155724; }
+        .badge-inactive { background: #f8d7da; color: #721c24; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal-content { background: white; margin: 50px auto; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .close-btn { float: right; font-size: 28px; cursor: pointer; color: #999; }
+        .close-btn:hover { color: #333; }
+        .document-list { margin-top: 15px; }
+        .document-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; }
+        .summary-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; }
+        .summary-card h3 { margin-bottom: 10px; }
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .header h1 { font-size: 1.2em; } .nav { padding: 10px; } .nav button { padding: 8px 15px; font-size: 12px; } }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="header"&gt;
+        &lt;h1&gt;&lt;img src="agrofish-logo.png" alt="Logo"&gt; এগ্রো ফিশ ম্যানেজমেন্ট&lt;/h1&gt;
+        &lt;p&gt;মাত্র একটি ব্যবহারকারী জন্য ডিজাইন করা&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="nav"&gt;
+        &lt;button class="active" onclick="showSection('records')"&gt;🐟 রেকর্ড&lt;/button&gt;
+        &lt;button onclick="showSection('addRecord')"&gt;➕ নতুন রেকর্ড&lt;/button&gt;
+        &lt;button onclick="showSection('documents')"&gt;📄 ডকুমেন্ট&lt;/button&gt;
+        &lt;button onclick="showSection('finance')"&gt;💰 আয়-ব্যয়&lt;/button&gt;
+        &lt;button onclick="showSection('summary')"&gt;📊 সারাংশ&lt;/button&gt;
+        &lt;button onclick="showSection('search')"&gt;🔍 অনুসন্ধান&lt;/button&gt;
+        &lt;button onclick="exportCSV()"&gt;📥 CSV রপ্তানি&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="container"&gt;
+        &lt;div id="records" class="section active"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;🐟 সকল রেকর্ড (নতুন আগে)&lt;/h2&gt;
+                &lt;div class="stats-grid"&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="totalRecords"&gt;0&lt;/h3&gt;&lt;p&gt;মোট রেকর্ড&lt;/p&gt;&lt;/div&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="totalAnimals"&gt;0&lt;/h3&gt;&lt;p&gt;মোট প্রাণী&lt;/p&gt;&lt;/div&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="totalFish"&gt;0&lt;/h3&gt;&lt;p&gt;মোট মাছ&lt;/p&gt;&lt;/div&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="totalIncome"&gt;৳0&lt;/h3&gt;&lt;p&gt;মোট আয়&lt;/p&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;table class="records-table"&gt;
+                    &lt;thead&gt;&lt;tr&gt;&lt;th>ID&lt;/th&gt;&lt;th>পরিচিতি&lt;/th&gt;&lt;th>ধরন&lt;/th&gt;&lt;th>জাত&lt;/th&gt;&lt;th>সংখ্যা&lt;/th&gt;&lt;th>ওজন (কেজি)&lt;/th&gt;&lt;th>ক্রয় মূল্য&lt;/th&gt;&lt;th>স্বাস্থ্য&lt;/th&gt;&lt;th>তারিখ&lt;/th&gt;&lt;th>অ্যাকশন&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+                    &lt;tbody id="recordsBody"&gt;&lt;/tbody&gt;
+                &lt;/table&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id="addRecord" class="section"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;➕ নতুন রেকর্ড যোগ করুন&lt;/h2&gt;
+                &lt;form id="recordForm" onsubmit="saveRecord(event)"&gt;
+                    &lt;div class="form-row"&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;পরিচিতি (Name) *&lt;/label&gt;&lt;input type="text" id="animalName" required placeholder="উদাহরণ: হুদা পোয়া"&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;ধরন (Type) *&lt;/label&gt;&lt;select id="animalType" required&gt;&lt;option value=""&gt;বাছাই করুন&lt;/option&gt;&lt;option value="Fish"&gt;মাছ&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি/পাখি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;জাত (Breed) *&lt;/label&gt;&lt;input type="text" id="breed" required placeholder="জাতের নাম"&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-row"&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;সংখ্যা (Count) *&lt;/label&gt;&lt;input type="number" id="count" required min="1" value="1"&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;ওজন (Weight in kg)&lt;/label&gt;&lt;input type="number" id="weight" step="0.1" placeholder="কেজিতে ওজন"&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;ক্রয় মূল্য (Purchase Price ৳)&lt;/label&gt;&lt;input type="number" id="purchasePrice" step="0.01" placeholder="টাকায় মূল্য"&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-row"&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;স্বাস্থ্য অবস্থা (Health) *&lt;/label&gt;&lt;select id="health" required&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;স্ট্যাটাস (Status) *&lt;/label&gt;&lt;select id="status" required&gt;&lt;option value="Active"&gt;সক্রিয়&lt;/option&gt;&lt;option value="Inactive"&gt;নিষ্ক্রিয়&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;তারিখ (Date) *&lt;/label&gt;&lt;input type="date" id="recordDate" required&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ (Notes)&lt;/label&gt;&lt;textarea id="notes" rows="3" placeholder="অতিরিক্ত তথ্য..."&gt;&lt;/textarea&gt;&lt;/div&gt;
+                    &lt;button type="submit" class="btn btn-primary"&gt;💾 রেকর্ড সংরক্ষণ করুন&lt;/button&gt;
+                &lt;/form&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id="documents" class="section"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;📄 ডকুমেন্ট আপলোড&lt;/h2&gt;
+                &lt;div class="form-group"&gt;&lt;label&gt;রেকর্ড নির্বাচন করুন&lt;/label&gt;&lt;select id="docRecordSelect"&gt;&lt;option value=""&gt;রেকর্ড বাছাই করুন&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                &lt;div class="form-group"&gt;&lt;label&gt;ডকুমেন্ট শিরোনাম&lt;/label&gt;&lt;input type="text" id="docTitle" placeholder="ডকুমেন্টের নাম"&gt;&lt;/div&gt;
+                &lt;div class="form-group"&gt;&lt;label&gt;ডকুমেন্ট আপলোড করুন&lt;/label&gt;&lt;input type="file" id="docFile" accept="*/*"&gt;&lt;/div&gt;
+                &lt;button onclick="uploadDocument()" class="btn btn-success"&gt;📤 আপলোড করুন&lt;/button&gt;
+                &lt;div id="documentList" class="document-list"&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id="finance" class="section"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;💰 আয়-ব্যয় ট্র্যাকিং&lt;/h2&gt;
+                &lt;form id="financeForm" onsubmit="saveFinance(event)"&gt;
+                    &lt;div class="form-row"&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;টাইপ (Type) *&lt;/label&gt;&lt;select id="finType" required&gt;&lt;option value="Income"&gt;আয় (Income)&lt;/option&gt;&lt;option value="Expense"&gt;ব্যয় (Expense)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;পরিমাণ (৳) *&lt;/label&gt;&lt;input type="number" id="finAmount" required step="0.01" placeholder="টাকার পরিমাণ"&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ (Description)&lt;/label&gt;&lt;input type="text" id="finDesc" placeholder="কী জন্য আয়/ব্যয়?"&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;div class="form-row"&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;তারিখ (Date) *&lt;/label&gt;&lt;input type="date" id="finDate" required&gt;&lt;/div&gt;
+                        &lt;div class="form-group"&gt;&lt;label&gt;শ্রেণি (Category)&lt;/label&gt;&lt;select id="finCategory"&gt;&lt;option value="Feed"&gt;খাদ্য&lt;/option&gt;&lt;option value="Medicine"&gt;ঔষধ&lt;/option&gt;&lt;option value="Equipment"&gt;উপকরণ&lt;/option&gt;&lt;option value="Sales"&gt;বিক্রয়&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                    &lt;/div&gt;
+                    &lt;button type="submit" class="btn btn-primary"&gt;💾 সংরক্ষণ করুন&lt;/button&gt;
+                &lt;/form&gt;
+                &lt;table class="records-table"&gt;
+                    &lt;thead&gt;&lt;tr&gt;&lt;th>তারিখ&lt;/th&gt;&lt;th>টাইপ&lt;/th&gt;&lt;th>পরিমাণ&lt;/th&gt;&lt;th>বিবরণ&lt;/th&gt;&lt;th>শ্রেণি&lt;/th&gt;&lt;th>অ্যাকশন&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+                    &lt;tbody id="financeBody"&gt;&lt;/tbody&gt;
+                &lt;/table&gt;
+                &lt;div class="summary-card"&gt;&lt;h3&gt;মোট সারাংশ&lt;/h3&gt;&lt;p&gt;মোট আয়: ৳&lt;span id="totalIncomeDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;p&gt;মোট ব্যয়: ৳&lt;span id="totalExpenseDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;p&gt;নিট লাভ/ক্ষতি: ৳&lt;span id="netProfitDisplay"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id="summary" class="section"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;📊 ব্যবসায়িক সারাংশ&lt;/h2&gt;
+                &lt;div class="stats-grid"&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="summaryTotalRecords"&gt;0&lt;/h3&gt;&lt;p&gt;মোট রেকর্ড&lt;/p&gt;&lt;/div&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="summaryActive"&gt;0&lt;/h3&gt;&lt;p&gt;সক্রিয় রেকর্ড&lt;/p&gt;&lt;/div&gt;
+                    &lt;div class="stat-card"&gt;&lt;h3 id="summaryInactive"&gt;0&lt;/h3&gt;&lt;p&gt;নিষ্ক্রিয় রেকর্ড&lt;/p&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="summary-card"&gt;&lt;h3&gt;প্রাণী ধরন অনুযায়ী&lt;/h3&gt;&lt;div id="typeBreakdown"&gt;&lt;/div&gt;&lt;/div&gt;
+                &lt;div class="summary-card"&gt;&lt;h3&gt;স্বাস্থ্য অবস্থা&lt;/h3&gt;&lt;div id="healthBreakdown"&gt;&lt;/div&gt;&lt;/div&gt;
+                &lt;div class="summary-card"&gt;&lt;h3&gt;পূর্ববর্তী ৩০ দিনের আয়-ব্যয়&lt;/h3&gt;&lt;p&gt;আয়: ৳&lt;span id="monthIncome"&gt;0&lt;/span&gt; | ব্যয়: ৳&lt;span id="monthExpense"&gt;0&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id="search" class="section"&gt;
+            &lt;div class="card"&gt;
+                &lt;h2&gt;🔍 রেকর্ড অনুসন্ধান&lt;/h2&gt;
+                &lt;div class="search-bar"&gt;
+                    &lt;input type="text" id="searchInput" placeholder="পরিচিতি, জাত, বা টাইপ দিয়ে অনুসন্ধান করুন..." oninput="searchRecords()"&gt;
+                    &lt;select id="searchType" onchange="searchRecords()"&gt;&lt;option value=""&gt;সকল ধরন&lt;/option&gt;&lt;option value="Fish"&gt;মাছ&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;
+                    &lt;select id="searchHealth" onchange="searchRecords()"&gt;&lt;option value=""&gt;সকল স্বাস্থ্য&lt;/option&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;
+                &lt;/div&gt;
+                &lt;table class="records-table"&gt;
+                    &lt;thead&gt;&lt;tr&gt;&lt;th>পরিচিতি&lt;/th&gt;&lt;th>ধরন&lt;/th&gt;&lt;th>জাত&lt;/th&gt;&lt;th>সংখ্যা&lt;/th&gt;&lt;th>ওজন&lt;/th&gt;&lt;th>মূল্য&lt;/th&gt;&lt;th>স্বাস্থ্য&lt;/th&gt;&lt;th>তারিখ&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+                    &lt;tbody id="searchResults"&gt;&lt;/tbody&gt;
+                &lt;/table&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="modal" id="editModal"&gt;
+        &lt;div class="modal-content"&gt;
+            &lt;span class="close-btn" onclick="closeModal()"&gt;×&lt;/span&gt;
+            &lt;h2&gt;✏️ রেকর্ড সম্পাদনা&lt;/h2&gt;
+            &lt;form id="editForm" onsubmit="updateRecord(event)"&gt;
+                &lt;input type="hidden" id="editId"&gt;
+                &lt;div class="form-row"&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;পরিচিতি&lt;/label&gt;&lt;input type="text" id="editName" required&gt;&lt;/div&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;ধরন&lt;/label&gt;&lt;select id="editType" required&gt;&lt;option value="Fish"&gt;মাছ&lt;/option&gt;&lt;option value="Livestock"&gt;গবাদি পশু&lt;/option&gt;&lt;option value="Poultry"&gt;মুরগি&lt;/option&gt;&lt;option value="Other"&gt;অন্যান্য&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="form-row"&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;জাত&lt;/label&gt;&lt;input type="text" id="editBreed" required&gt;&lt;/div&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;সংখ্যা&lt;/label&gt;&lt;input type="number" id="editCount" required min="1"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="form-row"&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;ওজন (kg)&lt;/label&gt;&lt;input type="number" id="editWeight" step="0.1"&gt;&lt;/div&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;ক্রয় মূল্য (৳)&lt;/label&gt;&lt;input type="number" id="editPrice" step="0.01"&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="form-row"&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;স্বাস্থ্য&lt;/label&gt;&lt;select id="editHealth" required&gt;&lt;option value="Healthy"&gt;সুস্থ&lt;/option&gt;&lt;option value="Sick"&gt;রোগাক্রান্ত&lt;/option&gt;&lt;option value="Recovering"&gt;সুস্থ হচ্ছে&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                    &lt;div class="form-group"&gt;&lt;label&gt;স্ট্যাটাস&lt;/label&gt;&lt;select id="editStatus" required&gt;&lt;option value="Active"&gt;সক্রিয়&lt;/option&gt;&lt;option value="Inactive"&gt;নিষ্ক্রিয়&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="form-group"&gt;&lt;label&gt;বিবরণ&lt;/label&gt;&lt;textarea id="editNotes" rows="3"&gt;&lt;/textarea&gt;&lt;/div&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;💾 আপডেট করুন&lt;/button&gt;
+            &lt;/form&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;
+    &lt;script&gt;
+        const SUPABASE_URL = "https://tsfmyqfoworkzqahdbpj.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRzZm15cWZvd29ya3pxYWhkYnBqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE4NTg4MzEsImV4cCI6MjA3NzQzNDgzMX0.rvRzjNGpIeKdXCsnIToKB6xBPLl1E3BFw6hAcfb0tco";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let records = [];
+        let financeData = [];
+        let documents = [];
+
+        async function loadData() {
+            const { data } = await supabase.from('records').select('*').order('created_at', { ascending: false });
+            if (data) records = data;
+            renderRecords();
+            updateStats();
+            loadFinance();
+            loadDocuments();
+            updateSearchDropdown();
+        }
+
+        function renderRecords() {
+            const tbody = document.getElementById('recordsBody');
+            tbody.innerHTML = records.map(r = &amp;gt; `&lt;tr&gt;
+                &lt;td&gt;${r.id?.toString().slice(0,6)}&lt;/td&gt;
+                &lt;td&gt;${r.name}&lt;/td&gt;
+                &lt;td&gt;${r.type}&lt;/td&gt;
+                &lt;td&gt;${r.breed}&lt;/td&gt;
+                &lt;td&gt;${r.count}&lt;/td&gt;
+                &lt;td&gt;${r.weight || '-'}&lt;/td&gt;
+                &lt;td&gt;৳${r.purchase_price || 0}&lt;/td&gt;
+                &lt;td&gt;&lt;span class="badge ${r.health === 'Healthy' ? 'badge-active' : 'badge-inactive'}"&gt;${r.health}&lt;/span&gt;&lt;/td&gt;
+                &lt;td&gt;${new Date(r.created_at).toLocaleDateString('bn-BD')}&lt;/td&gt;
+                &lt;td&gt;
+                    &lt;button class="btn btn-warning" style="padding:5px 10px" onclick="editRecord(${r.id})"&gt;✏️&lt;/button&gt;
+                    &lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteRecord(${r.id})"&gt;🗑️&lt;/button&gt;
+                &lt;/td&gt;
+            &lt;/tr&gt;`).join('');
+        }
+
+        async function saveRecord(e) {
+            e.preventDefault();
+            const record = {
+                name: document.getElementById('animalName').value,
+                type: document.getElementById('animalType').value,
+                breed: document.getElementById('breed').value,
+                count: parseInt(document.getElementById('count').value),
+                weight: parseFloat(document.getElementById('weight').value) || null,
+                purchase_price: parseFloat(document.getElementById('purchasePrice').value) || null,
+                health: document.getElementById('health').value,
+                status: document.getElementById('status').value,
+                notes: document.getElementById('notes').value
+            };
+            const { error } = await supabase.from('records').insert([record]);
+            if (error) { console.error(error); alert('সংরক্ষণে ত্রুটি'); return; }
+            document.getElementById('recordForm').reset();
+            loadData();
+        }
+
+        function updateStats() {
+            document.getElementById('totalRecords').textContent = records.length;
+            document.getElementById('totalAnimals').textContent = records.reduce((s,r) =&amp;gt; s + (r.count||0), 0);
+            document.getElementById('totalFish').textContent = records.filter(r =&amp;gt; r.type === 'Fish').length;
+        }
+
+        async function loadFinance() {
+            const { data } = await supabase.from('finance').select('*').order('date', { ascending: false });
+            if (data) financeData = data;
+            renderFinance();
+            updateFinanceStats();
+        }
+
+        function renderFinance() {
+            const tbody = document.getElementById('financeBody');
+            tbody.innerHTML = financeData.map(f =&amp;gt; `&lt;tr&gt;
+                &lt;td&gt;${new Date(f.date).toLocaleDateString('bn-BD')}&lt;/td&gt;
+                &lt;td&gt;&lt;span class="badge ${f.type === 'Income' ? 'badge-active' : 'badge-inactive'}"&gt;${f.type}&lt;/span&gt;&lt;/td&gt;
+                &lt;td&gt;৳${f.amount}&lt;/td&gt;
+                &lt;td&gt;${f.description || '-'}&lt;/td&gt;
+                &lt;td&gt;${f.category || '-'}&lt;/td&gt;
+                &lt;td&gt;&lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteFinance(${f.id})"&gt;🗑️&lt;/button&gt;&lt;/td&gt;
+            &lt;/tr&gt;`).join('');
+        }
+
+        async function saveFinance(e) {
+            e.preventDefault();
+            const entry = {
+                type: document.getElementById('finType').value,
+                amount: parseFloat(document.getElementById('finAmount').value),
+                description: document.getElementById('finDesc').value,
+                date: document.getElementById('finDate').value,
+                category: document.getElementById('finCategory').value
+            };
+            await supabase.from('finance').insert([entry]);
+            document.getElementById('financeForm').reset();
+            loadFinance();
+        }
+
+        function updateFinanceStats() {
+            const income = financeData.filter(f =&amp;gt; f.type === 'Income').reduce((s,f) =&amp;gt; s + f.amount, 0);
+            const expense = financeData.filter(f =&amp;gt; f.type === 'Expense').reduce((s,f) =&amp;gt; s + f.amount, 0);
+            document.getElementById('totalIncomeDisplay').textContent = income.toFixed(2);
+            document.getElementById('totalExpenseDisplay').textContent = expense.toFixed(2);
+            document.getElementById('netProfitDisplay').textContent = (income - expense).toFixed(2);
+        }
+
+        async function loadDocuments() {
+            const { data } = await supabase.from('documents').select('*');
+            if (data) documents = data;
+            renderDocuments();
+        }
+
+        function renderDocuments() {
+            const div = document.getElementById('documentList');
+            div.innerHTML = documents.map(d =&amp;gt; `&lt;div class="document-item"&gt;
+                &lt;span&gt;📄 ${d.title} - ${new Date(d.created_at).toLocaleDateString('bn-BD')}&lt;/span&gt;
+                &lt;button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(${d.id})"&gt;🗑️&lt;/button&gt;
+            &lt;/div&gt;`).join('');
+        }
+
+        async function uploadDocument() {
+            const file = document.getElementById('docFile').files[0];
+            if (!file) return alert('ফাইল নির্বাচন করুন');
+            const recordId = document.getElementById('docRecordSelect').value;
+            const title = document.getElementById('docTitle').value || file.name;
+            await supabase.from('documents').insert([{ title, record_id: recordId || null, file_path: file.name, created_at: new Date().toISOString() }]);
+            document.getElementById('docFile').value = '';
+            loadDocuments();
+        }
+
+        function searchRecords() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const type = document.getElementById('searchType').value;
+            const health = document.getElementById('searchHealth').value;
+            const filtered = records.filter(r =&amp;gt; {
+                const matchQuery = r.name.toLowerCase().includes(query) || r.breed.toLowerCase().includes(query);
+                const matchType = !type || r.type === type;
+                const matchHealth = !health || r.health === health;
+                return matchQuery &amp;amp; matchType &amp;amp; matchHealth;
+            });
+            const tbody = document.getElementById('searchResults');
+            tbody.innerHTML = filtered.map(r =&amp;gt; `&lt;tr&gt;
+                &lt;td&gt;${r.name}&lt;/td&gt;&lt;td&gt;${r.type}&lt;/td&gt;&lt;td&gt;${r.breed}&lt;/td&gt;
+                &lt;td&gt;${r.count}&lt;/td&gt;&lt;td&gt;${r.weight || '-'}&lt;/td&gt;&lt;td&gt;৳${r.purchase_price || 0}&lt;/td&gt;
+                &lt;td&gt;${r.health}&lt;/td&gt;&lt;td&gt;${new Date(r.created_at).toLocaleDateString('bn-BD')}&lt;/td&gt;
+            &lt;/tr&gt;`).join('');
+        }
+
+        function updateSearchDropdown() {
+            const sel = document.getElementById('docRecordSelect');
+            sel.innerHTML = '&lt;option value=""&gt;রেকর্ড বাছাই করুন&lt;/option&gt;' +
+                records.map(r =&amp;gt; `&lt;option value="${r.id}"&gt;${r.name} (${r.breed})&lt;/option&gt;`).join('');
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s =&amp;gt; s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav button').forEach(b =&amp;gt; b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function editRecord(id) {
+            const r = records.find(x =&amp;gt; x.id === id);
+            if (!r) return;
+            document.getElementById('editId').value = r.id;
+            document.getElementById('editName').value = r.name;
+            document.getElementById('editType').value = r.type;
+            document.getElementById('editBreed').value = r.breed;
+            document.getElementById('editCount').value = r.count;
+            document.getElementById('editWeight').value = r.weight || '';
+            document.getElementById('editPrice').value = r.purchase_price || '';
+            document.getElementById('editHealth').value = r.health;
+            document.getElementById('editStatus').value = r.status;
+            document.getElementById('editNotes').value = r.notes || '';
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        async function updateRecord(e) {
+            e.preventDefault();
+            await supabase.from('records').update({
+                name: document.getElementById('editName').value,
+                type: document.getElementById('editType').value,
+                breed: document.getElementById('editBreed').value,
+                count: parseInt(document.getElementById('editCount').value),
+                weight: parseFloat(document.getElementById('editWeight').value) || null,
+                purchase_price: parseFloat(document.getElementById('editPrice').value) || null,
+                health: document.getElementById('editHealth').value,
+                status: document.getElementById('editStatus').value,
+                notes: document.getElementById('editNotes').value
+            }).eq('id', document.getElementById('editId').value);
+            closeModal();
+            loadData();
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        async function deleteRecord(id) {
+            if (!confirm('মুছে ফেলতে চান?')) return;
+            await supabase.from('records').delete().eq('id', id);
+            loadData();
+        }
+
+        async function deleteFinance(id) {
+            if (!confirm('মুছে ফেলতে চান?')) return;
+            await supabase.from('finance').delete().eq('id', id);
+            loadFinance();
+        }
+
+        async function deleteDoc(id) {
+            await supabase.from('documents').delete().eq('id', id);
+            loadDocuments();
+        }
+
+        function exportCSV() {
+            let csv = 'Name,Type,Breed,Count,Weight,Purchase Price,Health,Status,Created At\n';
+ records.forEach(r =&amp;gt; { csv += `${r.name},${r.type},${r.breed},${r.count},${r.weight},${r.purchase_price},${r.health},${r.status},${r.created_at}\n`; });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'agrofish_records.csv';
+            a.click();
+        }
+
+        document.getElementById('recordDate').valueAsDate = new Date();
+        document.getElementById('finDate').valueAsDate = new Date();
+        loadData();
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
