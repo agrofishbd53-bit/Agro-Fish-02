@@ -133,6 +133,12 @@
         }
 
 
+
+        /* Financial statistic cards are visible only on the Home screen */
+        #appContainer:not(.home-view) #dashboardStats {
+            display: none !important;
+        }
+
         /* Home dashboard layout requested by user */
         #appContainer.home-view #mainNav {
             display: grid;
