@@ -649,7 +649,7 @@
             document.getElementById('recordDate').valueAsDate = new Date();
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য যোগ করুন';
             await loadData();
-            alert('প্রাণীর তথ্য সংরক্ষণ হয়েছে।');
+            // Successful save stays silent; validation and error alerts remain.
         }
 
         // UPDATE STATS
