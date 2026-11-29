@@ -237,6 +237,12 @@
                             <div class="form-group"><label>প্রাণীর ছবি</label><input type="file" id="animalPhoto" accept="image/*"></div>
                         </div>
                         <div class="form-row">
+                            <div class="form-group"><label>সংখ্যা</label><input type="number" id="animalCount" min="1" step="1" value="1" placeholder="সংখ্যা লিখুন"></div>
+                            <div class="form-group"><label>ওজন (কেজি)</label><input type="number" id="animalWeight" min="0" step="any" placeholder="ওজন লিখুন"></div>
+                            <div class="form-group"><label>ক্রয় মূল্য (টাকা)</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="ক্রয় মূল্য লিখুন"></div>
+                            <div class="form-group"><label>স্বাস্থ্য</label><select id="animalHealth"><option value="সুস্থ">সুস্থ</option><option value="অসুস্থ">অসুস্থ</option><option value="চিকিৎসাধীন">চিকিৎসাধীন</option></select></div>
+                        </div>
+                        <div class="form-row">
                             <div class="form-group" style="grid-column:1 / -1"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -529,14 +535,14 @@
             tbody.innerHTML = displayRecords.map(r =>
                 '<tr>' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
-                    '<td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td>' +
+                    '<td>' + (getAnimalMeta(r).idNumber || '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
                     '<td>' + (r.breed || '-') + '</td>' +
-                    '<td>' + (r.count || 0) + '</td>' +
-                    '<td>' + (r.weight || '-') + '</td>' +
-                    '<td>৳' + (r.purchase_price || 0) + '</td>' +
-                    '<td><span class="badge ' + (r.health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (r.health || '-') + '</span></td>' +
+                    '<td>' + (getAnimalMeta(r).count ?? 1) + '</td>' +
+                    '<td>' + (getAnimalMeta(r).weight || '-') + '</td>' +
+                    '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
+                    '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
                     '<td><button class="btn btn-warning" style="padding:5px 10px" onclick="editSavedAnimal(' + r.id + ')">✏️</button></td>' +
                 '</tr>').join('');
@@ -549,7 +555,7 @@
                 const raw = record && record.notes ? JSON.parse(record.notes) : {};
                 if (raw && raw.__agroFishAnimalMeta) return raw;
             } catch (_) {}
-            return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '' };
+            return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '', count: 1, weight: '', purchasePrice: '', health: 'সুস্থ' };
         }
         function getAnimalType(record) {
             const meta = getAnimalMeta(record);
@@ -588,6 +594,10 @@
             document.getElementById('animalIdNumber').value = m.idNumber || '';
             document.getElementById('animalType').value = getAnimalType(r);
             document.getElementById('animalDetails').value = r.breed || '';
+            document.getElementById('animalCount').value = m.count ?? 1;
+            document.getElementById('animalWeight').value = m.weight ?? '';
+            document.getElementById('animalPurchasePrice').value = m.purchasePrice ?? '';
+            document.getElementById('animalHealth').value = m.health || 'সুস্থ';
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
@@ -611,7 +621,11 @@
                 note: '',
                 date: document.getElementById('recordDate').value,
                 photoPath,
-                type: document.getElementById('animalType').value.trim()
+                type: document.getElementById('animalType').value.trim(),
+                count: Math.max(1, parseInt(document.getElementById('animalCount').value, 10) || 1),
+                weight: document.getElementById('animalWeight').value === '' ? '' : Number(document.getElementById('animalWeight').value),
+                purchasePrice: document.getElementById('animalPurchasePrice').value === '' ? '' : Number(document.getElementById('animalPurchasePrice').value),
+                health: document.getElementById('animalHealth').value
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
