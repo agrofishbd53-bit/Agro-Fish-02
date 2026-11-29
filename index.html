@@ -589,7 +589,7 @@
                     if (data && data.signedUrl) photo = '<img src="' + data.signedUrl + '" alt="প্রাণীর ছবি" style="width:64px;height:64px;object-fit:cover;border-radius:6px">';
                 }
                 return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd">' +
-                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (r.type || '-') + ' | জাত/বয়স/নোট: ' + (r.breed || '-') + '</div></div>' +
+                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (getAnimalType(r) || '-') + ' | জাত/বয়স/নোট: ' + (r.breed || '-') + '</div></div>' +
                     '<button class="btn btn-warning" type="button" onclick="editSavedAnimal(' + r.id + ')">এডিট</button>' +
                     '<button class="btn btn-danger" type="button" onclick="deleteRecord(' + r.id + ').then(renderSavedAnimals)">ডিলিট</button></div>';
             }));
@@ -844,7 +844,7 @@
             const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
             const filtered = records.filter(r => [r.name,getAnimalType(r),r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
             const tbody = document.getElementById('recordsBody');
-            tbody.innerHTML = filtered.map(r => '<tr><td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td><td>' + (r.name || '-') + '</td><td>' + (r.type || '-') + '</td><td>' + (r.breed || '-') + '</td><td>' + (r.count || 0) + '</td><td>' + (r.weight || '-') + '</td><td>৳' + (r.purchase_price || 0) + '</td><td>' + (r.health || '-') + '</td><td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td><td></td></tr>').join('');
+            tbody.innerHTML = filtered.map(r => '<tr><td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td><td>' + (r.name || '-') + '</td><td>' + (getAnimalType(r) || '-') + '</td><td>' + (r.breed || '-') + '</td><td>' + (r.count || 0) + '</td><td>' + (r.weight || '-') + '</td><td>৳' + (r.purchase_price || 0) + '</td><td>' + (r.health || '-') + '</td><td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td><td></td></tr>').join('');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById('records').classList.add('active');
         }
