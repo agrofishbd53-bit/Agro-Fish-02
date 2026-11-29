@@ -206,10 +206,8 @@
         <div class="nav" id="mainNav">
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
-            <button id="savedAnimalsNavButton" class="is-hidden" onclick="showSavedAnimals()">সংরক্ষণ</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button onclick="showSection('finance',this)">আয় ব্যয় হিসাব</button>
-            <button onclick="showSection('records',this)">প্রাণী তালিকা</button>
             <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button onclick="exportCSV();selectNavButton(this)">CSV রিপোর্ট</button>
         </div>
@@ -223,17 +221,6 @@
                 <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ ০.০০</h3></div>
                 <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">০</h3></div>
             </div>
-            <!-- Records Section -->
-            <div id="records" class="section">
-                <div class="card">
-                    <div class="hidden"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
-                    <table class="records-table">
-                        <thead><tr><th>ID</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
-                        <tbody id="recordsBody"></tbody>
-                    </table>
-                </div>
-            </div>
-
             <!-- Add Record Section -->
             <div id="addRecord" class="section">
                 <div class="card" id="animalEntryCard">
@@ -253,16 +240,20 @@
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
-                            <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">সংরক্ষণ</button>
+                            <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
                         </div>
                     </form>
                 </div>
                 <div class="card hidden" id="savedAnimalsCard">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
-                        <h2 style="margin:0">প্রাণী সংরক্ষণ</h2>
+                        <h2 style="margin:0">প্রাণী তালিকা</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div><div id="savedAnimalsList"></div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
+                    <table class="records-table">
+                        <thead><tr><th><input type="checkbox" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"></th><th>ID</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+                        <tbody id="recordsBody"></tbody>
+                    </table>
                 </div>
             </div>
 
@@ -532,10 +523,11 @@
         }
 
         // RENDER ANIMAL RECORDS
-        function renderRecords() {
+        function renderRecords(displayRecords = records) {
             const tbody = document.getElementById('recordsBody');
-            tbody.innerHTML = records.map(r =>
+            tbody.innerHTML = displayRecords.map(r =>
                 '<tr>' +
+                    '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
                     '<td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
@@ -544,11 +536,8 @@
                     '<td>' + (r.weight || '-') + '</td>' +
                     '<td>৳' + (r.purchase_price || 0) + '</td>' +
                     '<td><span class="badge ' + (r.health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (r.health || '-') + '</span></td>' +
-                    '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td>' +
-                        '<button class="btn btn-warning" style="padding:5px 10px" onclick="editRecord(' + r.id + ')">✏️</button> ' +
-                        '<button class="btn btn-danger" style="padding:5px 10px" onclick="deleteRecord(' + r.id + ')">🗑️</button>' +
-                    '</td>' +
+                    '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
+                    '<td><button class="btn btn-warning" style="padding:5px 10px" onclick="editSavedAnimal(' + r.id + ')">✏️</button></td>' +
                 '</tr>').join('');
         }
 
@@ -573,37 +562,8 @@
         async function showSavedAnimals() {
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
-            const homeButton = document.getElementById('homeNavButton');
-            const addButton = document.getElementById('addRecordNavButton');
-            const savedButton = document.getElementById('savedAnimalsNavButton');
-            document.querySelectorAll('#mainNav button').forEach(b => { b.classList.remove('active', 'is-hidden'); });
-            document.querySelectorAll('#mainNav button:not(#homeNavButton):not(#addRecordNavButton):not(#savedAnimalsNavButton)').forEach(b => b.classList.add('is-hidden'));
-            homeButton.classList.remove('active');
-            addButton.classList.remove('active');
-            savedButton.classList.add('active');
-            await renderSavedAnimals();
-        }
-        async function renderSavedAnimals() {
-            const list = document.getElementById('savedAnimalsList');
-            const sorted = [...records].sort((a,b) => {
-                const da = getAnimalMeta(a).date || (a.created_at || '').slice(0,10);
-                const db = getAnimalMeta(b).date || (b.created_at || '').slice(0,10);
-                return db.localeCompare(da);
-            });
-            if (!sorted.length) { list.innerHTML = '<p>এখনো কোনো প্রাণীর তথ্য সংরক্ষণ করা হয়নি।</p>'; return; }
-            const rows = await Promise.all(sorted.map(async r => {
-                const m = getAnimalMeta(r);
-                let photo = '';
-                if (m.photoPath) {
-                    const { data } = await supabase.storage.from('documents').createSignedUrl(m.photoPath, 3600);
-                    if (data && data.signedUrl) photo = '<img src="' + data.signedUrl + '" alt="প্রাণীর ছবি" style="width:64px;height:64px;object-fit:cover;border-radius:6px">';
-                }
-                return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd">' +
-                    '<input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '">' +
-                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (getAnimalType(r) || '-') + ' | জাত/বয়স/নোট: ' + (r.breed || '-') + '</div></div>' +
-                    '<button class="btn btn-success" type="button" style="background:#0f5128;color:#fff" onclick="editSavedAnimal(' + r.id + ')">এডিট</button></div>';
-            }));
-            list.innerHTML = rows.join('');
+            selectNavButton(document.getElementById('addRecordNavButton'));
+            renderRecords();
         }
         function toggleAllSavedAnimals(checked) {
             document.querySelectorAll('.saved-animal-select').forEach(box => { box.checked = checked; });
@@ -616,7 +576,7 @@
             if (error) { alert('মুছে ফেলতে ব্যর্থ: ' + error.message); return; }
             document.getElementById('selectAllSavedAnimals').checked = false;
             await loadData();
-            await renderSavedAnimals();
+            renderRecords();
         }
         function editSavedAnimal(id) {
             const r = records.find(x => String(x.id) === String(id));
@@ -848,7 +808,6 @@
         function goHome() {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
-            document.getElementById('savedAnimalsNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.remove('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
@@ -867,10 +826,12 @@
         function globalSearchRecords() {
             const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
             const filtered = records.filter(r => [r.name,getAnimalType(r),r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
-            const tbody = document.getElementById('recordsBody');
-            tbody.innerHTML = filtered.map(r => '<tr><td>' + (r.id ? String(r.id).slice(0,6) : '-') + '</td><td>' + (r.name || '-') + '</td><td>' + (getAnimalType(r) || '-') + '</td><td>' + (r.breed || '-') + '</td><td>' + (r.count || 0) + '</td><td>' + (r.weight || '-') + '</td><td>৳' + (r.purchase_price || 0) + '</td><td>' + (r.health || '-') + '</td><td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td><td></td></tr>').join('');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById('records').classList.add('active');
+            document.getElementById('addRecord').classList.add('active');
+            document.getElementById('animalEntryCard').classList.add('hidden');
+            document.getElementById('savedAnimalsCard').classList.remove('hidden');
+            selectNavButton(document.getElementById('addRecordNavButton'));
+            renderRecords(filtered);
         }
 
         // Edit record
