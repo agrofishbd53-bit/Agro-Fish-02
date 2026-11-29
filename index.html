@@ -242,11 +242,9 @@
                             <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
                         </div>
-                        <div class="animal-form-row-5">
+                        <div class="animal-form-row-3">
                             <div class="form-group"><label>প্রাণীর ছবি</label><input type="file" id="animalPhoto" accept="image/*"></div>
-                            <div class="form-group"><label>জাত</label><input type="text" id="animalBreed" placeholder="জাত লিখুন"></div>
-                            <div class="form-group"><label>বয়স</label><input type="text" id="animalAge" placeholder="বয়স লিখুন"></div>
-                            <div class="form-group"><label>নোট</label><input type="text" id="animalNote" placeholder="নোট লিখুন"></div>
+                            <div class="form-group"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                         </div>
                         <div class="animal-form-row-3">
@@ -602,9 +600,7 @@
             document.getElementById('animalName').value = r.name || '';
             document.getElementById('animalIdNumber').value = m.idNumber || '';
             document.getElementById('animalType').value = getAnimalType(r);
-            document.getElementById('animalBreed').value = r.breed || '';
-            document.getElementById('animalAge').value = m.age || '';
-            document.getElementById('animalNote').value = m.note || '';
+            document.getElementById('animalDetails').value = r.breed || '';
             document.getElementById('animalCount').value = m.count ?? '';
             document.getElementById('animalWeight').value = m.weight ?? '';
             document.getElementById('animalPurchasePrice').value = m.purchasePrice ?? 0;
@@ -628,8 +624,8 @@
             const meta = {
                 __agroFishAnimalMeta: true,
                 idNumber: document.getElementById('animalIdNumber').value.trim(),
-                age: document.getElementById('animalAge').value.trim(),
-                note: document.getElementById('animalNote').value.trim(),
+                age: '',
+                note: '',
                 date: document.getElementById('recordDate').value,
                 photoPath,
                 type: document.getElementById('animalType').value.trim(),
@@ -640,7 +636,7 @@
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
-                breed: document.getElementById('animalBreed').value.trim(),
+                breed: document.getElementById('animalDetails').value.trim(),
                 notes: JSON.stringify(meta),
                 owner_id: currentUser.id
             };
