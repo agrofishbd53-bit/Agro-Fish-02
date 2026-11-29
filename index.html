@@ -235,27 +235,35 @@
 
             <!-- Add Record Section -->
             <div id="addRecord" class="section">
-                <div class="card">
-                    <h2>➕ নতুন রেকর্ড যোগ করুন</h2>
+                <div class="card" id="animalEntryCard">
+                    <h2>প্রাণীর তথ্য যোগ করুন</h2>
                     <form id="recordForm" onsubmit="saveRecord(event)">
                         <div class="form-row">
-                            <div class="form-group"><label>পরিচিতি (Name) *</label><input type="text" id="animalName" required placeholder="উদাহরণ: হুদা পোয়া"></div>
-                            <div class="form-group"><label>ধরন (Type) *</label><select id="animalType" required><option value="">বাছাই করুন</option><option value="Fish">মৎস্য</option><option value="Livestock">গবাদি পশু</option><option value="Poultry">মুরগি/পাখি</option><option value="Other">অন্যান্য</option></select></div>
-                            <div class="form-group"><label>জাত (Breed) *</label><input type="text" id="breed" required placeholder="জাতের নাম"></div>
+                            <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate" required></div>
+                            <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" required placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
+                            <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group"><label>সংখ্যা (Count) *</label><input type="number" id="count" required min="1" value="1"></div>
-                            <div class="form-group"><label>ওজন (Weight in kg)</label><input type="number" id="weight" step="0.1" placeholder="কেজিতে ওজন"></div>
-                            <div class="form-group"><label>ক্রয় মূল্য (৳)</label><input type="number" id="purchasePrice" step="0.01" placeholder="টাকায় মূল্য"></div>
+                            <div class="form-group"><label>প্রাণীর ধরন</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="মৎস্য"><option value="গবাদি পশু"><option value="মুরগি/পাখি"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>প্রাণীর ছবি</label><input type="file" id="animalPhoto" accept="image/*"></div>
+                            <div class="form-group"><label>জাত</label><input type="text" id="breed" placeholder="জাত লিখুন"></div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group"><label>স্বাস্থ্য অবস্থা (Health) *</label><select id="health" required><option value="Healthy">সুস্থ</option><option value="Sick">রোগাক্রান্ত</option><option value="Recovering">সুস্থ হচ্ছে</option></select></div>
-                            <div class="form-group"><label>স্ট্যাটাস (Status) *</label><select id="status" required><option value="Active">সক্রিয়</option><option value="Inactive">নিষ্ক্রিয়</option></select></div>
-                            <div class="form-group"><label>তারিখ (Date) *</label><input type="date" id="recordDate" required></div>
+                            <div class="form-group"><label>বয়স</label><input type="text" id="animalAge" placeholder="বয়স লিখুন"></div>
+                            <div class="form-group"><label>নোট</label><textarea id="animalNote" rows="2" placeholder="অতিরিক্ত তথ্য লিখুন"></textarea></div>
                         </div>
-                        <div class="form-group"><label>বিবরণ (Notes)</label><textarea id="notes" rows="3" placeholder="অতিরিক্ত তথ্য..."></textarea></div>
-                        <button type="submit" class="btn btn-primary">💾 রেকর্ড সংরক্ষণ করুন</button>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
+                            <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">সংরক্ষণ</button>
+                        </div>
                     </form>
+                </div>
+                <div class="card hidden" id="savedAnimalsCard">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+                        <h2 style="margin:0">শেষ সংরক্ষণ</h2>
+                        <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
+                    </div>
+                    <div id="savedAnimalsList"></div>
                 </div>
             </div>
 
@@ -516,7 +524,7 @@
         // LOAD DATA from Supabase
         async function loadData() {
             const { data } = await supabase.from('animals').select('*').order('created_at', { ascending: false });
-            if (data) records = data;
+            if (data) records = data.sort((a,b) => { const da=getAnimalMeta(a).date || (a.created_at||'').slice(0,10); const db=getAnimalMeta(b).date || (b.created_at||'').slice(0,10); return db.localeCompare(da); });
             renderRecords();
             updateStats();
             loadFinance();
@@ -545,30 +553,101 @@
                 '</tr>').join('');
         }
 
+        // Animal entry metadata is stored in the existing notes field to avoid requiring database schema changes.
+        let editingAnimalId = null;
+        function getAnimalMeta(record) {
+            try {
+                const raw = record && record.notes ? JSON.parse(record.notes) : {};
+                if (raw && raw.__agroFishAnimalMeta) return raw;
+            } catch (_) {}
+            return { __agroFishAnimalMeta: true, idNumber: '', age: '', note: record && record.notes || '', date: record && record.created_at ? record.created_at.slice(0,10) : '', photoPath: '' };
+        }
+        function showAnimalEntry() {
+            document.getElementById('animalEntryCard').classList.remove('hidden');
+            document.getElementById('savedAnimalsCard').classList.add('hidden');
+        }
+        async function showSavedAnimals() {
+            document.getElementById('animalEntryCard').classList.add('hidden');
+            document.getElementById('savedAnimalsCard').classList.remove('hidden');
+            await renderSavedAnimals();
+        }
+        async function renderSavedAnimals() {
+            const list = document.getElementById('savedAnimalsList');
+            const sorted = [...records].sort((a,b) => {
+                const da = getAnimalMeta(a).date || (a.created_at || '').slice(0,10);
+                const db = getAnimalMeta(b).date || (b.created_at || '').slice(0,10);
+                return db.localeCompare(da);
+            });
+            if (!sorted.length) { list.innerHTML = '<p>এখনো কোনো প্রাণীর তথ্য সংরক্ষণ করা হয়নি।</p>'; return; }
+            const rows = await Promise.all(sorted.map(async r => {
+                const m = getAnimalMeta(r);
+                let photo = '';
+                if (m.photoPath) {
+                    const { data } = await supabase.storage.from('documents').createSignedUrl(m.photoPath, 3600);
+                    if (data && data.signedUrl) photo = '<img src="' + data.signedUrl + '" alt="প্রাণীর ছবি" style="width:64px;height:64px;object-fit:cover;border-radius:6px">';
+                }
+                return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd">' +
+                    (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (r.type || '-') + ' | জাত: ' + (r.breed || '-') + ' | বয়স: ' + (m.age || '-') + '</div><div>' + (m.note || '') + '</div></div>' +
+                    '<button class="btn btn-warning" type="button" onclick="editSavedAnimal(' + r.id + ')">এডিট</button>' +
+                    '<button class="btn btn-danger" type="button" onclick="deleteRecord(' + r.id + ').then(renderSavedAnimals)">ডিলিট</button></div>';
+            }));
+            list.innerHTML = rows.join('');
+        }
+        function editSavedAnimal(id) {
+            const r = records.find(x => String(x.id) === String(id));
+            if (!r) return;
+            const m = getAnimalMeta(r);
+            editingAnimalId = r.id;
+            document.getElementById('animalName').value = r.name || '';
+            document.getElementById('animalIdNumber').value = m.idNumber || '';
+            document.getElementById('animalType').value = r.type || '';
+            document.getElementById('breed').value = r.breed || '';
+            document.getElementById('animalAge').value = m.age || '';
+            document.getElementById('animalNote').value = m.note || '';
+            document.getElementById('recordDate').value = m.date || '';
+            document.getElementById('animalPhoto').value = '';
+            document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
+            showAnimalEntry();
+        }
         // SAVE ANIMAL RECORD
         async function saveRecord(e) {
             e.preventDefault();
+            const photoFile = document.getElementById('animalPhoto').files[0];
+            let photoPath = '';
+            if (editingAnimalId) photoPath = getAnimalMeta(records.find(r => String(r.id) === String(editingAnimalId))).photoPath || '';
+            if (photoFile) {
+                photoPath = currentUser.id + '/animal_' + Date.now() + '_' + photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const { error: photoError } = await supabase.storage.from('documents').upload(photoPath, photoFile, { upsert: true });
+                if (photoError) { alert('ছবি আপলোড ব্যর্থ: ' + photoError.message); return; }
+            }
+            const meta = {
+                __agroFishAnimalMeta: true,
+                idNumber: document.getElementById('animalIdNumber').value.trim(),
+                age: document.getElementById('animalAge').value.trim(),
+                note: document.getElementById('animalNote').value.trim(),
+                date: document.getElementById('recordDate').value,
+                photoPath
+            };
             const record = {
-                name: document.getElementById('animalName').value,
-                type: document.getElementById('animalType').value,
-                breed: document.getElementById('breed').value,
-                count: parseInt(document.getElementById('count').value),
-                weight: parseFloat(document.getElementById('weight').value) || null,
-                purchase_price: parseFloat(document.getElementById('purchasePrice').value) || null,
-                health: document.getElementById('health').value,
-                status: document.getElementById('status').value,
-                notes: document.getElementById('notes').value,
+                name: document.getElementById('animalName').value.trim(),
+                type: document.getElementById('animalType').value.trim(),
+                breed: document.getElementById('breed').value.trim(),
+                count: 1,
+                health: 'Healthy',
+                status: 'Active',
+                notes: JSON.stringify(meta),
                 owner_id: currentUser.id
             };
-            const { error } = await supabase.from('animals').insert([record]);
-            if (error) {
-                console.error(error);
-                alert('সংরক্ষণে ত্রুটি: ' + error.message);
-                return;
-            }
+            const result = editingAnimalId
+                ? await supabase.from('animals').update(record).eq('id', editingAnimalId)
+                : await supabase.from('animals').insert([record]);
+            if (result.error) { alert('সংরক্ষণে ত্রুটি: ' + result.error.message); return; }
+            editingAnimalId = null;
             document.getElementById('recordForm').reset();
             document.getElementById('recordDate').valueAsDate = new Date();
-            loadData();
+            document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য যোগ করুন';
+            await loadData();
+            alert('প্রাণীর তথ্য সংরক্ষণ হয়েছে।');
         }
 
         // UPDATE STATS
