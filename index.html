@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
         .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
-        .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; }
+        .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; } .brand-copy { display:flex; flex-direction:column; gap:3px; } .brand-copy small { font-size:12px; font-weight:400; }
         .header img { width: 40px; height: 40px; border-radius: 5px; }
         .nav { display: flex; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow-x: auto; }
         .nav button { padding: 10px 20px; border: none; background: #e8e8e8; border-radius: 25px; cursor: pointer; font-size: 14px; white-space: nowrap; transition: all 0.3s; }
@@ -82,8 +82,8 @@
     <div id="appContainer" class="hidden">
         <div class="header">
             <h1>
-                <img src="agrofish-logo.png" alt="Logo">
-                Agro Fish BD 02
+                <img src="agrofish-logo.png" alt="Agro Fish logo">
+                <span class="brand-copy"><strong>Agro Fish BD 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></span>
             </h1>
             <div class="top-actions">
                 <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
@@ -673,5 +673,6 @@
         document.getElementById('finDate').valueAsDate = new Date();
         checkSession();
     </script>
+<footer style="text-align:center;color:#666;padding:18px 12px;">এগ্রো ফিস বাংলাদেশ-ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</footer>
 </body>
 </html>
