@@ -263,7 +263,7 @@
                         <h2 style="margin:0">প্রাণী তালিকা</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label for="selectAllSavedAnimals" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)">সব নির্বাচন করুন</label><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table">
                         <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
@@ -551,7 +551,7 @@
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
-                    '<td><button class="btn btn-warning" style="padding:5px 10px" onclick="editSavedAnimal(' + r.id + ')">✏️</button></td>' +
+                    '<td><button class="btn btn-warning" style="padding:5px 10px" onclick="editSavedAnimal(' + JSON.stringify(String(r.id)) + ')">✏️</button></td>' +
                 '</tr>').join('');
         }
 
@@ -873,7 +873,7 @@
             document.getElementById('editModal').style.display = 'block';
         }
 
-        async function updateRecord(e) {
+        async async function updateRecord(e) {
             e.preventDefault();
             const { error } = await supabase.from('animals').update({
                 name: document.getElementById('editName').value,
