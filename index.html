@@ -205,7 +205,8 @@
 
         <div class="nav" id="mainNav">
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
-            <button onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
+            <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
+            <button id="savedAnimalsNavButton" class="is-hidden" onclick="showSavedAnimals()">সংরক্ষণ</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button onclick="showSection('finance',this)">আয় ব্যয় হিসাব</button>
             <button onclick="showSection('records',this)">প্রাণী তালিকা</button>
@@ -567,10 +568,19 @@
         function showAnimalEntry() {
             document.getElementById('animalEntryCard').classList.remove('hidden');
             document.getElementById('savedAnimalsCard').classList.add('hidden');
+            selectNavButton(document.getElementById('addRecordNavButton'));
         }
         async function showSavedAnimals() {
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
+            const homeButton = document.getElementById('homeNavButton');
+            const addButton = document.getElementById('addRecordNavButton');
+            const savedButton = document.getElementById('savedAnimalsNavButton');
+            document.querySelectorAll('#mainNav button').forEach(b => { b.classList.remove('active', 'is-hidden'); });
+            document.querySelectorAll('#mainNav button:not(#homeNavButton):not(#addRecordNavButton):not(#savedAnimalsNavButton)').forEach(b => b.classList.add('is-hidden'));
+            homeButton.classList.remove('active');
+            addButton.classList.remove('active');
+            savedButton.classList.add('active');
             await renderSavedAnimals();
         }
         async function renderSavedAnimals() {
