@@ -143,6 +143,8 @@
         #appContainer.home-view #mainNav {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: repeat(2, auto);
+            grid-auto-flow: row;
             align-items: stretch;
             gap: 8px;
         }
@@ -150,9 +152,7 @@
             width: 100%;
             min-width: 0;
             white-space: normal;
-        }
-        #appContainer.home-view #mainNav #homeNavButton {
-            grid-column: 1 / -1;
+            grid-column: auto;
         }
         #appContainer.home-view #dashboardStats {
             display: grid;
