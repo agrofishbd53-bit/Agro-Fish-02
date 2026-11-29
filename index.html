@@ -215,6 +215,7 @@
         <div class="container">
             <div class="section-backbar" id="sectionBackbar"><button type="button" class="back-button" onclick="goBackToSections()">← ফিরে যান</button></div>
             <div class="global-search"><input id="globalSearchInput" type="search" placeholder="খুঁজুন..." onkeydown="if(event.key==='Enter')globalSearchRecords()"><button onclick="globalSearchRecords()">সার্চ</button></div>
+            <div class="hidden" aria-hidden="true"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
             <div class="stats-grid" id="dashboardStats">
                 <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ ০.০০</h3></div>
                 <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ ০.০০</h3></div>
