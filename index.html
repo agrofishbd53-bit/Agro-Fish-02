@@ -775,6 +775,7 @@
                 return;
             }
 
+            document.getElementById('docRecordSelect').value = '';
             document.getElementById('docFile').value = '';
             document.getElementById('docTitle').value = '';
             loadDocuments();
@@ -882,6 +883,7 @@
                 alert('আপডেট ব্যর্থ: ' + error.message);
                 return;
             }
+            document.getElementById('editForm').reset();
             closeModal();
             loadData();
         }
