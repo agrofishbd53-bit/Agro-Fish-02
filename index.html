@@ -12,7 +12,7 @@
         .header img { width: 40px; height: 40px; border-radius: 5px; }
         .nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #176b35; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
-        .nav button.active { background: #0f5128; color: #fff; } .nav button:hover { background: #238447; color: #fff; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#d9efff; color:#124b75; font-weight:600; cursor:pointer; } .global-search button:hover { background:#c4e5fb; }
+        .nav button.active { background: #0f5128; color: #fff; } .nav button:hover { background: #238447; color: #fff; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         .section-backbar { display:none; margin: 0 0 14px; }
         .section-backbar.visible { display:flex; justify-content:flex-start; }
@@ -181,15 +181,14 @@
             <div class="section-backbar" id="sectionBackbar"><button type="button" class="back-button" onclick="goBackToSections()">← ফিরে যান</button></div>
             <div class="global-search"><input id="globalSearchInput" type="search" placeholder="খুঁজুন..." onkeydown="if(event.key==='Enter')globalSearchRecords()"><button onclick="globalSearchRecords()">সার্চ</button></div>
             <div class="stats-grid" id="dashboardStats">
-                <div class="stat-card"><h3 id="dashboardIncome">৳ ০.০০</h3><p>মোট আয়</p></div>
-                <div class="stat-card"><h3 id="dashboardExpense">৳ ০.০০</h3><p>মোট ব্যয়</p></div>
-                <div class="stat-card"><h3 id="dashboardBalance">৳ ০.০০</h3><p>বর্তমান ব্যালেন্স</p></div>
-                <div class="stat-card"><h3 id="dashboardTransactions">০</h3><p>লেনদেন</p></div>
+                <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ ০.০০</h3></div>
+                <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ ০.০০</h3></div>
+                <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ ০.০০</h3></div>
+                <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">০</h3></div>
             </div>
             <!-- Records Section -->
-            <div id="records" class="section active">
+            <div id="records" class="section">
                 <div class="card">
-                    <h2>প্রাণী তালিকা</h2>
                     <div class="hidden"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
                     <table class="records-table">
                         <thead><tr><th>ID</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
@@ -832,6 +831,5 @@
         document.getElementById('finDate').valueAsDate = new Date();
         checkSession();
     </script>
-<footer style="text-align:center;color:#666;padding:18px 12px;">এগ্রো ফিস বাংলাদেশ-ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</footer>
 </body>
 </html>
