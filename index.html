@@ -72,6 +72,7 @@
                 <input type="password" id="authPassword" required placeholder="পাসওয়াৰ্ড লিখুন">
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%">সাইন ইন</button>
+            <p id="authStatus" role="status" style="margin-top:12px;text-align:center;color:#b00020;min-height:20px;"></p>
         </form>
         <p style="margin-top:15px;text-align:center;">
             <a href="#" onclick="toggleAuthMode();return false;" id="authToggleLink">নতুন একাউন্ট তৈরি করুন</a>
@@ -291,27 +292,46 @@
 
         async function handleAuth(e) {
             e.preventDefault();
-            const email = document.getElementById('authEmail').value;
+            const status = document.getElementById('authStatus');
+            const submitButton = document.querySelector('#authForm button[type="submit"]');
+            const email = document.getElementById('authEmail').value.trim();
             const password = document.getElementById('authPassword').value;
-
-            if (isSignUp) {
-                const result = await supabase.auth.signUp({ email, password });
-                if (result.error) {
-                    alert('ত্রুটি: ' + result.error.message);
-                    return;
+            status.style.color = '#555';
+            status.textContent = 'যাচাই করা হচ্ছে...';
+            submitButton.disabled = true;
+            try {
+                if (!window.supabase || !supabase || !supabase.auth) {
+                    throw new Error('লগইন সার্ভার সংযোগ হচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।');
                 }
-                alert('একাউন্ট তৈরি হয়েছে! ইমেইল ভেরিফিকেশন চেক করুন। এখন সাইন ইন করুন।');
-                isSignUp = false;
-                document.getElementById('authToggleLink').textContent = 'নতুন একাউন্ট তৈরি করুন';
-            } else {
-                const result = await supabase.auth.signInWithPassword({ email, password });
-                if (result.error) {
-                    alert('সাইন ইন ব্যর্থ: ' + result.error.message);
-                    return;
+                if (isSignUp) {
+                    const { data, error } = await supabase.auth.signUp({ email, password });
+                    if (error) throw error;
+                    status.style.color = '#167a36';
+                    status.textContent = data.session ? 'অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন।' : 'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন করে তারপর সাইন ইন করুন।';
+                    if (data.session) {
+                        currentUser = data.user;
+                        showApp();
+                        await loadData();
+                    } else {
+                        isSignUp = false;
+                        document.getElementById('authToggleLink').textContent = 'নতুন একাউন্ট তৈরি করুন';
+                        submitButton.textContent = 'সাইন ইন';
+                    }
+                } else {
+                    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    if (!data.user) throw new Error('লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+                    currentUser = data.user;
+                    status.style.color = '#167a36';
+                    status.textContent = 'লগইন সফল।';
+                    showApp();
+                    await loadData();
                 }
-                currentUser = result.data.user;
-                showApp();
-                loadData();
+            } catch (error) {
+                status.style.color = '#b00020';
+                status.textContent = 'লগইন সমস্যা: ' + (error && error.message ? error.message : 'অজানা সমস্যা');
+            } finally {
+                submitButton.disabled = false;
             }
         }
 
