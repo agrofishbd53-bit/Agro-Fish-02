@@ -261,7 +261,7 @@
                         <h2 style="margin:0">প্রাণী সংরক্ষণ</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="selectAllSavedAnimals" onchange="toggleAllSavedAnimals(this.checked)"> সব নির্বাচন</label><button type="button" class="btn btn-danger" onclick="deleteSelectedAnimals()">ডিলিট</button></div><div id="savedAnimalsList"></div>
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" aria-label="নির্বাচিত প্রাণী মুছুন" title="নির্বাচিত প্রাণী মুছুন" onclick="deleteSelectedAnimals()">🗑️</button></div><div id="savedAnimalsList"></div>
                 </div>
             </div>
 
@@ -589,7 +589,7 @@
                     if (data && data.signedUrl) photo = '<img src="' + data.signedUrl + '" alt="প্রাণীর ছবি" style="width:64px;height:64px;object-fit:cover;border-radius:6px">';
                 }
                 return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #ddd">' +
-                    '<label style="display:flex;align-items:center;gap:4px"><input type="checkbox" class="saved-animal-select" value="' + r.id + '"> ডিলিট</label>' +
+                    '<input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '">' +
                     (photo || '') + '<div style="flex:1;min-width:150px"><strong>' + (r.name || '-') + '</strong><div>তারিখ: ' + (m.date || '-') + ' | আইডি: ' + (m.idNumber || '-') + '</div><div>ধরন: ' + (getAnimalType(r) || '-') + ' | জাত/বয়স/নোট: ' + (r.breed || '-') + '</div></div>' +
                     '<button class="btn btn-success" type="button" style="background:#0f5128;color:#fff" onclick="editSavedAnimal(' + r.id + ')">এডিট</button></div>';
             }));
