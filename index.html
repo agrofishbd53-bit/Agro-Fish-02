@@ -12,6 +12,14 @@
         .header img { width: 40px; height: 40px; border-radius: 5px; }
         .nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #176b35; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
+        .home-actions { display:none; align-items:center; gap:8px; margin-left:8px; }
+        #appContainer.home-view .home-actions { display:flex; }
+        .home-actions button { padding:10px 16px; border:0; border-radius:10px; color:#fff; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        .home-refresh { background:#e09b12; }
+        .home-refresh:hover { background:#c88408; }
+        .home-logout { background:#dc3545; }
+        .home-logout:hover { background:#bd2130; }
+        @media (max-width:700px) { .home-actions { gap:4px; margin-left:0; } .home-actions button { padding:6px 8px; font-size:10px; border-radius:7px; } }
         .nav button.active { background: #0f5128; color: #fff; } .nav button:hover { background: #238447; color: #fff; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         .section-backbar { display:none; margin: 0 0 14px; }
@@ -177,6 +185,10 @@
             <button onclick="showSection('records',this)">প্রাণী তালিকা</button>
             <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button onclick="exportCSV();selectNavButton(this)">CSV রিপোর্ট</button>
+            <div class="home-actions" id="homeActions">
+                <button type="button" class="home-refresh" onclick="location.reload()">↻ রিফ্রেশ</button>
+                <button type="button" class="home-logout" onclick="handleSignOut()">⇥ লগআউট</button>
+            </div>
         </div>
 
         <div class="container">
