@@ -848,6 +848,7 @@
         function goHome() {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
+            document.getElementById('savedAnimalsNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.remove('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
