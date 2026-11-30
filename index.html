@@ -965,7 +965,7 @@
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td><span class="badge ' + (financeType.toLowerCase() === 'income' || financeType === 'আয়' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
+                    '<td>' + documentText(typeLabel) + '</td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
