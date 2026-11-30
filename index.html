@@ -249,7 +249,8 @@
         .header .brand-copy strong .brand-agro { color: #72A84A !important; }
         .header .brand-copy strong .brand-fish { color: #A6533D !important; }
         .header .brand-copy strong .brand-zero-two { color: #D4A72C !important; }
-        .header #welcomeMsg { color:#D4A72C !important; }
+        .header #welcomeMsg { color:#15803d !important; }
+        .header #welcomeMsg .welcome-email { color:#D4A72C !important; }
 
     </style>
 </head>
@@ -564,7 +565,7 @@
             document.getElementById('authContainer').classList.add('hidden');
             document.getElementById('appContainer').classList.remove('hidden');
             if (currentUser) {
-                document.getElementById('welcomeMsg').textContent = 'স্বাগতম, ' + (currentUser.email || 'ব্যবহারকারী') + '!';
+                document.getElementById('welcomeMsg').innerHTML = 'স্বাগতম, <span class="welcome-email">' + (currentUser.email || 'ব্যবহারকারী') + '</span>!';
             }
         }
 
