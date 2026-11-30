@@ -309,6 +309,7 @@
                         <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" onclick="showDocumentUpload()" class="btn btn-warning">← Back</button></div>
                         <h3>সংরক্ষিত ডকুমেন্ট</h3>
                         <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+                            <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                             <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <div id="documentList" class="document-list"></div>
@@ -885,13 +886,18 @@
             if (data) documents = data;
             renderDocuments();
         }
+        function selectAllDocuments(checked) {
+            document.querySelectorAll('#documentList .document-mark').forEach(input => {
+                input.checked = checked;
+            });
+        }
         function renderDocuments() {
             const div = document.getElementById('documentList');
             const ordered = [...documents].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
-                return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 140px 90px;align-items:center;gap:12px">' +
+                return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 110px 90px;align-items:center;gap:12px">' +
                     '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + Number(d.id) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
                     '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(' + Number(d.id) + ')">ফাইলগুলো দেখুন</button>' +
                     '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(' + Number(d.id) + ')">এডিট</button>' +
