@@ -1006,6 +1006,11 @@
                     return;
                 }
             }
+            const selectAll = document.getElementById('selectAllDocuments');
+            if (selectAll) selectAll.checked = false;
+            document.querySelectorAll('#documentList .document-mark').forEach(input => {
+                input.checked = false;
+            });
             await loadDocuments();
         }
 
