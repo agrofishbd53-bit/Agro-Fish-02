@@ -45,6 +45,7 @@
         .btn-warning { background: linear-gradient(135deg, #ffc107, #fd7e14); color: white; }
         .btn-info { background: linear-gradient(135deg, #17a2b8, #007bff); color: white; }
         .records-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .animal-records-table th, .animal-records-table td { text-align: center; vertical-align: middle; }
         .records-table th, .records-table td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
         .records-table th { background: #f8f9fa; font-weight: 600; color: #1e3c72; }
         .records-table tr:hover { background: #f8f9fa; }
@@ -284,8 +285,8 @@
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
-                    <table class="records-table">
-                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
+                    <table class="records-table animal-records-table">
+                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
