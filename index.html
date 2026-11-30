@@ -903,7 +903,7 @@
             const animalId = document.getElementById('docAnimalId').value.trim();
             const category = document.getElementById('docTitle').value.trim();
             const type = document.getElementById('docType').value.trim();
-            if (!name || !category || !type) return alert('ডকুমেন্টের নাম, শিরোনাম ও ধরণ লিখুন');
+            if (!category) return alert('ডকুমেন্ট শিরোনাম নির্বাচন বা লিখুন');
             const details = { __agroFishDocument: true, name, animalId, category, type, fileName: stagedDocumentUpload.fileName };
             const { error } = await supabase.from('documents').insert([{
                 title: JSON.stringify(details),
