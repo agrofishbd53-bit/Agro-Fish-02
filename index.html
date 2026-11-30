@@ -10,7 +10,7 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
         .header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
         .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; } .brand-copy { display:flex; flex-direction:column; gap:3px; } .brand-copy small { font-size:12px; font-weight:400; }
-        .header img { width: 40px; height: 40px; border-radius: 5px; }
+        .header img { width: 40px; height: 40px; border-radius: 50%; object-fit: contain; flex: 0 0 40px; background: transparent; }
         .nav { display: grid; grid-template-columns: repeat(3, max-content); grid-template-rows: repeat(2, auto); justify-content: center; align-items: center; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
         .nav button.active { background: #fff2b3; color: #14532d; } #homeNavButton, #homeNavButton.active, #homeNavButton:hover { background: #0f5128; color: #fff; } .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
@@ -115,7 +115,7 @@
         @media (max-width: 700px) {
             .header { padding:6px 8px; align-items:center; }
             .header h1 { font-size:clamp(12px, 3.5vw, 18px); gap:5px; }
-            .header img { width:clamp(24px, 7vw, 34px); height:clamp(24px, 7vw, 34px); }
+            .header img { width:clamp(30px, 7vw, 40px); height:clamp(30px, 7vw, 40px); flex-basis:clamp(30px, 7vw, 40px); border-radius:50%; object-fit:contain; background:transparent; }
             .brand-copy small { font-size:clamp(8px, 2.2vw, 11px); }
             #welcomeMsg { display:none; }
             .top-actions { gap:4px; }
