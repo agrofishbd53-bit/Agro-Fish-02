@@ -1213,40 +1213,71 @@
 
         // CSV export: export every saved record from all Agro Fish 02 sections
         function exportCSV() {
+            const columns = [
+                'তথ্যের ধরন','তারিখ','প্রাণীর নাম','প্রাণীর আইডি নম্বর','প্রাণীর ধরন','জাত / নোট',
+                'সংখ্যা','ওজন / পরিমাণ','ক্রয়ের উৎস','ক্রয় মূল্য','লিঙ্গ','স্বাস্থ্য',
+                'টিকা ও চিকিৎসার তথ্য','ঘর / শেড / পুকুর নম্বর','প্রাণীর বর্তমান অবস্থা',
+                'বিক্রির তারিখ','বিক্রয় মূল্য','অতিবাহিত সময় / বয়স','প্রাণীর ছবি / ফাইল',
+                'ডকুমেন্টের নাম','ডকুমেন্ট শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
+                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','বিবরণ','বিভাগ'
+            ];
             const csvCell = value => {
                 if (value === null || value === undefined) value = '';
                 if (typeof value === 'object') value = JSON.stringify(value);
                 return '"' + String(value).replace(/"/g, '""') + '"';
             };
-            const lines = [];
-            const addSection = (title, rows) => {
-                lines.push(csvCell(title));
-                if (!rows.length) {
-                    lines.push(csvCell('কোনো সংরক্ষিত তথ্য নেই'));
-                    lines.push('');
-                    return;
-                }
-                const columns = [...new Set(rows.flatMap(row => Object.keys(row)))];
-                lines.push(columns.map(csvCell).join(','));
-                rows.forEach(row => lines.push(columns.map(key => csvCell(row[key])).join(',')));
-                lines.push('');
-            };
-
-            const animalRows = records.map(record => {
+            const rows = [];
+            records.forEach(record => {
                 const meta = getAnimalMeta(record);
-                return { ...record, ...Object.fromEntries(Object.entries(meta).map(([key, value]) => ['প্রাণী_' + key, value])), প্রাণীর_ধরন: getAnimalType(record) };
+                rows.push({
+                    'তথ্যের ধরন':'প্রাণীর তথ্য',
+                    'তারিখ':meta.date || meta.startDate || record.created_at || '',
+                    'প্রাণীর নাম':record.name || '',
+                    'প্রাণীর আইডি নম্বর':meta.idNumber || '',
+                    'প্রাণীর ধরন':getAnimalType(record) || '',
+                    'জাত / নোট':record.breed || meta.note || '',
+                    'সংখ্যা':meta.count ?? '',
+                    'ওজন / পরিমাণ':meta.weight ?? '',
+                    'ক্রয়ের উৎস':meta.source || '',
+                    'ক্রয় মূল্য':meta.purchasePrice ?? '',
+                    'লিঙ্গ':meta.gender || '',
+                    'স্বাস্থ্য':meta.health || '',
+                    'টিকা ও চিকিৎসার তথ্য':meta.treatment || '',
+                    'ঘর / শেড / পুকুর নম্বর':meta.location || '',
+                    'প্রাণীর বর্তমান অবস্থা':meta.status || '',
+                    'বিক্রির তারিখ':meta.saleDate || '',
+                    'বিক্রয় মূল্য':meta.salePrice ?? '',
+                    'অতিবাহিত সময় / বয়স':meta.age || '',
+                    'প্রাণীর ছবি / ফাইল':meta.photoPath || ''
+                });
             });
-            const documentRows = documents.map(record => {
-                const details = getDocumentDetails(record);
-                return { ...record, ...Object.fromEntries(Object.entries(details).map(([key, value]) => ['ডকুমেন্ট_' + key, value])) };
+            documents.forEach(record => {
+                const info = getDocumentDetails(record);
+                rows.push({
+                    'তথ্যের ধরন':'ডকুমেন্ট',
+                    'তারিখ':record.created_at || '',
+                    'ডকুমেন্টের নাম':info.name || '',
+                    'প্রাণীর আইডি নম্বর':info.animalId || '',
+                    'ডকুমেন্ট শিরোনাম':info.category || '',
+                    'ডকুমেন্টের ধরন':info.type || '',
+                    'ডকুমেন্ট আপলোড করা ফাইল':info.fileName || record.file_path || '',
+                    'ডকুমেন্ট ফাইলের পথ':record.file_path || ''
+                });
             });
-            const financeRows = financeData.map(record => ({ ...record }));
-
-            addSection('প্রাণী যোগের সংরক্ষিত সব তথ্য', animalRows);
-            addSection('ডকুমেন্টের সংরক্ষিত সব তথ্য', documentRows);
-            addSection('আয়-ব্যয়ের সংরক্ষিত সব তথ্য', financeRows);
-
-            const blob = new Blob(['\\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            financeData.forEach(record => {
+                rows.push({
+                    'তথ্যের ধরন':'আয়-ব্যয়',
+                    'তারিখ':record.date || '',
+                    'আয় / ব্যয়ের ধরন':record.type === 'Income' ? 'আয়' : record.type === 'Expense' ? 'ব্যয়' : (record.type || ''),
+                    'টাকার পরিমাণ':record.amount ?? '',
+                    'বিবরণ':record.description || '',
+                    'বিভাগ':record.category || ''
+                });
+            });
+            const lines = [columns.map(csvCell).join(',')];
+            rows.forEach(row => lines.push(columns.map(column => csvCell(row[column])).join(',')));
+            if (!rows.length) lines.push(columns.map(() => csvCell('')).join(','));
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             const url = URL.createObjectURL(blob);
             a.href = url;
@@ -1254,9 +1285,8 @@
             document.body.appendChild(a);
             a.click();
             a.remove();
-            URL.revokeObjectURL(url);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-
         // Initialize
         document.getElementById('recordDate').valueAsDate = new Date();
         document.getElementById('finDate').valueAsDate = new Date();
