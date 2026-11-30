@@ -300,7 +300,6 @@
                     <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
                     <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
                     <button type="button" onclick="uploadDocument()" class="btn btn-success">📤 আপলোড করুন</button>
-                    <button type="button" onclick="saveUploadedDocument()" class="btn btn-primary" id="saveDocumentButton" disabled>💾 সংরক্ষণ</button>
                     <div id="documentUploadStatus" aria-live="polite"></div>
                     <div id="documentList" class="document-list"></div>
                 </div>
@@ -880,46 +879,49 @@
             }).join('');
         }
         async function uploadDocument() {
-            const file = document.getElementById('docFile').files[0];
-            if (!file) return alert('PDF, ছবি বা নথির ফাইল নির্বাচন করুন');
+            const fileInput = document.getElementById('docFile');
+            const file = fileInput.files[0];
+            const category = document.getElementById('docTitle').value.trim();
+            if (!category) return alert('ডকুমেন্ট শিরোনাম লিখুন বা নির্বাচন করুন');
+            if (!file) return alert('ডকুমেন্ট আপলোড করার জন্য ফাইল নির্বাচন করুন');
             if (!currentUser) return alert('আগে লগইন করুন');
-            const status = document.getElementById('documentUploadStatus');
-            const button = document.getElementById('saveDocumentButton');
-            status.textContent = 'ফাইল আপলোড হচ্ছে...';
-            const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const { error } = await supabase.storage.from('agro-fish-documents').upload(filePath, file);
-            if (error) {
-                console.error('Document upload error:', error);
-                status.textContent = 'আপলোড ব্যর্থ: ' + error.message;
-                return;
-            }
-            stagedDocumentUpload = { filePath, fileName: file.name };
-            button.disabled = false;
-            status.textContent = 'ফাইল আপলোড হয়েছে। এবার “সংরক্ষণ” চাপুন।';
-        }
-        async function saveUploadedDocument() {
-            if (!stagedDocumentUpload) return alert('আগে “📤 আপলোড করুন” চাপুন');
+
             const name = document.getElementById('docName').value.trim();
             const animalId = document.getElementById('docAnimalId').value.trim();
-            const category = document.getElementById('docTitle').value.trim();
             const type = document.getElementById('docType').value.trim();
-            if (!category) return alert('ডকুমেন্ট শিরোনাম নির্বাচন বা লিখুন');
-            const details = { __agroFishDocument: true, name, animalId, category, type, fileName: stagedDocumentUpload.fileName };
-            const { error } = await supabase.from('documents').insert([{
-                title: JSON.stringify(details),
-                record_id: null,
-                file_path: stagedDocumentUpload.filePath,
-                owner_id: currentUser.id
-            }]);
-            if (error) {
-                console.error('Document save error:', error);
-                alert('সংরক্ষণে সমস্যা: ' + error.message);
+            const status = document.getElementById('documentUploadStatus');
+            const button = document.querySelector('#documents button[onclick="uploadDocument()"]');
+            button.disabled = true;
+            status.textContent = 'ডকুমেন্ট আপলোড ও সংরক্ষণ হচ্ছে...';
+
+            const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const { error: uploadError } = await supabase.storage.from('agro-fish-documents').upload(filePath, file);
+            if (uploadError) {
+                console.error('Document upload error:', uploadError);
+                status.textContent = 'আপলোড ব্যর্থ: ' + uploadError.message;
+                button.disabled = false;
                 return;
             }
+
+            const details = { __agroFishDocument: true, name, animalId, category, type, fileName: file.name };
+            const { error: saveError } = await supabase.from('documents').insert([{
+                title: JSON.stringify(details),
+                file_path: filePath,
+                owner_id: currentUser.id
+            }]);
+
+            if (saveError) {
+                console.error('Document save error:', saveError);
+                const { error: cleanupError } = await supabase.storage.from('agro-fish-documents').remove([filePath]);
+                if (cleanupError) console.error('Uploaded file cleanup error:', cleanupError);
+                status.textContent = 'সংরক্ষণে সমস্যা: ' + saveError.message;
+                button.disabled = false;
+                return;
+            }
+
             ['docName','docAnimalId','docTitle','docType','docFile'].forEach(id => document.getElementById(id).value = '');
-            stagedDocumentUpload = null;
-            document.getElementById('saveDocumentButton').disabled = true;
-            document.getElementById('documentUploadStatus').textContent = 'ডকুমেন্ট সংরক্ষণ হয়েছে।';
+            status.textContent = 'ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে।';
+            button.disabled = false;
             await loadDocuments();
             alert('ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে!');
         }
