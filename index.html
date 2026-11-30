@@ -904,8 +904,19 @@
 
         // LOAD TRANSACTIONS (finance)
         async function loadFinance() {
-            const { data } = await supabaseClient.from('transactions').select('*').order('date', { ascending: false });
-            if (data) financeData = data;
+            const { data, error } = await supabaseClient.from('transactions').select('*');
+            if (error) {
+                console.error(error);
+                alert('লেনদেন লোডে ত্রুটি: ' + error.message);
+                return;
+            }
+            if (data) {
+                financeData = data.sort((a, b) => {
+                    const da = getFinanceDetails(a).transactionDate || a.created_at || a.date || '';
+                    const db = getFinanceDetails(b).transactionDate || b.created_at || b.date || '';
+                    return String(db).localeCompare(String(da));
+                });
+            }
             renderFinance();
             updateFinanceStats();
         }
@@ -946,10 +957,11 @@
             if (!tbody) return;
             tbody.innerHTML = financeData.map(f => {
                 const info = getFinanceDetails(f);
+                const financeDate = info.transactionDate || f.created_at || f.date || '';
                 const typeLabel = f.type === 'Income' ? 'আয়' : f.type === 'Expense' ? 'ব্যয়' : (f.type || '-');
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + (f.date ? new Date(f.date + 'T00:00:00').toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
                     '<td><span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
@@ -972,13 +984,13 @@
             const details = {
                 __agroFishFinance: true,
                 animalId: document.getElementById('finAnimalId').value.trim(),
-                description: document.getElementById('finDesc').value.trim()
+                description: document.getElementById('finDesc').value.trim(),
+                transactionDate: document.getElementById('finDate').value || new Date().toISOString().slice(0,10)
             };
             const entry = {
                 type,
                 amount,
                 description: JSON.stringify(details),
-                date: document.getElementById('finDate').value || new Date().toISOString().slice(0,10),
                 category: document.getElementById('finCategory').value.trim(),
                 owner_id: currentUser.id
             };
