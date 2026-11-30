@@ -227,6 +227,21 @@
             .brand-group { height:auto; }
             .brand-copy small { font-size:clamp(8px, 2.2vw, 11px); }
         }
+
+        /* Brand title styling: use the deep green from the original logo lettering */
+        .header .brand-copy strong {
+            display:block;
+            color:#245b23;
+            font-size:30px;
+            font-weight:800;
+            line-height:1.1;
+            letter-spacing:0;
+        }
+        @media (max-width:700px) {
+            .header .brand-copy strong {
+                font-size:clamp(19px, 5vw, 23px);
+            }
+        }
     </style>
 </head>
 <body>
@@ -254,7 +269,7 @@
     <div id="appContainer" class="hidden home-view">
         <div class="header">
             <div class="brand-group" style="display:flex!important;align-items:center!important;gap:0!important;height:auto!important;min-height:0!important;overflow:visible!important;flex:0 0 auto!important;">
-                <div class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
+                <div class="brand-copy"><strong>Agro Fish Zero Two</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
             </div>
             <div class="top-actions">
                 <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
