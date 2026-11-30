@@ -265,7 +265,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table">
-                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>অ্যাকশন</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
@@ -551,12 +551,30 @@
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
+                    '<td>' + (getAnimalMeta(r).photoPath ? '<button type="button" class="btn btn-success" style="padding:5px 10px" data-view-animal-file-id="' + String(r.id) + '">দেখুন</button>' : '-') + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" data-edit-animal-id="' + String(r.id) + '">✏️</button></td>' +
                 '</tr>').join('');
             tbody.onclick = function(event) {
                 const editButton = event.target.closest('button[data-edit-animal-id]');
-                if (editButton) editSavedAnimal(editButton.getAttribute('data-edit-animal-id'));
+                if (editButton) { editSavedAnimal(editButton.getAttribute('data-edit-animal-id')); return; }
+                const fileButton = event.target.closest('button[data-view-animal-file-id]');
+                if (fileButton) viewSavedAnimalFile(fileButton.getAttribute('data-view-animal-file-id'));
             };
+        }
+
+        async function viewSavedAnimalFile(id) {
+            const record = records.find(item => String(item.id) === String(id));
+            const path = record ? getAnimalMeta(record).photoPath : '';
+            if (!path) { alert('এই প্রাণীর কোনো ছবি বা ফাইল সংরক্ষিত নেই।'); return; }
+            const previewWindow = window.open('about:blank', '_blank');
+            if (!previewWindow) { alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।'); return; }
+            const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(path, 3600);
+            if (error || !data || !data.signedUrl) {
+                previewWindow.close();
+                alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
+                return;
+            }
+            previewWindow.location.href = data.signedUrl;
         }
 
         // Animal entry metadata is stored in the existing notes field to avoid requiring database schema changes.
