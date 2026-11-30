@@ -909,10 +909,16 @@
                 return '<div class="document-item" style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px">' +
                     '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto;margin-top:3px">' +
                     '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">' +
-                        '<div><b>ডকুমেন্টের নাম</b><div>' + documentText(info.name || '-') + '</div></div>' +
-                        '<div><b>প্রাণীর আইডি</b><div>' + documentText(info.animalId || '-') + '</div></div>' +
-                        '<div><b>ডকুমেন্ট শিরোনাম</b><div>' + documentText(info.category || '-') + '</div></div>' +
-                        '<div><b>ডকুমেন্টের ধরন</b><div>' + documentText(info.type || '-') + '</div></div>' +
+                        '<div><b>ডকুমেন্টের নাম</b></div>' +
+                        '<div><b>প্রাণীর আইডি</b></div>' +
+                        '<div><b>ডকুমেন্ট শিরোনাম</b></div>' +
+                        '<div><b>ডকুমেন্টের ধরন</b></div>' +
+                        '<div style="margin-top:4px">' +
+                            '<div>' + documentText(info.name || '-') + '</div>' +
+                            '<div>' + documentText(info.animalId || '-') + '</div>' +
+                            '<div>' + documentText(info.category || '-') + '</div>' +
+                            '<div>' + documentText(info.type || '-') + '</div>' +
+                        '</div>' +
                         '<div><b>ডকুমেন্ট আপলোড করুন</b><div>' + documentText(fileName) + '</div></div>' +
                         '<div><b>তারিখ</b><div>' + date + '</div></div>' +
                         '<div style="display:flex;align-items:center;gap:12px;margin-top:4px">' +
