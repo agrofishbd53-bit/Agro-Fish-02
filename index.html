@@ -556,7 +556,6 @@
             updateStats();
             loadFinance();
             loadDocuments();
-            updateSearchDropdown();
         }
 
         function calculateAnimalDuration(dateValue) {
@@ -961,12 +960,6 @@
                     '<td>' + (r.health || '-') + '</td>' +
                     '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td>' +
                 '</tr>').join('');
-        }
-
-        function updateSearchDropdown() {
-            const sel = document.getElementById('docRecordSelect');
-            sel.innerHTML = '<option value="">রেকর্ড বাছাই করুন</option>' +
-                records.map(r => '<option value="' + r.id + '">' + (r.name || 'অজ্ঞাত') + ' (' + (r.breed || '') + ')</option>').join('');
         }
 
         // Section navigation
