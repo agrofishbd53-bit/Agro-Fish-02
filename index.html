@@ -252,6 +252,12 @@
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
                             <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"><datalist id="animalHealthOptions"><option value="সুস্থ"><option value="অসুস্থ"><option value="চিকিৎসাধীন"></datalist></div>
                         </div>
+                        <div class="animal-form-row-4">
+                            <div class="form-group"><label>লিঙ্গ</label><select id="animalGender"><option value="">নির্বাচন করুন</option><option value="পুরুষ">পুরুষ</option><option value="স্ত্রী">স্ত্রী</option><option value="জানা নেই">জানা নেই</option></select></div>
+                            <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
+                            <div class="form-group"><label>ঘর / শেড / পুকুর নম্বর</label><input type="text" id="animalLocation" placeholder="যেখানে রাখা আছে"></div>
+                            <div class="form-group"><label>টিকা ও চিকিৎসার তথ্য</label><input type="text" id="animalTreatment" placeholder="টিকা বা চিকিৎসার বিবরণ"></div>
+                        </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
                             <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
@@ -627,6 +633,10 @@
             document.getElementById('animalWeight').value = m.weight ?? '';
             document.getElementById('animalPurchasePrice').value = m.purchasePrice ?? 0;
             document.getElementById('animalHealth').value = m.health || '';
+            document.getElementById('animalGender').value = m.gender || '';
+            document.getElementById('animalSource').value = m.source || '';
+            document.getElementById('animalLocation').value = m.location || '';
+            document.getElementById('animalTreatment').value = m.treatment || '';
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
@@ -666,7 +676,11 @@
                 count: document.getElementById('animalCount').value === '' ? 0 : Number(document.getElementById('animalCount').value),
                 weight: document.getElementById('animalWeight').value.trim(),
                 purchasePrice: document.getElementById('animalPurchasePrice').value === '' ? 0 : Number(document.getElementById('animalPurchasePrice').value),
-                health: document.getElementById('animalHealth').value.trim()
+                health: document.getElementById('animalHealth').value.trim(),
+                gender: document.getElementById('animalGender').value,
+                source: document.getElementById('animalSource').value.trim(),
+                location: document.getElementById('animalLocation').value.trim(),
+                treatment: document.getElementById('animalTreatment').value.trim()
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
