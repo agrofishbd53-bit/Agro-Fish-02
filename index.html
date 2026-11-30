@@ -23,6 +23,14 @@
         .section.active { display: block; }
         .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .card h2 { margin-bottom: 15px; color: #1e3c72; font-size: 1.3em; }
+        .document-form-row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+        .document-form-row-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:66.6667%; margin:0 auto; }
+        .document-form-row-3 .form-group, .document-form-row-2 .form-group { min-width:0; }
+        .document-form-actions { text-align:center; }
+        .document-form-actions .btn { margin:0 5px; }
+        @media (max-width:700px) {
+            .document-form-row-3, .document-form-row-2 { grid-template-columns:minmax(0,1fr); width:100%; }
+        }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
         .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; }
@@ -296,13 +304,19 @@
             <div id="documents" class="section">
                 <div class="card">
                     <div id="documentUploadView">
-                        <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
-                        <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
-                        <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
-                        <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="পরিচয় পত্র"><option value="পরীক্ষার রিপোর্ট"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
-                        <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" onchange="clearDocumentRequiredMark(this)"></div>
-                        <button type="button" onclick="uploadDocument()" class="btn btn-primary">সেভ করুন</button>
-                        <button type="button" onclick="showSavedDocuments()" class="btn btn-primary">💾 সংরক্ষণ</button>
+                        <div class="document-form-row-3">
+                            <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
+                            <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                            <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
+                        </div>
+                        <div class="document-form-row-2">
+                            <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="পরিচয় পত্র"><option value="পরীক্ষার রিপোর্ট"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" onchange="clearDocumentRequiredMark(this)"></div>
+                        </div>
+                        <div class="document-form-actions">
+                            <button type="button" onclick="uploadDocument()" class="btn btn-primary">সেভ করুন</button>
+                            <button type="button" onclick="showSavedDocuments()" class="btn btn-primary">💾 সংরক্ষণ</button>
+                        </div>
                         <div id="documentUploadStatus" aria-live="polite"></div>
                     </div>
                     <div id="documentSavedView" style="display:none">
