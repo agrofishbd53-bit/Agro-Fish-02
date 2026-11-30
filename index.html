@@ -247,7 +247,7 @@
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                             <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
-                            <div class="form-group"><label>লিঙ্গ</label><select id="animalGender"><option value="">নির্বাচন করুন</option><option value="পুরুষ">পুরুষ</option><option value="স্ত্রী">স্ত্রী</option><option value="উভয় লিঙ্গ">উভয় লিঙ্গ</option><option value="জানা নেই">জানা নেই</option></select></div>
+                            <div class="form-group"><label>লিঙ্গ</label><select id="animalGender"><option value="">নির্বাচন করুন</option><option value="নর/পুরুষ">নর/পুরুষ</option><option value="মাদি/স্ত্রী">মাদি/স্ত্রী</option><option value="পুরুষ">পুরুষ</option><option value="স্ত্রী">স্ত্রী</option><option value="উভয় লিঙ্গ">উভয় লিঙ্গ</option><option value="জানা নেই">জানা নেই</option></select></div>
                             <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"><datalist id="animalHealthOptions"><option value="সুস্থ"><option value="অসুস্থ"><option value="চিকিৎসাধীন"></datalist></div>
                         </div>
                         <div class="animal-form-row-5">
@@ -550,13 +550,23 @@
             if (!dateValue) return '';
             const parts = dateValue.split('-').map(Number);
             if (parts.length !== 3 || parts.some(part => !Number.isFinite(part))) return '';
-            const start = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+            const start = new Date(parts[0], parts[1] - 1, parts[2]);
             const now = new Date();
-            const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-            const totalDays = Math.floor((today - start) / 86400000);
-            if (totalDays < 0) return 'ভবিষ্যতের তারিখ';
-            const bn = value => new Intl.NumberFormat('bn-BD').format(value);
-            return 'আজ ' + bn(totalDays) + ' দিন';
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            if (start > today) return 'ভবিষ্যতের তারিখ';
+            let years = today.getFullYear() - start.getFullYear();
+            let months = today.getMonth() - start.getMonth();
+            let days = today.getDate() - start.getDate();
+            if (days < 0) {
+                months--;
+                days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            const bn = value => new Intl.NumberFormat('bn-BD', {minimumIntegerDigits: 2, useGrouping: false}).format(value);
+            return 'আজ ' + bn(years) + ' বছর-' + bn(months) + ' মাস-' + bn(days) + ' দিন';
         }
         function updateAnimalDuration() {
             const dateInput = document.getElementById('recordDate');
