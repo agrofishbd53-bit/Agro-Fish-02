@@ -912,8 +912,8 @@
             }
             if (data) {
                 financeData = data.sort((a, b) => {
-                    const da = getFinanceDetails(a).transactionDate || a.created_at || a.date || '';
-                    const db = getFinanceDetails(b).transactionDate || b.created_at || b.date || '';
+                    const da = a.transaction_date || getFinanceDetails(a).transactionDate || a.created_at || '';
+                    const db = b.transaction_date || getFinanceDetails(b).transactionDate || b.created_at || '';
                     return String(db).localeCompare(String(da));
                 });
             }
@@ -923,11 +923,16 @@
 
         // TRANSACTION DETAILS: retain compatibility with existing saved rows
         function getFinanceDetails(row) {
+            const extra = row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
             try {
                 const parsed = JSON.parse(row.description || '');
                 if (parsed && parsed.__agroFishFinance) return parsed;
             } catch (_) {}
-            return { animalId: '', description: row.description || '' };
+            return {
+                animalId: extra.animalId || '',
+                description: row.description || '',
+                transactionDate: row.transaction_date || ''
+            };
         }
         function showSavedFinance() {
             document.getElementById('financeEntryView').style.display = 'none';
@@ -957,12 +962,13 @@
             if (!tbody) return;
             tbody.innerHTML = financeData.map(f => {
                 const info = getFinanceDetails(f);
-                const financeDate = info.transactionDate || f.created_at || f.date || '';
-                const typeLabel = f.type === 'Income' ? 'আয়' : f.type === 'Expense' ? 'ব্যয়' : (f.type || '-');
+                const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
+                const financeType = f.transaction_type || f.type || '';
+                const typeLabel = financeType === 'Income' ? 'আয়' : financeType === 'Expense' ? 'ব্যয়' : (financeType || '-');
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td><span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
+                    '<td><span class="badge ' + (financeType === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
@@ -988,10 +994,12 @@
                 transactionDate: document.getElementById('finDate').value || new Date().toISOString().slice(0,10)
             };
             const entry = {
-                type,
+                transaction_type: type,
                 amount,
-                description: JSON.stringify(details),
                 category: document.getElementById('finCategory').value.trim(),
+                description: details.description,
+                transaction_date: details.transactionDate,
+                extra_data: { __agroFishFinance: true, animalId: details.animalId },
                 owner_id: currentUser.id
             };
             const { error } = await supabaseClient.from('transactions').insert([entry]);
@@ -1024,8 +1032,8 @@
 
         // UPDATE FINANCE STATS
         function updateFinanceStats() {
-            const income = financeData.filter(f => f.type === 'Income').reduce((s, f) => s + f.amount, 0);
-            const expense = financeData.filter(f => f.type === 'Expense').reduce((s, f) => s + f.amount, 0);
+            const income = financeData.filter(f => (f.transaction_type || f.type) === 'Income').reduce((s, f) => s + f.amount, 0);
+            const expense = financeData.filter(f => (f.transaction_type || f.type) === 'Expense').reduce((s, f) => s + f.amount, 0);
             document.getElementById('totalIncomeDisplay').textContent = income.toFixed(2);
             document.getElementById('totalExpenseDisplay').textContent = expense.toFixed(2);
             document.getElementById('netProfitDisplay').textContent = (income - expense).toFixed(2);
