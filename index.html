@@ -415,7 +415,7 @@
                         <form id="financeForm" onsubmit="saveFinance(event)">
                             <div class="finance-form-row">
                                 <div class="form-group"><label>তারিখ</label><input type="date" id="finDate"></div>
-                                <div class="form-group"><label>লেনদেনের ধরন <span style="color:red">*</span></label><select id="finType" required><option value="Income">আয়</option><option value="Expense">ব্যয়</option></select></div>
+                                <div class="form-group"><label>লেনদেনের ধরন <span style="color:red">*</span></label><select id="finType" required><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
                             </div>
                             <div class="finance-form-row">
                                 <div class="form-group"><label>বিভাগ</label><input type="text" id="finCategory" list="finCategoryOptions" placeholder="বিভাগ নির্বাচন বা লিখুন"><datalist id="finCategoryOptions"><option value="পশু বিক্রয়"><option value="পশু ক্রয়"><option value="মাছ ক্রয়"><option value="মাছ বিক্রয়"><option value="ব্যবসা"><option value="খাদ্য"><option value="চিকিৎসা"><option value="টিকা"><option value="শ্রমিক মজুরি"><option value="বেতন"><option value="পরিবহন"><option value="সরঞ্জাম"><option value="অন্যান্য"></datalist></div>
@@ -963,7 +963,7 @@
             tbody.innerHTML = financeData.map(f => {
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
-                const financeType = f.transaction_type || f.type || '';
+                const financeType = String(f.transaction_type || f.type || '').toLowerCase();
                 const typeLabel = financeType === 'Income' ? 'আয়' : financeType === 'Expense' ? 'ব্যয়' : (financeType || '-');
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
@@ -1015,7 +1015,7 @@
         function printSalesReceipt() {
             const type = document.getElementById('finType').value;
             const amount = document.getElementById('finAmount').value;
-            if (type !== 'Income' || !amount || Number(amount) <= 0) {
+            if (String(type).toLowerCase() !== 'income' || !amount || Number(amount) <= 0) {
                 alert('বিক্রয় রশিদের জন্য আয় এবং টাকার পরিমাণ লিখুন');
                 return;
             }
@@ -1032,8 +1032,8 @@
 
         // UPDATE FINANCE STATS
         function updateFinanceStats() {
-            const income = financeData.filter(f => (f.transaction_type || f.type) === 'Income').reduce((s, f) => s + f.amount, 0);
-            const expense = financeData.filter(f => (f.transaction_type || f.type) === 'Expense').reduce((s, f) => s + f.amount, 0);
+            const income = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((s, f) => s + f.amount, 0);
+            const expense = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'expense').reduce((s, f) => s + f.amount, 0);
             document.getElementById('totalIncomeDisplay').textContent = income.toFixed(2);
             document.getElementById('totalExpenseDisplay').textContent = expense.toFixed(2);
             document.getElementById('netProfitDisplay').textContent = (income - expense).toFixed(2);
@@ -1438,8 +1438,8 @@
             financeData.forEach(record => {
                 rows.push({
                     'তথ্যের ধরন':'আয়-ব্যয়',
-                    'তারিখ':record.date || '',
-                    'আয় / ব্যয়ের ধরন':record.type === 'Income' ? 'আয়' : record.type === 'Expense' ? 'ব্যয়' : (record.type || ''),
+                    'তারিখ':record.transaction_date || record.created_at || record.date || '',
+                    'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
                     'টাকার পরিমাণ':record.amount ?? '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
