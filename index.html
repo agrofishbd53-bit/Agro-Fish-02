@@ -306,8 +306,11 @@
                         <div id="documentUploadStatus" aria-live="polite"></div>
                     </div>
                     <div id="documentSavedView" style="display:none">
-                        <button type="button" onclick="showDocumentUpload()" class="btn btn-secondary">← Back</button>
+                        <button type="button" onclick="showDocumentUpload()" class="btn btn-danger">← Back</button>
                         <h3>সংরক্ষিত ডকুমেন্ট</h3>
+                        <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+                            <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
+                        </div>
                         <div id="documentList" class="document-list"></div>
                     </div>
                 </div>
@@ -889,11 +892,11 @@
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
                 return '<div class="document-item">' +
-                    '<span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span>' +
+                    '<label style="display:flex;align-items:center;gap:8px;flex:1;min-width:0"><input type="checkbox" class="document-mark" value="' + Number(d.id) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
                     '<button type="button" class="btn btn-primary" style="padding:5px 10px" onclick="viewDocument(' + Number(d.id) + ')">দেখুন</button> ' +
-                    '<button type="button" class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(' + Number(d.id) + ')">🗑️</button>' +
+                    '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(' + Number(d.id) + ')">এডিট</button>' +
                     '</div>';
-            }).join('');
+            }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
         async function uploadDocument() {
             const fileInput = document.getElementById('docFile');
@@ -945,14 +948,45 @@
         async function viewDocument(id) {
             const row = documents.find(item => Number(item.id) === Number(id));
             if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
-            const preview = window.open('about:blank', '_blank');
-            if (!preview) return alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন');
             const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
-            if (error || !data?.signedUrl) {
-                preview.close();
-                return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error?.message || 'লিংক তৈরি হয়নি'));
+            if (error || !data?.signedUrl) return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error?.message || 'লিংক তৈরি হয়নি'));
+            window.location.href = data.signedUrl;
+        }
+        async function editDocument(id) {
+            const row = documents.find(item => Number(item.id) === Number(id));
+            if (!row) return alert('ডকুমেন্ট পাওয়া যায়নি');
+            const info = getDocumentDetails(row);
+            const name = prompt('ডকুমেন্টের নাম', info.name || '');
+            if (name === null) return;
+            const animalId = prompt('প্রাণীর আইডি', info.animalId || '');
+            if (animalId === null) return;
+            const category = prompt('ডকুমেন্ট শিরোনাম', info.category || '');
+            if (category === null || !category.trim()) return alert('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
+            const type = prompt('ডকুমেন্টের ধরণ', info.type || '');
+            if (type === null) return;
+            const updated = { __agroFishDocument: true, name: name.trim(), animalId: animalId.trim(), category: category.trim(), type: type.trim(), fileName: info.fileName || '' };
+            const { error } = await supabase.from('documents').update({ title: JSON.stringify(updated) }).eq('id', id);
+            if (error) return alert('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
+            await loadDocuments();
+        }
+        async function deleteSelectedDocuments() {
+            const ids = [...document.querySelectorAll('.document-mark:checked')].map(input => Number(input.value));
+            if (!ids.length) return alert('ডিলিট করার জন্য ডকুমেন্ট মার্ক করুন');
+            if (!confirm('মার্ক করা ডকুমেন্টগুলো ডিলিট করতে চান?')) return;
+            for (const id of ids) {
+                const row = documents.find(item => Number(item.id) === id);
+                if (row?.file_path) {
+                    const { error: storageError } = await supabase.storage.from('agro-fish-documents').remove([row.file_path]);
+                    if (storageError) console.error('Storage delete error:', storageError);
+                }
+                const { error } = await supabase.from('documents').delete().eq('id', id);
+                if (error) {
+                    alert('ডিলিট ব্যর্থ: ' + error.message);
+                    await loadDocuments();
+                    return;
+                }
             }
-            preview.location.href = data.signedUrl;
+            await loadDocuments();
         }
 
         // SEARCH RECORDS
