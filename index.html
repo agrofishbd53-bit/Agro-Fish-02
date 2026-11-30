@@ -114,7 +114,10 @@
         .form-group label { font-size:clamp(9px, .9vw, 14px); margin-bottom:3px; }
         .form-group input, .form-group select, .form-group textarea { padding:clamp(5px, .7vw, 10px); font-size:clamp(10px, .95vw, 14px); }
         .form-row { gap:clamp(4px, .8vw, 15px); }
-        .home-footer { text-align:center; padding:12px 8px; color:#0f5128; font-size:14px; }
+        .home-footer { text-align:center; padding:12px 8px; color:#0f5128; font-size:18px; font-weight:600; }
+        .home-footer .footer-agro { color:#72A84A; }
+        .home-footer .footer-fish { color:#A6533D; }
+        .home-footer .footer-zero-two { color:#D4A72C; }
         #appContainer:not(.home-view) .home-footer { display:none; }
         .btn { padding:clamp(6px, .8vw, 12px) clamp(8px, 1.4vw, 24px); font-size:clamp(10px, .95vw, 14px); }
         footer { display:none; }
@@ -234,11 +237,11 @@
 
         /* Increase only the Agro Fish title size; retain the original header text color */
         .header .brand-copy strong {
-            font-size:30px;
+            font-size:36px;
         }
         @media (max-width:700px) {
             .header .brand-copy strong {
-                font-size:clamp(19px, 5vw, 23px);
+                font-size:clamp(22px, 5.6vw, 27px);
             }
         }
     
@@ -246,6 +249,7 @@
         .header .brand-copy strong .brand-agro { color: #72A84A !important; }
         .header .brand-copy strong .brand-fish { color: #A6533D !important; }
         .header .brand-copy strong .brand-zero-two { color: #D4A72C !important; }
+        .header #welcomeMsg { color:#D4A72C !important; }
 
     </style>
 </head>
@@ -444,7 +448,7 @@
                     </table>
                 </div>
             </div>
-            <div class="home-footer">এগ্রো ফিশ 02 - ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</div>
+            <div class="home-footer"><span class="footer-agro">এগ্রো</span> <span class="footer-fish">ফিশ</span> <span class="footer-zero-two">০২</span> - ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</div>
         </div>
     </div>
 
