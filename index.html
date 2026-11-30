@@ -894,15 +894,32 @@
         }
         function renderDocuments() {
             const div = document.getElementById('documentList');
+            const selectAll = document.getElementById('selectAllDocuments');
+            if (selectAll) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+            }
             const ordered = [...documents].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
-                return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;align-items:center;gap:12px;margin-bottom:6px;padding:7px">' +
-                    '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + documentText(String(d.id)) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
-                    '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + documentText(String(d.id)) + '">ফাইলগুলো দেখুন</button>' +
-                    '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(this.dataset.documentId)" data-document-id="' + documentText(String(d.id)) + '">এডিট</button>' +
+                const fileName = info.fileName || (d.file_path ? String(d.file_path).split('/').pop() : '-');
+                const id = documentText(String(d.id));
+                return '<div class="document-item" style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;padding:8px">' +
+                    '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto;margin-top:3px">' +
+                    '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">' +
+                        '<div><b>ডকুমেন্টের নাম</b><div>' + documentText(info.name || '-') + '</div></div>' +
+                        '<div><b>প্রাণীর আইডি</b><div>' + documentText(info.animalId || '-') + '</div></div>' +
+                        '<div><b>ডকুমেন্ট শিরোনাম</b><div>' + documentText(info.category || '-') + '</div></div>' +
+                        '<div><b>ডকুমেন্টের ধরন</b><div>' + documentText(info.type || '-') + '</div></div>' +
+                        '<div><b>ডকুমেন্ট আপলোড করুন</b><div>' + documentText(fileName) + '</div></div>' +
+                        '<div><b>তারিখ</b><div>' + date + '</div></div>' +
+                        '<div style="display:flex;align-items:center;gap:12px;margin-top:4px">' +
+                            '<button type="button" class="btn btn-primary" style="padding:5px 10px" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
+                            '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">এডিট</button>' +
+                        '</div>' +
+                    '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
@@ -1007,7 +1024,10 @@
                 }
             }
             const selectAll = document.getElementById('selectAllDocuments');
-            if (selectAll) selectAll.checked = false;
+            if (selectAll) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+            }
             document.querySelectorAll('#documentList .document-mark').forEach(input => {
                 input.checked = false;
             });
