@@ -912,6 +912,7 @@
             const category = document.getElementById('docTitle').value.trim();
             if (!category) return alert('ডকুমেন্ট শিরোনাম লিখুন বা নির্বাচন করুন');
             if (!file) return alert('ডকুমেন্ট আপলোড করার জন্য ফাইল নির্বাচন করুন');
+            if (file.size === 0) return alert('নির্বাচিত ফাইলটি খালি (0 KB)। অন্য ফাইল নির্বাচন করুন।');
             if (!currentUser) return alert('আগে লগইন করুন');
 
             const name = document.getElementById('docName').value.trim();
@@ -955,9 +956,21 @@
         async function viewDocument(id) {
             const row = documents.find(item => Number(item.id) === Number(id));
             if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
-            const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
-            if (error || !data?.signedUrl) return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error?.message || 'লিংক তৈরি হয়নি'));
-            window.location.href = data.signedUrl;
+            const previewWindow = window.open('about:blank', '_blank');
+            if (!previewWindow) return alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।');
+            previewWindow.document.title = 'ডকুমেন্ট খুলছে...';
+            previewWindow.document.body.textContent = 'ডকুমেন্ট লোড হচ্ছে...';
+            try {
+                const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
+                if (error || !data || !data.signedUrl) {
+                    previewWindow.close();
+                    return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
+                }
+                previewWindow.location.replace(data.signedUrl);
+            } catch (error) {
+                previewWindow.close();
+                alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা'));
+            }
         }
         async function editDocument(id) {
             const row = documents.find(item => Number(item.id) === Number(id));
