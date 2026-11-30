@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="agrofish-logo.png?v=4">
-    <link rel="apple-touch-icon" href="agrofish-logo.png?v=4">
+    <link rel="icon" type="image/png" href="agrofish-logo.png?v=5">
+    <link rel="apple-touch-icon" href="agrofish-logo.png?v=5">
     <title>Agro Fish 02</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -217,6 +217,17 @@
             .header h1 { flex:0 0 auto !important; overflow:visible !important; }
             .header h1 > img { width:64px !important; height:64px !important; min-width:64px !important; min-height:64px !important; max-width:64px !important; max-height:64px !important; flex:0 0 64px !important; border-radius:0 !important; clip-path:none !important; }
         }
+
+        /* Header logo is a direct flex item, not nested inside a heading line box. */
+        .header { min-height:106px !important; height:auto !important; align-items:center !important; overflow:visible !important; }
+        .brand-group { display:flex !important; align-items:center !important; gap:10px !important; flex:0 0 auto !important; min-width:0 !important; height:76px !important; overflow:visible !important; }
+        .header .brand-logo { display:block !important; position:static !important; flex:0 0 76px !important; width:76px !important; height:76px !important; min-width:76px !important; min-height:76px !important; max-width:76px !important; max-height:76px !important; object-fit:contain !important; object-position:center !important; border:0 !important; border-radius:0 !important; clip-path:none !important; overflow:visible !important; }
+        .brand-copy { display:flex !important; flex-direction:column !important; justify-content:center !important; gap:3px !important; min-width:0 !important; }
+        @media (max-width:700px) {
+            .header { min-height:82px !important; }
+            .brand-group { height:64px !important; gap:5px !important; }
+            .header .brand-logo { flex-basis:64px !important; width:64px !important; height:64px !important; min-width:64px !important; min-height:64px !important; max-width:64px !important; max-height:64px !important; }
+        }
     </style>
 </head>
 <body>
@@ -243,10 +254,10 @@
     <!-- Main App Container -->
     <div id="appContainer" class="hidden home-view">
         <div class="header">
-            <h1>
-                <span class="brand-logo-wrap"><img src="agrofish-logo.png?v=4" alt="Agro Fish logo" width="72" height="72" loading="eager" decoding="sync"></span>
-                <span class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></span>
-            </h1>
+            <div class="brand-group">
+                <img class="brand-logo" src="agrofish-logo.png?v=5" alt="Agro Fish logo" width="76" height="76" loading="eager" decoding="sync">
+                <div class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
+            </div>
             <div class="top-actions">
                 <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
                 <button onclick="location.reload()" class="btn btn-warning" style="padding:8px 16px;">রিফ্রেশ</button>
