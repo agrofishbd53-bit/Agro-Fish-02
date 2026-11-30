@@ -901,8 +901,8 @@
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
                 return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;align-items:center;gap:12px;margin-bottom:6px;padding:7px">' +
                     '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + documentText(String(d.id)) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
-                    '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(this.getAttribute('data-document-id'))" data-document-id="' + documentText(String(d.id)) + '">ফাইলগুলো দেখুন</button>' +
-                    '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(this.getAttribute('data-document-id'))" data-document-id="' + documentText(String(d.id)) + '">এডিট</button>' +
+                    '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + documentText(String(d.id)) + '">ফাইলগুলো দেখুন</button>' +
+                    '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(this.dataset.documentId)" data-document-id="' + documentText(String(d.id)) + '">এডিট</button>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
