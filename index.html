@@ -300,14 +300,14 @@
                         <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
                         <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="পরিচয় পত্র"><option value="পরীক্ষার রিপোর্ট"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
                         <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
-                        <button type="button" onclick="uploadDocument()" class="btn btn-success">📤 আপলোড করুন</button>
+                        <button type="button" onclick="uploadDocument()" class="btn btn-success">সেভ করুন</button>
                         <button type="button" onclick="showSavedDocuments()" class="btn btn-primary">💾 সংরক্ষণ</button>
                         <div id="documentUploadStatus" aria-live="polite"></div>
                     </div>
                     <div id="documentSavedView" style="display:none">
-                        <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button type="button" onclick="showDocumentUpload()" class="btn btn-warning">← Back</button></div>
-                        <h3>সংরক্ষিত ডকুমেন্ট</h3>
-                        <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+                        <div style="display:flex;justify-content:flex-end;margin-bottom:2px"><button type="button" onclick="showDocumentUpload()" class="btn btn-warning">← Back</button></div>
+                        <h3 style="margin:0 0 4px">সংরক্ষিত ডকুমেন্ট</h3>
+                        <div style="display:flex;align-items:center;gap:10px;margin:3px 0">
                             <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                             <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                         </div>
@@ -859,10 +859,10 @@
         }
 
         // DOCUMENT UPLOAD AND SAVE
-        function showSavedDocuments() {
+        async function showSavedDocuments() {
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
-            loadDocuments();
+            await loadDocuments();
         }
         function showDocumentUpload() {
             document.getElementById('documentSavedView').style.display = 'none';
@@ -893,10 +893,11 @@
         function renderDocuments() {
             const div = document.getElementById('documentList');
             const ordered = [...documents].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+            div.style.marginTop = '5px';
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
-                return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;align-items:center;gap:12px">' +
+                return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;align-items:center;gap:12px;margin-bottom:6px;padding:7px">' +
                     '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + Number(d.id) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
                     '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(' + Number(d.id) + ')">ফাইলগুলো দেখুন</button>' +
                     '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(' + Number(d.id) + ')">এডিট</button>' +
@@ -945,10 +946,9 @@
             }
 
             ['docName','docAnimalId','docTitle','docType','docFile'].forEach(id => document.getElementById(id).value = '');
-            status.textContent = 'ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে।';
+            status.textContent = '';
             button.disabled = false;
-            await loadDocuments();
-            alert('ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে!');
+            await showSavedDocuments();
         }
         async function viewDocument(id) {
             const row = documents.find(item => Number(item.id) === Number(id));
