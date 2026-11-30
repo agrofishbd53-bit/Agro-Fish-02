@@ -32,6 +32,22 @@
         .document-form-row-3 .form-group, .document-form-row-2 .form-group { min-width:0; }
         .document-form-actions { text-align:center; }
         .document-form-actions .btn { margin:0 5px; }
+        .finance-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .finance-form-row .form-group { min-width:0; }
+        .finance-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:4px; }
+        .finance-actions .btn { width:100%; }
+        .finance-saved-top, .finance-saved-actions { display:flex; align-items:center; gap:10px; margin:0 0 8px; }
+        .finance-saved-top { justify-content:space-between; }
+        .finance-saved-actions { justify-content:flex-start; }
+        #financeSavedView { min-height:0; overflow:auto; }
+        #financeSavedView .records-table { table-layout:auto; }
+        #financeSavedView .records-table th, #financeSavedView .records-table td { text-align:center; }
+        @media (max-width:700px) {
+            .finance-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+            .finance-actions { gap:4px; }
+            .finance-actions .btn { padding:7px 3px; font-size:10px; }
+            #financeSavedView .records-table th, #financeSavedView .records-table td { font-size:clamp(7px,1.8vw,10px); padding:3px 2px; }
+        }
         @media (max-width:700px) {
             .document-form-row-3, .document-form-row-2 { grid-template-columns:minmax(0,1fr); width:100%; }
         }
@@ -395,27 +411,46 @@
             <div id="finance" class="section">
                 <div class="card">
                     <h2>আয় ব্যয় হিসাব</h2>
-                    <form id="financeForm" onsubmit="saveFinance(event)">
-                        <div class="form-row">
-                            <div class="form-group"><label>টাইপ (Type) *</label><select id="finType" required><option value="Income">আয় (Income)</option><option value="Expense">ব্যয় (Expense)</option></select></div>
-                            <div class="form-group"><label>পরিমাণ (৳) *</label><input type="number" id="finAmount" required step="0.01" placeholder="টাকার পরিমাণ"></div>
-                            <div class="form-group"><label>বিবরণ (Description)</label><input type="text" id="finDesc" placeholder="কী জন্য আয়/ব্যয়?"></div>
+                    <div id="financeEntryView">
+                        <form id="financeForm" onsubmit="saveFinance(event)">
+                            <div class="finance-form-row">
+                                <div class="form-group"><label>তারিখ</label><input type="date" id="finDate"></div>
+                                <div class="form-group"><label>লেনদেনের ধরন <span style="color:red">*</span></label><select id="finType" required><option value="">নির্বাচন করুন</option><option value="Income">আয়</option><option value="Expense">ব্যয়</option></select></div>
+                            </div>
+                            <div class="finance-form-row">
+                                <div class="form-group"><label>বিভাগ</label><input type="text" id="finCategory" list="finCategoryOptions" placeholder="বিভাগ নির্বাচন বা লিখুন"><datalist id="finCategoryOptions"><option value="পশু বিক্রয়"><option value="পশু ক্রয়"><option value="মাছ ক্রয়"><option value="মাছ বিক্রয়"><option value="ব্যবসা"><option value="খাদ্য"><option value="চিকিৎসা"><option value="টিকা"><option value="শ্রমিক মজুরি"><option value="পরিবহন"><option value="সরঞ্জাম"><option value="অন্যান্য"></datalist></div>
+                                <div class="form-group"><label>টাকার পরিমাণ <span style="color:red">*</span></label><input type="number" id="finAmount" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required></div>
+                            </div>
+                            <div class="finance-form-row">
+                                <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="finAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                                <div class="form-group"><label>বিবরণ</label><input type="text" id="finDesc" placeholder="বিবরণ লিখুন"></div>
+                            </div>
+                            <div class="finance-actions">
+                                <button type="submit" class="btn btn-primary">সেভ</button>
+                                <button type="button" class="btn btn-info" onclick="printSalesReceipt()">বিক্রয় রশিদ</button>
+                                <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="financeSavedView" style="display:none">
+                        <div class="finance-saved-top">
+                            <h3>লেনদেনের সংরক্ষণ</h3>
+                            <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group"><label>তারিখ (Date) *</label><input type="date" id="finDate" required></div>
-                            <div class="form-group"><label>শ্রেণি (Category)</label><select id="finCategory"><option value="Feed">খাদ্য</option><option value="Medicine">ঔষধ</option><option value="Equipment">উপকরণ</option><option value="Sales">বিক্রয়</option><option value="Other">অন্যান্য</option></select></div>
+                        <div class="finance-saved-actions">
+                            <input type="checkbox" id="selectAllFinance" aria-label="সব লেনদেন মার্ক করুন" onchange="selectAllFinance(this.checked)" style="width:20px;height:20px">
+                            <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
-                        <button type="submit" class="btn btn-primary">💾 সংরক্ষণ করুন</button>
-                    </form>
-                    <table class="records-table">
-                        <thead><tr><th>তারিখ</th><th>টাইপ</th><th>পরিমাণ</th><th>বিবরণ</th><th>শ্রেণি</th><th>অ্যাকশন</th></tr></thead>
-                        <tbody id="financeBody"></tbody>
-                    </table>
-                    <div class="summary-card">
-                        <h3>মোট সারাংশ</h3>
-                        <p>মোট আয়: ৳<span id="totalIncomeDisplay">0</span></p>
-                        <p>মোট ব্যয়: ৳<span id="totalExpenseDisplay">0</span></p>
-                        <p>নিট লাভ/ক্ষতি: ৳<span id="netProfitDisplay">0</span></p>
+                        <table class="records-table">
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
+                            <tbody id="financeBody"></tbody>
+                        </table>
+                        <div class="summary-card">
+                            <h3>মোট সারাংশ</h3>
+                            <p>মোট আয়: ৳<span id="totalIncomeDisplay">0</span></p>
+                            <p>মোট ব্যয়: ৳<span id="totalExpenseDisplay">0</span></p>
+                            <p>নিট লাভ/ক্ষতি: ৳<span id="netProfitDisplay">0</span></p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -875,29 +910,76 @@
             updateFinanceStats();
         }
 
+        // TRANSACTION DETAILS: retain compatibility with existing saved rows
+        function getFinanceDetails(row) {
+            try {
+                const parsed = JSON.parse(row.description || '');
+                if (parsed && parsed.__agroFishFinance) return parsed;
+            } catch (_) {}
+            return { animalId: '', description: row.description || '' };
+        }
+        function showSavedFinance() {
+            document.getElementById('financeEntryView').style.display = 'none';
+            document.getElementById('financeSavedView').style.display = 'block';
+            loadFinance();
+        }
+        function showFinanceEntry() {
+            document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeEntryView').style.display = 'block';
+        }
+        function selectAllFinance(checked) {
+            document.querySelectorAll('#financeBody .finance-mark').forEach(input => input.checked = checked);
+        }
+        async function deleteSelectedFinance() {
+            const ids = [...document.querySelectorAll('#financeBody .finance-mark:checked')].map(input => input.value);
+            if (!ids.length) return alert('ডিলিট করার জন্য লেনদেন মার্ক করুন');
+            if (!confirm('মার্ক করা লেনদেনগুলো ডিলিট করতে চান?')) return;
+            const { error } = await supabaseClient.from('transactions').delete().in('id', ids);
+            if (error) return alert('ডিলিট ব্যর্থ: ' + error.message);
+            const selectAll = document.getElementById('selectAllFinance');
+            if (selectAll) selectAll.checked = false;
+            await loadFinance();
+        }
         // RENDER TRANSACTIONS
         function renderFinance() {
             const tbody = document.getElementById('financeBody');
-            tbody.innerHTML = financeData.map(f =>
-                '<tr>' +
-                    '<td>' + (f.date ? new Date(f.date).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td><span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + (f.type || '-') + '</span></td>' +
-                    '<td>৳' + (f.amount || 0) + '</td>' +
-                    '<td>' + (f.description || '-') + '</td>' +
-                    '<td>' + (f.category || '-') + '</td>' +
-                    '<td><button class="btn btn-danger" style="padding:5px 10px" onclick="deleteFinance(' + f.id + ')">🗑️</button></td>' +
-                '</tr>').join('');
+            if (!tbody) return;
+            tbody.innerHTML = financeData.map(f => {
+                const info = getFinanceDetails(f);
+                const typeLabel = f.type === 'Income' ? 'আয়' : f.type === 'Expense' ? 'ব্যয়' : (f.type || '-');
+                return '<tr>' +
+                    '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
+                    '<td>' + (f.date ? new Date(f.date + 'T00:00:00').toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td><span class="badge ' + (f.type === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
+                    '<td>' + documentText(f.category || '-') + '</td>' +
+                    '<td>' + documentText(info.animalId || '-') + '</td>' +
+                    '<td>৳' + documentText(f.amount || 0) + '</td>' +
+                    '<td>' + documentText(info.description || '-') + '</td>' +
+                '</tr>';
+            }).join('');
         }
 
         // SAVE TRANSACTION
         async function saveFinance(e) {
             e.preventDefault();
+            const type = document.getElementById('finType').value;
+            const amountValue = document.getElementById('finAmount').value;
+            const amount = Number(amountValue);
+            if (!type || !amountValue || !Number.isFinite(amount) || amount <= 0) {
+                alert('লেনদেনের ধরন ও টাকার পরিমাণ পূরণ করুন');
+                return;
+            }
+            const details = {
+                __agroFishFinance: true,
+                animalId: document.getElementById('finAnimalId').value.trim(),
+                description: document.getElementById('finDesc').value.trim()
+            };
             const entry = {
-                type: document.getElementById('finType').value,
-                amount: parseFloat(document.getElementById('finAmount').value),
-                description: document.getElementById('finDesc').value,
-                date: document.getElementById('finDate').value,
-                category: document.getElementById('finCategory').value,
+                type,
+                amount,
+                description: JSON.stringify(details),
+                date: document.getElementById('finDate').value || new Date().toISOString().slice(0,10),
+                category: document.getElementById('finCategory').value.trim(),
                 owner_id: currentUser.id
             };
             const { error } = await supabaseClient.from('transactions').insert([entry]);
@@ -908,7 +990,24 @@
             }
             document.getElementById('financeForm').reset();
             document.getElementById('finDate').valueAsDate = new Date();
-            loadFinance();
+            await loadFinance();
+        }
+        function printSalesReceipt() {
+            const type = document.getElementById('finType').value;
+            const amount = document.getElementById('finAmount').value;
+            if (type !== 'Income' || !amount || Number(amount) <= 0) {
+                alert('বিক্রয় রশিদের জন্য আয় এবং টাকার পরিমাণ লিখুন');
+                return;
+            }
+            const date = document.getElementById('finDate').value || new Date().toISOString().slice(0,10);
+            const category = document.getElementById('finCategory').value.trim();
+            const animalId = document.getElementById('finAnimalId').value.trim();
+            const description = document.getElementById('finDesc').value.trim();
+            const receipt = window.open('', '_blank');
+            if (!receipt) return alert('বিক্রয় রশিদ খুলতে পপ-আপ অনুমতি দিন');
+            const safe = value => documentText(value || '-');
+            receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:12px;border:1px solid #bbb}</style><h2>বিক্রয় রশিদ</h2><table><tr><td>তারিখ</td><td>' + safe(date) + '</td></tr><tr><td>বিভাগ</td><td>' + safe(category) + '</td></tr><tr><td>প্রাণীর আইডি</td><td>' + safe(animalId) + '</td></tr><tr><td>বিবরণ</td><td>' + safe(description) + '</td></tr><tr><td>টাকার পরিমাণ</td><td>৳' + safe(amount) + '</td></tr></table><p style="text-align:center;margin-top:35px">ধন্যবাদ</p><script>window.onload=()=>window.print()<\/script></html>');
+            receipt.document.close();
         }
 
         // UPDATE FINANCE STATS
