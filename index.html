@@ -285,7 +285,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table">
-                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
@@ -615,6 +615,7 @@
             tbody.innerHTML = displayRecords.map(r =>
                 '<tr>' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
+                    '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
                     '<td>' + (getAnimalMeta(r).idNumber || '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
@@ -623,7 +624,6 @@
                     '<td>' + (getAnimalMeta(r).weight || '-') + '</td>' +
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
-                    '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
                     '<td>' + ((getAnimalMeta(r).startDate || getAnimalMeta(r).date) ? calculateAnimalDuration(getAnimalMeta(r).date || getAnimalMeta(r).startDate) : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).saleDate || '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).salePrice !== '' && getAnimalMeta(r).salePrice != null ? '৳' + getAnimalMeta(r).salePrice : '-') + '</td>' +
