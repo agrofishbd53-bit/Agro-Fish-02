@@ -909,8 +909,7 @@
                 title: JSON.stringify(details),
                 record_id: null,
                 file_path: stagedDocumentUpload.filePath,
-                owner_id: currentUser.id,
-                owner_email: currentUser.email
+                owner_id: currentUser.id
             }]);
             if (error) {
                 console.error('Document save error:', error);
