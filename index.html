@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="agrofish-logo.png?v=2">
-    <link rel="apple-touch-icon" href="agrofish-logo.png?v=2">
+    <link rel="icon" type="image/png" href="agrofish-logo.png?v=3">
+    <link rel="apple-touch-icon" href="agrofish-logo.png?v=3">
     <title>Agro Fish 02</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -196,6 +196,16 @@
             #appContainer.home-view #mainNav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             #appContainer.home-view #dashboardStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
+
+        /* Keep the complete circular artwork visible: the source image is already circular. */
+        .header { overflow:visible !important; }
+        .header h1 { flex:0 0 auto !important; min-width:0; overflow:visible !important; }
+        .header h1 > img { display:block !important; width:72px !important; height:72px !important; min-width:72px !important; min-height:72px !important; max-width:72px !important; max-height:72px !important; flex:0 0 72px !important; object-fit:contain !important; object-position:center !important; border-radius:0 !important; clip-path:none !important; overflow:visible !important; }
+        @media (max-width:700px) {
+            .header { overflow:visible !important; }
+            .header h1 { flex:0 0 auto !important; overflow:visible !important; }
+            .header h1 > img { width:64px !important; height:64px !important; min-width:64px !important; min-height:64px !important; max-width:64px !important; max-height:64px !important; flex:0 0 64px !important; border-radius:0 !important; clip-path:none !important; }
+        }
     </style>
 </head>
 <body>
@@ -223,7 +233,7 @@
     <div id="appContainer" class="hidden home-view">
         <div class="header">
             <h1>
-                <img src="agrofish-logo.png?v=2" alt="Agro Fish logo" width="64" height="64" loading="eager" decoding="sync">
+                <img src="agrofish-logo.png?v=3" alt="Agro Fish logo" width="72" height="72" loading="eager" decoding="sync">
                 <span class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></span>
             </h1>
             <div class="top-actions">
