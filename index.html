@@ -634,7 +634,7 @@
                     if (!Number.isFinite(duration) || duration > 10) { alert('ভিডিও সর্বোচ্চ ১০ সেকেন্ডের হতে পারবে।'); return; }
                 }
                 photoPath = currentUser.id + '/animal_' + Date.now() + '_' + photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const { error: photoError } = await supabase.storage.from('documents').upload(photoPath, photoFile, { upsert: true });
+                const { error: photoError } = await supabase.storage.from('agro-fish-documents').upload(photoPath, photoFile, { upsert: true });
                 if (photoError) { alert('ফাইল আপলোড ব্যর্থ: ' + photoError.message); return; }
             }
             const meta = {
