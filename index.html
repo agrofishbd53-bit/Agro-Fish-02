@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="agrofish-logo.png?v=3">
-    <link rel="apple-touch-icon" href="agrofish-logo.png?v=3">
+    <link rel="icon" type="image/png" href="agrofish-logo.png?v=4">
+    <link rel="apple-touch-icon" href="agrofish-logo.png?v=4">
     <title>Agro Fish 02</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -197,6 +197,17 @@
             #appContainer.home-view #dashboardStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
+        /* Isolate the logo from the heading line box so no parent line-height can crop it. */
+        .header { min-height:102px !important; height:auto !important; align-items:center !important; }
+        .header h1 { display:flex !important; align-items:center !important; gap:10px !important; height:72px !important; min-height:72px !important; line-height:normal !important; overflow:visible !important; }
+        .brand-logo-wrap { display:flex !important; align-items:center !important; justify-content:center !important; flex:0 0 72px !important; width:72px !important; height:72px !important; min-height:72px !important; overflow:visible !important; align-self:center !important; }
+        .brand-logo-wrap img { display:block !important; position:static !important; width:72px !important; height:72px !important; min-width:72px !important; min-height:72px !important; max-width:72px !important; max-height:72px !important; flex:none !important; object-fit:contain !important; object-position:center !important; border:0 !important; border-radius:0 !important; clip-path:none !important; overflow:visible !important; }
+        @media (max-width:700px) {
+            .header { min-height:82px !important; height:auto !important; }
+            .header h1 { height:64px !important; min-height:64px !important; gap:5px !important; }
+            .brand-logo-wrap { flex-basis:64px !important; width:64px !important; height:64px !important; min-height:64px !important; }
+            .brand-logo-wrap img { width:64px !important; height:64px !important; min-width:64px !important; min-height:64px !important; max-width:64px !important; max-height:64px !important; }
+        }
         /* Keep the complete circular artwork visible: the source image is already circular. */
         .header { overflow:visible !important; }
         .header h1 { flex:0 0 auto !important; min-width:0; overflow:visible !important; }
@@ -233,7 +244,7 @@
     <div id="appContainer" class="hidden home-view">
         <div class="header">
             <h1>
-                <img src="agrofish-logo.png?v=3" alt="Agro Fish logo" width="72" height="72" loading="eager" decoding="sync">
+                <span class="brand-logo-wrap"><img src="agrofish-logo.png?v=4" alt="Agro Fish logo" width="72" height="72" loading="eager" decoding="sync"></span>
                 <span class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></span>
             </h1>
             <div class="top-actions">
