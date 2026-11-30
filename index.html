@@ -557,19 +557,8 @@
             const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
             const totalDays = Math.floor((today - start) / 86400000);
             if (totalDays < 0) return 'ভবিষ্যতের তারিখ';
-            if (totalDays === 0) return 'আজ ০ দিন';
             const bn = value => new Intl.NumberFormat('bn-BD').format(value);
             return 'আজ ' + bn(totalDays) + ' দিন';
-            /* পুরোনো বছর-মাস-দিন হিসাব আর প্রদর্শিত হবে না.
-            const years = Math.floor(totalDays / 365.2425);
-            const months = Math.floor((totalDays - years * 365.2425) / 30.436875);
-            const days = Math.floor(totalDays - years * 365.2425 - months * 30.436875);
-            const bn = value => new Intl.NumberFormat('bn-BD').format(value);
-            const partsText = [];
-            if (years) partsText.push(bn(years) + ' বছর');
-            if (months) partsText.push(bn(months) + ' মাস');
-            if (days || !partsText.length) partsText.push(bn(days) + ' দিন');
-            return partsText.join(' ') + ' (মোট ' + bn(totalDays) + ' দিন)'; */
         }
         function updateAnimalDuration() {
             const dateInput = document.getElementById('recordDate');
@@ -678,7 +667,7 @@
             document.getElementById('animalTreatment').value = m.treatment || '';
             document.getElementById('animalSaleDate').value = m.saleDate || '';
             document.getElementById('animalSalePrice').value = m.salePrice ?? '';
-            document.getElementById('animalStatus').value = m.status || 'আছে';
+            document.getElementById('animalStatus').value = m.status || '';
             document.getElementById('recordDate').value = m.date || m.startDate || '';
             updateAnimalDuration();
             document.getElementById('animalPhoto').value = '';
