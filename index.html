@@ -904,17 +904,16 @@
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
-                const fileName = info.fileName || (d.file_path ? String(d.file_path).split('/').pop() : '-');
                 const id = documentText(String(d.id));
-                return '<div class="document-item" style="margin-bottom:8px;padding:8px;overflow-x:auto">' +
-                    '<div style="display:grid;grid-template-columns:26px 105px 145px 120px 150px 135px 210px 85px;gap:9px;align-items:center;min-width:1000px">' +
+                return '<div class="document-item" style="margin-bottom:8px;padding:12px;overflow-x:auto">' +
+                    '<div style="display:grid;grid-template-columns:34px 125px 170px 140px 160px 150px 190px 90px;gap:22px;align-items:center;min-width:1250px">' +
                         '<span></span>' +
                         '<b>তারিখ</b>' +
                         '<b>ডকুমেন্টের নাম</b>' +
                         '<b>প্রাণীর আইডি</b>' +
                         '<b>ডকুমেন্ট শিরোনাম</b>' +
                         '<b>ডকুমেন্টের ধরন</b>' +
-                        '<b>ডকুমেন্ট আপলোড করুন</b>' +
+                        '<b>ডকুমেন্ট আপলোড</b>' +
                         '<b>এডিট</b>' +
                         '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
                         '<div>' + date + '</div>' +
@@ -922,10 +921,7 @@
                         '<div>' + documentText(info.animalId || '-') + '</div>' +
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
-                        '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0">' +
-                            '<span>' + documentText(fileName) + '</span>' +
-                            '<button type="button" class="btn btn-primary" style="padding:5px 10px" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
-                        '</div>' +
+                        '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
                         '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">এডিট</button>' +
                     '</div>' +
                     '</div>';
