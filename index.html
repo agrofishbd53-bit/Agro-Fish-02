@@ -260,7 +260,7 @@
                         <div class="animal-form-row-3">
                             <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalDuration" readonly placeholder="এখানে প্রথমে যে তারিখ আছে তা অটো হিসাবে বসবে।"></div>
                             <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalPhoto" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,video/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
-                            <div class="form-group"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
+                            <div class="form-group"><label>জাত/নোট</label><textarea id="animalDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
@@ -548,15 +548,25 @@
 
         function calculateAnimalDuration(dateValue) {
             if (!dateValue) return '';
-            const parts = dateValue.split('-').map(Number);
+            const normalized = String(dateValue).replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit));
+            const parts = normalized.split(/[./-]/).map(Number);
             if (parts.length !== 3 || parts.some(part => !Number.isFinite(part))) return '';
-            const start = new Date(parts[0], parts[1] - 1, parts[2]);
+            let year, month, day;
+            if (String(parts[0]).length === 4) {
+                [year, month, day] = parts;
+            } else if (String(parts[2]).length === 4) {
+                [day, month, year] = parts;
+            } else {
+                return '';
+            }
+            const start = new Date(year, month - 1, day);
+            if (start.getFullYear() !== year || start.getMonth() !== month - 1 || start.getDate() !== day) return '';
             const now = new Date();
             const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             if (start > today) return 'ভবিষ্যতের তারিখ';
-            let years = today.getFullYear() - start.getFullYear();
-            let months = today.getMonth() - start.getMonth();
-            let days = today.getDate() - start.getDate();
+            let years = today.getFullYear() - year;
+            let months = today.getMonth() - (month - 1);
+            let days = today.getDate() - day;
             if (days < 0) {
                 months--;
                 days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
@@ -565,8 +575,9 @@
                 years--;
                 months += 12;
             }
-            const bn = value => new Intl.NumberFormat('bn-BD', {minimumIntegerDigits: 2, useGrouping: false}).format(value);
-            return 'আজ ' + bn(years) + ' বছর-' + bn(months) + ' মাস-' + bn(days) + ' দিন';
+            const bn = value => new Intl.NumberFormat('bn-BD').format(value);
+            const bn2 = value => new Intl.NumberFormat('bn-BD', {minimumIntegerDigits: 2, useGrouping: false}).format(value);
+            return 'আজ ' + bn(years) + ' বছর-' + bn(months) + ' মাস-' + bn2(days) + ' দিন';
         }
         function updateAnimalDuration() {
             const dateInput = document.getElementById('recordDate');
