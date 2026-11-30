@@ -1211,17 +1211,50 @@
             loadDocuments();
         }
 
-        // CSV export
+        // CSV export: export every saved record from all Agro Fish 02 sections
         function exportCSV() {
-            let csv = 'Name,Type,Breed,Count,Weight,Purchase Price,Health,Status,Created At\n';
-            records.forEach(r => {
-                csv += '"' + (r.name||'') + '","' + (getAnimalType(r)||'') + '","' + (r.breed||'') + '","' + (r.count||0) + '","' + (r.weight||'') + '","' + (r.purchase_price||0) + '","' + (r.health||'') + '","' + (r.status||'') + '","' + (r.created_at||'') + '"\n';
+            const csvCell = value => {
+                if (value === null || value === undefined) value = '';
+                if (typeof value === 'object') value = JSON.stringify(value);
+                return '"' + String(value).replace(/"/g, '""') + '"';
+            };
+            const lines = [];
+            const addSection = (title, rows) => {
+                lines.push(csvCell(title));
+                if (!rows.length) {
+                    lines.push(csvCell('কোনো সংরক্ষিত তথ্য নেই'));
+                    lines.push('');
+                    return;
+                }
+                const columns = [...new Set(rows.flatMap(row => Object.keys(row)))];
+                lines.push(columns.map(csvCell).join(','));
+                rows.forEach(row => lines.push(columns.map(key => csvCell(row[key])).join(',')));
+                lines.push('');
+            };
+
+            const animalRows = records.map(record => {
+                const meta = getAnimalMeta(record);
+                return { ...record, ...Object.fromEntries(Object.entries(meta).map(([key, value]) => ['প্রাণী_' + key, value])), প্রাণীর_ধরন: getAnimalType(record) };
             });
-            const blob = new Blob([csv], { type: 'text/csv' });
+            const documentRows = documents.map(record => {
+                const details = getDocumentDetails(record);
+                return { ...record, ...Object.fromEntries(Object.entries(details).map(([key, value]) => ['ডকুমেন্ট_' + key, value])) };
+            });
+            const financeRows = financeData.map(record => ({ ...record }));
+
+            addSection('প্রাণী যোগের সংরক্ষিত সব তথ্য', animalRows);
+            addSection('ডকুমেন্টের সংরক্ষিত সব তথ্য', documentRows);
+            addSection('আয়-ব্যয়ের সংরক্ষিত সব তথ্য', financeRows);
+
+            const blob = new Blob(['\\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'agrofish_records.csv';
+            const url = URL.createObjectURL(blob);
+            a.href = url;
+            a.download = 'Agro-Fish-02-All-Saved-Data.csv';
+            document.body.appendChild(a);
             a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
         }
 
         // Initialize
