@@ -452,25 +452,25 @@
         // Supabase Configuration - using actual existing project
         const SUPABASE_URL = "https://zwxcqlygxsjssjppohae.supabase.co";
         const SUPABASE_KEY = "sb_publishable_6UhTOQ_fihU9XY7RKLZQcw_AYcEpjVh";
-        let supabase = null;
+        let supabaseClient = null;
 
         // Load Supabase from UMD CDNs, then try an ES module CDN as an alternate.
         async function ensureSupabaseClient() {
-            if (supabase && supabase.auth) return supabase;
+            if (supabaseClient && supabaseClient.auth) return supabaseClient;
             if (window.supabase && window.supabase.createClient) {
-                supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-                return supabase;
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                return supabaseClient;
             }
             const sources = [
-                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
-                'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+                'https://unpkg.com/@supabase/supabase-js@2'
             ];
             let lastError;
             for (const url of sources) {
                 try {
                     await new Promise((resolve, reject) => {
                         const script = document.createElement('script');
-                        script.src = url + '?agrofish=2';
+                        script.src = url + '?agrofish=3';
                         script.async = true;
                         script.crossOrigin = 'anonymous';
                         script.onload = () => {
@@ -480,13 +480,13 @@
                         script.onerror = () => reject(new Error('CDN থেকে Supabase ফাইল আনা যায়নি: ' + url));
                         document.head.appendChild(script);
                     });
-                    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-                    return supabase;
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    return supabaseClient;
                 } catch (error) {
                     lastError = error;
                 }
             }
-            throw new Error('Supabase সংযোগ করা যায়নি। দুইটি UMD CDN-ই ব্যর্থ হয়েছে। ' + (lastError?.message || 'ইন্টারনেট/CDN সংযোগ পরীক্ষা করুন।'));
+            throw new Error('Supabase লাইব্রেরি পাওয়া যায়নি। ' + (lastError?.message || 'ইন্টারনেট/CDN সংযোগ পরীক্ষা করুন।'));
         }
 
         // App State
@@ -504,7 +504,7 @@
             status.textContent = 'সার্ভারের সঙ্গে সংযোগ হচ্ছে...';
             try {
                 await ensureSupabaseClient();
-                const { data: { session }, error } = await supabase.auth.getSession();
+                const { data: { session }, error } = await supabaseClient.auth.getSession();
                 if (error) throw error;
                 if (session) {
                     currentUser = session.user;
@@ -546,7 +546,7 @@
             try {
                 await ensureSupabaseClient();
                 if (isSignUp) {
-                    const { data, error } = await supabase.auth.signUp({ email, password });
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
                     if (error) throw error;
                     status.style.color = '#167a36';
                     status.textContent = data.session ? 'অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন।' : 'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন করে তারপর সাইন ইন করুন।';
@@ -560,7 +560,7 @@
                         submitButton.textContent = 'সাইন ইন';
                     }
                 } else {
-                    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     if (!data.user) throw new Error('লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
                     currentUser = data.user;
@@ -586,14 +586,14 @@
         }
 
         async function handleSignOut() {
-            await supabase.auth.signOut();
+            await supabaseClient.auth.signOut();
             currentUser = null;
             showAuth();
         }
 
         // LOAD DATA from Supabase
         async function loadData() {
-            const { data } = await supabase.from('animals').select('*').order('created_at', { ascending: false });
+            const { data } = await supabaseClient.from('animals').select('*').order('created_at', { ascending: false });
             if (data) records = data.sort((a,b) => { const da=getAnimalMeta(a).date || (a.created_at||'').slice(0,10); const db=getAnimalMeta(b).date || (b.created_at||'').slice(0,10); return db.localeCompare(da); });
             renderRecords();
             updateStats();
@@ -676,7 +676,7 @@
             if (!path) { alert('এই প্রাণীর কোনো ছবি বা ফাইল সংরক্ষিত নেই।'); return; }
             const previewWindow = window.open('about:blank', '_blank');
             if (!previewWindow) { alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।'); return; }
-            const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(path, 3600);
+            const { data, error } = await supabaseClient.storage.from('agro-fish-documents').createSignedUrl(path, 3600);
             if (error || !data || !data.signedUrl) {
                 previewWindow.close();
                 alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
@@ -716,7 +716,7 @@
             const ids = Array.from(document.querySelectorAll('.saved-animal-select:checked')).map(box => box.value);
             if (!ids.length) { alert('ডিলিট করার জন্য প্রাণী নির্বাচন করুন।'); return; }
             if (!confirm('নির্বাচিত ' + ids.length + 'টি প্রাণীর তথ্য মুছে ফেলতে চান?')) return;
-            const { error } = await supabase.from('animals').delete().in('id', ids);
+            const { error } = await supabaseClient.from('animals').delete().in('id', ids);
             if (error) { alert('মুছে ফেলতে ব্যর্থ: ' + error.message); return; }
             document.getElementById('selectAllSavedAnimals').checked = false;
             await loadData();
@@ -768,7 +768,7 @@
                     if (!Number.isFinite(duration) || duration > 10) { alert('ভিডিও সর্বোচ্চ ১০ সেকেন্ডের হতে পারবে।'); return; }
                 }
                 photoPath = currentUser.id + '/animal_' + Date.now() + '_' + photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                const { error: photoError } = await supabase.storage.from('agro-fish-documents').upload(photoPath, photoFile, { upsert: true });
+                const { error: photoError } = await supabaseClient.storage.from('agro-fish-documents').upload(photoPath, photoFile, { upsert: true });
                 if (photoError) { alert('ফাইল আপলোড ব্যর্থ: ' + photoError.message); return; }
             }
             const meta = {
@@ -799,8 +799,8 @@
                 owner_id: currentUser.id
             };
             const result = editingAnimalId
-                ? await supabase.from('animals').update(record).eq('id', editingAnimalId)
-                : await supabase.from('animals').insert([record]);
+                ? await supabaseClient.from('animals').update(record).eq('id', editingAnimalId)
+                : await supabaseClient.from('animals').insert([record]);
             if (result.error) { alert('সংরক্ষণে ত্রুটি: ' + result.error.message); return; }
             editingAnimalId = null;
             document.getElementById('recordForm').reset();
@@ -833,7 +833,7 @@
 
         // LOAD TRANSACTIONS (finance)
         async function loadFinance() {
-            const { data } = await supabase.from('transactions').select('*').order('date', { ascending: false });
+            const { data } = await supabaseClient.from('transactions').select('*').order('date', { ascending: false });
             if (data) financeData = data;
             renderFinance();
             updateFinanceStats();
@@ -864,7 +864,7 @@
                 category: document.getElementById('finCategory').value,
                 owner_id: currentUser.id
             };
-            const { error } = await supabase.from('transactions').insert([entry]);
+            const { error } = await supabaseClient.from('transactions').insert([entry]);
             if (error) {
                 console.error(error);
                 alert('সংরক্ষণে ত্রুটি: ' + error.message);
@@ -913,7 +913,7 @@
             return { name: row.title || '-', animalId: '', category: '', type: '', fileName: '' };
         }
         async function loadDocuments() {
-            const { data, error } = await supabase.from('documents').select('*').order('created_at', { ascending: false });
+            const { data, error } = await supabaseClient.from('documents').select('*').order('created_at', { ascending: false });
             if (error) { console.error('ডকুমেন্ট লোড সমস্যা:', error); return; }
             if (data) documents = data;
             renderDocuments();
@@ -989,7 +989,7 @@
             status.textContent = 'ডকুমেন্ট আপলোড ও সংরক্ষণ হচ্ছে...';
 
             const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const { error: uploadError } = await supabase.storage.from('agro-fish-documents').upload(filePath, file);
+            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(filePath, file);
             if (uploadError) {
                 console.error('Document upload error:', uploadError);
                 status.textContent = 'আপলোড ব্যর্থ: ' + uploadError.message;
@@ -998,7 +998,7 @@
             }
 
             const details = { __agroFishDocument: true, name, animalId, category, type, fileName: file.name };
-            const { error: saveError } = await supabase.from('documents').insert([{
+            const { error: saveError } = await supabaseClient.from('documents').insert([{
                 title: JSON.stringify(details),
                 file_path: filePath,
                 owner_id: currentUser.id
@@ -1006,7 +1006,7 @@
 
             if (saveError) {
                 console.error('Document save error:', saveError);
-                const { error: cleanupError } = await supabase.storage.from('agro-fish-documents').remove([filePath]);
+                const { error: cleanupError } = await supabaseClient.storage.from('agro-fish-documents').remove([filePath]);
                 if (cleanupError) console.error('Uploaded file cleanup error:', cleanupError);
                 status.textContent = 'সংরক্ষণে সমস্যা: ' + saveError.message;
                 button.disabled = false;
@@ -1026,7 +1026,7 @@
             previewWindow.document.title = 'ডকুমেন্ট খুলছে...';
             previewWindow.document.body.textContent = 'ডকুমেন্ট লোড হচ্ছে...';
             try {
-                const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
+                const { data, error } = await supabaseClient.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
                 if (error || !data || !data.signedUrl) {
                     previewWindow.close();
                     return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
@@ -1050,7 +1050,7 @@
             const type = prompt('ডকুমেন্টের ধরণ', info.type || '');
             if (type === null) return;
             const updated = { __agroFishDocument: true, name: name.trim(), animalId: animalId.trim(), category: category.trim(), type: type.trim(), fileName: info.fileName || '' };
-            const { error } = await supabase.from('documents').update({ title: JSON.stringify(updated) }).eq('id', id);
+            const { error } = await supabaseClient.from('documents').update({ title: JSON.stringify(updated) }).eq('id', id);
             if (error) return alert('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
             await loadDocuments();
         }
@@ -1061,10 +1061,10 @@
             for (const id of ids) {
                 const row = documents.find(item => String(item.id) === String(id));
                 if (row?.file_path) {
-                    const { error: storageError } = await supabase.storage.from('agro-fish-documents').remove([row.file_path]);
+                    const { error: storageError } = await supabaseClient.storage.from('agro-fish-documents').remove([row.file_path]);
                     if (storageError) console.error('Storage delete error:', storageError);
                 }
-                const { error } = await supabase.from('documents').delete().eq('id', id);
+                const { error } = await supabaseClient.from('documents').delete().eq('id', id);
                 if (error) {
                     alert('ডিলিট ব্যর্থ: ' + error.message);
                     await loadDocuments();
@@ -1163,7 +1163,7 @@
 
         async function updateRecord(e) {
             e.preventDefault();
-            const { error } = await supabase.from('animals').update({
+            const { error } = await supabaseClient.from('animals').update({
                 name: document.getElementById('editName').value,
                 type: document.getElementById('editType').value,
                 breed: document.getElementById('editBreed').value,
@@ -1189,7 +1189,7 @@
 
         async function deleteRecord(id) {
             if (!confirm('মুছে ফেলতে চান?')) return;
-            const { error } = await supabase.from('animals').delete().eq('id', id);
+            const { error } = await supabaseClient.from('animals').delete().eq('id', id);
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
@@ -1199,7 +1199,7 @@
 
         async function deleteFinance(id) {
             if (!confirm('মুছে ফেলতে চান?')) return;
-            const { error } = await supabase.from('transactions').delete().eq('id', id);
+            const { error } = await supabaseClient.from('transactions').delete().eq('id', id);
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
@@ -1209,17 +1209,17 @@
 
         async function deleteDoc(id) {
             if (!confirm('মুছে ফেলতে চান?')) return;
-            const { data: doc, error: fetchError } = await supabase.from('documents').select('file_path').eq('id', id).single();
+            const { data: doc, error: fetchError } = await supabaseClient.from('documents').select('file_path').eq('id', id).single();
             if (fetchError) { console.error(fetchError); }
 
             if (doc && doc.file_path) {
-                const { error: storageError } = await supabase.storage
+                const { error: storageError } = await supabaseClient.storage
                     .from('agro-fish-documents')
                     .remove([doc.file_path]);
                 if (storageError) { console.error('Storage delete error:', storageError); }
             }
 
-            const { error } = await supabase.from('documents').delete().eq('id', id);
+            const { error } = await supabaseClient.from('documents').delete().eq('id', id);
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
