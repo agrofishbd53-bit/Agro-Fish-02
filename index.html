@@ -258,6 +258,13 @@
                             <div class="form-group"><label>ঘর / শেড / পুকুর নম্বর</label><input type="text" id="animalLocation" placeholder="যেখানে রাখা আছে"></div>
                             <div class="form-group"><label>টিকা ও চিকিৎসার তথ্য</label><input type="text" id="animalTreatment" placeholder="টিকা বা চিকিৎসার বিবরণ"></div>
                         </div>
+                        <div class="animal-form-row-5">
+                            <div class="form-group"><label>ক্রয় / জন্ম তারিখ</label><input type="date" id="animalStartDate" onchange="updateAnimalDuration()"></div>
+                            <div class="form-group"><label>অতিবাহিত সময় (অটো)</label><input type="text" id="animalDuration" readonly placeholder="তারিখ দিলে অটো হিসাব হবে"></div>
+                            <div class="form-group"><label>বিক্রির তারিখ</label><input type="date" id="animalSaleDate"></div>
+                            <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="animalSalePrice" min="0" step="any" placeholder="টাকা"></div>
+                            <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><select id="animalStatus"><option value="আছে">আছে</option><option value="বিক্রি হয়েছে">বিক্রি হয়েছে</option><option value="মারা গেছে">মারা গেছে</option></select></div>
+                        </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
                             <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
@@ -271,7 +278,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table">
-                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>তারিখ</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>অ্যাকশন</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
@@ -542,6 +549,32 @@
             updateSearchDropdown();
         }
 
+        function calculateAnimalDuration(dateValue) {
+            if (!dateValue) return '';
+            const parts = dateValue.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(part => !Number.isFinite(part))) return '';
+            const start = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+            const totalDays = Math.floor((today - start) / 86400000);
+            if (totalDays < 0) return 'ভবিষ্যতের তারিখ';
+            if (totalDays === 0) return 'আজ শুরু';
+            const years = Math.floor(totalDays / 365.2425);
+            const months = Math.floor((totalDays - years * 365.2425) / 30.436875);
+            const days = Math.floor(totalDays - years * 365.2425 - months * 30.436875);
+            const bn = value => new Intl.NumberFormat('bn-BD').format(value);
+            const partsText = [];
+            if (years) partsText.push(bn(years) + ' বছর');
+            if (months) partsText.push(bn(months) + ' মাস');
+            if (days || !partsText.length) partsText.push(bn(days) + ' দিন');
+            return partsText.join(' ') + ' (মোট ' + bn(totalDays) + ' দিন)';
+        }
+        function updateAnimalDuration() {
+            const dateInput = document.getElementById('animalStartDate');
+            const output = document.getElementById('animalDuration');
+            if (dateInput && output) output.value = dateInput.value ? calculateAnimalDuration(dateInput.value) : '';
+        }
+
         // RENDER ANIMAL RECORDS
         function renderRecords(displayRecords = records) {
             const tbody = document.getElementById('recordsBody');
@@ -557,6 +590,10 @@
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
+                    '<td>' + (getAnimalMeta(r).startDate ? calculateAnimalDuration(getAnimalMeta(r).startDate) : '-') + '</td>' +
+                    '<td>' + (getAnimalMeta(r).saleDate || '-') + '</td>' +
+                    '<td>' + (getAnimalMeta(r).salePrice !== '' && getAnimalMeta(r).salePrice != null ? '৳' + getAnimalMeta(r).salePrice : '-') + '</td>' +
+                    '<td>' + (getAnimalMeta(r).status || 'আছে') + '</td>' +
                     '<td>' + (getAnimalMeta(r).photoPath ? '<button type="button" class="btn btn-success" style="padding:5px 10px" data-view-animal-file-id="' + String(r.id) + '">দেখুন</button>' : '-') + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" data-edit-animal-id="' + String(r.id) + '">✏️</button></td>' +
                 '</tr>').join('');
@@ -637,6 +674,11 @@
             document.getElementById('animalSource').value = m.source || '';
             document.getElementById('animalLocation').value = m.location || '';
             document.getElementById('animalTreatment').value = m.treatment || '';
+            document.getElementById('animalStartDate').value = m.startDate || '';
+            document.getElementById('animalSaleDate').value = m.saleDate || '';
+            document.getElementById('animalSalePrice').value = m.salePrice ?? '';
+            document.getElementById('animalStatus').value = m.status || 'আছে';
+            updateAnimalDuration();
             document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
@@ -680,7 +722,11 @@
                 gender: document.getElementById('animalGender').value,
                 source: document.getElementById('animalSource').value.trim(),
                 location: document.getElementById('animalLocation').value.trim(),
-                treatment: document.getElementById('animalTreatment').value.trim()
+                treatment: document.getElementById('animalTreatment').value.trim(),
+                startDate: document.getElementById('animalStartDate').value,
+                saleDate: document.getElementById('animalSaleDate').value,
+                salePrice: document.getElementById('animalSalePrice').value === '' ? '' : Number(document.getElementById('animalSalePrice').value),
+                status: document.getElementById('animalStatus').value
             };
             const record = {
                 name: document.getElementById('animalName').value.trim(),
