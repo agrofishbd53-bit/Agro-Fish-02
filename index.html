@@ -462,38 +462,31 @@
                 return supabase;
             }
             const sources = [
-                { url: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', type: 'script' },
-                { url: 'https://unpkg.com/@supabase/supabase-js@2', type: 'script' },
-                { url: 'https://esm.sh/@supabase/supabase-js@2?bundle', type: 'module' }
+                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+                'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
             ];
             let lastError;
-            for (const source of sources) {
+            for (const url of sources) {
                 try {
-                    let createClient = null;
-                    if (source.type === 'module') {
-                        const library = await import(source.url);
-                        createClient = library.createClient;
-                    } else {
-                        await new Promise((resolve, reject) => {
-                            const script = document.createElement('script');
-                            script.src = source.url;
-                            script.async = true;
-                            script.onload = resolve;
-                            script.onerror = () => reject(new Error('লাইব্রেরি লোড হয়নি: ' + source.url));
-                            document.head.appendChild(script);
-                        });
-                        createClient = window.supabase && window.supabase.createClient;
-                    }
-                    if (typeof createClient === 'function') {
-                        supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-                        return supabase;
-                    }
-                    throw new Error('Supabase লাইব্রেরি পাওয়া যায়নি: ' + source.url);
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = url + '?agrofish=2';
+                        script.async = true;
+                        script.crossOrigin = 'anonymous';
+                        script.onload = () => {
+                            if (window.supabase && typeof window.supabase.createClient === 'function') resolve();
+                            else reject(new Error('Supabase লাইব্রেরি লোড হয়েছে, কিন্তু createClient পাওয়া যায়নি: ' + url));
+                        };
+                        script.onerror = () => reject(new Error('CDN থেকে Supabase ফাইল আনা যায়নি: ' + url));
+                        document.head.appendChild(script);
+                    });
+                    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    return supabase;
                 } catch (error) {
                     lastError = error;
                 }
             }
-            throw new Error('Supabase লাইব্রেরি লোড হয়নি। CDN সংযোগ পরীক্ষা করুন। ' + (lastError?.message || ''));
+            throw new Error('Supabase সংযোগ করা যায়নি। দুইটি UMD CDN-ই ব্যর্থ হয়েছে। ' + (lastError?.message || 'ইন্টারনেট/CDN সংযোগ পরীক্ষা করুন।'));
         }
 
         // App State
