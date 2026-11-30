@@ -410,7 +410,7 @@
             <!-- Finance Section -->
             <div id="finance" class="section">
                 <div class="card">
-                    <h2>আয় ব্যয় হিসাব</h2>
+                    <h2 id="financeSectionTitle">আয় ব্যয় হিসাব</h2>
                     <div id="financeEntryView">
                         <form id="financeForm" onsubmit="saveFinance(event)">
                             <div class="finance-form-row">
@@ -445,12 +445,6 @@
                             <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
-                        <div class="summary-card">
-                            <h3>মোট সারাংশ</h3>
-                            <p>মোট আয়: ৳<span id="totalIncomeDisplay">0</span></p>
-                            <p>মোট ব্যয়: ৳<span id="totalExpenseDisplay">0</span></p>
-                            <p>নিট লাভ/ক্ষতি: ৳<span id="netProfitDisplay">0</span></p>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -937,11 +931,13 @@
         function showSavedFinance() {
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
+            document.getElementById('financeSectionTitle').style.display = 'none';
             loadFinance();
         }
         function showFinanceEntry() {
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
+            document.getElementById('financeSectionTitle').style.display = '';
         }
         function selectAllFinance(checked) {
             document.querySelectorAll('#financeBody .finance-mark').forEach(input => input.checked = checked);
@@ -963,12 +959,12 @@
             tbody.innerHTML = financeData.map(f => {
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
-                const financeType = String(f.transaction_type || f.type || '').toLowerCase();
-                const typeLabel = financeType === 'Income' ? 'আয়' : financeType === 'Expense' ? 'ব্যয়' : (financeType || '-');
+                const financeType = String(f.transaction_type || f.type || '');
+                const typeLabel = financeType || '-';
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td><span class="badge ' + (financeType === 'Income' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
+                    '<td><span class="badge ' + (financeType.toLowerCase() === 'income' || financeType === 'আয়' ? 'badge-active' : 'badge-inactive') + '">' + documentText(typeLabel) + '</span></td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
@@ -1034,16 +1030,15 @@
         function updateFinanceStats() {
             const income = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((s, f) => s + f.amount, 0);
             const expense = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'expense').reduce((s, f) => s + f.amount, 0);
-            document.getElementById('totalIncomeDisplay').textContent = income.toFixed(2);
-            document.getElementById('totalExpenseDisplay').textContent = expense.toFixed(2);
-            document.getElementById('netProfitDisplay').textContent = (income - expense).toFixed(2);
             document.getElementById('totalIncome').textContent = '৳' + income.toFixed(2);
             document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
             document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
             document.getElementById('dashboardBalance').textContent = '৳ ' + (income-expense).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
             document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('bn-BD');
-            document.getElementById('monthIncome').textContent = income.toFixed(2);
-            document.getElementById('monthExpense').textContent = expense.toFixed(2);
+            const monthIncome = document.getElementById('monthIncome');
+            const monthExpense = document.getElementById('monthExpense');
+            if (monthIncome) monthIncome.textContent = income.toFixed(2);
+            if (monthExpense) monthExpense.textContent = expense.toFixed(2);
         }
 
         // DOCUMENT UPLOAD AND SAVE
@@ -1439,7 +1434,7 @@
                 rows.push({
                     'তথ্যের ধরন':'আয়-ব্যয়',
                     'তারিখ':record.transaction_date || record.created_at || record.date || '',
-                    'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
+                    'আয় / ব্যয়ের ধরন':record.transaction_type || record.type || '',
                     'টাকার পরিমাণ':record.amount ?? '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
