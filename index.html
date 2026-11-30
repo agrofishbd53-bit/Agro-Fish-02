@@ -262,7 +262,7 @@
                         </div>
                         <div class="animal-form-row-4">
                             <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="animalSalePrice" min="0" step="any" placeholder="টাকা"></div>
-                            <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalStatus" maxlength="15" placeholder="সর্বোচ্চ ১৫ অক্ষর"></div>
+                            <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (১৫ অক্ষর)"><datalist id="animalStatusOptions"><option value="আছে"><option value="বিক্রি হয়েছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"></datalist></div>
                         </div>
                         <div style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
