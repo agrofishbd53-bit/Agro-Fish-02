@@ -900,9 +900,9 @@
                 const info = getDocumentDetails(d);
                 const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
                 return '<div class="document-item" style="display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;align-items:center;gap:12px;margin-bottom:6px;padding:7px">' +
-                    '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + Number(d.id) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
-                    '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(' + Number(d.id) + ')">ফাইলগুলো দেখুন</button>' +
-                    '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(' + Number(d.id) + ')">এডিট</button>' +
+                    '<label style="display:flex;align-items:center;gap:8px;min-width:0"><input type="checkbox" class="document-mark" value="' + documentText(String(d.id)) + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"><span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span></label>' +
+                    '<button type="button" class="btn btn-primary" style="padding:5px 10px;justify-self:center" onclick="viewDocument(' + JSON.stringify(String(d.id)) + ')">ফাইলগুলো দেখুন</button>' +
+                    '<button type="button" class="btn btn-success" style="padding:5px 10px;justify-self:end" onclick="editDocument(' + JSON.stringify(String(d.id)) + ')">এডিট</button>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
@@ -954,7 +954,7 @@
             await showSavedDocuments();
         }
         async function viewDocument(id) {
-            const row = documents.find(item => Number(item.id) === Number(id));
+            const row = documents.find(item => String(item.id) === String(id));
             if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
             const previewWindow = window.open('about:blank', '_blank');
             if (!previewWindow) return alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।');
@@ -973,7 +973,7 @@
             }
         }
         async function editDocument(id) {
-            const row = documents.find(item => Number(item.id) === Number(id));
+            const row = documents.find(item => String(item.id) === String(id));
             if (!row) return alert('ডকুমেন্ট পাওয়া যায়নি');
             const info = getDocumentDetails(row);
             const name = prompt('ডকুমেন্টের নাম', info.name || '');
@@ -990,11 +990,11 @@
             await loadDocuments();
         }
         async function deleteSelectedDocuments() {
-            const ids = [...document.querySelectorAll('.document-mark:checked')].map(input => Number(input.value));
+            const ids = [...document.querySelectorAll('.document-mark:checked')].map(input => String(input.value));
             if (!ids.length) return alert('ডিলিট করার জন্য ডকুমেন্ট মার্ক করুন');
             if (!confirm('মার্ক করা ডকুমেন্টগুলো ডিলিট করতে চান?')) return;
             for (const id of ids) {
-                const row = documents.find(item => Number(item.id) === id);
+                const row = documents.find(item => String(item.id) === String(id));
                 if (row?.file_path) {
                     const { error: storageError } = await supabase.storage.from('agro-fish-documents').remove([row.file_path]);
                     if (storageError) console.error('Storage delete error:', storageError);
