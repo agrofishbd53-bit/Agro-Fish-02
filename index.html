@@ -237,12 +237,12 @@
                     <h2>প্রাণীর তথ্য যোগ করুন</h2>
                     <form id="recordForm" onsubmit="saveRecord(event)">
                         <div class="animal-form-row-4">
-                            <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate"></div>
+                            <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate" onchange="updateAnimalDuration()"></div>
                             <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
                             <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
                         </div>
-                        <div class="animal-form-row-3">
+                        <div class="animal-form-row-4">
                             <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalPhoto" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,video/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
                             <div class="form-group"><label>জাত/বয়স/নোট</label><textarea id="animalDetails" rows="2" placeholder="তথ্য লিখুন"></textarea></div>
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
@@ -258,8 +258,7 @@
                             <div class="form-group"><label>ঘর / শেড / পুকুর নম্বর</label><input type="text" id="animalLocation" placeholder="যেখানে রাখা আছে"></div>
                             <div class="form-group"><label>টিকা ও চিকিৎসার তথ্য</label><input type="text" id="animalTreatment" placeholder="টিকা বা চিকিৎসার বিবরণ"></div>
                         </div>
-                        <div class="animal-form-row-5">
-                            <div class="form-group"><label>ক্রয় / জন্ম তারিখ</label><input type="date" id="animalStartDate" onchange="updateAnimalDuration()"></div>
+                        <div class="animal-form-row-4">
                             <div class="form-group"><label>অতিবাহিত সময় (অটো)</label><input type="text" id="animalDuration" readonly placeholder="তারিখ দিলে অটো হিসাব হবে"></div>
                             <div class="form-group"><label>বিক্রির তারিখ</label><input type="date" id="animalSaleDate"></div>
                             <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="animalSalePrice" min="0" step="any" placeholder="টাকা"></div>
@@ -570,7 +569,7 @@
             return partsText.join(' ') + ' (মোট ' + bn(totalDays) + ' দিন)';
         }
         function updateAnimalDuration() {
-            const dateInput = document.getElementById('animalStartDate');
+            const dateInput = document.getElementById('recordDate');
             const output = document.getElementById('animalDuration');
             if (dateInput && output) output.value = dateInput.value ? calculateAnimalDuration(dateInput.value) : '';
         }
@@ -590,7 +589,7 @@
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
-                    '<td>' + (getAnimalMeta(r).startDate ? calculateAnimalDuration(getAnimalMeta(r).startDate) : '-') + '</td>' +
+                    '<td>' + ((getAnimalMeta(r).startDate || getAnimalMeta(r).date) ? calculateAnimalDuration(getAnimalMeta(r).date || getAnimalMeta(r).startDate) : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).saleDate || '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).salePrice !== '' && getAnimalMeta(r).salePrice != null ? '৳' + getAnimalMeta(r).salePrice : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).status || 'আছে') + '</td>' +
@@ -674,12 +673,11 @@
             document.getElementById('animalSource').value = m.source || '';
             document.getElementById('animalLocation').value = m.location || '';
             document.getElementById('animalTreatment').value = m.treatment || '';
-            document.getElementById('animalStartDate').value = m.startDate || '';
             document.getElementById('animalSaleDate').value = m.saleDate || '';
             document.getElementById('animalSalePrice').value = m.salePrice ?? '';
             document.getElementById('animalStatus').value = m.status || 'আছে';
+            document.getElementById('recordDate').value = m.date || m.startDate || '';
             updateAnimalDuration();
-            document.getElementById('recordDate').value = m.date || '';
             document.getElementById('animalPhoto').value = '';
             document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
             showAnimalEntry();
@@ -723,7 +721,7 @@
                 source: document.getElementById('animalSource').value.trim(),
                 location: document.getElementById('animalLocation').value.trim(),
                 treatment: document.getElementById('animalTreatment').value.trim(),
-                startDate: document.getElementById('animalStartDate').value,
+                startDate: document.getElementById('recordDate').value,
                 saleDate: document.getElementById('animalSaleDate').value,
                 salePrice: document.getElementById('animalSalePrice').value === '' ? '' : Number(document.getElementById('animalSalePrice').value),
                 status: document.getElementById('animalStatus').value
