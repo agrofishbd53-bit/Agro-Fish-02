@@ -907,25 +907,27 @@
                 const fileName = info.fileName || (d.file_path ? String(d.file_path).split('/').pop() : '-');
                 const id = documentText(String(d.id));
                 return '<div class="document-item" style="margin-bottom:8px;padding:8px;overflow-x:auto">' +
-                    '<div style="display:grid;grid-template-columns:repeat(5,minmax(115px,1fr)) 190px;gap:10px;align-items:center;min-width:850px">' +
+                    '<div style="display:grid;grid-template-columns:26px 105px 145px 120px 150px 135px 210px 85px;gap:9px;align-items:center;min-width:1000px">' +
+                        '<span></span>' +
+                        '<b>তারিখ</b>' +
                         '<b>ডকুমেন্টের নাম</b>' +
                         '<b>প্রাণীর আইডি</b>' +
                         '<b>ডকুমেন্ট শিরোনাম</b>' +
                         '<b>ডকুমেন্টের ধরন</b>' +
                         '<b>ডকুমেন্ট আপলোড করুন</b>' +
-                        '<span></span>' +
+                        '<b>এডিট</b>' +
+                        '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
+                        '<div>' + date + '</div>' +
                         '<div>' + documentText(info.name || '-') + '</div>' +
                         '<div>' + documentText(info.animalId || '-') + '</div>' +
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
-                        '<div>' + documentText(fileName) + '</div>' +
-                        '<div style="display:flex;align-items:center;gap:8px;white-space:nowrap">' +
-                            '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
+                        '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0">' +
+                            '<span>' + documentText(fileName) + '</span>' +
                             '<button type="button" class="btn btn-primary" style="padding:5px 10px" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
-                            '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">এডিট</button>' +
                         '</div>' +
+                        '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">এডিট</button>' +
                     '</div>' +
-                    '<div style="margin:6px 0 0 0"><b>তারিখ:</b> ' + date + '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
