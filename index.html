@@ -197,38 +197,14 @@
             #appContainer.home-view #dashboardStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
-        /* One consistent logo layout for desktop and mobile */
-        .header {
-            min-height:106px;
-            height:auto;
-            align-items:center;
-            overflow:visible;
-        }
+        /* Header brand text only; logo temporarily removed */
         .brand-group {
             display:flex;
             align-items:center;
-            gap:10px;
+            gap:0;
             flex:0 0 auto;
             min-width:0;
-            height:48px;
-            overflow:visible;
-        }
-        .header .brand-logo {
-            display:block;
-            position:static;
-            width:48px;
-            height:48px;
-            min-width:48px;
-            min-height:48px;
-            max-width:48px;
-            max-height:48px;
-            flex:0 0 48px;
-            object-fit:contain;
-            object-position:center;
-            border:0;
-            border-radius:0;
-            clip-path:none;
-            background:transparent;
+            height:auto;
             overflow:visible;
         }
         .brand-copy {
@@ -239,25 +215,7 @@
             min-width:0;
         }
         @media (max-width:700px) {
-            .header {
-                min-height:82px;
-                height:auto;
-                padding:6px 8px;
-                align-items:center;
-            }
-            .brand-group {
-                height:36px;
-                gap:5px;
-            }
-            .header .brand-logo {
-                width:36px;
-                height:36px;
-                min-width:36px;
-                min-height:36px;
-                max-width:36px;
-                max-height:36px;
-                flex:0 0 36px;
-            }
+            .brand-group { height:auto; }
             .brand-copy small { font-size:clamp(8px, 2.2vw, 11px); }
         }
     </style>
@@ -287,7 +245,6 @@
     <div id="appContainer" class="hidden home-view">
         <div class="header">
             <div class="brand-group">
-                <img class="brand-logo" src="agrofish-logo.png?v=6" alt="Agro Fish logo" width="48" height="48" loading="eager" decoding="sync">
                 <div class="brand-copy"><strong>Agro Fish 02</strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
             </div>
             <div class="top-actions">
