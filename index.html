@@ -960,7 +960,8 @@
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
                 const financeType = String(f.transaction_type || f.type || '');
-                const typeLabel = financeType || '-';
+                const normalizedFinanceType = financeType.trim().toLowerCase();
+                const typeLabel = normalizedFinanceType === 'income' ? 'আয়' : normalizedFinanceType === 'expense' ? 'ব্যয়' : (financeType || '-');
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
@@ -1434,7 +1435,7 @@
                 rows.push({
                     'তথ্যের ধরন':'আয়-ব্যয়',
                     'তারিখ':record.transaction_date || record.created_at || record.date || '',
-                    'আয় / ব্যয়ের ধরন':record.transaction_type || record.type || '',
+                    'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').trim().toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').trim().toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
                     'টাকার পরিমাণ':record.amount ?? '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
