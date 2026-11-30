@@ -294,10 +294,14 @@
             <div id="documents" class="section">
                 <div class="card">
                     <h2>ডকুমেন্ট আপলোড</h2>
-                    <div class="form-group"><label>রেকর্ড নির্বাচন করুন</label><select id="docRecordSelect"><option value="">রেকর্ড বাছাই করুন</option></select></div>
-                    <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="docTitle" placeholder="ডকুমেন্টের নাম"></div>
-                    <div class="form-group"><label>ডকুমেন্ট আপলোড করুন</label><input type="file" id="docFile" accept="*/*"></div>
-                    <button onclick="uploadDocument()" class="btn btn-success">📤 আপলোড করুন</button>
+                    <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
+                    <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                    <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
+                    <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
+                    <div class="form-group"><label>ডকুমেন্ট আপলোড করুন</label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
+                    <button type="button" onclick="uploadDocument()" class="btn btn-success">📤 আপলোড করুন</button>
+                    <button type="button" onclick="saveUploadedDocument()" class="btn btn-primary" id="saveDocumentButton" disabled>💾 সংরক্ষণ</button>
+                    <div id="documentUploadStatus" aria-live="polite"></div>
                     <div id="documentList" class="document-list"></div>
                 </div>
             </div>
@@ -845,60 +849,93 @@
             document.getElementById('monthExpense').textContent = expense.toFixed(2);
         }
 
-        // LOAD DOCUMENTS
+        // DOCUMENT UPLOAD AND SAVE
+        let stagedDocumentUpload = null;
+        function documentText(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function getDocumentDetails(row) {
+            try {
+                const parsed = JSON.parse(row.title || '');
+                if (parsed && parsed.__agroFishDocument) return parsed;
+            } catch (_) {}
+            return { name: row.title || '-', animalId: '', category: '', type: '', fileName: '' };
+        }
         async function loadDocuments() {
-            const { data } = await supabase.from('documents').select('*').order('created_at', { ascending: false });
+            const { data, error } = await supabase.from('documents').select('*').order('created_at', { ascending: false });
+            if (error) { console.error('ডকুমেন্ট লোড সমস্যা:', error); return; }
             if (data) documents = data;
             renderDocuments();
         }
-
-        // RENDER DOCUMENTS
         function renderDocuments() {
             const div = document.getElementById('documentList');
-            div.innerHTML = documents.map(d =>
-                '<div class="document-item">' +
-                    '<span>📄 ' + (d.title || '-') + ' - ' + (d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-') + ' - ' + (d.owner_email || 'অজ্ঞাত') + '</span>' +
-                    '<button class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(' + d.id + ')">🗑️</button>' +
-                '</div>').join('');
+            const ordered = [...documents].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+            div.innerHTML = ordered.map(d => {
+                const info = getDocumentDetails(d);
+                const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
+                return '<div class="document-item">' +
+                    '<span>📄 <b>' + documentText(info.name) + '</b> — ' + documentText(info.category) + ' — ' + documentText(info.type) + ' — আইডি: ' + documentText(info.animalId) + ' — ' + date + '</span>' +
+                    '<button type="button" class="btn btn-primary" style="padding:5px 10px" onclick="viewDocument(' + Number(d.id) + ')">দেখুন</button> ' +
+                    '<button type="button" class="btn btn-danger" style="padding:5px 10px" onclick="deleteDoc(' + Number(d.id) + ')">🗑️</button>' +
+                    '</div>';
+            }).join('');
         }
-
-        // UPLOAD DOCUMENT
         async function uploadDocument() {
             const file = document.getElementById('docFile').files[0];
-            if (!file) return alert('ফাইল নির্বাচন করুন');
-            const recordId = document.getElementById('docRecordSelect').value;
-            const title = document.getElementById('docTitle').value || file.name;
-
-            const filePath = currentUser.id + '/' + Date.now() + '_' + file.name;
-            const { error: uploadError } = await supabase.storage
-                .from('documents')
-                .upload(filePath, file);
-
-            if (uploadError) {
-                console.error('Upload error:', uploadError);
-                alert('আপলোড ব্যর্থ: ' + uploadError.message);
+            if (!file) return alert('PDF, ছবি বা নথির ফাইল নির্বাচন করুন');
+            if (!currentUser) return alert('আগে লগইন করুন');
+            const status = document.getElementById('documentUploadStatus');
+            const button = document.getElementById('saveDocumentButton');
+            status.textContent = 'ফাইল আপলোড হচ্ছে...';
+            const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const { error } = await supabase.storage.from('agro-fish-documents').upload(filePath, file);
+            if (error) {
+                console.error('Document upload error:', error);
+                status.textContent = 'আপলোড ব্যর্থ: ' + error.message;
                 return;
             }
-
-            const { error: dbError } = await supabase.from('documents').insert([{
-                title: title,
-                record_id: recordId || null,
-                file_path: filePath,
+            stagedDocumentUpload = { filePath, fileName: file.name };
+            button.disabled = false;
+            status.textContent = 'ফাইল আপলোড হয়েছে। এবার “সংরক্ষণ” চাপুন।';
+        }
+        async function saveUploadedDocument() {
+            if (!stagedDocumentUpload) return alert('আগে “📤 আপলোড করুন” চাপুন');
+            const name = document.getElementById('docName').value.trim();
+            const animalId = document.getElementById('docAnimalId').value.trim();
+            const category = document.getElementById('docTitle').value.trim();
+            const type = document.getElementById('docType').value.trim();
+            if (!name || !category || !type) return alert('ডকুমেন্টের নাম, শিরোনাম ও ধরণ লিখুন');
+            const details = { __agroFishDocument: true, name, animalId, category, type, fileName: stagedDocumentUpload.fileName };
+            const { error } = await supabase.from('documents').insert([{
+                title: JSON.stringify(details),
+                record_id: null,
+                file_path: stagedDocumentUpload.filePath,
                 owner_id: currentUser.id,
                 owner_email: currentUser.email
             }]);
-
-            if (dbError) {
-                console.error('DB error:', dbError);
-                alert('ডেটাবেস সংরক্ষণে ত্রুটি: ' + dbError.message);
+            if (error) {
+                console.error('Document save error:', error);
+                alert('সংরক্ষণে সমস্যা: ' + error.message);
                 return;
             }
-
-            document.getElementById('docRecordSelect').value = '';
-            document.getElementById('docFile').value = '';
-            document.getElementById('docTitle').value = '';
-            loadDocuments();
-            alert('ডকুমেন্ট সফলভাবে আপলোড হয়েছে!');
+            ['docName','docAnimalId','docTitle','docType','docFile'].forEach(id => document.getElementById(id).value = '');
+            stagedDocumentUpload = null;
+            document.getElementById('saveDocumentButton').disabled = true;
+            document.getElementById('documentUploadStatus').textContent = 'ডকুমেন্ট সংরক্ষণ হয়েছে।';
+            await loadDocuments();
+            alert('ডকুমেন্ট সফলভাবে সংরক্ষণ হয়েছে!');
+        }
+        async function viewDocument(id) {
+            const row = documents.find(item => Number(item.id) === Number(id));
+            if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
+            const preview = window.open('about:blank', '_blank');
+            if (!preview) return alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন');
+            const { data, error } = await supabase.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
+            if (error || !data?.signedUrl) {
+                preview.close();
+                return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error?.message || 'লিংক তৈরি হয়নি'));
+            }
+            preview.location.href = data.signedUrl;
         }
 
         // SEARCH RECORDS
@@ -1039,7 +1076,7 @@
 
             if (doc && doc.file_path) {
                 const { error: storageError } = await supabase.storage
-                    .from('documents')
+                    .from('agro-fish-documents')
                     .remove([doc.file_path]);
                 if (storageError) { console.error('Storage delete error:', storageError); }
             }
