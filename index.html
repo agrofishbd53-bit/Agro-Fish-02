@@ -297,9 +297,9 @@
                     <div id="documentUploadView">
                         <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
                         <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
-                        <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
+                        <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
                         <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="পরিচয় পত্র"><option value="পরীক্ষার রিপোর্ট"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
-                        <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
+                        <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" onchange="clearDocumentRequiredMark(this)"></div>
                         <button type="button" onclick="uploadDocument()" class="btn btn-primary">সেভ করুন</button>
                         <button type="button" onclick="showSavedDocuments()" class="btn btn-primary">💾 সংরক্ষণ</button>
                         <div id="documentUploadStatus" aria-live="polite"></div>
@@ -927,13 +927,26 @@
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
+        function clearDocumentRequiredMark(field) {
+            field.style.borderColor = '';
+            field.style.boxShadow = '';
+        }
         async function uploadDocument() {
+            const titleInput = document.getElementById('docTitle');
             const fileInput = document.getElementById('docFile');
             const file = fileInput.files[0];
-            const category = document.getElementById('docTitle').value.trim();
-            if (!category) return alert('ডকুমেন্ট শিরোনাম লিখুন বা নির্বাচন করুন');
-            if (!file) return alert('ডকুমেন্ট আপলোড করার জন্য ফাইল নির্বাচন করুন');
-            if (file.size === 0) return alert('নির্বাচিত ফাইলটি খালি (0 KB)। অন্য ফাইল নির্বাচন করুন।');
+            const category = titleInput.value.trim();
+            const missingTitle = !category;
+            const missingFile = !file || file.size === 0;
+            [titleInput, fileInput].forEach((field, index) => {
+                const missing = index === 0 ? missingTitle : missingFile;
+                field.style.borderColor = missing ? '#dc2626' : '';
+                field.style.boxShadow = missing ? '0 0 0 1px #dc2626' : '';
+            });
+            if (missingTitle || missingFile) {
+                (missingTitle ? titleInput : fileInput).focus();
+                return;
+            }
             if (!currentUser) return alert('আগে লগইন করুন');
 
             const name = document.getElementById('docName').value.trim();
