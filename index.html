@@ -1363,6 +1363,15 @@
                 const date = v.receiptDate || row.transaction_date || row.created_at || '';
                 const shownDate = date ? new Date(date.length === 10 ? date + 'T00:00:00' : date).toLocaleDateString('bn-BD') : '-';
                 const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
+                const advanceDue = String(v.receiptAdvanceDue || '');
+                let advanceDueStyle = 'font-weight:700;';
+                if (advanceDue.trim().startsWith('অগ্রিম')) {
+                    advanceDueStyle += 'color:#9a6700;text-shadow:0 0 1px #d4af37,0 0 5px rgba(212,175,55,.55);';
+                } else if (advanceDue.includes('পরিশোধ সম্পন্ন')) {
+                    advanceDueStyle += 'color:#15803d;';
+                } else if (advanceDue.trim().startsWith('বাকি') || advanceDue.toLowerCase().includes('due')) {
+                    advanceDueStyle += 'color:#dc2626;';
+                }
                 return '<tr>' +
                     '<td><input type="checkbox" class="receipt-mark" value="' + cell(row.id) + '" aria-label="রশিদ মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + cell(v.receiptSerial) + '</td>' +
@@ -1375,7 +1384,7 @@
                     '<td>' + cell(v.receiptDelivery || '০') + '</td>' +
                     '<td>৳' + cell(v.receiptTotal || row.amount || 0) + '</td>' +
                     '<td>৳' + cell(v.receiptPayable || row.amount || 0) + '</td>' +
-                    '<td>' + cell(v.receiptAdvanceDue) + '</td>' +
+                    '<td><span style="' + advanceDueStyle + '">' + cell(v.receiptAdvanceDue) + '</span></td>' +
                     '<td>' + cell(v.receiptBuyer) + '</td>' +
                     '<td>' + cell(v.receiptMobile) + '</td>' +
                     '<td>' + cell(v.receiptAddress) + '</td>' +
