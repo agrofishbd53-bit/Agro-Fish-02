@@ -980,6 +980,7 @@
         }
         function showFinanceEntry() {
             document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('salesReceiptView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = '';
         }
@@ -1124,23 +1125,6 @@
                 ['ঠিকানা',v.receiptAddress],['NID নাম্বার',v.receiptNid]
             ];
             receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border:1px solid #bbb}</style><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table><script>window.onload=()=>window.print()<\\/script></html>');
-            receipt.document.close();
-        }
-
-            const type = document.getElementById('finType').value;
-            const amount = document.getElementById('finAmount').value;
-            if (String(type).toLowerCase() !== 'income' || !amount || Number(amount) <= 0) {
-                alert('বিক্রয় রশিদের জন্য আয় এবং টাকার পরিমাণ লিখুন');
-                return;
-            }
-            const date = document.getElementById('finDate').value || new Date().toISOString().slice(0,10);
-            const category = document.getElementById('finCategory').value.trim();
-            const animalId = document.getElementById('finAnimalId').value.trim();
-            const description = document.getElementById('finDesc').value.trim();
-            const receipt = window.open('', '_blank');
-            if (!receipt) return alert('বিক্রয় রশিদ খুলতে পপ-আপ অনুমতি দিন');
-            const safe = value => documentText(value || '-');
-            receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:12px;border:1px solid #bbb}</style><h2>বিক্রয় রশিদ</h2><table><tr><td>তারিখ</td><td>' + safe(date) + '</td></tr><tr><td>বিভাগ</td><td>' + safe(category) + '</td></tr><tr><td>প্রাণীর আইডি</td><td>' + safe(animalId) + '</td></tr><tr><td>বিবরণ</td><td>' + safe(description) + '</td></tr><tr><td>টাকার পরিমাণ</td><td>৳' + safe(amount) + '</td></tr></table><p style="text-align:center;margin-top:35px">ধন্যবাদ</p><script>window.onload=()=>window.print()<\/script></html>');
             receipt.document.close();
         }
 
