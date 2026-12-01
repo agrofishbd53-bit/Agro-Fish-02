@@ -833,7 +833,7 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
-            setPageBack(function() { goHome(); }, true);
+            setPageBack(function() { goHome(); }, false);
             document.getElementById('animalEntryCard').classList.remove('hidden');
             document.getElementById('savedAnimalsCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
@@ -1007,7 +1007,7 @@
             loadFinance();
         }
         function showFinanceEntry() {
-            setPageBack(function() { goHome(); }, true);
+            setPageBack(function() { goHome(); }, false);
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('salesReceiptView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
@@ -1317,7 +1317,7 @@
             await loadDocuments();
         }
         function showDocumentUpload() {
-            setPageBack(function() { goHome(); }, true);
+            setPageBack(function() { goHome(); }, false);
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
         }
@@ -1567,7 +1567,7 @@
             document.getElementById(id).classList.add('active');
             if (id === 'addRecord') showAnimalEntry();
             else if (button) selectNavButton(button);
-            setPageBack(function() { goHome(); }, true);
+            setPageBack(function() { goHome(); }, false);
         }
         function goBackToSections() {
             goHome();
@@ -1582,6 +1582,7 @@
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
+            setPageBack(function() { showAnimalEntry(); }, true);
             renderRecords(filtered);
         }
 
