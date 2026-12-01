@@ -322,13 +322,15 @@
         <div class="nav" id="mainNav">
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
-            <button onclick="exportCSV()">CSV রিপোর্ট</button>
+            <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
-            <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
+            <button id="documentNavButton" onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
             <button id="salesReceiptNavButton" class="is-hidden" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
+            <button id="financeSavedNavButton" class="is-hidden" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
+            <button id="documentSavedNavButton" class="is-hidden" onclick="showSavedDocuments()">সংরক্ষিত ডকুমেন্ট</button>
         </div>
 
         <div class="container">
@@ -1005,6 +1007,7 @@
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
+            selectNavButton(document.getElementById('financeSavedNavButton'));
             loadFinance();
         }
         function showFinanceEntry() {
@@ -1013,6 +1016,7 @@
             document.getElementById('salesReceiptView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = '';
+            selectNavButton(document.getElementById('financeNavButton'));
         }
         function selectAllFinance(checked) {
             document.querySelectorAll('#financeBody .finance-mark').forEach(input => input.checked = checked);
@@ -1105,26 +1109,10 @@
             calculateReceiptTotal();
         }
         function setReceiptSavedNavigation(active) {
-            const nav = document.getElementById('mainNav');
-            nav.classList.add('finance-flow-nav');
-            const home = document.getElementById('homeNavButton');
-            const finance = document.getElementById('financeNavButton');
-            const receipt = document.getElementById('salesReceiptNavButton');
-            const saved = document.getElementById('receiptSavedNavButton');
-            nav.querySelectorAll('button').forEach(button => {
-                button.classList.remove('active');
-                button.classList.add('is-hidden');
-            });
-            [home, finance, receipt].forEach(button => button.classList.remove('is-hidden'));
-            if (active === 'saved') saved.classList.remove('is-hidden');
-            home.classList.remove('active');
-            finance.classList.remove('active');
-            receipt.classList.remove('active');
-            saved.classList.remove('active');
-            if (active === 'home') home.classList.add('active');
-            else if (active === 'saved') saved.classList.add('active');
-            else if (active === 'receipt') receipt.classList.add('active');
-            else finance.classList.add('active');
+            if (active === 'saved') selectNavButton(document.getElementById('receiptSavedNavButton'));
+            else if (active === 'receipt') selectNavButton(document.getElementById('salesReceiptNavButton'));
+            else if (active === 'home') goHome();
+            else selectNavButton(document.getElementById('financeNavButton'));
         }
         function openFinanceMain(button) {
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
@@ -1141,7 +1129,7 @@
             document.getElementById('financeSectionTitle').style.display = 'none';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
-            setReceiptSavedNavigation('receipt');
+            selectNavButton(document.getElementById('salesReceiptNavButton'));
         }
         async function showSavedSalesReceipts() {
             setPageBack(function() { showSalesReceiptEntry(); }, false);
@@ -1151,7 +1139,7 @@
             document.getElementById('salesReceiptEntryView').style.display = 'none';
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'block';
-            setReceiptSavedNavigation('saved');
+            selectNavButton(document.getElementById('receiptSavedNavButton'));
             await loadFinance();
             renderSalesReceipts();
         }
@@ -1312,7 +1300,7 @@
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
             setPageBack(function() { showDocumentUpload(); }, false);
-            selectNavButton(document.querySelector('#mainNav button[onclick="showSection(\'documents\',this)"]'));
+            selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
             await loadDocuments();
@@ -1321,6 +1309,7 @@
             setPageBack(function() { goHome(); }, false);
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
+            selectNavButton(document.getElementById('documentNavButton'));
         }
         let stagedDocumentUpload = null;
         function documentText(value) {
@@ -1540,15 +1529,23 @@
             const action = pageBackAction;
             action();
         }
+        // Shared breadcrumb navigation: show only the path used to reach the current screen.
         function selectNavButton(button) {
+            if (!button) return;
             const nav = document.getElementById('mainNav');
-            const homeButton = document.getElementById('homeNavButton');
-            const addAnimalButton = document.getElementById('addRecordNavButton');
-            const animalListButton = document.getElementById('animalListNavButton');
+            const home = document.getElementById('homeNavButton');
+            const id = button.id;
+            let trail = [];
+            if (id === 'animalListNavButton') trail = [document.getElementById('addRecordNavButton'), button];
+            else if (id === 'financeSavedNavButton') trail = [document.getElementById('financeNavButton'), button];
+            else if (id === 'receiptSavedNavButton') trail = [document.getElementById('financeNavButton'), document.getElementById('salesReceiptNavButton'), button];
+            else if (id === 'salesReceiptNavButton') trail = [document.getElementById('financeNavButton'), button];
+            else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
+            else trail = [button];
             nav.classList.add('finance-flow-nav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
-            homeButton.classList.remove('is-hidden');
-            if (button === animalListButton) addAnimalButton.classList.remove('is-hidden');
+            home.classList.remove('is-hidden');
+            trail.forEach(item => { if (item) item.classList.remove('is-hidden'); });
             button.classList.remove('is-hidden');
             button.classList.add('active');
         }
@@ -1673,7 +1670,8 @@
         }
 
         // CSV export: export every saved record from all Agro Fish 02 sections
-        function exportCSV() {
+        function exportCSV(button) {
+            if (button) selectNavButton(button);
             const columns = [
                 'তথ্যের ধরন','তারিখ','প্রাণীর নাম','প্রাণীর আইডি নম্বর','প্রাণীর ধরন','জাত / নোট',
                 'সংখ্যা','ওজন / পরিমাণ','ক্রয়ের উৎস','ক্রয় মূল্য','লিঙ্গ','স্বাস্থ্য',
