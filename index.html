@@ -512,7 +512,7 @@
                             <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রতিষ্ঠানিক নাম</th><th>বিবরণ</th></tr></thead>
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>এডিট</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
                         <div id="financeEditModal" class="modal">
@@ -1150,7 +1150,8 @@
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
                     '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(info.personName || '-') + '</td>' +
-                    '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + ' <button type="button" class="btn btn-primary" style="padding:4px 8px;margin-left:5px" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">এডিট</button></td>' +
+                    '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + '</td>' +
+                    '<td><button type="button" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')" style="border:0;background:transparent;color:#e87516;font-size:23px;font-weight:800;cursor:pointer;padding:2px 8px">✎</button></td>' +
                 '</tr>';
             }).join('');
         }
@@ -1622,7 +1623,7 @@
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
                         '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
-                        '<button type="button" class="btn btn-success" style="padding:5px 10px" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">এডিট</button>' +
+                        '<button type="button" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '" style="border:0;background:transparent;color:#e87516;font-size:23px;font-weight:800;cursor:pointer;padding:2px 8px">✎</button>' +
                     '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
