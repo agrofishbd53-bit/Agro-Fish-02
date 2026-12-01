@@ -1034,7 +1034,10 @@
             document.getElementById('totalIncome').textContent = '৳' + income.toFixed(2);
             document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
             document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
-            document.getElementById('dashboardBalance').textContent = '৳ ' + (income-expense).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            const balance = income - expense;
+            const balanceElement = document.getElementById('dashboardBalance');
+            balanceElement.textContent = '৳ ' + balance.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            balanceElement.style.color = balance < 0 ? '#dc3545' : balance > 0 ? '#198754' : '#1e3c72';
             document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('bn-BD');
             const monthIncome = document.getElementById('monthIncome');
             const monthExpense = document.getElementById('monthExpense');
