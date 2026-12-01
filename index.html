@@ -415,7 +415,6 @@
                     <div id="documentSavedView" style="display:none">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin:0;padding:0">
                             <h3 style="margin:0">সংরক্ষিত ডকুমেন্ট</h3>
-                            <button type="button" onclick="showDocumentUpload()" class="btn btn-warning">← Back</button>
                         </div>
                         <div style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
                             <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
@@ -1306,10 +1305,10 @@
             await loadDocuments();
         }
         function showDocumentUpload() {
+            showSection('documents', document.getElementById('documentNavButton'));
             setPageBack(function() { goHome(); }, false);
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
-            selectNavButton(document.getElementById('documentNavButton'));
         }
         let stagedDocumentUpload = null;
         function documentText(value) {
