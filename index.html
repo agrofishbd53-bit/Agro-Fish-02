@@ -16,6 +16,8 @@
         .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; } .brand-copy { display:flex; flex-direction:column; gap:3px; } .brand-copy small { font-size:12px; font-weight:400; }
         .header img:not(.brand-logo) { display:none; } .header h1 { min-width:0; }
         .nav { display: grid; grid-template-columns: repeat(3, max-content); grid-template-rows: repeat(2, auto); justify-content: center; align-items: center; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .nav.finance-flow-nav { display:flex; flex-wrap:nowrap; grid-template-columns:none; grid-template-rows:none; gap:clamp(3px,1vw,10px); padding:10px clamp(4px,2vw,20px); }
+        .nav.finance-flow-nav button { flex:0 1 auto; min-width:0; padding:10px clamp(4px,1.2vw,20px); font-size:clamp(8px,1.1vw,14px); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
         .nav button.active { background: #fff2b3; color: #14532d; } #appContainer.home-view #homeNavButton { background:#7b2cbf; color:#fff; } #appContainer.home-view #homeNavButton:hover { background:#7b2cbf; color:#fff; }  .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
@@ -1097,6 +1099,7 @@
         }
         function setReceiptSavedNavigation(active) {
             const nav = document.getElementById('mainNav');
+            nav.classList.add('finance-flow-nav');
             const home = document.getElementById('homeNavButton');
             const finance = document.getElementById('financeNavButton');
             const receipt = document.getElementById('salesReceiptNavButton');
@@ -1117,6 +1120,7 @@
             else finance.classList.add('active');
         }
         function openFinanceMain(button) {
+            document.getElementById('mainNav').classList.remove('finance-flow-nav');
             const receiptSaved = document.getElementById('receiptSavedNavButton');
             if (receiptSaved) receiptSaved.classList.add('is-hidden');
             document.getElementById('salesReceiptView').style.display = 'none';
