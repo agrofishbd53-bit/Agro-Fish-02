@@ -1189,6 +1189,7 @@
                 return;
             }
             document.getElementById('financeForm').reset();
+            updateFinancePersonLabel();
             document.getElementById('finDate').valueAsDate = new Date();
             await loadFinance();
         }
