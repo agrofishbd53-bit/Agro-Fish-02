@@ -1257,7 +1257,6 @@
                 const parsed = JSON.parse(row && row.description || '');
                 if (parsed && parsed.__salesReceipt && parsed.receipt) return parsed.receipt;
             } catch (_) {}
-            // Older receipts may have their saved fields only in the readable description.
             const description = String(row && row.description || '');
             const details = {};
             const fields = [
@@ -1272,17 +1271,13 @@
                 ['অগ্রিম বা বকেয়া', 'receiptAdvanceDue']
             ];
             fields.forEach(([label, key]) => {
-                const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\        function getSalesReceiptDetails(row) {
-            const extra = row && row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
-            if (extra.__salesReceipt && extra.receipt) return extra.receipt;
-            try {
-                const parsed = JSON.parse(row && row.description || '');
-                if (parsed && parsed.__salesReceipt && parsed.receipt) return parsed.receipt;
-            } catch (_) {}
-            return {};
-        }');
-                const match = description.match(new RegExp('(?:^| \\| )' + escaped + ':\\s*([^|]*)'));
-                if (match) details[key] = match[1].trim();
+                const marker = label + ':';
+                const position = description.indexOf(marker);
+                if (position < 0) return;
+                let value = description.slice(position + marker.length).trim();
+                const separator = value.indexOf(' | ');
+                if (separator >= 0) value = value.slice(0, separator).trim();
+                details[key] = value;
             });
             return details;
         }
