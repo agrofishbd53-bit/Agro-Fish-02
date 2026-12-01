@@ -115,7 +115,7 @@
         .modal-content { background: white; margin: 50px auto; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
         .close-btn { float: right; font-size: 28px; cursor: pointer; color: #999; }
         .close-btn:hover { color: #333; }
-        .document-list-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; width:max-content; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; }
+        .document-list-toolbar { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; width:max-content; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:6px 2px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
         .document-item-grid { display:grid; grid-template-columns:28px 65px minmax(65px,110px) 65px minmax(65px,100px) minmax(65px,100px) minmax(80px,120px) 42px; gap:6px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(7px,.75vw,12px); }
@@ -445,7 +445,7 @@
                     </div>
                     <div id="documentSavedView" style="display:none">
                         <div class="document-list-toolbar">
-                            <h3 style="margin:0">সংরক্ষিত ডকুমেন্ট</h3>
+                            <h3 style="margin:0 0 6px">সংরক্ষিত ডকুমেন্ট</h3>
                             <div style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
