@@ -695,7 +695,7 @@
         async function ensureSupabaseClient() {
             if (supabaseClient && supabaseClient.auth) return supabaseClient;
             if (window.supabase && window.supabase.createClient) {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: 'sb-zwxcqlygxsjssjppohae-auth-token' } });
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                 return supabaseClient;
             }
             const sources = [
@@ -717,7 +717,7 @@
                         script.onerror = () => reject(new Error('CDN থেকে Supabase ফাইল আনা যায়নি: ' + url));
                         document.head.appendChild(script);
                     });
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: 'sb-zwxcqlygxsjssjppohae-auth-token' } });
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
                     return supabaseClient;
                 } catch (error) {
                     lastError = error;
@@ -736,6 +736,7 @@
         // Authentication Functions
         async function checkSession() {
             const status = document.getElementById('authStatus');
+            showAuth();
             status.style.color = '#555';
             status.textContent = 'সার্ভারের সঙ্গে সংযোগ হচ্ছে...';
             try {
