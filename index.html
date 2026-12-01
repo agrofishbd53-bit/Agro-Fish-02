@@ -43,6 +43,8 @@
         .receipt-product-row input { min-width:0; padding:9px 6px; }
         .receipt-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
         #salesReceiptSavedView { min-height:0; overflow:auto; }
+        #salesReceiptSavedView .records-table { min-width:1800px; table-layout:auto; }
+        #salesReceiptSavedView .records-table th, #salesReceiptSavedView .records-table td { text-align:center; vertical-align:middle; white-space:normal; }
         @media (max-width:700px) {
             .receipt-product-row { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
             .receipt-product-row .form-group label { font-size:clamp(6px,1.55vw,9px); }
@@ -500,7 +502,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>ক্রেতার নাম</th><th>মোট টাকা</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -1262,13 +1264,14 @@
             const fields = [
                 ['সিরিয়াল নাম্বার', 'receiptSerial'],
                 ['বিক্রয়ের তারিখ', 'receiptDate'],
+                ['ডেলিভারি চার্জ', 'receiptDelivery'],
                 ['মোট টাকা (ডেলিভারি চার্জসহ)', 'receiptTotal'],
+                ['প্রদেয় টাকা', 'receiptPayable'],
+                ['অগ্রিম বা বকেয়া', 'receiptAdvanceDue'],
                 ['ক্রেতার নাম', 'receiptBuyer'],
                 ['মোবাইল নাম্বার', 'receiptMobile'],
                 ['ঠিকানা', 'receiptAddress'],
-                ['NID নাম্বার', 'receiptNid'],
-                ['প্রদেয় টাকা', 'receiptPayable'],
-                ['অগ্রিম বা বকেয়া', 'receiptAdvanceDue']
+                ['NID নাম্বার', 'receiptNid']
             ];
             fields.forEach(([label, key]) => {
                 const marker = label + ':';
@@ -1279,6 +1282,25 @@
                 if (separator >= 0) value = value.slice(0, separator).trim();
                 details[key] = value;
             });
+            const productMarker = 'বিক্রিত পণ্যের তালিকা:';
+            const productStart = description.indexOf(productMarker);
+            if (productStart >= 0) {
+                const productEnd = description.indexOf(' | ডেলিভারি চার্জ:', productStart);
+                const productText = description.slice(productStart + productMarker.length, productEnd >= 0 ? productEnd : undefined).trim();
+                details.receiptItems = productText.split(' ; ').filter(Boolean).map(part => {
+                    const read = label => {
+                        const match = part.match(new RegExp(label + ':\\s*([^,;]+)'));
+                        return match ? match[1].trim() : '';
+                    };
+                    return {
+                        receiptAnimalId: read('প্রাণীর আইডি'),
+                        receiptAnimalName: read('প্রাণীর নাম'),
+                        receiptQuantity: read('পরিমাণ'),
+                        receiptRate: read('দর'),
+                        receiptItemAmount: read('টাকা')
+                    };
+                });
+            }
             return details;
         }
         function isSalesReceipt(row) {
@@ -1288,20 +1310,42 @@
         function renderSalesReceipts() {
             const tbody = document.getElementById('salesReceiptBody');
             if (!tbody) return;
-            const saved = financeData.filter(isSalesReceipt).sort((a,b) => String(b.transaction_date || b.created_at || '').localeCompare(String(a.transaction_date || a.created_at || '')));
+            const serialNumber = row => {
+                const v = getSalesReceiptDetails(row);
+                const match = String(v.receiptSerial || '').match(/(\\d+)$/);
+                return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+            };
+            const saved = financeData.filter(isSalesReceipt).sort((a,b) => {
+                const difference = serialNumber(a) - serialNumber(b);
+                return difference || String(a.transaction_date || a.created_at || '').localeCompare(String(b.transaction_date || b.created_at || ''));
+            });
+            const cell = value => documentText(value === undefined || value === null || value === '' ? '-' : value);
+            const itemCell = (items, key) => (items || []).map(item => cell(item[key])).join('<br>') || '-';
             tbody.innerHTML = saved.map(row => {
                 const v = getSalesReceiptDetails(row);
                 const date = v.receiptDate || row.transaction_date || row.created_at || '';
                 const shownDate = date ? new Date(date.length === 10 ? date + 'T00:00:00' : date).toLocaleDateString('bn-BD') : '-';
+                const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
                 return '<tr>' +
-                    '<td><input type="checkbox" class="receipt-mark" value="' + documentText(row.id) + '" aria-label="রশিদ মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + documentText(v.receiptSerial || '-') + '</td>' +
-                    '<td>' + documentText(shownDate) + '</td>' +
-                    '<td>' + documentText(v.receiptBuyer || '-') + '</td>' +
-                    '<td>৳' + documentText(v.receiptTotal || row.amount || 0) + '</td>' +
-                    '<td><button type="button" class="btn btn-info" data-print-receipt-id="' + documentText(row.id) + '">প্রিন্ট</button></td>' +
+                    '<td><input type="checkbox" class="receipt-mark" value="' + cell(row.id) + '" aria-label="রশিদ মার্ক করুন" style="width:20px;height:20px"></td>' +
+                    '<td>' + cell(v.receiptSerial) + '</td>' +
+                    '<td>' + cell(shownDate) + '</td>' +
+                    '<td>' + itemCell(items, 'receiptAnimalId') + '</td>' +
+                    '<td>' + itemCell(items, 'receiptAnimalName') + '</td>' +
+                    '<td>' + itemCell(items, 'receiptQuantity') + '</td>' +
+                    '<td>' + itemCell(items, 'receiptRate') + '</td>' +
+                    '<td>' + itemCell(items, 'receiptItemAmount') + '</td>' +
+                    '<td>' + cell(v.receiptDelivery || '০') + '</td>' +
+                    '<td>৳' + cell(v.receiptTotal || row.amount || 0) + '</td>' +
+                    '<td>৳' + cell(v.receiptPayable || row.amount || 0) + '</td>' +
+                    '<td>' + cell(v.receiptAdvanceDue) + '</td>' +
+                    '<td>' + cell(v.receiptBuyer) + '</td>' +
+                    '<td>' + cell(v.receiptMobile) + '</td>' +
+                    '<td>' + cell(v.receiptAddress) + '</td>' +
+                    '<td>' + cell(v.receiptNid) + '</td>' +
+                    '<td><button type="button" class="btn btn-info" data-print-receipt-id="' + cell(row.id) + '">প্রিন্ট</button></td>' +
                 '</tr>';
-            }).join('') || '<tr><td colspan="6">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
+            }).join('') || '<tr><td colspan="17">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
             tbody.onclick = function(event) {
                 const button = event.target.closest('button[data-print-receipt-id]');
                 if (!button) return;
