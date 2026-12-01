@@ -562,6 +562,10 @@
                                     <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল নাম্বার লিখুন"></div>
                                 </div>
                                 <div class="finance-form-row">
+                                    <div class="form-group"><label>পেমেন্টের মাধ্যম</label><select id="receiptPaymentMethod"><option value="">নির্বাচন করুন</option><option>নগদ</option><option>বিকাশ</option><option>নগদ (Nagad)</option><option>রকেট</option><option>ব্যাংক</option><option>অন্যান্য</option></select></div>
+                                    <div class="form-group"><label>ডেলিভারির অবস্থা</label><select id="receiptDeliveryStatus"><option value="">নির্বাচন করুন</option><option>অপেক্ষমাণ</option><option>পাঠানো হয়েছে</option><option>পৌঁছে দেওয়া হয়েছে</option></select></div>
+                                </div>
+                                <div class="finance-form-row">
                                     <div class="form-group"><label>ঠিকানা</label><input type="text" id="receiptAddress" placeholder="ঠিকানা লিখুন"></div>
                                     <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID নাম্বার লিখুন"></div>
                                 </div>
@@ -582,7 +586,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -1302,7 +1306,7 @@
             updateReceiptAdvanceDue();
         }
         function receiptValues() {
-            const ids = ['receiptSerial','receiptDate','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptAddress','receiptNid'];
+            const ids = ['receiptSerial','receiptDate','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptPaymentMethod','receiptDeliveryStatus','receiptAddress','receiptNid'];
             const values = {};
             ids.forEach(id => {
                 const field = document.getElementById(id);
@@ -1334,6 +1338,8 @@
                 ['অগ্রিম বা বকেয়া', 'receiptAdvanceDue'],
                 ['ক্রেতার নাম', 'receiptBuyer'],
                 ['মোবাইল নাম্বার', 'receiptMobile'],
+                ['পেমেন্টের মাধ্যম', 'receiptPaymentMethod'],
+                ['ডেলিভারির অবস্থা', 'receiptDeliveryStatus'],
                 ['ঠিকানা', 'receiptAddress'],
                 ['NID নাম্বার', 'receiptNid']
             ];
@@ -1412,13 +1418,15 @@
                     '<td>৳' + cell(v.receiptTotal || row.amount || 0) + '</td>' +
                     '<td>৳' + cell(v.receiptPayable || row.amount || 0) + '</td>' +
                     '<td><span style="' + advanceDueStyle + '">' + cell(v.receiptAdvanceDue) + '</span></td>' +
+                    '<td>' + cell(v.receiptPaymentMethod) + '</td>' +
+                    '<td>' + cell(v.receiptDeliveryStatus) + '</td>' +
                     '<td>' + cell(v.receiptBuyer) + '</td>' +
                     '<td>' + cell(v.receiptMobile) + '</td>' +
                     '<td>' + cell(v.receiptAddress) + '</td>' +
                     '<td>' + cell(v.receiptNid) + '</td>' +
                     '<td><button type="button" class="btn btn-info" data-print-receipt-id="' + cell(row.id) + '">প্রিন্ট</button></td>' +
                 '</tr>';
-            }).join('') || '<tr><td colspan="17">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
+            }).join('') || '<tr><td colspan="19">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
             tbody.onclick = function(event) {
                 const button = event.target.closest('button[data-print-receipt-id]');
                 if (!button) return;
@@ -1461,6 +1469,8 @@
                 'অগ্রিম বা বকেয়া: ' + v.receiptAdvanceDue,
                 'ক্রেতার নাম: ' + v.receiptBuyer,
                 'মোবাইল নাম্বার: ' + v.receiptMobile,
+                'পেমেন্টের মাধ্যম: ' + v.receiptPaymentMethod,
+                'ডেলিভারির অবস্থা: ' + v.receiptDeliveryStatus,
                 'ঠিকানা: ' + v.receiptAddress,
                 'NID নাম্বার: ' + v.receiptNid
             ].join(' | ');
@@ -1494,6 +1504,7 @@
                 ['ডেলিভারি চার্জ',v.receiptDelivery || '০'],['মোট টাকা (ডেলিভারি চার্জসহ)',v.receiptTotal],
                 ['প্রদেয় টাকা',v.receiptPayable],['অগ্রিম বা বকেয়া',v.receiptAdvanceDue],
                 ['ক্রেতার নাম',v.receiptBuyer],['মোবাইল নাম্বার',v.receiptMobile],
+                ['পেমেন্টের মাধ্যম',v.receiptPaymentMethod],['ডেলিভারির অবস্থা',v.receiptDeliveryStatus],
                 ['ঠিকানা',v.receiptAddress],['NID নাম্বার',v.receiptNid]
             ];
             receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border:1px solid #bbb}</style><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table><script>window.onload=()=>window.print()<\\/script></html>');
