@@ -462,7 +462,10 @@
                                         <div class="form-group"><label>ডকুমেন্ট আপলোড</label><input type="file" id="documentEditFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
                                     </div>
                                     <div class="form-group"><label>বিবরণ / নোট</label><textarea id="documentEditNote" rows="2" placeholder="ডকুমেন্ট সম্পর্কে বিবরণ বা নোট লিখুন"></textarea></div>
-                                    <div class="finance-actions">
+                                    <div class="finance-form-row">
+                                <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="finPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="finPaymentMethodOptions"><option value="নগদ"><option value="বিকাশ"><option value="নগদ (Nagad)"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
+                            </div>
+                            <div class="finance-actions">
                                         <button type="submit" class="btn btn-primary">সেভ</button>
                                         <button type="button" class="btn btn-warning" onclick="closeDocumentEdit()">বাতিল</button>
                                     </div>
@@ -508,7 +511,7 @@
                             <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>বিবরণ</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
                         <div id="financeEditModal" class="modal">
@@ -528,6 +531,9 @@
                                     <div class="finance-form-row">
                                         <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="financeEditAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
                                         <div class="form-group"><label>বিবরণ</label><input type="text" id="financeEditDescription" placeholder="বিবরণ লিখুন"></div>
+                                    </div>
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="financeEditPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"></div>
                                     </div>
                                     <div class="finance-actions">
                                         <button type="submit" class="btn btn-primary">সেভ</button>
@@ -1080,6 +1086,7 @@
             } catch (_) {}
             return {
                 animalId: extra.animalId || '',
+                paymentMethod: extra.paymentMethod || '',
                 description: row.description || '',
                 transactionDate: row.transaction_date || ''
             };
@@ -1132,6 +1139,7 @@
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
+                    '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + ' <button type="button" class="btn btn-primary" style="padding:4px 8px;margin-left:5px" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">এডিট</button></td>' +
                 '</tr>';
             }).join('');
@@ -1150,6 +1158,7 @@
             const details = {
                 __agroFishFinance: true,
                 animalId: document.getElementById('finAnimalId').value.trim(),
+                paymentMethod: document.getElementById('finPaymentMethod').value.trim(),
                 description: document.getElementById('finDesc').value.trim(),
                 transactionDate: document.getElementById('finDate').value || new Date().toISOString().slice(0,10)
             };
@@ -1159,7 +1168,7 @@
                 category: document.getElementById('finCategory').value.trim(),
                 description: details.description,
                 transaction_date: details.transactionDate,
-                extra_data: { __agroFishFinance: true, animalId: details.animalId },
+                extra_data: { __agroFishFinance: true, animalId: details.animalId, paymentMethod: details.paymentMethod },
                 owner_id: currentUser.id
             };
             const { error } = await supabaseClient.from('transactions').insert([entry]);
@@ -1953,6 +1962,7 @@
             document.getElementById('financeEditType').value = type === 'expense' ? 'expense' : 'income';
             document.getElementById('financeEditCategory').value = row.category || '';
             document.getElementById('financeEditAnimalId').value = info.animalId || '';
+            document.getElementById('financeEditPaymentMethod').value = info.paymentMethod || '';
             document.getElementById('financeEditAmount').value = row.amount ?? '';
             document.getElementById('financeEditDescription').value = typeof row.description === 'string' && !row.description.trim().startsWith('{') ? row.description : (info.description || '');
             document.getElementById('financeEditModal').style.display = 'block';
@@ -1970,6 +1980,7 @@
             const extra = row.extra_data && typeof row.extra_data === 'object' ? { ...row.extra_data } : {};
             extra.__agroFishFinance = true;
             extra.animalId = document.getElementById('financeEditAnimalId').value.trim();
+            extra.paymentMethod = document.getElementById('financeEditPaymentMethod').value.trim();
             const { error } = await supabaseClient.from('transactions').update({
                 transaction_date: document.getElementById('financeEditDate').value || null,
                 transaction_type: document.getElementById('financeEditType').value,
@@ -2025,7 +2036,7 @@
                 'টিকা ও চিকিৎসার তথ্য','ঘর / শেড / পুকুর নম্বর','প্রাণীর বর্তমান অবস্থা',
                 'বিক্রির তারিখ','বিক্রয় মূল্য','অতিবাহিত সময় / বয়স','প্রাণীর ছবি / ফাইল',
                 'ডকুমেন্টের নাম','ডকুমেন্ট শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
-                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','বিবরণ','বিভাগ'
+                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','বিবরণ','বিভাগ'
             ];
             const csvCell = value => {
                 if (value === null || value === undefined) value = '';
@@ -2076,6 +2087,7 @@
                     'তারিখ':record.transaction_date || record.created_at || record.date || '',
                     'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').trim().toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').trim().toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
                     'টাকার পরিমাণ':record.amount ?? '',
+                    'পেমেন্ট পদ্ধতি':getFinanceDetails(record).paymentMethod || '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
                 });
