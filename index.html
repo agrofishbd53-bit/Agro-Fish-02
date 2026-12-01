@@ -493,7 +493,7 @@
                             </div>
                             <div class="finance-form-row">
                                 <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="finPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="finPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
-                                <div class="form-group"><label id="finPersonNameLabel">প্রতিষ্ঠানিক নাম</label><input type="text" id="finPersonName" placeholder="নাম লিখুন"></div>
+                                <div class="form-group"><label id="finPersonNameLabel">প্রাতিষ্ঠানিক নাম</label><input type="text" id="finPersonName" placeholder="নাম লিখুন"></div>
                             </div>
                             <div class="finance-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
@@ -512,7 +512,7 @@
                             <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>এডিট</th></tr></thead>
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রাতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>এডিট</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
                         <div id="financeEditModal" class="modal">
@@ -535,7 +535,7 @@
                                     </div>
                                     <div class="finance-form-row">
                                         <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="financeEditPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"></div>
-                                        <div class="form-group"><label id="financeEditPersonNameLabel">প্রতিষ্ঠানিক নাম</label><input type="text" id="financeEditPersonName" placeholder="নাম লিখুন"></div>
+                                        <div class="form-group"><label id="financeEditPersonNameLabel">প্রাতিষ্ঠানিক নাম</label><input type="text" id="financeEditPersonName" placeholder="নাম লিখুন"></div>
                                     </div>
                                     <div class="finance-actions">
                                         <button type="submit" class="btn btn-primary">সেভ</button>
@@ -1098,7 +1098,7 @@
             const typeField = document.getElementById(typeId);
             const label = document.getElementById(labelId);
             if (!typeField || !label) return;
-            label.textContent = 'প্রতিষ্ঠানিক নাম';
+            label.textContent = 'প্রাতিষ্ঠানিক নাম';
         }
         function showSavedFinance() {
             setPageBack(function() { showFinanceEntry(); }, false);
@@ -2052,7 +2052,7 @@
                 'টিকা ও চিকিৎসার তথ্য','ঘর / শেড / পুকুর নম্বর','প্রাণীর বর্তমান অবস্থা',
                 'বিক্রির তারিখ','বিক্রয় মূল্য','অতিবাহিত সময় / বয়স','প্রাণীর ছবি / ফাইল',
                 'ডকুমেন্টের নাম','ডকুমেন্ট শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
-                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','প্রতিষ্ঠানিক নাম','বিবরণ','বিভাগ'
+                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','প্রাতিষ্ঠানিক নাম','বিবরণ','বিভাগ'
             ];
             const csvCell = value => {
                 if (value === null || value === undefined) value = '';
@@ -2104,7 +2104,7 @@
                     'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').trim().toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').trim().toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
                     'টাকার পরিমাণ':record.amount ?? '',
                     'পেমেন্ট পদ্ধতি':getFinanceDetails(record).paymentMethod || '',
-                    'প্রতিষ্ঠানিক নাম':getFinanceDetails(record).personName || '',
+                    'প্রাতিষ্ঠানিক নাম':getFinanceDetails(record).personName || '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
                 });
