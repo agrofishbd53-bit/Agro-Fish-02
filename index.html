@@ -362,26 +362,26 @@
                 <div class="card" id="animalEntryCard">
                     <h2>প্রাণীর তথ্য যোগ করুন</h2>
                     <form id="recordForm" onsubmit="saveRecord(event)">
-                        <div class="animal-form-row-5">
+                        <div class="animal-form-row-4">
                             <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate" onchange="updateAnimalDuration()"></div>
                             <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
                             <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
-                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
                         </div>
-                        <div class="animal-form-row-5">
+                        <div class="animal-form-row-4">
+                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                             <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
+                        </div>
+                        <div class="animal-form-row-4">
                             <div class="form-group"><label>লিঙ্গ</label><select id="animalGender"><option value="">নির্বাচন করুন</option><option value="নর/পুরুষ">নর/পুরুষ</option><option value="মাদি/স্ত্রী">মাদি/স্ত্রী</option><option value="পুরুষ">পুরুষ</option><option value="স্ত্রী">স্ত্রী</option><option value="উভয় লিঙ্গ">উভয় লিঙ্গ</option><option value="জানা নেই">জানা নেই</option></select></div>
                             <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"><datalist id="animalHealthOptions"><option value="সুস্থ"><option value="অসুস্থ"><option value="চিকিৎসাধীন"></datalist></div>
-                        </div>
-                        <div class="animal-form-row-3">
                             <div class="form-group"><label>টিকা ও চিকিৎসার তথ্য</label><input type="text" id="animalTreatment" placeholder="টিকা বা চিকিৎসার বিবরণ"></div>
                             <div class="form-group"><label>ঘর /শেড/অনন্য</label><input type="text" id="animalLocation" placeholder="যেখানে রাখা আছে"></div>
+                        </div>
+                        <div class="animal-form-row-4">
                             <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (১৫ অক্ষর)"><datalist id="animalStatusOptions"><option value="আছে"><option value="বিক্রি হয়েছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"></datalist></div>
-                            </div>
-                        <div class="animal-form-row-3">
                             <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalDuration" readonly placeholder="এখানে প্রথমে যে তারিখ আছে তা অটো হিসাবে বসবে।"></div>
                             <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalPhoto" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,video/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
                             <div class="form-group"><label>জাত/নোট</label><textarea id="animalDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
