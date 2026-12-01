@@ -1339,7 +1339,7 @@
             document.getElementById('receiptDate').value = localDateValue();
             calculateReceiptTotal();
             await loadFinance();
-            await showSavedSalesReceipts();
+            showSalesReceiptEntry();
         }
         function printSalesReceipt(receiptData) {
             const v = receiptData || receiptValues();
