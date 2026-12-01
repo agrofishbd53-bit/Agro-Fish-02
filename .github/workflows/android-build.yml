@@ -20,6 +20,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Download original Agro Fish Bangladesh logo
+        run: curl -fL "https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1" -o app/src/main/res/drawable/agrofish_logo.png
       - name: Build debug APK
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
