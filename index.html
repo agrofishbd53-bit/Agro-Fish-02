@@ -833,11 +833,13 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
+            setPageBack(function() { goHome(); }, true);
             document.getElementById('animalEntryCard').classList.remove('hidden');
             document.getElementById('savedAnimalsCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
         async function showSavedAnimals() {
+            setPageBack(function() { showAnimalEntry(); }, false);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
             selectNavButton(document.getElementById('animalListNavButton'));
@@ -998,12 +1000,14 @@
             };
         }
         function showSavedFinance() {
+            setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
             loadFinance();
         }
         function showFinanceEntry() {
+            setPageBack(function() { goHome(); }, true);
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('salesReceiptView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
@@ -1088,6 +1092,7 @@
             if (serialField) serialField.value = 'AF-' + Date.now().toString().slice(-8);
         }
         function showSalesReceipt() {
+            setPageBack(function() { openFinanceMain(document.getElementById('financeNavButton')); }, true);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1131,12 +1136,14 @@
             showSection('finance', button || document.getElementById('financeNavButton'));
         }
         function showSalesReceiptEntry() {
+            setPageBack(function() { openFinanceMain(document.getElementById('financeNavButton')); }, true);
             document.getElementById('financeSectionTitle').style.display = 'none';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
             setReceiptSavedNavigation('receipt');
         }
         async function showSavedSalesReceipts() {
+            setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1303,11 +1310,13 @@
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
+            setPageBack(function() { showDocumentUpload(); }, false);
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
             await loadDocuments();
         }
         function showDocumentUpload() {
+            setPageBack(function() { goHome(); }, true);
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
         }
