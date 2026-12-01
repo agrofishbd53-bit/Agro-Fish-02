@@ -650,6 +650,7 @@
                     currentUser = session.user;
                     showApp();
                     await loadData();
+                    restoreSavedView();
                 } else {
                     status.textContent = '';
                     showAuth();
@@ -694,6 +695,7 @@
                         currentUser = data.user;
                         showApp();
                         await loadData();
+                        restoreSavedView();
                     } else {
                         isSignUp = false;
                         document.getElementById('authToggleLink').textContent = 'নতুন একাউন্ট তৈরি করুন';
@@ -708,6 +710,7 @@
                     status.textContent = 'লগইন সফল।';
                     showApp();
                     await loadData();
+                    restoreSavedView();
                 }
             } catch (error) {
                 status.style.color = '#b00020';
@@ -1693,8 +1696,26 @@
             trail.forEach(item => { if (item) item.classList.remove('is-hidden'); });
             button.classList.remove('is-hidden');
             button.classList.add('active');
+            if (button.id && button.id !== 'csvNavButton') {
+                try { localStorage.setItem('agroFish02CurrentView', button.id); } catch (_) {}
+            }
+        }
+        function restoreSavedView() {
+            let saved = 'homeNavButton';
+            try { saved = localStorage.getItem('agroFish02CurrentView') || 'homeNavButton'; } catch (_) {}
+            const byId = id => document.getElementById(id);
+            if (saved === 'addRecordNavButton') showSection('addRecord', byId(saved));
+            else if (saved === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
+            else if (saved === 'financeNavButton') openFinanceMain(byId(saved));
+            else if (saved === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSavedFinance(); }
+            else if (saved === 'salesReceiptNavButton') { openFinanceMain(byId('financeNavButton')); showSalesReceipt(); }
+            else if (saved === 'receiptSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSalesReceipt(); showSavedSalesReceipts(); }
+            else if (saved === 'documentNavButton') showDocumentUpload();
+            else if (saved === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
+            else goHome();
         }
         function goHome() {
+            try { localStorage.setItem('agroFish02CurrentView', 'homeNavButton'); } catch (_) {}
             setPageBack(function() { goHome(); }, false);
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
