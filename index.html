@@ -123,9 +123,21 @@
         .document-item-grid > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
         .document-item-grid button { white-space:normal !important; padding:3px 5px !important; font-size:inherit; }
         @media (max-width:700px) {
-            .document-item-grid { width:100%; grid-template-columns:28px 56px minmax(0,1.2fr) 56px minmax(0,1fr) minmax(0,1fr) 82px 38px; gap:6px; font-size:clamp(9px,2.1vw,11px); }
-            .document-item-grid input { width:16px !important; height:16px !important; }
-            .document-item-grid button { padding:4px 3px !important; font-size:inherit; }
+            /* Mobile saved documents: readable two-column detail cards; desktop table remains unchanged */
+            .document-item { display:block; padding:10px 9px; }
+            .document-item-grid { position:relative; width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 12px; padding:27px 0 0; font-size:12px; text-align:left; }
+            .document-item-grid > b { display:none !important; }
+            .document-item-grid > input.document-mark { position:absolute; top:0; left:0; width:19px !important; height:19px !important; }
+            .document-item-grid > div, .document-item-grid > button { min-width:0; width:100%; justify-self:stretch; text-align:left; overflow-wrap:anywhere; }
+            .document-item-grid > div::before { display:block; margin-bottom:3px; color:#555; font-size:10px; font-weight:700; }
+            .document-item-grid > div:nth-child(10)::before { content:"তারিখ"; }
+            .document-item-grid > div:nth-child(11)::before { content:"ডকুমেন্টের নাম"; }
+            .document-item-grid > div:nth-child(12)::before { content:"প্রাণীর আইডি"; }
+            .document-item-grid > div:nth-child(13)::before { content:"ডকুমেন্ট শিরোনাম"; }
+            .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্টের ধরন"; }
+            .document-item-grid > button:nth-child(15) { grid-column:1; }
+            .document-item-grid > button:nth-child(16) { grid-column:2; width:auto; justify-self:start; }
+            .document-item-grid button { padding:7px 8px !important; font-size:11px; }
         }
         .summary-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; }
         .summary-card h3 { margin-bottom: 10px; }
@@ -271,9 +283,10 @@
         .header .brand-group { display:flex!important; align-items:center!important; overflow:visible!important; }
         .header .brand-logo { display:block!important; visibility:visible!important; opacity:1!important; object-fit:contain!important; object-position:center!important; clip-path:none!important; }
         @media (max-width:700px) {
-            .header { min-height:64px!important; height:auto!important; overflow:visible!important; }
+            .header { min-height:88px!important; height:auto!important; overflow:visible!important; padding-top:26px!important; padding-bottom:12px!important; align-items:flex-end!important; }
             .header .brand-group { height:36px!important; min-height:36px!important; gap:5px!important; }
             .header .brand-logo { width:36px!important; height:36px!important; min-width:36px!important; min-height:36px!important; max-width:36px!important; max-height:36px!important; flex:0 0 36px!important; }
+            .header .top-actions { align-self:flex-end!important; margin-bottom:0!important; }
         }
 
         .brand-group {
