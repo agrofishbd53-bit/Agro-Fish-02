@@ -542,6 +542,14 @@
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
                                 </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
+                                    <div class="form-group"><label>ঠিকানা</label><input type="text" id="receiptAddress" placeholder="ঠিকানা লিখুন"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল নাম্বার লিখুন"></div>
+                                    <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID নাম্বার লিখুন"></div>
+                                </div>
                                 <div class="form-group"><label>বিক্রিত পণ্যের তালিকা <span style="color:red">*</span></label></div>
                                 <div id="receiptProductRows">
                                     <div class="receipt-product-row" data-receipt-row="0">
@@ -559,14 +567,6 @@
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>প্রদেয় টাকা <span style="color:red">*</span></label><input type="number" id="receiptPayable" min="0" step="any" placeholder="প্রদেয় টাকা" oninput="updateReceiptAdvanceDue()" required></div>
                                     <div class="form-group"><label>অগ্রিম বা বকেয়া</label><input type="text" id="receiptAdvanceDue" placeholder="অটো হিসাব" readonly aria-readonly="true" style="font-weight:700;cursor:default;"></div>
-                                </div>
-                                <div class="finance-form-row">
-                                    <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
-                                    <div class="form-group"><label>ঠিকানা</label><input type="text" id="receiptAddress" placeholder="ঠিকানা লিখুন"></div>
-                                </div>
-                                <div class="finance-form-row">
-                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল নাম্বার লিখুন"></div>
-                                    <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID নাম্বার লিখুন"></div>
                                 </div>
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>পেমেন্টের মাধ্যম</label><input type="text" id="receiptPaymentMethod" list="receiptPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="receiptPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ (Nagad)"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
