@@ -30,8 +30,9 @@
         .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .card h2 { margin-bottom: 15px; color: #1e3c72; font-size: 1.3em; }
         .document-form-row-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-        .document-form-row-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:66.6667%; margin:0 auto; }
-        .document-form-row-3 .form-group, .document-form-row-2 .form-group { min-width:0; }
+        .document-form-row-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+        .document-form-row-3 .form-group, .document-form-row-4 .form-group { min-width:0; }
+        .document-form-row-3 input, .document-form-row-3 textarea, .document-form-row-4 input { min-width:0; }
         .document-form-actions { text-align:center; }
         .document-form-actions .btn { margin:0 5px; }
         .finance-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
@@ -410,14 +411,16 @@
             <div id="documents" class="section">
                 <div class="card">
                     <div id="documentUploadView">
-                        <div class="document-form-row-3">
+                        <div class="document-form-row-4">
+                            <div class="form-group"><label>ডকুমেন্টের তারিখ</label><input type="date" id="docDate"></div>
                             <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
-                            <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                            <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="ডকুমেন্টের আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
                         </div>
-                        <div class="document-form-row-2">
+                        <div class="document-form-row-3">
                             <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="চিকিৎসা"><option value="ক্রয়"><option value="বিক্রয়"><option value="টিকা"><option value="পরিচয় পত্র"><option value="পরীক্ষার রিপোর্ট"><option value="স্বাস্থ্য পরীক্ষা"><option value="খাদ্য ও খাবার"><option value="খরচের রসিদ"><option value="প্রজনন"><option value="পরিবহন"><option value="লাইসেন্স / অনুমতি"><option value="চুক্তিপত্র"><option value="অন্যান্য"></datalist></div>
                             <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods" onchange="clearDocumentRequiredMark(this)"></div>
+                            <div class="form-group"><label>বিবরণ / নোট</label><textarea id="docNote" rows="1" placeholder="ডকুমেন্ট সম্পর্কে বিবরণ বা নোট লিখুন"></textarea></div>
                         </div>
                         <div class="document-form-actions">
                             <button type="button" onclick="uploadDocument()" class="btn btn-primary">সেভ করুন</button>
@@ -452,6 +455,7 @@
                                         <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="documentEditType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"></div>
                                         <div class="form-group"><label>ডকুমেন্ট আপলোড</label><input type="file" id="documentEditFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
                                     </div>
+                                    <div class="form-group"><label>বিবরণ / নোট</label><textarea id="documentEditNote" rows="2" placeholder="ডকুমেন্ট সম্পর্কে বিবরণ বা নোট লিখুন"></textarea></div>
                                     <div class="finance-actions">
                                         <button type="submit" class="btn btn-primary">সেভ</button>
                                         <button type="button" class="btn btn-warning" onclick="closeDocumentEdit()">বাতিল</button>
@@ -1552,7 +1556,7 @@
                 const parsed = JSON.parse(row.title || '');
                 if (parsed && parsed.__agroFishDocument) return parsed;
             } catch (_) {}
-            return { name: row.title || '-', animalId: '', category: '', type: '', fileName: '' };
+            return { name: row.title || '-', animalId: '', category: '', type: '', documentDate: '', note: '', fileName: '' };
         }
         async function loadDocuments() {
             const { data, error } = await supabaseClient.from('documents').select('*').order('created_at', { ascending: false });
@@ -1626,6 +1630,8 @@
             const name = document.getElementById('docName').value.trim();
             const animalId = document.getElementById('docAnimalId').value.trim();
             const type = document.getElementById('docType').value.trim();
+            const documentDate = document.getElementById('docDate').value || '';
+            const note = document.getElementById('docNote').value.trim();
             const status = document.getElementById('documentUploadStatus');
             const button = document.querySelector('#documents button[onclick="uploadDocument()"]');
             button.disabled = true;
@@ -1640,7 +1646,7 @@
                 return;
             }
 
-            const details = { __agroFishDocument: true, name, animalId, category, type, fileName: file.name };
+            const details = { __agroFishDocument: true, documentDate, name, animalId, category, type, note, fileName: file.name };
             const { error: saveError } = await supabaseClient.from('documents').insert([{
                 title: JSON.stringify(details),
                 file_path: filePath,
@@ -1656,7 +1662,7 @@
                 return;
             }
 
-            ['docName','docAnimalId','docTitle','docType','docFile'].forEach(id => document.getElementById(id).value = '');
+            ['docDate','docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
             status.textContent = '';
             button.disabled = false;
             await showSavedDocuments();
@@ -1691,6 +1697,7 @@
             document.getElementById('documentEditAnimalId').value = info.animalId || '';
             document.getElementById('documentEditCategory').value = info.category || '';
             document.getElementById('documentEditType').value = info.type || '';
+            document.getElementById('documentEditNote').value = info.note || '';
             document.getElementById('documentEditFile').value = '';
             document.getElementById('documentEditModal').style.display = 'block';
         }
@@ -1721,6 +1728,7 @@
                 animalId: document.getElementById('documentEditAnimalId').value.trim(),
                 category,
                 type: document.getElementById('documentEditType').value.trim(),
+                note: document.getElementById('documentEditNote').value.trim(),
                 fileName: newFile ? newFile.name : (infoFileName(row) || '')
             };
             const changes = { title: JSON.stringify(updated) };
