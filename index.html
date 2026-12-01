@@ -21,8 +21,8 @@
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
         .nav button.active { background: #fff2b3; color: #14532d; } #appContainer.home-view #homeNavButton { background:#7b2cbf; color:#fff; } #appContainer.home-view #homeNavButton:hover { background:#7b2cbf; color:#fff; }  .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
-        .section-backbar { display:none; margin: 0 0 14px; }
-        .section-backbar.visible { display:block; }
+        .section-backbar { display:none; margin: 0 0 14px; justify-content:flex-end; }
+        .section-backbar.visible { display:flex; justify-content:flex-end; }
         .back-button { padding:9px 18px; border:0; border-radius:8px; background:#f59e0b; color:#fff; font-weight:600; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .back-button:hover { background:#d97706; }
         .section { display: none; }
@@ -839,7 +839,7 @@
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
         async function showSavedAnimals() {
-            setPageBack(function() { showAnimalEntry(); }, true);
+            setPageBack(function() { showAnimalEntry(); }, false);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
             selectNavButton(document.getElementById('animalListNavButton'));
@@ -1000,7 +1000,7 @@
             };
         }
         function showSavedFinance() {
-            setPageBack(function() { showFinanceEntry(); }, true);
+            setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1143,7 +1143,7 @@
             setReceiptSavedNavigation('receipt');
         }
         async function showSavedSalesReceipts() {
-            setPageBack(function() { showSalesReceiptEntry(); }, true);
+            setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1310,7 +1310,7 @@
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
-            setPageBack(function() { showDocumentUpload(); }, true);
+            setPageBack(function() { showDocumentUpload(); }, false);
             selectNavButton(document.querySelector('#mainNav button[onclick="showSection(\'documents\',this)"]'));
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
