@@ -211,12 +211,19 @@
         #appContainer.home-view #mainNav {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            grid-template-rows: repeat(2, auto);
+            grid-template-rows: repeat(3, auto);
             grid-auto-flow: row;
             align-items: stretch;
             gap: 8px;
         }
-        #appContainer.home-view #salesReceiptNavButton, #appContainer.home-view #receiptSavedNavButton { display:none !important; }
+        #appContainer.home-view #homeNavButton { grid-column: 2; grid-row: 1; }
+        #appContainer.home-view #salesReceiptNavButton { grid-column: 1; grid-row: 2; }
+        #appContainer.home-view #summaryNavButton { grid-column: 2; grid-row: 2; }
+        #appContainer.home-view #csvNavButton { grid-column: 3; grid-row: 2; }
+        #appContainer.home-view #addRecordNavButton { grid-column: 1; grid-row: 3; }
+        #appContainer.home-view #documentNavButton { grid-column: 2; grid-row: 3; }
+        #appContainer.home-view #financeNavButton { grid-column: 3; grid-row: 3; }
+        #appContainer.home-view #receiptSavedNavButton { display:none !important; }
         #appContainer.home-view #mainNav button {
             width: 100%;
             min-width: 0;
@@ -323,13 +330,13 @@
 
         <div class="nav" id="mainNav">
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
-            <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
+            <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
+            <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
             <button id="documentNavButton" onclick="showDocumentUpload()">ডকুমেন্ট আপলোড</button>
             <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
-            <button id="salesReceiptNavButton" class="is-hidden" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
             <button id="financeSavedNavButton" class="is-hidden" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
             <button id="documentSavedNavButton" class="is-hidden" onclick="showSavedDocuments()">সংরক্ষণ</button>
@@ -1725,7 +1732,6 @@
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
             document.getElementById('animalListNavButton').classList.add('is-hidden');
-            document.getElementById('salesReceiptNavButton').classList.add('is-hidden');
             document.getElementById('receiptSavedNavButton').classList.add('is-hidden');
             document.getElementById('financeSavedNavButton').classList.add('is-hidden');
             document.getElementById('documentSavedNavButton').classList.add('is-hidden');
