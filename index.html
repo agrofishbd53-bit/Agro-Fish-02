@@ -1544,8 +1544,7 @@
                 ['পেমেন্টের মাধ্যম',v.receiptPaymentMethod],['ডেলিভারির অবস্থা',v.receiptDeliveryStatus],
                 ['ঠিকানা',v.receiptAddress],['NID নাম্বার',v.receiptNid]
             ];
-            receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border:1px solid #bbb}
-</style><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table><script>window.onload=()=>window.print()<\\/script></html>');
+            receipt.document.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border:1px solid #bbb}\n</style><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table><script>window.onload=()=>window.print()<\\/script></html>');
             receipt.document.close();
         }
 
