@@ -1068,7 +1068,7 @@
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
-                    '<td>' + documentText(info.description || '-') + '</td>' +
+                    '<td>' + documentText(f.description && !String(f.description).trim().startsWith('{') ? f.description : (info.description || '-')) + ' <button type="button" class="btn btn-primary" style="padding:4px 8px;margin-left:5px" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">এডিট</button></td>' +
                 '</tr>';
             }).join('');
         }
@@ -1813,6 +1813,25 @@
                 return;
             }
             loadData();
+        }
+
+        async function editFinanceDescription(id) {
+            const row = financeData.find(item => String(item.id) === String(id));
+            if (!row) return;
+            const info = getFinanceDetails(row);
+            const updatedDescription = prompt('বিবরণ', info.description || '');
+            if (updatedDescription === null) return;
+            const extra = row.extra_data && typeof row.extra_data === 'object' ? { ...row.extra_data } : {};
+            if (info.animalId) extra.animalId = info.animalId;
+            const { error } = await supabaseClient.from('transactions').update({
+                description: updatedDescription,
+                extra_data: extra
+            }).eq('id', id);
+            if (error) {
+                alert('বিবরণ আপডেট করা যায়নি: ' + error.message);
+                return;
+            }
+            await loadFinance();
         }
 
         async function deleteFinance(id) {
