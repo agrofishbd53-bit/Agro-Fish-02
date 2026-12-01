@@ -8,7 +8,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.graphics.Color;
 
-// The app uses the same responsive website layout as the desktop version.\npublic class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private WebView webView;
 
     @Override public void onCreate(Bundle savedInstanceState) {
