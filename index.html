@@ -323,6 +323,7 @@
             <button onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button onclick="exportCSV()">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
+            <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
             <button id="salesReceiptNavButton" class="is-hidden" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
@@ -839,7 +840,7 @@
         async function showSavedAnimals() {
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
-            selectNavButton(document.getElementById('addRecordNavButton'));
+            selectNavButton(document.getElementById('animalListNavButton'));
             renderRecords();
         }
         function toggleAllSavedAnimals(checked) {
@@ -1518,12 +1519,24 @@
 
         // Section navigation
         function selectNavButton(button) {
-            document.querySelectorAll('#mainNav button:not(#homeNavButton)').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
+            const nav = document.getElementById('mainNav');
             const homeButton = document.getElementById('homeNavButton');
-            homeButton.classList.remove('is-hidden'); homeButton.classList.remove('active');
-            button.classList.remove('is-hidden'); button.classList.add('active');
+            const addAnimalButton = document.getElementById('addRecordNavButton');
+            const animalListButton = document.getElementById('animalListNavButton');
+            nav.classList.remove('finance-flow-nav');
+            nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
+            homeButton.classList.remove('is-hidden');
+            if (button === animalListButton) {
+                addAnimalButton.classList.remove('is-hidden');
+                animalListButton.classList.remove('is-hidden');
+            } else {
+                button.classList.remove('is-hidden');
+            }
+            button.classList.add('active');
+            if (button === addAnimalButton || button === animalListButton) nav.classList.add('finance-flow-nav');
         }
         function goHome() {
+            document.getElementById('mainNav').classList.remove('finance-flow-nav');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
             document.getElementById('homeNavButton').classList.add('active');
