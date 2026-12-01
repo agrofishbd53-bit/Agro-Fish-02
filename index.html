@@ -839,7 +839,7 @@
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
         async function showSavedAnimals() {
-            setPageBack(function() { showAnimalEntry(); }, false);
+            setPageBack(function() { showAnimalEntry(); }, true);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
             selectNavButton(document.getElementById('animalListNavButton'));
@@ -1000,7 +1000,7 @@
             };
         }
         function showSavedFinance() {
-            setPageBack(function() { showFinanceEntry(); }, false);
+            setPageBack(function() { showFinanceEntry(); }, true);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1143,7 +1143,7 @@
             setReceiptSavedNavigation('receipt');
         }
         async function showSavedSalesReceipts() {
-            setPageBack(function() { showSalesReceiptEntry(); }, false);
+            setPageBack(function() { showSalesReceiptEntry(); }, true);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeSectionTitle').style.display = 'none';
@@ -1310,7 +1310,8 @@
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
-            setPageBack(function() { showDocumentUpload(); }, false);
+            setPageBack(function() { showDocumentUpload(); }, true);
+            selectNavButton(document.querySelector('#mainNav button[onclick="showSection(\'documents\',this)"]'));
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
             await loadDocuments();
@@ -1543,17 +1544,12 @@
             const homeButton = document.getElementById('homeNavButton');
             const addAnimalButton = document.getElementById('addRecordNavButton');
             const animalListButton = document.getElementById('animalListNavButton');
-            nav.classList.remove('finance-flow-nav');
+            nav.classList.add('finance-flow-nav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
             homeButton.classList.remove('is-hidden');
-            if (button === animalListButton) {
-                addAnimalButton.classList.remove('is-hidden');
-                animalListButton.classList.remove('is-hidden');
-            } else {
-                button.classList.remove('is-hidden');
-            }
+            if (button === animalListButton) addAnimalButton.classList.remove('is-hidden');
+            button.classList.remove('is-hidden');
             button.classList.add('active');
-            if (button === addAnimalButton || button === animalListButton) nav.classList.add('finance-flow-nav');
         }
         function goHome() {
             setPageBack(function() { goHome(); }, false);
