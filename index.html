@@ -864,7 +864,7 @@
                     '<td>' + (getAnimalMeta(r).count ?? 0) + '</td>' +
                     '<td>' + (getAnimalMeta(r).weight || '-') + '</td>' +
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
-                    '<td><span class="badge ' + (getAnimalMeta(r).health === 'সুস্থ' || getAnimalMeta(r).health === 'Healthy' ? 'badge-active' : 'badge-inactive') + '">' + (getAnimalMeta(r).health || '-') + '</span></td>' +
+                    '<td>' + (getAnimalMeta(r).health || '-') + '</td>' +
                     '<td>' + ((getAnimalMeta(r).startDate || getAnimalMeta(r).date) ? calculateAnimalDuration(getAnimalMeta(r).date || getAnimalMeta(r).startDate) : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).saleDate || '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).salePrice !== '' && getAnimalMeta(r).salePrice != null ? '৳' + getAnimalMeta(r).salePrice : '-') + '</td>' +
