@@ -399,7 +399,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table animal-records-table">
-                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বিক্রির তারিখ</th><th>বিক্রয় মূল্য</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                 </div>
@@ -872,8 +872,6 @@
                     '<td>৳' + (getAnimalMeta(r).purchasePrice ?? 0) + '</td>' +
                     '<td>' + (getAnimalMeta(r).health || '-') + '</td>' +
                     '<td>' + ((getAnimalMeta(r).startDate || getAnimalMeta(r).date) ? calculateAnimalDuration(getAnimalMeta(r).date || getAnimalMeta(r).startDate) : '-') + '</td>' +
-                    '<td>' + (getAnimalMeta(r).saleDate || '-') + '</td>' +
-                    '<td>' + (getAnimalMeta(r).salePrice !== '' && getAnimalMeta(r).salePrice != null ? '৳' + getAnimalMeta(r).salePrice : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).status || 'আছে') + '</td>' +
                     '<td>' + (getAnimalMeta(r).photoPath ? '<button type="button" class="btn btn-success" style="padding:5px 10px" data-view-animal-file-id="' + String(r.id) + '">দেখুন</button>' : '-') + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" data-edit-animal-id="' + String(r.id) + '">✏️</button></td>' +
