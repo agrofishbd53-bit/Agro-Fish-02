@@ -420,6 +420,51 @@
                         <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
+                    <div id="animalEditModal" class="modal">
+                        <div class="modal-content">
+                            <span class="close-btn" onclick="closeAnimalEdit()">&times;</span>
+                            <h2>প্রাণীর তথ্য এডিট করুন</h2>
+                            <form id="animalEditForm" onsubmit="saveAnimalEdit(event)">
+                                <input type="hidden" id="animalEditId">
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>তারিখ</label><input type="date" id="animalEditDate" onchange="updateAnimalEditDuration()"></div>
+                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalEditName" placeholder="প্রাণীর নাম লিখুন"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalEditIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
+                                    <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalEditType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalEditWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
+                                    <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalEditCount" min="1" step="1" required placeholder="সংখ্যা"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalEditSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
+                                    <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalEditPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>লিঙ্গ</label><select id="animalEditGender"><option value="">নির্বাচন করুন</option><option value="নর/পুরুষ">নর/পুরুষ</option><option value="মাদি/স্ত্রী">মাদি/স্ত্রী</option><option value="পুরুষ">পুরুষ</option><option value="স্ত্রী">স্ত্রী</option><option value="উভয় লিঙ্গ">উভয় লিঙ্গ</option><option value="জানা নেই">জানা নেই</option></select></div>
+                                    <div class="form-group"><label>স্বাস্থ্য</label><input type="text" id="animalEditHealth" list="animalHealthOptions" placeholder="স্বাস্থ্য"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>টিকা ও চিকিৎসার তথ্য</label><input type="text" id="animalEditTreatment" placeholder="টিকা বা চিকিৎসার বিবরণ"></div>
+                                    <div class="form-group"><label>ঘর /শেড/অনন্য</label><input type="text" id="animalEditLocation" placeholder="যেখানে রাখা আছে"></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalEditStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (১৫ অক্ষর)"></div>
+                                    <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalEditDuration" readonly></div>
+                                </div>
+                                <div class="finance-form-row">
+                                    <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalEditPhoto" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,video/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
+                                    <div class="form-group"><label>জাত/নোট</label><textarea id="animalEditDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
+                                </div>
+                                <div class="finance-actions">
+                                    <button type="submit" class="btn btn-primary">সেভ</button>
+                                    <button type="button" class="btn btn-warning" onclick="closeAnimalEdit()">বাতিল</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -966,25 +1011,89 @@
             const r = records.find(x => String(x.id) === String(id));
             if (!r) return;
             const m = getAnimalMeta(r);
-            editingAnimalId = r.id;
-            document.getElementById('animalName').value = r.name || '';
-            document.getElementById('animalIdNumber').value = m.idNumber || '';
-            document.getElementById('animalType').value = getAnimalType(r);
-            document.getElementById('animalDetails').value = r.breed || '';
-            document.getElementById('animalCount').value = m.count ?? '';
-            document.getElementById('animalWeight').value = m.weight ?? '';
-            document.getElementById('animalPurchasePrice').value = m.purchasePrice ?? 0;
-            document.getElementById('animalHealth').value = m.health || '';
-            document.getElementById('animalGender').value = m.gender || '';
-            document.getElementById('animalSource').value = m.source || '';
-            document.getElementById('animalLocation').value = m.location || '';
-            document.getElementById('animalTreatment').value = m.treatment || '';
-            document.getElementById('animalStatus').value = m.status || '';
-            document.getElementById('recordDate').value = m.date || m.startDate || '';
-            updateAnimalDuration();
-            document.getElementById('animalPhoto').value = '';
-            document.getElementById('animalEntryCard').querySelector('h2').textContent = 'প্রাণীর তথ্য এডিট করুন';
-            showAnimalEntry();
+            document.getElementById('animalEditId').value = r.id;
+            document.getElementById('animalEditName').value = r.name || '';
+            document.getElementById('animalEditIdNumber').value = m.idNumber || '';
+            document.getElementById('animalEditType').value = getAnimalType(r);
+            document.getElementById('animalEditDetails').value = r.breed || '';
+            document.getElementById('animalEditCount').value = m.count ?? '';
+            document.getElementById('animalEditWeight').value = m.weight ?? '';
+            document.getElementById('animalEditPurchasePrice').value = m.purchasePrice ?? 0;
+            document.getElementById('animalEditHealth').value = m.health || '';
+            document.getElementById('animalEditGender').value = m.gender || '';
+            document.getElementById('animalEditSource').value = m.source || '';
+            document.getElementById('animalEditLocation').value = m.location || '';
+            document.getElementById('animalEditTreatment').value = m.treatment || '';
+            document.getElementById('animalEditStatus').value = m.status || '';
+            document.getElementById('animalEditDate').value = m.date || m.startDate || '';
+            document.getElementById('animalEditPhoto').value = '';
+            updateAnimalEditDuration();
+            document.getElementById('animalEditModal').style.display = 'block';
+        }
+        function updateAnimalEditDuration() {
+            const date = document.getElementById('animalEditDate').value;
+            document.getElementById('animalEditDuration').value = date ? calculateAnimalDuration(date) : '';
+        }
+        function closeAnimalEdit() {
+            document.getElementById('animalEditModal').style.display = 'none';
+        }
+        async function saveAnimalEdit(event) {
+            event.preventDefault();
+            const id = document.getElementById('animalEditId').value;
+            const current = records.find(item => String(item.id) === String(id));
+            if (!current) return alert('প্রাণী পাওয়া যায়নি');
+            const previousMeta = getAnimalMeta(current);
+            const photoFile = document.getElementById('animalEditPhoto').files[0];
+            let photoPath = previousMeta.photoPath || '';
+            if (photoFile) {
+                if (photoFile.type.startsWith('video/')) {
+                    const videoUrl = URL.createObjectURL(photoFile);
+                    const duration = await new Promise((resolve, reject) => {
+                        const video = document.createElement('video');
+                        video.preload = 'metadata';
+                        video.onloadedmetadata = () => { URL.revokeObjectURL(videoUrl); resolve(video.duration); };
+                        video.onerror = () => { URL.revokeObjectURL(videoUrl); reject(new Error('ভিডিওটি পড়া যাচ্ছে না।')); };
+                        video.src = videoUrl;
+                    }).catch(error => { alert(error.message); return null; });
+                    if (duration === null) return;
+                    if (!Number.isFinite(duration) || duration > 10) { alert('ভিডিও সর্বোচ্চ ১০ সেকেন্ডের হতে পারবে।'); return; }
+                }
+                photoPath = currentUser.id + '/animal_' + Date.now() + '_' + photoFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const { error: photoError } = await supabaseClient.storage.from('agro-fish-documents').upload(photoPath, photoFile, { upsert: true });
+                if (photoError) { alert('ফাইল আপলোড ব্যর্থ: ' + photoError.message); return; }
+            }
+            const date = document.getElementById('animalEditDate').value;
+            const meta = {
+                ...previousMeta,
+                __agroFishAnimalMeta: true,
+                idNumber: document.getElementById('animalEditIdNumber').value.trim(),
+                age: '',
+                note: '',
+                date,
+                photoPath,
+                type: document.getElementById('animalEditType').value.trim(),
+                count: Number(document.getElementById('animalEditCount').value),
+                weight: document.getElementById('animalEditWeight').value.trim(),
+                purchasePrice: document.getElementById('animalEditPurchasePrice').value === '' ? 0 : Number(document.getElementById('animalEditPurchasePrice').value),
+                health: document.getElementById('animalEditHealth').value.trim(),
+                gender: document.getElementById('animalEditGender').value,
+                source: document.getElementById('animalEditSource').value.trim(),
+                location: document.getElementById('animalEditLocation').value.trim(),
+                treatment: document.getElementById('animalEditTreatment').value.trim(),
+                startDate: date,
+                status: document.getElementById('animalEditStatus').value
+            };
+            const record = {
+                name: document.getElementById('animalEditName').value.trim(),
+                breed: document.getElementById('animalEditDetails').value.trim(),
+                notes: JSON.stringify(meta),
+                owner_id: currentUser.id
+            };
+            const { error } = await supabaseClient.from('animals').update(record).eq('id', id);
+            if (error) { alert('এডিট সংরক্ষণে ত্রুটি: ' + error.message); return; }
+            closeAnimalEdit();
+            await loadData();
+            renderRecords();
         }
         // SAVE ANIMAL RECORD
         async function saveRecord(e) {
