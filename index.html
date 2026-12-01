@@ -1105,7 +1105,8 @@
                 button.classList.remove('active');
                 button.classList.add('is-hidden');
             });
-            [home, finance, receipt, saved].forEach(button => button.classList.remove('is-hidden'));
+            [home, finance, receipt].forEach(button => button.classList.remove('is-hidden'));
+            if (active === 'saved') saved.classList.remove('is-hidden');
             home.classList.remove('active');
             finance.classList.remove('active');
             receipt.classList.remove('active');
