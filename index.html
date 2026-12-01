@@ -2050,7 +2050,7 @@
                 'টিকা ও চিকিৎসার তথ্য','ঘর / শেড / পুকুর নম্বর','প্রাণীর বর্তমান অবস্থা',
                 'বিক্রির তারিখ','বিক্রয় মূল্য','অতিবাহিত সময় / বয়স','প্রাণীর ছবি / ফাইল',
                 'ডকুমেন্টের নাম','ডকুমেন্ট শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
-                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','বিবরণ','বিভাগ'
+                'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','গ্রহণকারী / প্রদানকারীর নাম','বিবরণ','বিভাগ'
             ];
             const csvCell = value => {
                 if (value === null || value === undefined) value = '';
@@ -2102,6 +2102,7 @@
                     'আয় / ব্যয়ের ধরন':String(record.transaction_type || record.type || '').trim().toLowerCase() === 'income' ? 'আয়' : String(record.transaction_type || record.type || '').trim().toLowerCase() === 'expense' ? 'ব্যয়' : (record.transaction_type || record.type || ''),
                     'টাকার পরিমাণ':record.amount ?? '',
                     'পেমেন্ট পদ্ধতি':getFinanceDetails(record).paymentMethod || '',
+                    'গ্রহণকারী / প্রদানকারীর নাম':getFinanceDetails(record).personName || '',
                     'বিবরণ':record.description || '',
                     'বিভাগ':record.category || ''
                 });
