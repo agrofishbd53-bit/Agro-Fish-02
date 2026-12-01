@@ -322,7 +322,8 @@
             <button onclick="exportCSV()">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
-            <button onclick="showSection('finance',this)">আয় ব্যয় হিসাব</button>
+            <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
+            <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
         </div>
 
         <div class="container">
@@ -484,7 +485,7 @@
                         </div>
                         <div id="salesReceiptSavedView" style="display:none">
                             <div class="finance-saved-top">
-                                <h3>রশিদ সংরক্ষণ</h3>
+                                <h3>রশিদ সংরক্ষণ তৈরি</h3>
                                 <button type="button" onclick="showSalesReceiptEntry()" class="btn btn-warning">Back</button>
                             </div>
                             <div class="finance-saved-actions">
@@ -1092,13 +1093,44 @@
             if (!document.getElementById('receiptSerial').value) setNewReceiptSerial();
             calculateReceiptTotal();
         }
+        function setReceiptSavedNavigation(active) {
+            const nav = document.getElementById('mainNav');
+            const home = document.getElementById('homeNavButton');
+            const finance = document.getElementById('financeNavButton');
+            const saved = document.getElementById('receiptSavedNavButton');
+            nav.querySelectorAll('button').forEach(button => {
+                button.classList.remove('active');
+                button.classList.add('is-hidden');
+            });
+            [home, finance, saved].forEach(button => button.classList.remove('is-hidden'));
+            home.classList.remove('active');
+            finance.classList.remove('active');
+            saved.classList.remove('active');
+            if (active === 'saved') saved.classList.add('active');
+            else finance.classList.add('active');
+        }
+        function openFinanceMain(button) {
+            const receiptSaved = document.getElementById('receiptSavedNavButton');
+            if (receiptSaved) receiptSaved.classList.add('is-hidden');
+            document.getElementById('salesReceiptView').style.display = 'none';
+            document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeEntryView').style.display = 'block';
+            document.getElementById('financeSectionTitle').style.display = '';
+            showSection('finance', button || document.getElementById('financeNavButton'));
+        }
         function showSalesReceiptEntry() {
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
+            setReceiptSavedNavigation('finance');
         }
         async function showSavedSalesReceipts() {
+            document.getElementById('financeEntryView').style.display = 'none';
+            document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeSectionTitle').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'none';
+            document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'block';
+            setReceiptSavedNavigation('saved');
             await loadFinance();
             renderSalesReceipts();
         }
