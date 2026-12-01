@@ -499,6 +499,7 @@
                                 <button type="button" onclick="showSalesReceiptEntry()" class="btn btn-warning">Back</button>
                             </div>
                             <div class="finance-saved-actions">
+                                <input type="checkbox" id="selectAllSalesReceipts" aria-label="সব রশিদ মার্ক করুন" onchange="selectAllSalesReceipts(this.checked)" style="width:20px;height:20px">
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
@@ -1355,6 +1356,9 @@
                 const row = financeData.find(item => String(item.id) === String(button.getAttribute('data-print-receipt-id')));
                 if (row) printSalesReceipt(getSalesReceiptDetails(row));
             };
+        }
+        function selectAllSalesReceipts(checked) {
+            document.querySelectorAll("#salesReceiptBody .receipt-mark").forEach(input => { input.checked = checked; });
         }
         async function deleteSelectedSalesReceipts() {
             const ids = [...document.querySelectorAll('#salesReceiptBody .receipt-mark:checked')].map(input => input.value);
