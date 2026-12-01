@@ -55,8 +55,8 @@
         .finance-saved-top { justify-content:space-between; }
         .finance-saved-actions { justify-content:flex-start; }
         #financeSavedView { min-height:0; overflow:auto; }
-        #financeSavedView .records-table { table-layout:auto; }
-        #financeSavedView .records-table th, #financeSavedView .records-table td { text-align:center; }
+        #financeSavedView .records-table { table-layout:auto; min-width:760px; }
+        #financeSavedView .records-table th, #financeSavedView .records-table td { text-align:center; vertical-align:middle; }
         @media (max-width:700px) {
             .finance-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
             .finance-actions { gap:4px; }
