@@ -456,12 +456,30 @@
                             </div>
                             <div class="finance-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
-                                <button type="button" class="btn btn-info" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
                             </div>
                         </form>
                     </div>
-                    <div id="salesReceiptView" style="display:none">
+                    
+                    <div id="financeSavedView" style="display:none">
+                        <div class="finance-saved-top">
+                            <h3>লেনদেনের সংরক্ষণ</h3>
+                            <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
+                        </div>
+                        <div class="finance-saved-actions">
+                            <input type="checkbox" id="selectAllFinance" aria-label="সব লেনদেন মার্ক করুন" onchange="selectAllFinance(this.checked)" style="width:20px;height:20px">
+                            <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
+                        </div>
+                        <table class="records-table">
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
+                            <tbody id="financeBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div id="salesReceiptSection" class="section">
+                <div class="card">
+<div id="salesReceiptView" style="display:none">
                         <div id="salesReceiptEntryView">
                             <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                             <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)">
@@ -517,22 +535,9 @@
                             </table>
                         </div>
                     </div>
-                    <div id="financeSavedView" style="display:none">
-                        <div class="finance-saved-top">
-                            <h3>লেনদেনের সংরক্ষণ</h3>
-                            <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
-                        </div>
-                        <div class="finance-saved-actions">
-                            <input type="checkbox" id="selectAllFinance" aria-label="সব লেনদেন মার্ক করুন" onchange="selectAllFinance(this.checked)" style="width:20px;height:20px">
-                            <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
-                        </div>
-                        <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
-                            <tbody id="financeBody"></tbody>
-                        </table>
-                    </div>
                 </div>
             </div>
+
 
             <!-- Summary Section -->
             <div id="summary" class="section">
@@ -1029,7 +1034,6 @@
         function showFinanceEntry() {
             setPageBack(function() { goHome(); }, false);
             document.getElementById('financeSavedView').style.display = 'none';
-            document.getElementById('salesReceiptView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = '';
             selectNavButton(document.getElementById('financeNavButton'));
@@ -1113,11 +1117,6 @@
             if (serialField) serialField.value = 'AF-' + Date.now().toString().slice(-8);
         }
         function showSalesReceipt() {
-            setPageBack(function() { openFinanceMain(document.getElementById('financeNavButton')); }, true);
-            document.getElementById('financeEntryView').style.display = 'none';
-            document.getElementById('financeSavedView').style.display = 'none';
-            document.getElementById('financeSectionTitle').style.display = 'none';
-            document.getElementById('salesReceiptView').style.display = 'block';
             showSalesReceiptEntry();
             const dateField = document.getElementById('receiptDate');
             if (!dateField.value) dateField.value = localDateValue();
@@ -1128,7 +1127,7 @@
             if (active === 'saved') selectNavButton(document.getElementById('receiptSavedNavButton'));
             else if (active === 'receipt') selectNavButton(document.getElementById('salesReceiptNavButton'));
             else if (active === 'home') goHome();
-            else selectNavButton(document.getElementById('financeNavButton'));
+            else selectNavButton(document.getElementById('salesReceiptNavButton'));
         }
         function openFinanceMain(button) {
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
@@ -1141,21 +1140,18 @@
             showSection('finance', button || document.getElementById('financeNavButton'));
         }
         function showSalesReceiptEntry() {
-            setPageBack(function() { openFinanceMain(document.getElementById('financeNavButton')); }, true);
-            document.getElementById('financeSectionTitle').style.display = 'none';
+            showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
+            setPageBack(function() { goHome(); }, false);
+            document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
-            selectNavButton(document.getElementById('salesReceiptNavButton'));
         }
         async function showSavedSalesReceipts() {
+            showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
-            document.getElementById('financeEntryView').style.display = 'none';
-            document.getElementById('financeSavedView').style.display = 'none';
-            document.getElementById('financeSectionTitle').style.display = 'none';
-            document.getElementById('salesReceiptEntryView').style.display = 'none';
             document.getElementById('salesReceiptView').style.display = 'block';
+            document.getElementById('salesReceiptEntryView').style.display = 'none';
             document.getElementById('salesReceiptSavedView').style.display = 'block';
-            selectNavButton(document.getElementById('receiptSavedNavButton'));
             await loadFinance();
             renderSalesReceipts();
         }
@@ -1699,8 +1695,8 @@
             let trail = [];
             if (id === 'animalListNavButton') trail = [document.getElementById('addRecordNavButton'), button];
             else if (id === 'financeSavedNavButton') trail = [document.getElementById('financeNavButton'), button];
-            else if (id === 'receiptSavedNavButton') trail = [document.getElementById('financeNavButton'), document.getElementById('salesReceiptNavButton'), button];
-            else if (id === 'salesReceiptNavButton') trail = [document.getElementById('financeNavButton'), button];
+            else if (id === 'receiptSavedNavButton') trail = [document.getElementById('salesReceiptNavButton'), button];
+            else if (id === 'salesReceiptNavButton') trail = [button];
             else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
             else trail = [button];
             nav.classList.add('finance-flow-nav');
@@ -1721,8 +1717,8 @@
             else if (saved === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
             else if (saved === 'financeNavButton') openFinanceMain(byId(saved));
             else if (saved === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSavedFinance(); }
-            else if (saved === 'salesReceiptNavButton') { openFinanceMain(byId('financeNavButton')); showSalesReceipt(); }
-            else if (saved === 'receiptSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSalesReceipt(); showSavedSalesReceipts(); }
+            else if (saved === 'salesReceiptNavButton') showSalesReceipt();
+            else if (saved === 'receiptSavedNavButton') { showSalesReceipt(); showSavedSalesReceipts(); }
             else if (saved === 'documentNavButton') showDocumentUpload();
             else if (saved === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else goHome();
