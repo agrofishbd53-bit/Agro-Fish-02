@@ -39,6 +39,7 @@
         .finance-form-row .form-group { min-width:0; }
         .finance-actions { display:grid; grid-template-columns:repeat(2,minmax(0,220px)); justify-content:center; gap:10px; margin-top:4px; }
         .finance-actions .btn { width:100%; }
+        .receipt-product-row .form-group > label { display:block; width:100%; text-align:center; }
         .receipt-product-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; }
         .receipt-product-row .form-group { min-width:0; }
         .receipt-product-row input { min-width:0; padding:9px 6px; }
@@ -547,7 +548,7 @@
                                         <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>
-                                        <div class="form-group"><label>দর</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>
                                     </div>
                                 </div>
@@ -588,7 +589,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -1226,7 +1227,7 @@
             row.innerHTML = '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
-                '<div class="form-group"><label>দর</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
             container.appendChild(row);
         }
@@ -1262,7 +1263,7 @@
                 '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
-                '<div class="form-group"><label>দর</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div></div>';
         }
         function formatReceiptMoney(value) {
@@ -1461,7 +1462,7 @@
             const description = 'বিক্রয় রশিদ | ' + [
                 'সিরিয়াল নাম্বার: ' + v.receiptSerial,
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
-                'বিক্রিত পণ্যের তালিকা: ' + productItems.map((item, index) => (index + 1) + ') প্রাণীর আইডি: ' + item.receiptAnimalId + ', প্রাণীর নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', দর: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' ; '),
+                'বিক্রিত পণ্যের তালিকা: ' + productItems.map((item, index) => (index + 1) + ') প্রাণীর আইডি: ' + item.receiptAnimalId + ', প্রাণীর নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', বিক্রয় মূল্য: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' ; '),
                 'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '০'),
                 'মোট টাকা (ডেলিভারি চার্জসহ): ' + v.receiptTotal,
                 'প্রদেয় টাকা: ' + v.receiptPayable,
@@ -1499,7 +1500,7 @@
             const safe = value => documentText(value || '-');
             const rows = [
                 ['সিরিয়াল নাম্বার',v.receiptSerial],['বিক্রয়ের তারিখ',v.receiptDate],
-                ['বিক্রিত পণ্যের তালিকা',(v.receiptItems || []).map((item,index) => (index + 1) + '. আইডি: ' + item.receiptAnimalId + ', নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', দর: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' | ') || ''],
+                ['বিক্রিত পণ্যের তালিকা',(v.receiptItems || []).map((item,index) => (index + 1) + '. আইডি: ' + item.receiptAnimalId + ', নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', বিক্রয় মূল্য: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' | ') || ''],
                 ['ডেলিভারি চার্জ',v.receiptDelivery || '০'],['মোট টাকা (ডেলিভারি চার্জসহ)',v.receiptTotal],
                 ['প্রদেয় টাকা',v.receiptPayable],['অগ্রিম বা বকেয়া',v.receiptAdvanceDue],
                 ['ক্রেতার নাম',v.receiptBuyer],['মোবাইল নাম্বার',v.receiptMobile],
