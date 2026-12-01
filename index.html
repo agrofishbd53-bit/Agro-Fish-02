@@ -323,6 +323,7 @@
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button onclick="showSection('documents',this)">ডকুমেন্ট আপলোড</button>
             <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
+            <button id="salesReceiptNavButton" class="is-hidden" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
         </div>
 
@@ -422,7 +423,7 @@
             <!-- Finance Section -->
             <div id="finance" class="section">
                 <div class="card">
-                    <h2 id="financeSectionTitle">আয় ব্যয় হিসাব</h2>
+                    <h2 id="financeSectionTitle">আয় ব্যয় হিসাব পূরণ করুন</h2>
                     <div id="financeEntryView">
                         <form id="financeForm" onsubmit="saveFinance(event)">
                             <div class="finance-form-row">
@@ -446,7 +447,7 @@
                     </div>
                     <div id="salesReceiptView" style="display:none">
                         <div id="salesReceiptEntryView">
-                            <h2>বিক্রয় রশিদ</h2>
+                            <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                             <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)">
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
@@ -1086,6 +1087,7 @@
         function showSalesReceipt() {
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeSectionTitle').style.display = 'none';
             document.getElementById('salesReceiptView').style.display = 'block';
             showSalesReceiptEntry();
             const dateField = document.getElementById('receiptDate');
@@ -1097,17 +1099,20 @@
             const nav = document.getElementById('mainNav');
             const home = document.getElementById('homeNavButton');
             const finance = document.getElementById('financeNavButton');
+            const receipt = document.getElementById('salesReceiptNavButton');
             const saved = document.getElementById('receiptSavedNavButton');
             nav.querySelectorAll('button').forEach(button => {
                 button.classList.remove('active');
                 button.classList.add('is-hidden');
             });
-            [home, finance, saved].forEach(button => button.classList.remove('is-hidden'));
+            [home, finance, receipt, saved].forEach(button => button.classList.remove('is-hidden'));
             home.classList.remove('active');
             finance.classList.remove('active');
+            receipt.classList.remove('active');
             saved.classList.remove('active');
             if (active === 'home') home.classList.add('active');
             else if (active === 'saved') saved.classList.add('active');
+            else if (active === 'receipt') receipt.classList.add('active');
             else finance.classList.add('active');
         }
         function openFinanceMain(button) {
@@ -1120,9 +1125,10 @@
             showSection('finance', button || document.getElementById('financeNavButton'));
         }
         function showSalesReceiptEntry() {
+            document.getElementById('financeSectionTitle').style.display = 'none';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
-            setReceiptSavedNavigation('finance');
+            setReceiptSavedNavigation('receipt');
         }
         async function showSavedSalesReceipts() {
             document.getElementById('financeEntryView').style.display = 'none';
