@@ -318,7 +318,7 @@
 </head>
 <body>
     <!-- Auth Container -->
-    <div class="auth-container" id="authContainer">
+    <div class="auth-container hidden" id="authContainer">
         <h2>এগ্রো ফিশ ম্যানেজমেন্ট</h2>
         <form id="authForm" onsubmit="handleAuth(event)">
             <div class="form-group">
@@ -736,7 +736,6 @@
         // Authentication Functions
         async function checkSession() {
             const status = document.getElementById('authStatus');
-            showAuth();
             status.style.color = '#555';
             status.textContent = 'সার্ভারের সঙ্গে সংযোগ হচ্ছে...';
             try {
