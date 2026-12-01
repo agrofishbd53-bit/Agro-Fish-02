@@ -314,101 +314,6 @@
         .header #welcomeMsg { color:#15803d !important; }
         .header #welcomeMsg .welcome-email { color:#B8860B !important; }
 
-            
-        /* Animal list: align its heading and selection controls above the first column,
-           and keep every table column readable on desktop and mobile. */
-        #savedAnimalsCard .animal-list-toolbar {
-            width:1450px;
-            min-width:1450px;
-            display:flex;
-            flex-direction:column;
-            align-items:center;
-            gap:7px;
-            margin:0;
-            padding:0 0 12px;
-            box-sizing:border-box;
-        }
-        #savedAnimalsCard .animal-list-toolbar h2 {
-            width:max-content;
-            max-width:180px;
-            margin:0;
-            text-align:center;
-            font-size:18px;
-        }
-        #savedAnimalsCard .animal-list-toolbar input[type="checkbox"] {
-            width:22px;
-            height:22px;
-            margin:0;
-            cursor:pointer;
-        }
-        #savedAnimalsCard .animal-list-toolbar .btn {
-            min-width:66px;
-            padding:7px 12px;
-        }
-        #savedAnimalsCard .animal-list-table-wrap {
-            width:100%;
-            max-width:100%;
-            min-height:0;
-            overflow:auto;
-            overscroll-behavior:contain;
-        }
-        #savedAnimalsCard .animal-records-table {
-            width:1450px;
-            min-width:1450px;
-            table-layout:fixed;
-            border-collapse:separate;
-            border-spacing:0;
-            margin:0;
-        }
-        #savedAnimalsCard .animal-records-table th,
-        #savedAnimalsCard .animal-records-table td {
-            padding:13px 12px;
-            font-size:13px;
-            line-height:1.4;
-            text-align:center;
-            vertical-align:middle;
-            white-space:normal;
-            overflow-wrap:anywhere;
-        }
-        #savedAnimalsCard .animal-records-table th:nth-child(1),
-        #savedAnimalsCard .animal-records-table td:nth-child(1) { width:70px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(2),
-        #savedAnimalsCard .animal-records-table td:nth-child(2) { width:95px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(3),
-        #savedAnimalsCard .animal-records-table td:nth-child(3) { width:100px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(4),
-        #savedAnimalsCard .animal-records-table td:nth-child(4) { width:125px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(5),
-        #savedAnimalsCard .animal-records-table td:nth-child(5) { width:95px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(6),
-        #savedAnimalsCard .animal-records-table td:nth-child(6) { width:135px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(7),
-        #savedAnimalsCard .animal-records-table td:nth-child(7) { width:75px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(8),
-        #savedAnimalsCard .animal-records-table td:nth-child(8) { width:95px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(9),
-        #savedAnimalsCard .animal-records-table td:nth-child(9) { width:105px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(10),
-        #savedAnimalsCard .animal-records-table td:nth-child(10) { width:95px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(11),
-        #savedAnimalsCard .animal-records-table td:nth-child(11) { width:120px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(12),
-        #savedAnimalsCard .animal-records-table td:nth-child(12) { width:135px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(13),
-        #savedAnimalsCard .animal-records-table td:nth-child(13) { width:105px; }
-        #savedAnimalsCard .animal-records-table th:nth-child(14),
-        #savedAnimalsCard .animal-records-table td:nth-child(14) { width:75px; }
-        @media (max-width:700px) {
-            #savedAnimalsCard .animal-list-toolbar,
-            #savedAnimalsCard .animal-records-table { width:1450px; min-width:1450px; }
-            #savedAnimalsCard .animal-records-table th,
-            #savedAnimalsCard .animal-records-table td {
-                padding:11px 10px;
-                font-size:12px;
-                line-height:1.4;
-            }
-        }
-
     </style>
 </head>
 <body>
@@ -506,17 +411,15 @@
                     </form>
                 </div>
                 <div class="card hidden" id="savedAnimalsCard">
-                    <div class="animal-list-toolbar">
-                        <h2>প্রাণী তালিকা</h2>
-                        <input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" onchange="toggleAllSavedAnimals(this.checked)">
-                        <button type="button" class="btn btn-danger" onclick="deleteSelectedAnimals()">ডিলিট</button>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+                        <h2 style="margin:0">প্রাণী তালিকা</h2>
+                        <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
-                    <div class="animal-list-table-wrap">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table animal-records-table">
                         <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
-                    </div>
                 </div>
             </div>
 
