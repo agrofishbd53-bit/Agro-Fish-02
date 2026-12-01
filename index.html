@@ -432,6 +432,31 @@
                             <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <div id="documentList" class="document-list" style="margin-top:0"></div>
+                        <div id="documentEditModal" class="modal">
+                            <div class="modal-content">
+                                <span class="close-btn" onclick="closeDocumentEdit()">&times;</span>
+                                <h2>ডকুমেন্ট এডিট করুন</h2>
+                                <form id="documentEditForm" onsubmit="saveDocumentEdit(event)">
+                                    <input type="hidden" id="documentEditId">
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>তারিখ</label><input type="date" id="documentEditDate"></div>
+                                        <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="documentEditName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
+                                    </div>
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="documentEditAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                                        <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="documentEditCategory" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" required></div>
+                                    </div>
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="documentEditType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"></div>
+                                        <div class="form-group"><label>ডকুমেন্ট আপলোড</label><input type="file" id="documentEditFile" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.txt,.odt,.ods"></div>
+                                    </div>
+                                    <div class="finance-actions">
+                                        <button type="submit" class="btn btn-primary">সেভ</button>
+                                        <button type="button" class="btn btn-warning" onclick="closeDocumentEdit()">বাতিল</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1538,7 +1563,8 @@
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
-                const date = d.created_at ? new Date(d.created_at).toLocaleDateString('bn-BD') : '-';
+                const displayDate = info.documentDate || d.created_at || '';
+                const date = displayDate ? new Date(displayDate.length === 10 ? displayDate + 'T00:00:00' : displayDate).toLocaleDateString('bn-BD') : '-';
                 const id = documentText(String(d.id));
                 return '<div class="document-item" style="margin-bottom:8px;padding:12px;overflow-x:auto">' +
                     '<div style="display:grid;grid-template-columns:34px 125px 170px 140px 160px 150px 190px 90px;gap:22px;align-items:center;min-width:1250px;text-align:center;justify-items:center">' +
@@ -1641,22 +1667,65 @@
                 alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা'));
             }
         }
-        async function editDocument(id) {
+        function editDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
             if (!row) return alert('ডকুমেন্ট পাওয়া যায়নি');
             const info = getDocumentDetails(row);
-            const name = prompt('ডকুমেন্টের নাম', info.name || '');
-            if (name === null) return;
-            const animalId = prompt('প্রাণীর আইডি', info.animalId || '');
-            if (animalId === null) return;
-            const category = prompt('ডকুমেন্ট শিরোনাম', info.category || '');
-            if (category === null || !category.trim()) return alert('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
-            const type = prompt('ডকুমেন্টের ধরণ', info.type || '');
-            if (type === null) return;
-            const updated = { __agroFishDocument: true, name: name.trim(), animalId: animalId.trim(), category: category.trim(), type: type.trim(), fileName: info.fileName || '' };
-            const { error } = await supabaseClient.from('documents').update({ title: JSON.stringify(updated) }).eq('id', id);
-            if (error) return alert('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
+            document.getElementById('documentEditId').value = row.id;
+            const date = info.documentDate || row.created_at || '';
+            document.getElementById('documentEditDate').value = date ? String(date).slice(0,10) : '';
+            document.getElementById('documentEditName').value = info.name || '';
+            document.getElementById('documentEditAnimalId').value = info.animalId || '';
+            document.getElementById('documentEditCategory').value = info.category || '';
+            document.getElementById('documentEditType').value = info.type || '';
+            document.getElementById('documentEditFile').value = '';
+            document.getElementById('documentEditModal').style.display = 'block';
+        }
+        function closeDocumentEdit() {
+            document.getElementById('documentEditModal').style.display = 'none';
+        }
+        async function saveDocumentEdit(event) {
+            event.preventDefault();
+            const id = document.getElementById('documentEditId').value;
+            const row = documents.find(item => String(item.id) === String(id));
+            if (!row) return alert('ডকুমেন্ট পাওয়া যায়নি');
+            const category = document.getElementById('documentEditCategory').value.trim();
+            if (!category) return alert('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
+            const fileInput = document.getElementById('documentEditFile');
+            const newFile = fileInput.files && fileInput.files[0];
+            let newFilePath = row.file_path || '';
+            if (newFile) {
+                const safeName = newFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                newFilePath = currentUser.id + '/document_' + Date.now() + '_' + safeName;
+                const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newFilePath, newFile);
+                if (uploadError) return alert('নতুন ডকুমেন্ট আপলোড করা যায়নি: ' + uploadError.message);
+            }
+            const oldFilePath = row.file_path || '';
+            const updated = {
+                __agroFishDocument: true,
+                documentDate: document.getElementById('documentEditDate').value || '',
+                name: document.getElementById('documentEditName').value.trim(),
+                animalId: document.getElementById('documentEditAnimalId').value.trim(),
+                category,
+                type: document.getElementById('documentEditType').value.trim(),
+                fileName: newFile ? newFile.name : (infoFileName(row) || '')
+            };
+            const changes = { title: JSON.stringify(updated) };
+            if (newFile) changes.file_path = newFilePath;
+            const { error } = await supabaseClient.from('documents').update(changes).eq('id', id);
+            if (error) {
+                if (newFile) await supabaseClient.storage.from('agro-fish-documents').remove([newFilePath]);
+                return alert('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
+            }
+            if (newFile && oldFilePath) {
+                const { error: removeError } = await supabaseClient.storage.from('agro-fish-documents').remove([oldFilePath]);
+                if (removeError) console.error('পুরোনো ডকুমেন্ট সরানো যায়নি:', removeError);
+            }
+            closeDocumentEdit();
             await loadDocuments();
+        }
+        function infoFileName(row) {
+            return getDocumentDetails(row).fileName || '';
         }
         async function deleteSelectedDocuments() {
             const ids = [...document.querySelectorAll('.document-mark:checked')].map(input => String(input.value));
