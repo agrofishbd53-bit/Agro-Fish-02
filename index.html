@@ -1151,7 +1151,7 @@
                     '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(info.personName || '-') + '</td>' +
                     '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + '</td>' +
-                    '<td><button type="button" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')" style="border:0;background:transparent;color:#e87516;font-size:23px;font-weight:800;cursor:pointer;padding:2px 8px">✎</button></td>' +
+                    '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\\'' + documentText(f.id) + '\\')">✏️</button></td>' +
                 '</tr>';
             }).join('');
         }
@@ -1623,7 +1623,7 @@
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
                         '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
-                        '<button type="button" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '" style="border:0;background:transparent;color:#e87516;font-size:23px;font-weight:800;cursor:pointer;padding:2px 8px">✎</button>' +
+                        '<button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
                     '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
