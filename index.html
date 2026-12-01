@@ -474,6 +474,31 @@
                             <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>বিবরণ</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
+                        <div id="financeEditModal" class="modal">
+                            <div class="modal-content">
+                                <span class="close-btn" onclick="closeFinanceEdit()">&times;</span>
+                                <h2>লেনদেন এডিট করুন</h2>
+                                <form id="financeEditForm" onsubmit="saveFinanceEdit(event)">
+                                    <input type="hidden" id="financeEditId">
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>তারিখ</label><input type="date" id="financeEditDate"></div>
+                                        <div class="form-group"><label>লেনদেনের ধরন</label><select id="financeEditType" required><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
+                                    </div>
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>বিভাগ</label><input type="text" id="financeEditCategory" list="finCategoryOptions" placeholder="বিভাগ নির্বাচন বা লিখুন"></div>
+                                        <div class="form-group"><label>টাকার পরিমাণ</label><input type="number" id="financeEditAmount" min="0.01" step="0.01" required></div>
+                                    </div>
+                                    <div class="finance-form-row">
+                                        <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="financeEditAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
+                                        <div class="form-group"><label>বিবরণ</label><input type="text" id="financeEditDescription" placeholder="বিবরণ লিখুন"></div>
+                                    </div>
+                                    <div class="finance-actions">
+                                        <button type="submit" class="btn btn-primary">সেভ</button>
+                                        <button type="button" class="btn btn-warning" onclick="closeFinanceEdit()">বাতিল</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1818,22 +1843,46 @@
             loadData();
         }
 
-        async function editFinanceDescription(id) {
+        function editFinanceDescription(id) {
             const row = financeData.find(item => String(item.id) === String(id));
             if (!row) return;
             const info = getFinanceDetails(row);
-            const updatedDescription = prompt('বিবরণ', info.description || '');
-            if (updatedDescription === null) return;
+            document.getElementById('financeEditId').value = row.id;
+            document.getElementById('financeEditDate').value = row.transaction_date || info.transactionDate || (row.created_at ? String(row.created_at).slice(0,10) : '');
+            const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
+            document.getElementById('financeEditType').value = type === 'expense' ? 'expense' : 'income';
+            document.getElementById('financeEditCategory').value = row.category || '';
+            document.getElementById('financeEditAnimalId').value = info.animalId || '';
+            document.getElementById('financeEditAmount').value = row.amount ?? '';
+            document.getElementById('financeEditDescription').value = typeof row.description === 'string' && !row.description.trim().startsWith('{') ? row.description : (info.description || '');
+            document.getElementById('financeEditModal').style.display = 'block';
+        }
+        function closeFinanceEdit() {
+            document.getElementById('financeEditModal').style.display = 'none';
+        }
+        async function saveFinanceEdit(event) {
+            event.preventDefault();
+            const id = document.getElementById('financeEditId').value;
+            const row = financeData.find(item => String(item.id) === String(id));
+            if (!row) return;
+            const amount = Number(document.getElementById('financeEditAmount').value);
+            if (!Number.isFinite(amount) || amount <= 0) return alert('টাকার পরিমাণ সঠিকভাবে লিখুন');
             const extra = row.extra_data && typeof row.extra_data === 'object' ? { ...row.extra_data } : {};
-            if (info.animalId) extra.animalId = info.animalId;
+            extra.__agroFishFinance = true;
+            extra.animalId = document.getElementById('financeEditAnimalId').value.trim();
             const { error } = await supabaseClient.from('transactions').update({
-                description: updatedDescription,
+                transaction_date: document.getElementById('financeEditDate').value || null,
+                transaction_type: document.getElementById('financeEditType').value,
+                category: document.getElementById('financeEditCategory').value.trim(),
+                amount,
+                description: document.getElementById('financeEditDescription').value,
                 extra_data: extra
             }).eq('id', id);
             if (error) {
-                alert('বিবরণ আপডেট করা যায়নি: ' + error.message);
+                alert('লেনদেন আপডেট করা যায়নি: ' + error.message);
                 return;
             }
+            closeFinanceEdit();
             await loadFinance();
         }
 
