@@ -1151,7 +1151,7 @@
                     '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(info.personName || '-') + '</td>' +
                     '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + '</td>' +
-                    '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\\'' + documentText(f.id) + '\\')">✏️</button></td>' +
+                    '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">✏️</button></td>' +
                 '</tr>';
             }).join('');
         }
