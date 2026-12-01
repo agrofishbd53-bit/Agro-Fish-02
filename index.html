@@ -473,8 +473,8 @@
                                     <div class="form-group"><label>মোট টাকা (ডেলিভারি চার্জসহ)</label><input type="number" id="receiptTotal" placeholder="অটো হিসাব" readonly></div>
                                 </div>
                                 <div class="finance-form-row">
-                                    <div class="form-group"><label>প্রদেয় টাকা <span style="color:red">*</span></label><input type="number" id="receiptPayable" min="0" step="any" placeholder="প্রদেয় টাকা" required></div>
-                                    <div class="form-group"><label>অগ্রিম বা বকেয়া</label><input type="text" id="receiptAdvanceDue" placeholder="অগ্রিম বা বকেয়া"></div>
+                                    <div class="form-group"><label>প্রদেয় টাকা <span style="color:red">*</span></label><input type="number" id="receiptPayable" min="0" step="any" placeholder="প্রদেয় টাকা" oninput="updateReceiptAdvanceDue()" required></div>
+                                    <div class="form-group"><label>অগ্রিম বা বকেয়া</label><input type="text" id="receiptAdvanceDue" placeholder="অটো হিসাব" readonly aria-readonly="true" style="font-weight:700;cursor:default;"></div>
                                 </div>
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
@@ -1196,11 +1196,44 @@
                 '<div class="form-group"><label>দর</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div></div>';
         }
+        function formatReceiptMoney(value) {
+            const amount = Number(value) || 0;
+            const formatted = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/0+$/, '').replace(/\\.$/, '');
+            return Number(formatted).toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+        }
+        function updateReceiptAdvanceDue() {
+            const totalField = document.getElementById('receiptTotal');
+            const payableField = document.getElementById('receiptPayable');
+            const resultField = document.getElementById('receiptAdvanceDue');
+            if (!totalField || !payableField || !resultField) return;
+            if (payableField.value.trim() === '' || totalField.value.trim() === '') {
+                resultField.value = '';
+                resultField.style.color = '#555';
+                resultField.style.textShadow = 'none';
+                return;
+            }
+            const difference = Number(payableField.value) - Number(totalField.value);
+            if (difference > 0) {
+                resultField.value = 'অগ্রিম ' + formatReceiptMoney(difference) + ' টাকা';
+                resultField.style.color = '#9a6700';
+                resultField.style.textShadow = '0 0 1px #d4af37, 0 0 5px rgba(212,175,55,.55)';
+            } else if (difference === 0) {
+                resultField.value = 'পরিশোধ সম্পন্ন';
+                resultField.style.color = '#15803d';
+                resultField.style.textShadow = 'none';
+            } else {
+                resultField.value = 'বাকি ' + formatReceiptMoney(Math.abs(difference)) + ' টাকা';
+                resultField.style.color = '#dc2626';
+                resultField.style.textShadow = 'none';
+            }
+            resultField.style.fontWeight = '700';
+        }
         function calculateReceiptTotal() {
             const itemAmount = getReceiptProductValues().reduce((sum, item) => sum + (Number(item.receiptItemAmount) || 0), 0);
             const deliveryField = document.getElementById('receiptDelivery');
             const delivery = deliveryField.value === '' ? 0 : Number(deliveryField.value);
             document.getElementById('receiptTotal').value = (itemAmount + delivery).toFixed(2);
+            updateReceiptAdvanceDue();
         }
         function receiptValues() {
             const ids = ['receiptSerial','receiptDate','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptAddress','receiptNid'];
