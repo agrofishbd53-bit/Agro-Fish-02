@@ -1055,7 +1055,10 @@
         function renderFinance() {
             const tbody = document.getElementById('financeBody');
             if (!tbody) return;
-            tbody.innerHTML = financeData.map(f => {
+            tbody.innerHTML = financeData.filter(f => {
+                const extra = f.extra_data && typeof f.extra_data === 'object' ? f.extra_data : {};
+                return !extra.__salesReceipt;
+            }).map(f => {
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
                 const financeType = String(f.transaction_type || f.type || '');
@@ -1068,7 +1071,7 @@
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
                     '<td>৳' + documentText(f.amount || 0) + '</td>' +
-                    '<td>' + documentText(f.description && !String(f.description).trim().startsWith('{') ? f.description : (info.description || '-')) + ' <button type="button" class="btn btn-primary" style="padding:4px 8px;margin-left:5px" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">এডিট</button></td>' +
+                    '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + ' <button type="button" class="btn btn-primary" style="padding:4px 8px;margin-left:5px" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">এডিট</button></td>' +
                 '</tr>';
             }).join('');
         }
