@@ -3,5 +3,6 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#166534</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@drawable/launch_screen</item>
     </style>
 </resources>
