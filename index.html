@@ -459,12 +459,14 @@
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
                                 </div>
                                 <div class="form-group"><label>বিক্রিত পণ্যের তালিকা <span style="color:red">*</span></label></div>
-                                <div class="receipt-product-row">
-                                    <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" placeholder="প্রাণীর আইডি" required></div>
-                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" placeholder="প্রাণীর নাম" required></div>
-                                    <div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" min="0.01" step="any" placeholder="পরিমাণ" required oninput="calculateReceiptTotal()"></div>
-                                    <div class="form-group"><label>দর</label><input type="number" id="receiptRate" min="0" step="any" placeholder="দর" required oninput="calculateReceiptTotal()"></div>
-                                    <div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>
+                                <div id="receiptProductRows">
+                                    <div class="receipt-product-row" data-receipt-row="0">
+                                        <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>দর</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>
+                                    </div>
                                 </div>
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>ডেলিভারি চার্জ</label><input type="number" id="receiptDelivery" min="0" step="any" placeholder="ডেলিভারি চার্জ" oninput="calculateReceiptTotal()"></div>
@@ -1142,28 +1144,76 @@
             await loadFinance();
             renderSalesReceipts();
         }
-        function calculateReceiptTotal() {
-            const quantityField = document.getElementById('receiptQuantity');
-            const rateField = document.getElementById('receiptRate');
-            const itemField = document.getElementById('receiptItemAmount');
+        function receiptProductRows() {
+            return [...document.querySelectorAll('#receiptProductRows .receipt-product-row')];
+        }
+        function addReceiptProductRow() {
+            const container = document.getElementById('receiptProductRows');
+            if (!container) return;
+            const index = container.querySelectorAll('.receipt-product-row').length;
+            const row = document.createElement('div');
+            row.className = 'receipt-product-row';
+            row.dataset.receiptRow = String(index);
+            row.innerHTML = '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>পরিমাণ</label><input type="number" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>দর</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
+            container.appendChild(row);
+        }
+        function handleReceiptProductInput(field) {
+            const row = field.closest('.receipt-product-row');
+            if (!row) return;
+            const quantityField = row.querySelector('.receipt-quantity');
+            const rateField = row.querySelector('.receipt-rate');
+            const amountField = row.querySelector('.receipt-item-amount');
             const quantity = quantityField.value === '' ? null : Number(quantityField.value);
             const rate = rateField.value === '' ? null : Number(rateField.value);
-            if (quantity !== null && rate !== null && Number.isFinite(quantity) && Number.isFinite(rate)) {
-                itemField.value = (quantity * rate).toFixed(2);
-            } else {
-                itemField.value = '';
+            amountField.value = quantity !== null && rate !== null && Number.isFinite(quantity) && Number.isFinite(rate)
+                ? (quantity * rate).toFixed(2) : '';
+            const rows = receiptProductRows();
+            if (field.classList.contains('receipt-rate') && rateField.value.trim() !== '' && row === rows[rows.length - 1]) {
+                addReceiptProductRow();
             }
-            const itemAmount = itemField.value === '' ? 0 : Number(itemField.value);
+            calculateReceiptTotal();
+        }
+        function getReceiptProductValues() {
+            return receiptProductRows().map(row => ({
+                receiptAnimalId: row.querySelector('.receipt-animal-id').value.trim(),
+                receiptAnimalName: row.querySelector('.receipt-animal-name').value.trim(),
+                receiptQuantity: row.querySelector('.receipt-quantity').value.trim(),
+                receiptRate: row.querySelector('.receipt-rate').value.trim(),
+                receiptItemAmount: row.querySelector('.receipt-item-amount').value.trim()
+            })).filter(item => item.receiptAnimalId || item.receiptAnimalName || item.receiptQuantity || item.receiptRate);
+        }
+        function resetReceiptProductRows() {
+            const container = document.getElementById('receiptProductRows');
+            if (!container) return;
+            container.innerHTML = '<div class="receipt-product-row" data-receipt-row="0">' +
+                '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>দর</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="দর" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div></div>';
+        }
+        function calculateReceiptTotal() {
+            const itemAmount = getReceiptProductValues().reduce((sum, item) => sum + (Number(item.receiptItemAmount) || 0), 0);
             const deliveryField = document.getElementById('receiptDelivery');
             const delivery = deliveryField.value === '' ? 0 : Number(deliveryField.value);
             document.getElementById('receiptTotal').value = (itemAmount + delivery).toFixed(2);
         }
         function receiptValues() {
-            const ids = ['receiptSerial','receiptDate','receiptAnimalId','receiptAnimalName','receiptQuantity','receiptRate','receiptItemAmount','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptAddress','receiptNid'];
+            const ids = ['receiptSerial','receiptDate','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptAddress','receiptNid'];
             const values = {};
             ids.forEach(id => {
                 const field = document.getElementById(id);
                 values[id] = field ? field.value.trim() : '';
+            });
+            const items = getReceiptProductValues();
+            values.receiptItems = items;
+            const first = items[0] || {};
+            ['receiptAnimalId','receiptAnimalName','receiptQuantity','receiptRate','receiptItemAmount'].forEach(key => {
+                values[key] = first[key] || '';
             });
             return values;
         }
@@ -1220,19 +1270,16 @@
             if (!form.reportValidity()) return;
             calculateReceiptTotal();
             const v = receiptValues();
-            const requiredValues = [v.receiptAnimalId, v.receiptAnimalName, v.receiptQuantity, v.receiptRate, v.receiptPayable];
-            if (requiredValues.some(value => value === '')) return alert('* চিহ্নযুক্ত তথ্য পূরণ করুন');
+            const productItems = v.receiptItems || [];
+            if (!productItems.length || productItems.some(item => !item.receiptAnimalId || !item.receiptAnimalName || !item.receiptQuantity || !item.receiptRate)) return alert('বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও দর লিখুন');
+            if (!v.receiptPayable) return alert('* চিহ্নযুক্ত তথ্য পূরণ করুন');
             const payable = Number(v.receiptPayable);
             const total = Number(v.receiptTotal || 0);
             if (!Number.isFinite(payable) || payable < 0 || !Number.isFinite(total)) return alert('টাকার পরিমাণ সঠিকভাবে লিখুন');
             const description = 'বিক্রয় রশিদ | ' + [
                 'সিরিয়াল নাম্বার: ' + v.receiptSerial,
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
-                'প্রাণীর আইডি: ' + v.receiptAnimalId,
-                'প্রাণীর নাম: ' + v.receiptAnimalName,
-                'পরিমাণ: ' + v.receiptQuantity,
-                'দর: ' + v.receiptRate,
-                'টাকা: ' + v.receiptItemAmount,
+                'বিক্রিত পণ্যের তালিকা: ' + productItems.map((item, index) => (index + 1) + ') প্রাণীর আইডি: ' + item.receiptAnimalId + ', প্রাণীর নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', দর: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' ; '),
                 'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '০'),
                 'মোট টাকা (ডেলিভারি চার্জসহ): ' + v.receiptTotal,
                 'প্রদেয় টাকা: ' + v.receiptPayable,
@@ -1254,6 +1301,7 @@
             const { error } = await supabaseClient.from('transactions').insert([entry]);
             if (error) return alert('রশিদ সংরক্ষণে ত্রুটি: ' + error.message);
             form.reset();
+            resetReceiptProductRows();
             setNewReceiptSerial();
             document.getElementById('receiptDate').value = localDateValue();
             calculateReceiptTotal();
@@ -1267,8 +1315,7 @@
             const safe = value => documentText(value || '-');
             const rows = [
                 ['সিরিয়াল নাম্বার',v.receiptSerial],['বিক্রয়ের তারিখ',v.receiptDate],
-                ['প্রাণীর আইডি',v.receiptAnimalId],['প্রাণীর নাম',v.receiptAnimalName],
-                ['পরিমাণ',v.receiptQuantity],['দর',v.receiptRate],['টাকা',v.receiptItemAmount],
+                ['বিক্রিত পণ্যের তালিকা',(v.receiptItems || []).map((item,index) => (index + 1) + '. আইডি: ' + item.receiptAnimalId + ', নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', দর: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' | ') || ''],
                 ['ডেলিভারি চার্জ',v.receiptDelivery || '০'],['মোট টাকা (ডেলিভারি চার্জসহ)',v.receiptTotal],
                 ['প্রদেয় টাকা',v.receiptPayable],['অগ্রিম বা বকেয়া',v.receiptAdvanceDue],
                 ['ক্রেতার নাম',v.receiptBuyer],['মোবাইল নাম্বার',v.receiptMobile],
