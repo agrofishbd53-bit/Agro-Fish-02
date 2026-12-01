@@ -22,7 +22,7 @@
         .nav button.active { background: #fff2b3; color: #14532d; } #appContainer.home-view #homeNavButton { background:#7b2cbf; color:#fff; } #appContainer.home-view #homeNavButton:hover { background:#7b2cbf; color:#fff; }  .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
         .section-backbar { display:none; margin: 0 0 14px; }
-        .section-backbar.visible { display:none; }
+        .section-backbar.visible { display:block; }
         .back-button { padding:9px 18px; border:0; border-radius:8px; background:#fff2b3; color:#333; font-weight:600; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.12); }
         .back-button:hover { background:#ffe88a; }
         .section { display: none; }
@@ -331,7 +331,7 @@
         </div>
 
         <div class="container">
-            <div class="section-backbar" id="sectionBackbar"><button type="button" class="back-button" onclick="goBackToSections()">← ফিরে যান</button></div>
+            <div class="section-backbar" id="sectionBackbar"><button type="button" class="back-button" onclick="goBackPage()">← ফিরে যান</button></div>
             <div class="global-search"><input id="globalSearchInput" type="search" placeholder="খুঁজুন..." onkeydown="if(event.key==='Enter')globalSearchRecords()"><button onclick="globalSearchRecords()">সার্চ</button></div>
             <div class="hidden" aria-hidden="true"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
             <div class="stats-grid" id="dashboardStats">
@@ -1518,6 +1518,17 @@
         }
 
         // Section navigation
+        let pageBackAction = function() { goHome(); };
+        function setPageBack(action, visible) {
+            pageBackAction = action || function() { goHome(); };
+            const bar = document.getElementById('sectionBackbar');
+            if (visible) bar.classList.add('visible');
+            else bar.classList.remove('visible');
+        }
+        function goBackPage() {
+            const action = pageBackAction;
+            action();
+        }
         function selectNavButton(button) {
             const nav = document.getElementById('mainNav');
             const homeButton = document.getElementById('homeNavButton');
@@ -1536,6 +1547,7 @@
             if (button === addAnimalButton || button === animalListButton) nav.classList.add('finance-flow-nav');
         }
         function goHome() {
+            setPageBack(function() { goHome(); }, false);
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active', 'is-hidden'));
@@ -1550,7 +1562,7 @@
             document.getElementById(id).classList.add('active');
             if (id === 'addRecord') showAnimalEntry();
             else if (button) selectNavButton(button);
-            document.getElementById('sectionBackbar').classList.remove('visible');
+            setPageBack(function() { goHome(); }, true);
         }
         function goBackToSections() {
             goHome();
