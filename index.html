@@ -1337,7 +1337,7 @@
             await openStoredFile(path, 'প্রাণীর ছবি / ফাইল');
         }
 
-        async function openStoredFile(path, title) {
+        async function openStoredFile(path, title, hideFallback) {
             const oldViewer = document.getElementById('agroFishFileViewer');
             if (oldViewer) oldViewer.remove();
             const overlay = document.createElement('div');
@@ -1389,14 +1389,16 @@
                     viewer.setAttribute('allow', 'fullscreen');
                 }
                 body.replaceChildren(viewer);
-                const fallback = document.createElement('a');
-                fallback.href = url;
-                fallback.target = '_blank';
-                fallback.rel = 'noopener';
-                fallback.textContent = 'ফাইল আলাদা করে খুলুন / ডাউনলোড করুন';
-                fallback.style.cssText = 'display:block;padding:10px;text-align:center;color:#0759a5;background:#fff;';
-                body.appendChild(fallback);
-                if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+                if (!hideFallback) {
+                    const fallback = document.createElement('a');
+                    fallback.href = url;
+                    fallback.target = '_blank';
+                    fallback.rel = 'noopener';
+                    fallback.textContent = 'ফাইল আলাদা করে খুলুন / ডাউনলোড করুন';
+                    fallback.style.cssText = 'display:block;padding:10px;text-align:center;color:#0759a5;background:#fff;';
+                    body.appendChild(fallback);
+                    if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+                }
             } catch (error) {
                 status.textContent = 'ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা');
             }
@@ -2341,7 +2343,7 @@
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
             if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
-            await openStoredFile(row.file_path, getDocumentDetails(row).name || 'সংরক্ষিত ডকুমেন্ট');
+            await openStoredFile(row.file_path, getDocumentDetails(row).name || 'সংরক্ষিত ডকুমেন্ট', true);
         }
         function editDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
