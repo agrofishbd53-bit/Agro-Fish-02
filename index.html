@@ -52,12 +52,25 @@
         #financeReportContent .records-table { width:100%; border-collapse:collapse; }
         #financeReportContent .records-table th { background:#f6c98f; color:#54320f; font-size:18px; padding:11px 8px; }
         #financeReportContent .records-table td { font-size:19px; font-weight:600; text-align:center; padding:11px 8px; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n+1) td { background:#fff0dc; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n+2) td { background:#ffe7c7; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n+3) td { background:#fff5e8; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n+4) td { background:#fce2c1; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n+5) td { background:#fff1df; }
-        #financeReportContent .finance-period-table tbody tr:nth-child(6n) td { background:#ffeacc; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+1) td { background:#fff0dc; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+2) td { background:#ffe7c7; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+3) td { background:#fff5e8; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+4) td { background:#fce2c1; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+5) td { background:#fff1df; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n) td { background:#ffeacc; }
+        #financeReportView .finance-saved-top { justify-content:flex-end; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+1) td { background:#eaf2ff; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+2) td { background:#e9f5ed; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+3) td { background:#fff0e5; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+4) td { background:#f2edff; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+5) td { background:#fff8df; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+6) td { background:#e5f5f5; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+7) td { background:#fcebf1; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+8) td { background:#edf1e5; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+9) td { background:#fcefe8; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+10) td { background:#e9eff8; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n+11) td { background:#f4edf4; }
+        #financeReportContent .yearly-month-table tbody tr:nth-child(12n) td { background:#edf5e8; }
         .receipt-buyer-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
         .receipt-buyer-row .form-group { min-width:0; }
         .receipt-buyer-row input { min-width:0; padding:8px 6px; }
@@ -1759,7 +1772,7 @@
                     const item = byDate[date];
                     return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td></tr>';
                 }).join('');
-                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table finance-period-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table finance-period-table monthly-daily-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
             } else {
                 const byMonth = {};
                 for (let month = 1; month <= 12; month++) byMonth[String(month).padStart(2, '0')] = { income:0, expense:0 };
@@ -1773,7 +1786,7 @@
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('bn-BD', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
-                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
             }
         }
         function showSavedFinance() {
