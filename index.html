@@ -1220,6 +1220,17 @@
         async function handleSignOut() {
             await supabaseClient.auth.signOut();
             currentUser = null;
+            const passwordField = document.getElementById('authPassword');
+            if (passwordField) {
+                passwordField.value = 'Saddam94U@';
+                passwordField.type = 'password';
+            }
+            const passwordToggle = document.getElementById('togglePasswordVisibility');
+            if (passwordToggle) {
+                passwordToggle.textContent = '👁';
+                passwordToggle.setAttribute('aria-label', 'পাসওয়ার্ড দেখুন');
+                passwordToggle.setAttribute('title', 'পাসওয়ার্ড দেখুন');
+            }
             showAuth();
         }
 
