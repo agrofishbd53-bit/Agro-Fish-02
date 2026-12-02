@@ -37,10 +37,10 @@
         .document-form-actions .btn { margin:0 5px; }
         .finance-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
         .finance-form-row .form-group { min-width:0; }
-        .finance-actions { display:grid; grid-template-columns:repeat(2,minmax(0,220px)); justify-content:center; gap:10px; margin-top:4px; }
-        .finance-actions .btn { width:100%; }
-        .finance-report-actions { display:grid; grid-template-columns:repeat(2,minmax(0,220px)); justify-content:center; gap:10px; margin-top:12px; }
-        .finance-report-actions .btn { width:100%; }
+        .finance-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:center; gap:8px; margin-top:4px; }
+        .finance-actions .btn { width:100%; min-width:0; white-space:nowrap; }
+        .finance-entry-actions { margin-top:4px; }
+        .finance-entry-actions .btn { padding-left:6px; padding-right:6px; font-size:14px; }
         #financeReportContent { margin-top:12px; }
         #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
         #financeReportContent .finance-report-box { background:#f5f5f5; border-radius:8px; padding:12px; text-align:center; }
@@ -76,10 +76,9 @@
         #financeSavedView .records-table th, #financeSavedView .records-table td { text-align:center; vertical-align:middle; }
         @media (max-width:700px) {
             .finance-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-            .finance-actions { gap:4px; }
-            .finance-actions .btn { padding:7px 3px; font-size:10px; }
-            .finance-report-actions { gap:4px; }
-            .finance-report-actions .btn { padding:7px 3px; font-size:10px; }
+            .finance-actions { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+            .finance-actions .btn { padding:7px 2px; font-size:clamp(8px,2vw,11px); }
+            .finance-entry-actions .btn { font-size:clamp(8px,2vw,11px); }
             #financeReportContent .finance-report-summary { gap:4px; }
             #financeReportContent .finance-report-box { padding:7px 3px; font-size:10px; }
             #financeReportContent .finance-report-box strong { font-size:13px; }
@@ -926,15 +925,13 @@
                                 <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="finPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="finPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
                                 <div class="form-group"><label id="finPersonNameLabel">প্রাতিষ্ঠানিক নাম</label><input type="text" id="finPersonName" placeholder="নাম লিখুন"></div>
                             </div>
-                            <div class="finance-actions">
+                            <div class="finance-actions finance-entry-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
+                                <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
+                                <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
                             </div>
                         </form>
-                        <div class="finance-report-actions">
-                            <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
-                            <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
-                        </div>
                     </div>
                     <div id="financeReportView" style="display:none">
                         <div class="finance-saved-top">
