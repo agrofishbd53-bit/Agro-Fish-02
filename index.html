@@ -673,7 +673,10 @@
             </div>
             <div class="form-group">
                 <label>পাসওয়াৰ্ড</label>
-                 <input type="password" id="authPassword" value="" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="পাসওয়ার্ড লিখুন">
+                <div style="display:flex;align-items:center;gap:6px;">
+                    <input type="password" id="authPassword" value="Saddam94U@" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="পাসওয়ার্ড লিখুন" style="flex:1;min-width:0;">
+                    <button type="button" id="togglePasswordVisibility" aria-label="পাসওয়ার্ড দেখুন" title="পাসওয়ার্ড দেখুন" onclick="toggleAgroFishPassword()" style="padding:9px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;font-size:18px;line-height:1;">👁</button>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%">সাইন ইন</button>
             <p id="authStatus" role="status" style="margin-top:12px;text-align:center;color:#b00020;min-height:20px;"></p>
@@ -2591,9 +2594,15 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
         // Use the form's native inline submit path and surface every failure on the login page.
-        const loginPassword = document.getElementById('authPassword');
-        loginPassword.value = '';
-        window.addEventListener('pageshow', () => { loginPassword.value = ''; });
+        function toggleAgroFishPassword() {
+            const field = document.getElementById('authPassword');
+            const button = document.getElementById('togglePasswordVisibility');
+            const showing = field.type === 'password';
+            field.type = showing ? 'text' : 'password';
+            button.setAttribute('aria-label', showing ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+            button.setAttribute('title', showing ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+            button.textContent = showing ? '🙈' : '👁';
+        }
         function submitAgroFishLogin(event) {
             event.preventDefault();
             const status = document.getElementById('authStatus');
