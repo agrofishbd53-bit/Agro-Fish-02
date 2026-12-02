@@ -1748,9 +1748,31 @@
                 '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
             container.appendChild(row);
         }
+        function validateReceiptAnimalIds(showMessage) {
+            const seen = new Set();
+            let duplicateField = null;
+            receiptProductRows().forEach(row => {
+                const field = row.querySelector('.receipt-animal-id');
+                const id = field.value.trim();
+                field.setCustomValidity('');
+                if (!id) return;
+                if (seen.has(id)) {
+                    field.setCustomValidity('এই প্রাণীর আইডি ইতিমধ্যে দেওয়া হয়েছে। একই আইডি আবার দেওয়া যাবে না।');
+                    if (!duplicateField) duplicateField = field;
+                } else {
+                    seen.add(id);
+                }
+            });
+            if (duplicateField && showMessage) {
+                duplicateField.reportValidity();
+                duplicateField.focus();
+            }
+            return !duplicateField;
+        }
         function handleReceiptProductInput(field) {
             const row = field.closest('.receipt-product-row');
             if (!row) return;
+            if (field.classList.contains('receipt-animal-id')) validateReceiptAnimalIds(false);
             const quantityField = row.querySelector('.receipt-quantity');
             const rateField = row.querySelector('.receipt-rate');
             const amountField = row.querySelector('.receipt-item-amount');
@@ -1967,6 +1989,7 @@
             if (event) event.preventDefault();
             if (!currentUser || !supabaseClient) return alert('আগে লগইন করুন');
             const form = document.getElementById('salesReceiptForm');
+            if (!validateReceiptAnimalIds(true)) return alert('একই প্রাণীর আইডি একাধিকবার দেওয়া যাবে না।');
             if (!form.reportValidity()) return;
             calculateReceiptTotal();
             const v = receiptValues();
