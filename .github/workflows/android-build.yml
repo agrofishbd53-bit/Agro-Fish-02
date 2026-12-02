@@ -31,3 +31,5 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
 
 # Rebuild requested after the latest sales receipt and mobile header adjustments.
+
+# Rebuild APK for the updated login password-field preset.
