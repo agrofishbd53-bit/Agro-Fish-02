@@ -61,6 +61,17 @@
         #financeReportContent .records-table { width:100%; border-collapse:collapse; }
         #financeReportContent .records-table th { background:#e9e4f5; color:#40345b; font-size:18px; padding:11px 8px; }
         #financeReportContent .records-table td { font-size:19px; font-weight:600; text-align:center; padding:11px 8px; }
+        /* Keep finance report headings and values aligned in the same centered columns */
+        #financeReportContent .monthly-daily-table,
+        #financeReportContent .yearly-month-table { width:100%; table-layout:fixed; }
+        #financeReportContent .monthly-daily-table th,
+        #financeReportContent .monthly-daily-table td,
+        #financeReportContent .yearly-month-table th,
+        #financeReportContent .yearly-month-table td {
+            width:auto;
+            text-align:center !important;
+            vertical-align:middle;
+        }
         #financeReportContent .monthly-daily-table tbody tr:nth-child(odd) td { background:#eef6fb; }
         #financeReportContent .monthly-daily-table tbody tr:nth-child(even) td { background:#f3f7f1; }
         #financeReportContent .yearly-month-table thead th { background:#e3edf5; color:#304b61; }
