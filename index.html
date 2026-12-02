@@ -39,6 +39,13 @@
         .finance-form-row .form-group { min-width:0; }
         .finance-actions { display:grid; grid-template-columns:repeat(2,minmax(0,220px)); justify-content:center; gap:10px; margin-top:4px; }
         .finance-actions .btn { width:100%; }
+        .finance-report-actions { display:grid; grid-template-columns:repeat(2,minmax(0,220px)); justify-content:center; gap:10px; margin-top:12px; }
+        .finance-report-actions .btn { width:100%; }
+        #financeReportContent { margin-top:12px; }
+        #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+        #financeReportContent .finance-report-box { background:#f5f5f5; border-radius:8px; padding:12px; text-align:center; }
+        #financeReportContent .finance-report-box strong { display:block; margin-top:5px; font-size:18px; }
+        #financeReportContent .records-table { width:100%; }
         .receipt-buyer-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
         .receipt-buyer-row .form-group { min-width:0; }
         .receipt-buyer-row input { min-width:0; padding:8px 6px; }
@@ -71,6 +78,11 @@
             .finance-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
             .finance-actions { gap:4px; }
             .finance-actions .btn { padding:7px 3px; font-size:10px; }
+            .finance-report-actions { gap:4px; }
+            .finance-report-actions .btn { padding:7px 3px; font-size:10px; }
+            #financeReportContent .finance-report-summary { gap:4px; }
+            #financeReportContent .finance-report-box { padding:7px 3px; font-size:10px; }
+            #financeReportContent .finance-report-box strong { font-size:13px; }
             #financeSavedView .records-table th, #financeSavedView .records-table td { font-size:clamp(7px,1.8vw,10px); padding:3px 2px; }
         }
         @media (max-width:700px) {
@@ -919,6 +931,23 @@
                                 <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
                             </div>
                         </form>
+                        <div class="finance-report-actions">
+                            <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
+                            <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
+                        </div>
+                    </div>
+                    <div id="financeReportView" style="display:none">
+                        <div class="finance-saved-top">
+                            <h3 id="financeReportTitle">আয়-ব্যয় রিপোর্ট</h3>
+                            <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
+                        </div>
+                        <div id="financeMonthlyControls" class="finance-form-row" style="display:none">
+                            <div class="form-group"><label>মাস নির্বাচন</label><input type="month" id="financeReportMonth" onchange="renderFinanceReport()"></div>
+                        </div>
+                        <div id="financeYearlyControls" class="finance-form-row" style="display:none">
+                            <div class="form-group"><label>বছর নির্বাচন</label><input type="number" id="financeReportYear" min="2000" max="2100" step="1" onchange="renderFinanceReport()"></div>
+                        </div>
+                        <div id="financeReportContent"></div>
                     </div>
                     
                     <div id="financeSavedView" style="display:none">
@@ -1667,9 +1696,73 @@
             if (!typeField || !label) return;
             label.textContent = 'প্রাতিষ্ঠানিক নাম';
         }
+        function showFinanceReport(reportType) {
+            setPageBack(function() { showFinanceEntry(); }, false);
+            document.getElementById('financeEntryView').style.display = 'none';
+            document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeReportView').style.display = 'block';
+            document.getElementById('financeSectionTitle').style.display = 'none';
+            document.getElementById('financeMonthlyControls').style.display = reportType === 'monthly' ? 'grid' : 'none';
+            document.getElementById('financeYearlyControls').style.display = reportType === 'yearly' ? 'grid' : 'none';
+            document.getElementById('financeReportTitle').textContent = reportType === 'monthly' ? 'মাসিক আয়-ব্যয়' : 'বার্ষিক আয়-ব্যয়';
+            const now = new Date();
+            if (reportType === 'monthly' && !document.getElementById('financeReportMonth').value) {
+                document.getElementById('financeReportMonth').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            }
+            if (reportType === 'yearly' && !document.getElementById('financeReportYear').value) {
+                document.getElementById('financeReportYear').value = now.getFullYear();
+            }
+            selectNavButton(document.getElementById('financeNavButton'));
+            loadFinance().then(renderFinanceReport);
+        }
+        function renderFinanceReport() {
+            const content = document.getElementById('financeReportContent');
+            if (!content) return;
+            const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
+            const selectedMonth = document.getElementById('financeReportMonth').value;
+            const selectedYear = Number(document.getElementById('financeReportYear').value);
+            const sourceRows = financeData.map(row => {
+                const info = getFinanceDetails(row);
+                const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
+                const date = String(rawDate).slice(0, 10);
+                const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
+                return { date, type, amount: Number(row.amount) || 0 };
+            }).filter(row => row.date && (row.type === 'income' || row.type === 'expense'));
+            const selectedRows = sourceRows.filter(row => monthly ? row.date.slice(0, 7) === selectedMonth : row.date.slice(0, 4) === String(selectedYear));
+            const income = selectedRows.filter(row => row.type === 'income').reduce((sum, row) => sum + row.amount, 0);
+            const expense = selectedRows.filter(row => row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
+            const money = value => '৳' + value.toLocaleString('bn-BD', {minimumFractionDigits:2, maximumFractionDigits:2});
+            let tableRows = '';
+            if (monthly) {
+                const byDate = {};
+                selectedRows.forEach(row => {
+                    if (!byDate[row.date]) byDate[row.date] = { income:0, expense:0 };
+                    byDate[row.date][row.type] += row.amount;
+                });
+                tableRows = Object.keys(byDate).sort((a,b) => b.localeCompare(a)).map(date => {
+                    const item = byDate[date];
+                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td>আয়: ' + money(item.income) + '</td><td>ব্যয়: ' + money(item.expense) + '</td></tr>';
+                }).join('');
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
+            } else {
+                const byMonth = {};
+                for (let month = 1; month <= 12; month++) byMonth[String(month).padStart(2, '0')] = { income:0, expense:0 };
+                selectedRows.forEach(row => {
+                    const month = row.date.slice(5, 7);
+                    if (byMonth[month]) byMonth[month][row.type] += row.amount;
+                });
+                tableRows = Object.keys(byMonth).map(month => {
+                    const item = byMonth[month];
+                    const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('bn-BD', {month:'long'});
+                    return '<tr><td>' + monthName + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
+                }).join('');
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
+            }
+        }
         function showSavedFinance() {
             setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
+            document.getElementById('financeReportView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
             selectNavButton(document.getElementById('financeSavedNavButton'));
@@ -1678,6 +1771,7 @@
         function showFinanceEntry() {
             setPageBack(function() { goHome(); }, false);
             document.getElementById('financeSavedView').style.display = 'none';
+            document.getElementById('financeReportView').style.display = 'none';
             document.getElementById('financeEntryView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = '';
             selectNavButton(document.getElementById('financeNavButton'));
