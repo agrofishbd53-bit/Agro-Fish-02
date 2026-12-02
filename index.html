@@ -2642,6 +2642,8 @@
             if (saved === 'addRecordNavButton') showSection('addRecord', byId(saved));
             else if (saved === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
             else if (saved === 'financeNavButton') openFinanceMain(byId(saved));
+            else if (saved === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
+            else if (saved === 'financeYearlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
             else if (saved === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSavedFinance(); }
             else if (saved === 'salesReceiptNavButton') showSalesReceipt();
             else if (saved === 'receiptSavedNavButton') { showSalesReceipt(); showSavedSalesReceipts(); }
