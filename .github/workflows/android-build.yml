@@ -35,3 +35,5 @@ jobs:
 # Rebuild APK for the updated login password-field preset.
 
 # Trigger fresh APK build for login field visibility update.
+
+# Rebuild APK for the verified Animal Add / Animal List visibility fix.
