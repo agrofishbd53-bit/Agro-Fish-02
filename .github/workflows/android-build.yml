@@ -33,3 +33,5 @@ jobs:
 # Rebuild requested after the latest sales receipt and mobile header adjustments.
 
 # Rebuild APK for the updated login password-field preset.
+
+# Trigger fresh APK build for login field visibility update.
