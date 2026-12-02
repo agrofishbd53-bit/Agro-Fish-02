@@ -328,6 +328,89 @@
         .header #welcomeMsg { color:#15803d !important; }
         .header #welcomeMsg .welcome-email { color:#B8860B !important; }
 
+
+        /* Mobile sales receipt entry: keep desktop columns, fit the full form in the visible screen */
+        @media (max-width:700px) {
+            html:has(body.receipt-entry-mode), body.receipt-entry-mode {
+                width:100%; height:100dvh; min-height:0; overflow:hidden !important;
+                overscroll-behavior:none;
+            }
+            body.receipt-entry-mode #appContainer {
+                width:100%; height:100dvh; min-height:0; overflow:hidden !important;
+                padding-bottom:env(safe-area-inset-bottom, 0px);
+            }
+            body.receipt-entry-mode .container {
+                flex:1 1 auto; height:100%; min-height:0; overflow:hidden !important;
+                padding:2px 4px;
+            }
+            body.receipt-entry-mode #salesReceiptSection {
+                flex:1 1 auto; height:100%; min-height:0; overflow:hidden !important;
+            }
+            body.receipt-entry-mode #salesReceiptSection > .card {
+                display:flex; flex-direction:column; height:100%; min-height:0;
+                overflow:hidden !important; padding:4px; margin:0;
+            }
+            body.receipt-entry-mode #salesReceiptView,
+            body.receipt-entry-mode #salesReceiptEntryView {
+                display:flex; flex:1 1 auto; flex-direction:column; min-height:0; height:100%;
+                overflow:hidden;
+            }
+            body.receipt-entry-mode #salesReceiptEntryView > h2 {
+                flex:0 0 auto; margin:0 0 3px; font-size:clamp(12px,3.2vw,16px);
+                line-height:1.15; text-align:center;
+            }
+            body.receipt-entry-mode #salesReceiptForm {
+                display:flex; flex:1 1 auto; flex-direction:column; justify-content:space-between;
+                min-height:0; height:100%; overflow:hidden; gap:1px;
+            }
+            body.receipt-entry-mode #salesReceiptForm .finance-form-row {
+                display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+                gap:3px; flex:0 0 auto;
+            }
+            body.receipt-entry-mode #salesReceiptForm .receipt-buyer-row {
+                display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+                gap:3px; flex:0 0 auto;
+            }
+            body.receipt-entry-mode #salesReceiptForm .receipt-product-heading {
+                margin:1px 0; flex:0 0 auto;
+            }
+            body.receipt-entry-mode #salesReceiptForm .receipt-product-heading label {
+                font-size:clamp(9px,2.4vw,12px) !important; margin:0;
+            }
+            body.receipt-entry-mode #receiptProductRows { flex:0 0 auto; min-height:0; }
+            body.receipt-entry-mode .receipt-product-row {
+                display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+                gap:3px; align-items:end;
+            }
+            body.receipt-entry-mode #salesReceiptForm .form-group {
+                min-width:0; margin:0;
+            }
+            body.receipt-entry-mode #salesReceiptForm .form-group label {
+                display:block; margin:0 0 2px; font-size:clamp(7px,1.9vw,9px);
+                line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+            }
+            body.receipt-entry-mode #salesReceiptForm input {
+                width:100%; min-width:0; height:clamp(25px,5.4vh,32px);
+                padding:2px 4px !important; font-size:clamp(8px,2.1vw,10px) !important;
+                line-height:1.1; border-width:1px;
+            }
+            body.receipt-entry-mode .receipt-product-row input {
+                height:clamp(25px,5.4vh,32px); padding:2px !important;
+                font-size:clamp(7px,1.9vw,9px) !important;
+            }
+            body.receipt-entry-mode .receipt-product-row .form-group > label {
+                font-size:clamp(6px,1.65vw,8px);
+            }
+            body.receipt-entry-mode #salesReceiptForm .receipt-actions {
+                display:flex; flex:0 0 auto; justify-content:center; align-items:center;
+                gap:6px; margin:2px 0 0; padding:0 0 max(3px, env(safe-area-inset-bottom, 0px));
+            }
+            body.receipt-entry-mode .receipt-actions .btn {
+                width:min(42vw,160px); min-width:0; height:clamp(30px,6vh,38px);
+                padding:4px 8px !important; font-size:clamp(10px,2.5vw,13px) !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -1361,6 +1444,7 @@
         }
         function showSalesReceiptEntry() {
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
+            document.body.classList.add('receipt-entry-mode');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
@@ -2022,6 +2106,7 @@
             document.getElementById('appContainer').classList.add('home-view');
         }
         function showSection(id, button) {
+            document.body.classList.remove('receipt-entry-mode');
             document.getElementById('appContainer').classList.remove('home-view');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
