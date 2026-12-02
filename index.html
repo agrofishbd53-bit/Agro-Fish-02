@@ -519,6 +519,32 @@
             }
         }
 
+        /* Mobile saved animal list: keep every table row on one line and allow horizontal scrolling */
+        @media (max-width:700px) {
+            #savedAnimalsCard {
+                display:block;
+                width:100%;
+                max-width:100%;
+                min-width:0;
+                overflow-x:auto !important;
+                overflow-y:auto !important;
+                -webkit-overflow-scrolling:touch;
+            }
+            #savedAnimalsCard .animal-records-table {
+                display:table !important;
+                width:max-content !important;
+                min-width:1200px !important;
+                table-layout:auto !important;
+                border-collapse:collapse;
+            }
+            #savedAnimalsCard .animal-records-table th,
+            #savedAnimalsCard .animal-records-table td {
+                white-space:nowrap !important;
+                overflow-wrap:normal !important;
+                word-break:normal !important;
+            }
+        }
+
         /* Mobile: move the complete app content, including the header, lower on screen */
         @media (max-width:700px) {
             #appContainer {
