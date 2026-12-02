@@ -1684,7 +1684,7 @@
             if (!serialField) return;
             const lastNumber = financeData.filter(isSalesReceipt).reduce((max, row) => {
                 const details = getSalesReceiptDetails(row);
-                const match = String(details.receiptSerial || '').match(/^AFBD-0188-(\\d+)$/);
+                const match = String(details.receiptSerial || '').match(/^AFBD-0188-(\d+)$/);
                 return match ? Math.max(max, Number(match[1])) : max;
             }, 0);
             serialField.value = 'AFBD-0188-' + String(lastNumber + 1).padStart(2, '0');
