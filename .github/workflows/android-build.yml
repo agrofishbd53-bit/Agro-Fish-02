@@ -1,4 +1,5 @@
 name: Build Agro Fish 02 APK
+# Rebuild after the latest mobile website adjustments
 on:
   workflow_dispatch:
   push:
