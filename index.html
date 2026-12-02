@@ -317,8 +317,25 @@
         #appContainer.home-view #dashboardStats .stat-card {
             min-width: 0;
         }
-        /* Home expense amount is always red, regardless of its value */
-        #appContainer.home-view #dashboardExpense { color:#dc2626 !important; }
+        /* Finance color convention: income green, expense red across all finance views */
+        #appContainer.home-view #dashboardStats .stat-card:nth-child(1) p,
+        #appContainer.home-view #dashboardIncome,
+        #financeReportContent .finance-report-box:nth-child(1),
+        #financeReportContent .monthly-daily-table tbody td:nth-child(2),
+        #financeReportContent .yearly-month-table tbody td:nth-child(2),
+        #financeBody .finance-income-text,
+        #monthIncome { color:#198754 !important; }
+        #appContainer.home-view #dashboardStats .stat-card:nth-child(2) p,
+        #appContainer.home-view #dashboardExpense,
+        #financeReportContent .finance-report-box:nth-child(2),
+        #financeReportContent .monthly-daily-table tbody td:nth-child(3),
+        #financeReportContent .yearly-month-table tbody td:nth-child(3),
+        #financeBody .finance-expense-text,
+        #monthExpense { color:#dc3545 !important; }
+        #financeReportContent .finance-report-box:nth-child(1) strong { color:#198754 !important; }
+        #financeReportContent .finance-report-box:nth-child(2) strong { color:#dc3545 !important; }
+        #financeReportContent .finance-report-box:nth-child(3) { color:#198754 !important; }
+        #financeReportContent .finance-report-box:nth-child(3) strong { color:inherit !important; }
         @media (max-width: 700px) {
             #appContainer.home-view #mainNav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             #appContainer.home-view #dashboardStats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1100,7 +1117,7 @@
                     </div>
                     <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown"></div></div>
                     <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown"></div></div>
-                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p>আয়: ৳<span id="monthIncome">0</span> | ব্যয়: ৳<span id="monthExpense">0</span></p></div>
+                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p><span style="color:#198754">আয়: ৳<span id="monthIncome">0</span></span> | <span style="color:#dc3545">ব্যয়: ৳<span id="monthExpense">0</span></span></p></div>
                 </div>
             </div>
 
@@ -1770,7 +1787,7 @@
                 });
                 tableRows = Object.keys(byDate).sort((a,b) => b.localeCompare(a)).map(date => {
                     const item = byDate[date];
-                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td></tr>';
+                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td></tr>';
                 }).join('');
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table finance-period-table monthly-daily-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
             } else {
@@ -1784,7 +1801,7 @@
                 tableRows = monthOrder.map(month => {
                     const item = byMonth[month];
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('bn-BD', {month:'long'});
-                    return '<tr><td>' + monthName + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
+                    return '<tr><td>' + monthName + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
             }
@@ -1835,10 +1852,10 @@
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
-                    '<td>' + documentText(typeLabel) + '</td>' +
+                    '<td class="' + (normalizedFinanceType === 'income' ? 'finance-income-text' : normalizedFinanceType === 'expense' ? 'finance-expense-text' : '') + '">' + documentText(typeLabel) + '</td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
-                    '<td>৳' + documentText(f.amount || 0) + '</td>' +
+                    '<td class="' + (normalizedFinanceType === 'income' ? 'finance-income-text' : normalizedFinanceType === 'expense' ? 'finance-expense-text' : '') + '">৳' + documentText(f.amount || 0) + '</td>' +
                     '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(info.personName || '-') + '</td>' +
                     '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + '</td>' +
