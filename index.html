@@ -225,7 +225,6 @@
             .section { flex:0 0 auto; min-height:0; overflow:visible; }
             .section.active > .card { height:auto; min-height:0; overflow:visible; }
             .animal-form-row-4, .animal-form-row-5, .animal-form-row-3 { grid-template-columns:minmax(0,1fr); }
-            #documents .document-form-row-4 > .form-group:first-child { grid-column:1 / -1; }
         }
         @media (max-height: 620px) {
             .header { padding-top:4px; padding-bottom:4px; }
@@ -821,8 +820,7 @@
             <div id="documents" class="section">
                 <div class="card">
                     <div id="documentUploadView">
-                        <div class="document-form-row-4">
-                            <div class="form-group"><label>ডকুমেন্টের তারিখ</label><input type="date" id="docDate"></div>
+                        <div class="document-form-row-3">
                             <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
                             <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="ডকুমেন্টের আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="অন্যান্য"></datalist></div>
@@ -2166,7 +2164,7 @@
             const name = document.getElementById('docName').value.trim();
             const animalId = document.getElementById('docAnimalId').value.trim();
             const type = document.getElementById('docType').value.trim();
-            const documentDate = document.getElementById('docDate').value || '';
+            const documentDate = localDateValue();
             const note = document.getElementById('docNote').value.trim();
             const status = document.getElementById('documentUploadStatus');
             const button = document.querySelector('#documents button[onclick="uploadDocument()"]');
@@ -2198,7 +2196,7 @@
                 return;
             }
 
-            ['docDate','docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
+            ['docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
             status.textContent = '';
             button.disabled = false;
             await showSavedDocuments();
