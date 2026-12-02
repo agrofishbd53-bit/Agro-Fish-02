@@ -411,6 +411,97 @@
             }
         }
 
+
+        /* Requested mobile fixes: saved document details stay on one horizontal line */
+        @media (max-width:700px) {
+            #documentSavedView { min-height:0; }
+            #documentSavedView .document-list { width:100%; overflow-x:auto; overflow-y:hidden; }
+            #documentSavedView .document-item { display:block; width:max-content; min-width:100%; padding:7px 5px; overflow:visible; }
+            #documentSavedView .document-item-grid {
+                display:grid;
+                grid-template-columns:22px 58px 86px 58px 76px 72px 76px 28px;
+                grid-auto-flow:column;
+                grid-template-rows:auto;
+                gap:4px;
+                width:max-content;
+                min-width:100%;
+                max-width:none;
+                padding:0;
+                margin:0;
+                font-size:9px;
+                white-space:nowrap;
+                text-align:center;
+            }
+            #documentSavedView .document-item-grid > b { display:none !important; }
+            #documentSavedView .document-item-grid > * { min-width:0; max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+            #documentSavedView .document-item-grid > input.document-mark { position:static; width:17px !important; height:17px !important; }
+            #documentSavedView .document-item-grid > div,
+            #documentSavedView .document-item-grid > button { width:auto; justify-self:stretch; text-align:center; }
+            #documentSavedView .document-item-grid > div::before { display:none !important; content:none !important; }
+            #documentSavedView .document-item-grid > button:nth-child(15),
+            #documentSavedView .document-item-grid > button:nth-child(16) { grid-column:auto; width:auto; justify-self:stretch; }
+            #documentSavedView .document-item-grid button { padding:4px 2px !important; font-size:8px; }
+        }
+
+        /* Animal entry only: four desktop-style columns, fixed screen and visible actions */
+        @media (max-width:700px) {
+            html:has(body.animal-entry-mode), body.animal-entry-mode {
+                width:100%; height:100%; min-height:0; overflow:hidden !important;
+            }
+            body.animal-entry-mode { height:100dvh; }
+            body.animal-entry-mode #appContainer {
+                height:100dvh; min-height:0; overflow:hidden; display:flex; flex-direction:column;
+            }
+            body.animal-entry-mode .container {
+                flex:1 1 auto; min-height:0; height:auto; overflow:hidden;
+                display:flex; flex-direction:column; padding:3px;
+            }
+            body.animal-entry-mode .section-backbar { flex:0 0 auto; margin:0 0 3px; }
+            body.animal-entry-mode #addRecord.section.active {
+                display:flex; flex:1 1 auto; min-height:0; overflow:hidden;
+            }
+            body.animal-entry-mode #addRecord #animalEntryCard {
+                display:flex; flex:1 1 auto; flex-direction:column;
+                width:100%; height:100%; min-height:0; overflow:hidden;
+                padding:5px; margin:0;
+            }
+            body.animal-entry-mode #animalEntryCard > h2 {
+                flex:0 0 auto; font-size:12px; margin:0 0 4px;
+            }
+            body.animal-entry-mode #recordForm {
+                display:flex; flex:1 1 auto; flex-direction:column; justify-content:space-between;
+                gap:2px; min-height:0; overflow:hidden;
+            }
+            body.animal-entry-mode .animal-form-row-4 {
+                display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+                gap:3px; margin:0; flex:0 0 auto;
+            }
+            body.animal-entry-mode .animal-form-row-4 .form-group {
+                min-width:0; margin:0;
+            }
+            body.animal-entry-mode .animal-form-row-4 .form-group label {
+                display:block; min-height:20px; max-height:25px; overflow:hidden;
+                margin:0 0 2px; font-size:clamp(6px,1.65vw,9px);
+                line-height:1.1; white-space:normal;
+            }
+            body.animal-entry-mode .animal-form-row-4 input,
+            body.animal-entry-mode .animal-form-row-4 select,
+            body.animal-entry-mode .animal-form-row-4 textarea {
+                width:100%; min-width:0; height:27px; min-height:27px;
+                padding:3px 2px; border-width:1px; border-radius:4px;
+                font-size:clamp(7px,1.9vw,10px); line-height:1.1;
+            }
+            body.animal-entry-mode .animal-form-row-4 input[type="file"] {
+                height:31px; min-height:31px; padding:2px 1px; font-size:6px;
+            }
+            body.animal-entry-mode .animal-form-row-4 small { display:none; }
+            body.animal-entry-mode #recordForm > div:last-child {
+                display:flex !important; flex:0 0 auto; gap:5px !important; margin-top:2px;
+            }
+            body.animal-entry-mode #recordForm > div:last-child .btn {
+                min-height:31px; padding:5px 3px !important; font-size:10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1076,12 +1167,14 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
+            document.body.classList.add('animal-entry-mode');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('animalEntryCard').classList.remove('hidden');
             document.getElementById('savedAnimalsCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
         async function showSavedAnimals() {
+            document.body.classList.remove('animal-entry-mode');
             setPageBack(function() { showAnimalEntry(); }, false);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
@@ -2088,6 +2181,7 @@
             else goHome();
         }
         function goHome() {
+            document.body.classList.remove('animal-entry-mode');
             try { localStorage.setItem('agroFish02CurrentView', 'homeNavButton'); } catch (_) {}
             setPageBack(function() { goHome(); }, false);
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
@@ -2102,7 +2196,7 @@
             document.getElementById('appContainer').classList.add('home-view');
         }
         function showSection(id, button) {
-            document.body.classList.remove('receipt-entry-mode');
+            document.body.classList.remove('receipt-entry-mode', 'animal-entry-mode');
             document.getElementById('appContainer').classList.remove('home-view');
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
