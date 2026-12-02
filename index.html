@@ -666,7 +666,7 @@
     <div class="auth-container" id="authContainer">
         <img class="auth-logo" src="https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1" alt="Agro Fish Bangladesh Logo">
         <h2><span class="auth-title-agro">এগ্রো</span> <span class="auth-title-fish">ফিস</span> <span class="auth-title-zero-two">০২</span></h2>
-        <form id="authForm" autocomplete="off">
+        <form id="authForm" autocomplete="off" onsubmit="return submitAgroFishLogin(event)">
             <div class="form-group">
                 <label>ইমেইল</label>
                 <input type="email" id="authEmail" value="agrofishbd53@gmail.com" autocomplete="username" required placeholder="ইমেইল লিখুন">
@@ -2659,12 +2659,26 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-        // Bind the login form directly so the submit handler always runs.
-        const loginForm = document.getElementById('authForm');
+        // Use the form's native inline submit path and surface every failure on the login page.
         const loginPassword = document.getElementById('authPassword');
         loginPassword.value = '';
-        loginForm.addEventListener('submit', handleAuth);
         window.addEventListener('pageshow', () => { loginPassword.value = ''; });
+        function submitAgroFishLogin(event) {
+            event.preventDefault();
+            const status = document.getElementById('authStatus');
+            status.style.color = '#555';
+            status.textContent = 'যাচাই করা হচ্ছে...';
+            try {
+                Promise.resolve(handleAuth(event)).catch(error => {
+                    status.style.color = '#b00020';
+                    status.textContent = 'লগইন সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
+                });
+            } catch (error) {
+                status.style.color = '#b00020';
+                status.textContent = 'লগইন সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
+            }
+            return false;
+        }
 
         // Initialize
         document.getElementById('recordDate').valueAsDate = new Date();
