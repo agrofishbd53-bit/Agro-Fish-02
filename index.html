@@ -1345,6 +1345,7 @@
             overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;';
             const top = document.createElement('div');
             top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:10px;min-height:42px;';
+            if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) top.style.marginTop = 'max(56px, env(safe-area-inset-top))';
             const heading = document.createElement('strong');
             heading.textContent = title || 'ফাইল দেখুন';
             heading.style.cssText = 'font-size:16px;overflow-wrap:anywhere;';
