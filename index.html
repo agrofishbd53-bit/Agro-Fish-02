@@ -956,6 +956,7 @@
                         <div id="salesReceiptEntryView">
                             <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                             <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)">
+                                <input type="hidden" id="receiptEditId">
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
@@ -1005,7 +1006,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম বা বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -1966,15 +1967,50 @@
                     '<td>' + cell(v.receiptMobile) + '</td>' +
                     '<td>' + cell(v.receiptAddress) + '</td>' +
                     '<td>' + cell(v.receiptNid) + '</td>' +
+                    '<td><button type="button" class="btn btn-warning" data-edit-receipt-id="' + cell(row.id) + '">এডিট</button></td>' +
                     '<td><button type="button" class="btn btn-info" data-print-receipt-id="' + cell(row.id) + '">প্রিন্ট</button></td>' +
                 '</tr>';
-            }).join('') || '<tr><td colspan="19">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
+            }).join('') || '<tr><td colspan="20">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
             tbody.onclick = function(event) {
+                const editButton = event.target.closest('button[data-edit-receipt-id]');
+                if (editButton) { editSalesReceipt(editButton.getAttribute('data-edit-receipt-id')); return; }
                 const button = event.target.closest('button[data-print-receipt-id]');
                 if (!button) return;
                 const row = financeData.find(item => String(item.id) === String(button.getAttribute('data-print-receipt-id')));
                 if (row) printSalesReceipt(getSalesReceiptDetails(row));
             };
+        }
+        function editSalesReceipt(id) {
+            const row = financeData.find(item => String(item.id) === String(id) && isSalesReceipt(item));
+            if (!row) return alert('রশিদটি পাওয়া যায়নি');
+            const v = getSalesReceiptDetails(row);
+            showSalesReceiptEntry();
+            document.getElementById('receiptEditId').value = row.id;
+            document.getElementById('receiptSerial').value = v.receiptSerial || '';
+            document.getElementById('receiptDate').value = v.receiptDate || row.transaction_date || '';
+            document.getElementById('receiptDelivery').value = v.receiptDelivery || '0';
+            document.getElementById('receiptPayable').value = v.receiptPayable ?? row.amount ?? '';
+            document.getElementById('receiptBuyer').value = v.receiptBuyer || '';
+            document.getElementById('receiptMobile').value = v.receiptMobile || '';
+            document.getElementById('receiptPaymentMethod').value = v.receiptPaymentMethod || '';
+            document.getElementById('receiptDeliveryStatus').value = v.receiptDeliveryStatus || '';
+            document.getElementById('receiptAddress').value = v.receiptAddress || '';
+            document.getElementById('receiptNid').value = v.receiptNid || '';
+            resetReceiptProductRows();
+            const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
+            items.forEach((item, index) => {
+                if (index > 0) addReceiptProductRow();
+                const target = receiptProductRows()[index];
+                if (!target) return;
+                target.querySelector('.receipt-animal-id').value = item.receiptAnimalId || '';
+                target.querySelector('.receipt-animal-name').value = item.receiptAnimalName || '';
+                target.querySelector('.receipt-quantity').value = item.receiptQuantity || '';
+                target.querySelector('.receipt-rate').value = item.receiptRate || '';
+                target.querySelector('.receipt-item-amount').value = item.receiptItemAmount || '';
+            });
+            calculateReceiptTotal();
+            const submitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
+            if (submitButton) submitButton.textContent = 'আপডেট';
         }
         function selectAllSalesReceipts(checked) {
             document.querySelectorAll("#salesReceiptBody .receipt-mark").forEach(input => { input.checked = checked; });
@@ -2026,9 +2062,18 @@
                 extra_data: { __agroFishFinance: true, __salesReceipt: true, receipt: v },
                 owner_id: currentUser.id
             };
-            const { error } = await supabaseClient.from('transactions').insert([entry]);
-            if (error) return alert('রশিদ সংরক্ষণে ত্রুটি: ' + error.message);
+            const editingId = document.getElementById('receiptEditId').value;
+            const result = editingId
+                ? await supabaseClient.from('transactions').update(entry).eq('id', editingId)
+                : await supabaseClient.from('transactions').insert([entry]);
+            if (result.error) return alert((editingId ? 'রশিদ আপডেট' : 'রশিদ সংরক্ষণ') + ' করতে ত্রুটি: ' + result.error.message);
+            document.getElementById('receiptEditId').value = '';
+            const submitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
+            if (submitButton) submitButton.textContent = 'সেভ';
             form.reset();
+            document.getElementById('receiptEditId').value = '';
+            const resetSubmitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
+            if (resetSubmitButton) resetSubmitButton.textContent = 'সেভ';
             resetReceiptProductRows();
             document.getElementById('receiptDate').value = localDateValue();
             await loadFinance();
