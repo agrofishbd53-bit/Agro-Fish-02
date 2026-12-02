@@ -2096,6 +2096,7 @@
                 ['পেমেন্টের মাধ্যম',v.receiptPaymentMethod],['ডেলিভারির অবস্থা',v.receiptDeliveryStatus],
                 ['ঠিকানা',v.receiptAddress],['NID নাম্বার',v.receiptNid]
             ];
+            const printHtml = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,"Noto Sans Bengali",sans-serif;padding:0;color:#222;font-size:14px}h2{text-align:center;margin:0 0 18px}table{width:100%;border-collapse:collapse;table-layout:fixed}td{padding:9px;border:1px solid #999;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:32%;font-weight:600;background:#f5f5f5}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table></body></html>';
             const printFrame = document.createElement('iframe');
             printFrame.style.position = 'fixed';
             printFrame.style.right = '0';
@@ -2111,11 +2112,8 @@
                 printWindow.focus();
                 printWindow.print();
             };
+            printFrame.srcdoc = printHtml;
             document.body.appendChild(printFrame);
-            const printDocument = printFrame.contentDocument;
-            printDocument.open();
-            printDocument.write('<!doctype html><html lang="bn"><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#222}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td{padding:10px;border:1px solid #bbb}</style><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table></html>');
-            printDocument.close();
         }
 
         // UPDATE FINANCE STATS
