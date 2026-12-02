@@ -29,3 +29,5 @@ jobs:
         with:
           name: Agro-Fish-02-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+# Rebuild requested after the latest sales receipt and mobile header adjustments.
