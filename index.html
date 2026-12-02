@@ -1321,15 +1321,72 @@
             const record = records.find(item => String(item.id) === String(id));
             const path = record ? getAnimalMeta(record).photoPath : '';
             if (!path) { alert('এই প্রাণীর কোনো ছবি বা ফাইল সংরক্ষিত নেই।'); return; }
-            const previewWindow = window.open('about:blank', '_blank');
-            if (!previewWindow) { alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।'); return; }
-            const { data, error } = await supabaseClient.storage.from('agro-fish-documents').createSignedUrl(path, 3600);
-            if (error || !data || !data.signedUrl) {
-                previewWindow.close();
-                alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
-                return;
+            await openStoredFile(path, 'প্রাণীর ছবি / ফাইল');
+        }
+
+        async function openStoredFile(path, title) {
+            const oldViewer = document.getElementById('agroFishFileViewer');
+            if (oldViewer) oldViewer.remove();
+            const overlay = document.createElement('div');
+            overlay.id = 'agroFishFileViewer';
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;';
+            const top = document.createElement('div');
+            top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:10px;min-height:42px;';
+            const heading = document.createElement('strong');
+            heading.textContent = title || 'ফাইল দেখুন';
+            heading.style.cssText = 'font-size:16px;overflow-wrap:anywhere;';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.textContent = 'বন্ধ করুন ✕';
+            close.style.cssText = 'border:0;border-radius:7px;padding:9px 12px;background:#dc2626;color:#fff;font-weight:700;white-space:nowrap;';
+            close.onclick = () => overlay.remove();
+            top.append(heading, close);
+            const body = document.createElement('div');
+            body.style.cssText = 'flex:1;min-height:0;background:#fff;border-radius:8px;overflow:auto;display:flex;align-items:center;justify-content:center;';
+            const status = document.createElement('p');
+            status.textContent = 'ফাইল লোড হচ্ছে...';
+            status.style.cssText = 'padding:20px;text-align:center;color:#222;';
+            body.appendChild(status);
+            overlay.append(top, body);
+            overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
+            document.body.appendChild(overlay);
+            try {
+                const { data, error } = await supabaseClient.storage.from('agro-fish-documents').createSignedUrl(path, 3600);
+                if (error || !data || !data.signedUrl) throw new Error(error ? error.message : 'ফাইলের লিংক তৈরি হয়নি');
+                const url = data.signedUrl;
+                const extension = String(path).split('?')[0].split('.').pop().toLowerCase();
+                let viewer;
+                if (/^(jpg|jpeg|png|gif|webp|bmp|svg|heic)$/.test(extension)) {
+                    viewer = document.createElement('img');
+                    viewer.alt = title || 'সংরক্ষিত ছবি';
+                    viewer.src = url;
+                    viewer.style.cssText = 'display:block;max-width:100%;max-height:100%;object-fit:contain;margin:auto;';
+                } else if (/^(mp4|webm|mov|m4v|ogv)$/.test(extension)) {
+                    viewer = document.createElement('video');
+                    viewer.src = url;
+                    viewer.controls = true;
+                    viewer.playsInline = true;
+                    viewer.preload = 'metadata';
+                    viewer.style.cssText = 'display:block;width:100%;max-height:100%;background:#000;';
+                } else {
+                    viewer = document.createElement('iframe');
+                    viewer.src = url;
+                    viewer.title = title || 'সংরক্ষিত ডকুমেন্ট';
+                    viewer.style.cssText = 'display:block;width:100%;height:100%;min-height:70vh;border:0;background:#fff;';
+                    viewer.setAttribute('allow', 'fullscreen');
+                }
+                body.replaceChildren(viewer);
+                const fallback = document.createElement('a');
+                fallback.href = url;
+                fallback.target = '_blank';
+                fallback.rel = 'noopener';
+                fallback.textContent = 'ফাইল আলাদা করে খুলুন / ডাউনলোড করুন';
+                fallback.style.cssText = 'display:block;padding:10px;text-align:center;color:#0759a5;background:#fff;';
+                body.appendChild(fallback);
+                if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+            } catch (error) {
+                status.textContent = 'ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা');
             }
-            previewWindow.location.href = data.signedUrl;
         }
 
         // Animal entry metadata is stored in the existing notes field to avoid requiring database schema changes.
@@ -2271,21 +2328,7 @@
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
             if (!row || !row.file_path) return alert('ফাইল পাওয়া যায়নি');
-            const previewWindow = window.open('about:blank', '_blank');
-            if (!previewWindow) return alert('ফাইল দেখতে নতুন ট্যাব খোলার অনুমতি দিন।');
-            previewWindow.document.title = 'ডকুমেন্ট খুলছে...';
-            previewWindow.document.body.textContent = 'ডকুমেন্ট লোড হচ্ছে...';
-            try {
-                const { data, error } = await supabaseClient.storage.from('agro-fish-documents').createSignedUrl(row.file_path, 3600);
-                if (error || !data || !data.signedUrl) {
-                    previewWindow.close();
-                    return alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error ? error.message : 'লিংক তৈরি হয়নি'));
-                }
-                previewWindow.location.replace(data.signedUrl);
-            } catch (error) {
-                previewWindow.close();
-                alert('ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা'));
-            }
+            await openStoredFile(row.file_path, getDocumentDetails(row).name || 'সংরক্ষিত ডকুমেন্ট');
         }
         function editDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
