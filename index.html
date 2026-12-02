@@ -16,8 +16,8 @@
         .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; } .brand-copy { display:flex; flex-direction:column; gap:3px; } .brand-copy small { font-size:12px; font-weight:400; }
         .header img:not(.brand-logo) { display:none; } .header h1 { min-width:0; }
         .nav { display: grid; grid-template-columns: repeat(3, max-content); grid-template-rows: repeat(2, auto); justify-content: center; align-items: center; gap: 10px; padding: 10px 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .nav.finance-flow-nav { display:flex; flex-wrap:nowrap; grid-template-columns:none; grid-template-rows:none; gap:clamp(3px,1vw,10px); padding:10px clamp(4px,2vw,20px); }
-        .nav.finance-flow-nav button { flex:0 1 auto; min-width:0; padding:10px clamp(4px,1.2vw,20px); font-size:clamp(8px,1.1vw,14px); }
+        .nav.finance-flow-nav { display:flex; flex-wrap:nowrap; grid-template-columns:none; grid-template-rows:none; gap:4px; padding:6px 8px; }
+        .nav.finance-flow-nav button { flex:0 1 auto; min-width:0; padding:8px clamp(4px,1vw,12px); font-size:clamp(8px,1.1vw,13px); }
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
         .nav button.active { background: #fff2b3; color: #14532d; }  .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
@@ -39,8 +39,10 @@
         .finance-form-row .form-group { min-width:0; }
         .finance-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:center; gap:8px; margin-top:4px; }
         .finance-actions .btn { width:100%; min-width:0; white-space:nowrap; }
-        .finance-entry-actions { margin-top:4px; }
+        .finance-entry-actions { margin-top:2px; }
         .finance-entry-actions .btn { padding-left:6px; padding-right:6px; font-size:14px; }
+        #finance > .card { padding-top:12px; margin-bottom:8px; }
+        #financeSectionTitle { margin-bottom:8px; }
         #financeReportContent { margin-top:12px; }
         #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
         #financeReportContent .finance-report-box { background:#f5f5f5; border-radius:8px; padding:12px; text-align:center; }
@@ -79,6 +81,8 @@
             .finance-actions { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
             .finance-actions .btn { padding:7px 2px; font-size:clamp(8px,2vw,11px); }
             .finance-entry-actions .btn { font-size:clamp(8px,2vw,11px); }
+            .nav.finance-flow-nav { gap:2px; padding:5px 3px; }
+            .nav.finance-flow-nav button { padding:7px 3px; font-size:clamp(7px,1.8vw,10px); }
             #financeReportContent .finance-report-summary { gap:4px; }
             #financeReportContent .finance-report-box { padding:7px 3px; font-size:10px; }
             #financeReportContent .finance-report-box strong { font-size:13px; }
@@ -735,7 +739,9 @@
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
             <button id="documentNavButton" onclick="showDocumentUpload()">ডকুমেন্ট আপলোড</button>
-            <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
+            <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয়</button>
+            <button id="financeMonthlyNavButton" class="is-hidden" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
+            <button id="financeYearlyNavButton" class="is-hidden" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
             <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
             <button id="financeSavedNavButton" class="is-hidden" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
             <button id="documentSavedNavButton" class="is-hidden" onclick="showSavedDocuments()">সংরক্ষণ</button>
@@ -928,8 +934,6 @@
                             <div class="finance-actions finance-entry-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
-                                <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
-                                <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
                             </div>
                         </form>
                     </div>
@@ -1709,7 +1713,7 @@
             if (reportType === 'yearly' && !document.getElementById('financeReportYear').value) {
                 document.getElementById('financeReportYear').value = now.getFullYear();
             }
-            selectNavButton(document.getElementById('financeNavButton'));
+            selectNavButton(document.getElementById(reportType === 'monthly' ? 'financeMonthlyNavButton' : 'financeYearlyNavButton'));
             loadFinance().then(renderFinanceReport);
         }
         function renderFinanceReport() {
@@ -2583,7 +2587,8 @@
             const id = button.id;
             let trail = [];
             if (id === 'animalListNavButton') trail = [document.getElementById('addRecordNavButton'), button];
-            else if (id === 'financeSavedNavButton') trail = [document.getElementById('financeNavButton'), button];
+            else if (id === 'financeNavButton') trail = [button, document.getElementById('financeMonthlyNavButton'), document.getElementById('financeYearlyNavButton')];
+            else if (id === 'financeMonthlyNavButton' || id === 'financeYearlyNavButton' || id === 'financeSavedNavButton') trail = [document.getElementById('financeNavButton'), button];
             else if (id === 'receiptSavedNavButton') trail = [document.getElementById('salesReceiptNavButton'), button];
             else if (id === 'salesReceiptNavButton') trail = [button];
             else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
