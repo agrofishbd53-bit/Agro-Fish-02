@@ -502,6 +502,56 @@
                 min-height:31px; padding:5px 3px !important; font-size:10px;
             }
         }
+
+        /* Mobile Home only: show account welcome/actions and lower the home menu */
+        @media (max-width:700px) {
+            #appContainer.home-view .header {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:stretch !important;
+                justify-content:center !important;
+                gap:5px !important;
+                min-height:0 !important;
+                height:auto !important;
+                padding:8px 8px 5px !important;
+            }
+            #appContainer.home-view .header .brand-group {
+                align-self:center !important;
+                justify-content:center !important;
+                width:100% !important;
+                height:auto !important;
+                min-height:36px !important;
+            }
+            #appContainer.home-view .header .top-actions {
+                display:flex !important;
+                align-self:stretch !important;
+                align-items:center !important;
+                justify-content:center !important;
+                flex-wrap:nowrap !important;
+                gap:5px !important;
+                margin:0 !important;
+                width:100% !important;
+            }
+            #appContainer.home-view #welcomeMsg {
+                display:inline-block !important;
+                flex:1 1 auto !important;
+                min-width:0 !important;
+                margin:0 !important;
+                font-size:clamp(8px,2.3vw,11px) !important;
+                line-height:1.2 !important;
+                white-space:nowrap !important;
+                text-align:center !important;
+            }
+            #appContainer.home-view .header .top-actions .btn {
+                flex:0 0 auto !important;
+                padding:5px 7px !important;
+                font-size:9px !important;
+                white-space:nowrap !important;
+            }
+            #appContainer.home-view #mainNav {
+                margin-top:clamp(22px,6vh,48px) !important;
+            }
+        }
     </style>
 </head>
 <body>
