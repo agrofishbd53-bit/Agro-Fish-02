@@ -46,18 +46,18 @@
         #financeReportTitle { display:none; }
         #financeReportContent { margin-top:12px; }
         #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
-        #financeReportContent .finance-report-box { background:#fff0dc; border:1px solid #f2c58f; border-radius:8px; padding:16px 10px; text-align:center; font-size:19px; font-weight:700; color:#663c16; }
-        #financeReportContent .finance-report-box strong { display:block; margin-top:7px; font-size:25px; }
+        #financeReportContent .finance-report-box { border:1px solid transparent; border-radius:8px; padding:16px 10px; text-align:center; font-size:19px; font-weight:700; color:#344054; }
+        #financeReportContent .finance-report-box:nth-child(1) { background:#e8f1ff; border-color:#c9dcfa; }
+        #financeReportContent .finance-report-box:nth-child(2) { background:#fcecf0; border-color:#f2d0d9; }
+        #financeReportContent .finance-report-box:nth-child(3) { background:#e9f5ed; border-color:#cce6d5; }
+        #financeReportContent .finance-report-box strong { display:block; margin-top:7px; font-size:25px; color:#344054 !important; }
         #financeReportContent h3 { font-size:21px; margin:12px 0 8px; }
         #financeReportContent .records-table { width:100%; border-collapse:collapse; }
-        #financeReportContent .records-table th { background:#f6c98f; color:#54320f; font-size:18px; padding:11px 8px; }
+        #financeReportContent .records-table th { background:#e9e4f5; color:#40345b; font-size:18px; padding:11px 8px; }
         #financeReportContent .records-table td { font-size:19px; font-weight:600; text-align:center; padding:11px 8px; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+1) td { background:#fff0dc; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+2) td { background:#ffe7c7; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+3) td { background:#fff5e8; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+4) td { background:#fce2c1; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n+5) td { background:#fff1df; }
-        #financeReportContent .monthly-daily-table tbody tr:nth-child(6n) td { background:#ffeacc; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(odd) td { background:#eef6fb; }
+        #financeReportContent .monthly-daily-table tbody tr:nth-child(even) td { background:#f3f7f1; }
+        #financeReportContent .yearly-month-table thead th { background:#e3edf5; color:#304b61; }
         #financeReportView .finance-saved-top { justify-content:flex-end; }
         #financeReportContent .yearly-month-table tbody tr:nth-child(12n+1) td { background:#eaf2ff; }
         #financeReportContent .yearly-month-table tbody tr:nth-child(12n+2) td { background:#e9f5ed; }
