@@ -36,6 +36,11 @@
         .document-form-actions { text-align:center; }
         .document-form-actions .btn { margin:0 5px; }
         .finance-form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .finance-entry-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+        .finance-entry-fields .form-group { min-width:0; }
+        .finance-entry-actions-top { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+        .finance-entry-actions-bottom { display:flex; justify-content:center; margin-top:8px; }
+        .finance-entry-actions-bottom .btn { width:calc((100% - 16px) / 3); }
         .finance-form-row .form-group { min-width:0; }
         .finance-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:center; gap:8px; margin-top:4px; }
         .finance-actions .btn { width:100%; min-width:0; white-space:nowrap; }
@@ -101,6 +106,10 @@
         #financeSavedView .records-table th, #financeSavedView .records-table td { text-align:center; vertical-align:middle; }
         @media (max-width:700px) {
             .finance-form-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+            .finance-entry-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+            .finance-entry-actions-top { gap:3px; }
+            .finance-entry-actions-bottom { margin-top:5px; }
+            .finance-entry-actions-bottom .btn { width:calc((100% - 6px) / 3); }
             .finance-actions { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
             .finance-actions .btn { padding:7px 2px; font-size:clamp(8px,2vw,11px); }
             .finance-entry-actions .btn { font-size:clamp(8px,2vw,11px); }
@@ -960,27 +969,24 @@
                     <h2 id="financeSectionTitle">আয় ব্যয় হিসাব পূরণ করুন</h2>
                     <div id="financeEntryView">
                         <form id="financeForm" onsubmit="saveFinance(event)">
-                            <div class="finance-form-row">
+                            <div class="finance-entry-fields">
                                 <div class="form-group"><label>তারিখ</label><input type="date" id="finDate"></div>
                                 <div class="form-group"><label>লেনদেনের ধরন <span style="color:red">*</span></label><select id="finType" required onchange="updateFinancePersonLabel()"><option value="" selected disabled>নির্বাচন করুন</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
-                            </div>
-                            <div class="finance-form-row">
                                 <div class="form-group"><label>বিভাগ</label><input type="text" id="finCategory" list="finCategoryOptions" placeholder="বিভাগ নির্বাচন বা লিখুন"><datalist id="finCategoryOptions"><option value="পশু বিক্রয়"><option value="পশু ক্রয়"><option value="মাছ ক্রয়"><option value="মাছ বিক্রয়"><option value="ব্যবসা"><option value="খাদ্য"><option value="চিকিৎসা"><option value="টিকা"><option value="শ্রমিক মজুরি"><option value="বেতন"><option value="পরিবহন"><option value="সরঞ্জাম"><option value="অন্যান্য"></datalist></div>
                                 <div class="form-group"><label>টাকার পরিমাণ <span style="color:red">*</span></label><input type="number" id="finAmount" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required></div>
-                            </div>
-                            <div class="finance-form-row">
-                                <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="finAnimalId" placeholder="প্রাণীর আইডি নম্বর লিখুন"></div>
                                 <div class="form-group"><label>বিবরণ</label><input type="text" id="finDesc" placeholder="বিবরণ লিখুন"></div>
-                            </div>
-                            <div class="finance-form-row">
                                 <div class="form-group"><label>পেমেন্ট পদ্ধতি</label><input type="text" id="finPaymentMethod" list="finPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="finPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
                                 <div class="form-group"><label id="finPersonNameLabel">প্রাতিষ্ঠানিক নাম</label><input type="text" id="finPersonName" placeholder="নাম লিখুন"></div>
                             </div>
-                            <div class="finance-actions finance-entry-actions">
-                                <button type="submit" class="btn btn-success">সেভ</button>
-                                <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
-                                <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
-                                <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
+                            <div class="finance-entry-actions">
+                                <div class="finance-entry-actions-top">
+                                    <button type="submit" class="btn btn-success">সেভ</button>
+                                    <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
+                                    <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
+                                </div>
+                                <div class="finance-entry-actions-bottom">
+                                    <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -1878,7 +1884,7 @@
             }
             const details = {
                 __agroFishFinance: true,
-                animalId: document.getElementById('finAnimalId').value.trim(),
+                animalId: '',
                 paymentMethod: document.getElementById('finPaymentMethod').value.trim(),
                 personName: document.getElementById('finPersonName').value.trim(),
                 description: document.getElementById('finDesc').value.trim(),
