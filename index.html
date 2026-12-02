@@ -40,7 +40,7 @@
         .finance-actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); justify-content:center; gap:8px; margin-top:4px; }
         .finance-actions .btn { width:100%; min-width:0; white-space:nowrap; }
         .finance-entry-actions { margin-top:2px; }
-        .finance-entry-actions .btn { padding-left:6px; padding-right:6px; font-size:14px; }
+        .finance-entry-actions .btn { padding-left:6px; padding-right:6px; font-size:14px; background:#198754; color:#fff; }
         #finance > .card { padding-top:12px; margin-bottom:8px; }
         #financeSectionTitle { margin-bottom:8px; }
         #financeReportContent { margin-top:12px; }
@@ -739,7 +739,7 @@
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
             <button id="documentNavButton" onclick="showDocumentUpload()">ডকুমেন্ট আপলোড</button>
-            <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয়</button>
+            <button id="financeNavButton" onclick="openFinanceMain(this)">আয় ব্যয় হিসাব</button>
             <button id="financeMonthlyNavButton" class="is-hidden" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
             <button id="financeYearlyNavButton" class="is-hidden" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
             <button id="receiptSavedNavButton" class="is-hidden" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
@@ -932,8 +932,10 @@
                                 <div class="form-group"><label id="finPersonNameLabel">প্রাতিষ্ঠানিক নাম</label><input type="text" id="finPersonName" placeholder="নাম লিখুন"></div>
                             </div>
                             <div class="finance-actions finance-entry-actions">
-                                <button type="submit" class="btn btn-primary">সেভ</button>
+                                <button type="submit" class="btn btn-success">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedFinance()">লেনদেনের সংরক্ষণ</button>
+                                <button type="button" class="btn btn-success" onclick="showFinanceReport('monthly')">মাসিক আয়-ব্যয়</button>
+                                <button type="button" class="btn btn-success" onclick="showFinanceReport('yearly')">বার্ষিক আয়-ব্যয়</button>
                             </div>
                         </form>
                     </div>
@@ -2627,6 +2629,8 @@
             document.getElementById('animalListNavButton').classList.add('is-hidden');
             document.getElementById('receiptSavedNavButton').classList.add('is-hidden');
             document.getElementById('financeSavedNavButton').classList.add('is-hidden');
+            document.getElementById('financeMonthlyNavButton').classList.add('is-hidden');
+            document.getElementById('financeYearlyNavButton').classList.add('is-hidden');
             document.getElementById('documentSavedNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.add('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
