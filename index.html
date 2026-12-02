@@ -43,11 +43,21 @@
         .finance-entry-actions .btn { padding-left:6px; padding-right:6px; font-size:14px; background:#198754; color:#fff; }
         #finance > .card { padding-top:12px; margin-bottom:8px; }
         #financeSectionTitle { margin-bottom:8px; }
+        #financeReportTitle { display:none; }
         #financeReportContent { margin-top:12px; }
-        #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
-        #financeReportContent .finance-report-box { background:#f5f5f5; border-radius:8px; padding:12px; text-align:center; }
-        #financeReportContent .finance-report-box strong { display:block; margin-top:5px; font-size:18px; }
-        #financeReportContent .records-table { width:100%; }
+        #financeReportContent .finance-report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+        #financeReportContent .finance-report-box { background:#fff0dc; border:1px solid #f2c58f; border-radius:8px; padding:16px 10px; text-align:center; font-size:19px; font-weight:700; color:#663c16; }
+        #financeReportContent .finance-report-box strong { display:block; margin-top:7px; font-size:25px; }
+        #financeReportContent h3 { font-size:21px; margin:12px 0 8px; }
+        #financeReportContent .records-table { width:100%; border-collapse:collapse; }
+        #financeReportContent .records-table th { background:#f6c98f; color:#54320f; font-size:18px; padding:11px 8px; }
+        #financeReportContent .records-table td { font-size:19px; font-weight:600; text-align:center; padding:11px 8px; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n+1) td { background:#fff0dc; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n+2) td { background:#ffe7c7; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n+3) td { background:#fff5e8; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n+4) td { background:#fce2c1; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n+5) td { background:#fff1df; }
+        #financeReportContent .finance-period-table tbody tr:nth-child(6n) td { background:#ffeacc; }
         .receipt-buyer-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
         .receipt-buyer-row .form-group { min-width:0; }
         .receipt-buyer-row input { min-width:0; padding:8px 6px; }
@@ -83,9 +93,12 @@
             .finance-entry-actions .btn { font-size:clamp(8px,2vw,11px); }
             .nav.finance-flow-nav { gap:2px; padding:5px 3px; }
             .nav.finance-flow-nav button { padding:7px 3px; font-size:clamp(7px,1.8vw,10px); }
-            #financeReportContent .finance-report-summary { gap:4px; }
-            #financeReportContent .finance-report-box { padding:7px 3px; font-size:10px; }
-            #financeReportContent .finance-report-box strong { font-size:13px; }
+            #financeReportContent .finance-report-summary { gap:5px; }
+            #financeReportContent .finance-report-box { padding:10px 3px; font-size:clamp(12px,3vw,15px); }
+            #financeReportContent .finance-report-box strong { font-size:clamp(15px,3.6vw,19px); }
+            #financeReportContent h3 { font-size:clamp(15px,3.5vw,18px); }
+            #financeReportContent .records-table th { font-size:clamp(12px,2.8vw,15px); padding:7px 3px; }
+            #financeReportContent .records-table td { font-size:clamp(13px,3vw,16px); padding:8px 3px; }
             #financeSavedView .records-table th, #financeSavedView .records-table td { font-size:clamp(7px,1.8vw,10px); padding:3px 2px; }
         }
         @media (max-width:700px) {
@@ -1744,7 +1757,7 @@
                 });
                 tableRows = Object.keys(byDate).sort((a,b) => b.localeCompare(a)).map(date => {
                     const item = byDate[date];
-                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td>আয়: ' + money(item.income) + '</td><td>ব্যয়: ' + money(item.expense) + '</td></tr>';
+                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td></tr>';
                 }).join('');
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
             } else {
@@ -1754,7 +1767,8 @@
                     const month = row.date.slice(5, 7);
                     if (byMonth[month]) byMonth[month][row.type] += row.amount;
                 });
-                tableRows = Object.keys(byMonth).map(month => {
+                const monthOrder = ['10','11','12','01','02','03','04','05','06','07','08','09'];
+                tableRows = monthOrder.map(month => {
                     const item = byMonth[month];
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('bn-BD', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td>' + money(item.income) + '</td><td>' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
