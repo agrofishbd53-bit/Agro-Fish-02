@@ -2589,7 +2589,7 @@
             const id = button.id;
             let trail = [];
             if (id === 'animalListNavButton') trail = [document.getElementById('addRecordNavButton'), button];
-            else if (id === 'financeNavButton') trail = [button, document.getElementById('financeMonthlyNavButton'), document.getElementById('financeYearlyNavButton')];
+            else if (id === 'financeNavButton') trail = [button];
             else if (id === 'financeMonthlyNavButton' || id === 'financeYearlyNavButton' || id === 'financeSavedNavButton') trail = [document.getElementById('financeNavButton'), button];
             else if (id === 'receiptSavedNavButton') trail = [document.getElementById('salesReceiptNavButton'), button];
             else if (id === 'salesReceiptNavButton') trail = [button];
