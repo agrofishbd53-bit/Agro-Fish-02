@@ -665,6 +665,19 @@
         /* Keep short field labels and table headings on a single line across all app sections. */
         .form-group > label { white-space: nowrap; }
         .records-table th { white-space: nowrap; }
+        /* Sales receipt only: allow scrolling when additional product rows are added. */
+        #salesReceiptForm {
+            min-height:0;
+            overflow-y:auto;
+            overflow-x:hidden;
+            overscroll-behavior-y:contain;
+            -webkit-overflow-scrolling:touch;
+        }
+        body.receipt-entry-mode #salesReceiptForm {
+            overflow-y:auto !important;
+            overflow-x:hidden !important;
+            -webkit-overflow-scrolling:touch;
+        }
     </style>
 </head>
 <body>
