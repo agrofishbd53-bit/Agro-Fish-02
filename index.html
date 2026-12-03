@@ -765,6 +765,7 @@
 <body>
     <!-- Auth Container -->
     <div class="auth-container" id="authContainer">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="btn btn-info" id="authLanguageToggle" onclick="toggleAgroFishLanguage()" style="padding:6px 12px;">English</button></div>
         <img class="auth-logo" src="https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1" alt="Agro Fish BD 02 Logo">
         <h2><span class="auth-title-agro">এগ্রো</span> <span class="auth-title-fish">ফিস</span> <span class="auth-title-bd">বিডি</span> <span class="auth-title-zero-two">০২</span></h2>
         <form id="authForm" method="get" autocomplete="off" onsubmit="return submitAgroFishLogin(event)">
@@ -792,6 +793,7 @@
                 <div class="brand-copy"><strong><span class="brand-agro">Agro</span> <span class="brand-fish">Fish</span> <span class="brand-bd">BD</span> <span class="brand-zero-two">02</span></strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
             </div>
             <div class="top-actions">
+                <button type="button" class="btn btn-info" id="appLanguageToggle" onclick="toggleAgroFishLanguage()" style="padding:8px 12px;">English</button>
                 <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
                 <button onclick="location.reload()" class="btn btn-warning" style="padding:8px 16px;">রিফ্রেশ</button>
                 <button onclick="handleSignOut()" class="btn btn-danger" style="padding:8px 16px;">লগআউট</button>
@@ -3202,6 +3204,191 @@
             }
             return false;
         }
+
+
+        // Bengali/English interface language: translate interface text only.
+        // Input values, saved records, IDs, email addresses and user-entered content are never rewritten.
+        const agroFishTranslations = {
+            "এগ্রো":"Agro","ফিস":"Fish","বিডি":"BD","০২":"02",
+            "ইমেইল":"Email","ইমেইল লিখুন":"Enter email","পাসওয়াৰ্ড":"Password","পাসওয়ার্ড লিখুন":"Enter password",
+            "সাইন ইন":"Sign in","পাসওয়ার্ড দেখুন":"Show password","পাসওয়ার্ড লুকান":"Hide password",
+            "প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা":"Animal, Document and Income-Expense Management",
+            "স্বাগতম!":"Welcome!","রিফ্রেশ":"Refresh","লগআউট":"Log out","হোম":"Home",
+            "বিক্রয় রশিদ":"Sales Receipt","সারসংক্ষেপ":"Summary","CSV রিপোর্ট":"CSV Report",
+            "প্রাণী যোগ":"Add Animal","প্রাণী তালিকা":"Animal List","ডকুমেন্ট আপলোড":"Document Upload",
+            "আয় ব্যয় হিসাব":"Income & Expense","মাসিক আয়-ব্যয়":"Monthly Income-Expense",
+            "বার্ষিক আয়-ব্যয়":"Yearly Income-Expense","রশিদ সংরক্ষণ":"Saved Receipts",
+            "লেনদেনের সংরক্ষণ":"Saved Transactions","সংরক্ষণ":"Saved","সার্চ":"Search",
+            "খুঁজুন...":"Search...","মোট আয়":"Total Income","মোট ব্যয়":"Total Expense",
+            "বর্তমান ব্যালেন্স":"Current Balance","লেনদেন":"Transactions",
+            "প্রাণীর তথ্য যোগ করুন":"Add Animal Information","তারিখ":"Date","প্রাণীর নাম":"Animal Name",
+            "আইডি নম্বর":"ID Number","প্রাণীর ধরন *":"Animal Type *","প্রাণীর ধরন":"Animal Type",
+            "ওজন / পরিমাণ (কেজি / গ্রাম / পিস)":"Weight / Quantity (kg / gram / piece)",
+            "সংখ্যা *":"Quantity *","সংখ্যা":"Quantity","ক্রয়ের উৎস":"Purchase Source","ক্রয় মূল্য":"Purchase Price",
+            "লিঙ্গ":"Gender","নির্বাচন করুন":"Select","নর/পুরুষ":"Male","মাদি/স্ত্রী":"Female",
+            "পুরুষ":"Male","স্ত্রী":"Female","উভয় লিঙ্গ":"Both","জানা নেই":"Unknown","স্বাস্থ্য":"Health",
+            "টিকা ও চিকিৎসার তথ্য":"Vaccination & Treatment Information","ঘর /শেড/অনন্য":"House / Shed / Pond",
+            "প্রাণীর বর্তমান অবস্থা":"Current Animal Status","অতিবাহিত সময়/বয়স (অটো)":"Elapsed Time / Age (Auto)",
+            "ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও":"Photo / Document / Video up to 10 seconds",
+            "ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন":"Upload photo, PDF/document or video up to 10 seconds",
+            "জাত/নোট":"Breed / Note","সেভ":"Save","সেভ করুন":"Save","ডিলিট":"Delete","মার্ক":"Mark",
+            "পরিচিতি":"Identification","ধরন":"Type","জাত / নোট":"Breed / Note","ওজন (কেজি)":"Weight (kg)",
+            "সময়কাল":"Duration","বর্তমান অবস্থা":"Current Status","ছবি / ফাইল":"Photo / File",
+            "এডিট":"Edit","প্রাণীর তথ্য এডিট করুন":"Edit Animal Information","বাতিল":"Cancel",
+            "ডকুমেন্টের নাম":"Document Name","প্রাণীর আইডি":"Animal ID","ডকুমেন্ট শিরোনাম":"Document Title",
+            "ডকুমেন্টের ধরণ":"Document Type","ডকুমেন্টের ধরন":"Document Type","ডকুমেন্ট আপলোড করুন":"Upload Document",
+            "বিবরণ / নোট":"Description / Note","💾 সংরক্ষণ":"💾 Save","সংরক্ষিত ডকুমেন্ট":"Saved Documents",
+            "ডকুমেন্ট এডিট করুন":"Edit Document","আয় ব্যয় হিসাব পূরণ করুন":"Enter Income-Expense Details",
+            "লেনদেনের ধরন":"Transaction Type","আয়":"Income","ব্যয়":"Expense","বিভাগ":"Category",
+            "টাকার পরিমাণ":"Amount","টাকা":"Amount","বিবরণ":"Description","পেমেন্ট পদ্ধতি":"Payment Method",
+            "প্রাতিষ্ঠানিক নাম":"Institution / Person Name","আয়-ব্যয় রিপোর্ট":"Income-Expense Report",
+            "মাস নির্বাচন":"Select Month","বছর নির্বাচন":"Select Year","লেনদেন এডিট করুন":"Edit Transaction",
+            "বিক্রয় রশিদ পূরণ করুন":"Fill in Sales Receipt","সিরিয়াল নাম্বার":"Serial Number",
+            "বিক্রয়ের তারিখ":"Sale Date","ক্রেতার নাম":"Buyer Name","ঠিকানা":"Address",
+            "মোবাইল নাম্বার":"Mobile Number","NID নাম্বার":"NID Number","বিক্রিত পণ্যের তালিকা":"Sold Items",
+            "পরিমাণ":"Quantity","ওজন":"Weight","বিক্রয় মূল্য":"Sale Price","ডেলিভারি চার্জ":"Delivery Charge",
+            "মোট টাকা (ডেলিভারি চার্জসহ)":"Total Amount (including delivery charge)","প্রদেয় টাকা":"Payable Amount",
+            "অগ্রিম / বকেয়া":"Advance / Due","পেমেন্টের মাধ্যম":"Payment Method","ডেলিভারি অবস্থা":"Delivery Status",
+            "রশিদ সংরক্ষণ তৈরি":"Save Receipt","ডেলিভারির অবস্থা":"Delivery Status","প্রিন্ট":"Print",
+            "মোট রেকর্ড":"Total Records","সক্রিয় রেকর্ড":"Active Records","নিষ্ক্রিয় রেকর্ড":"Inactive Records",
+            "প্রাণী ধরন অনুযায়ী":"By Animal Type","স্বাস্থ্য অবস্থা":"Health Status",
+            "পূর্ববর্তী ৩০ দিনের আয়-ব্যয়":"Income-Expense for the Last 30 Days","আয়: ৳":"Income: ৳","ব্যয়: ৳":"Expense: ৳",
+            "🔍 রেকর্ড অনুসন্ধান":"🔍 Search Records","সকল ধরন":"All Types","মৎস্য":"Fishery",
+            "গবাদি পশু":"Livestock","অন্যান্য":"Other","সকল স্বাস্থ্য":"All Health Statuses","সুস্থ":"Healthy",
+            "রোগাক্রান্ত":"Sick","সুস্থ হচ্ছে":"Recovering","জাত":"Breed","মূল্য":"Price",
+            "✏️ রেকর্ড সম্পাদনা":"✏️ Edit Record","ওজন (kg)":"Weight (kg)","ক্রয় মূল্য (৳)":"Purchase Price (৳)",
+            "স্ট্যাটাস":"Status","সক্রিয়":"Active","নিষ্ক্রিয়":"Inactive","💾 আপডেট করুন":"💾 Update",
+            "দেখুন":"View","নিট উদ্বৃত্ত":"Net Surplus","দৈনিক হিসাব":"Daily Accounts",
+            "এই মাসে কোনো লেনদেন নেই":"No transactions this month","বার্ষিক মোট আয়":"Total Annual Income",
+            "বার্ষিক মোট ব্যয়":"Total Annual Expense","বার্ষিক নিট উদ্বৃত্ত":"Annual Net Surplus",
+            "মাসভিত্তিক তুলনা":"Month-wise Comparison","মাস":"Month","কোনো সংরক্ষিত রশিদ নেই।":"No saved receipts.",
+            "তারিখ:":"Date:","সময়:":"Time:","রোজ:":"Day:","প্রাণীর আইডি:":"Animal ID:",
+            "প্রাণীর স্বাস্থ্য / অবস্থা:":"Animal Health / Status:","কথায় টাকা:":"Amount in Words:",
+            "মার্ক চিহ্ন":"Mark","ফাইলগুলো দেখুন":"View Files","কোনো সংরক্ষিত ডকুমেন্ট নেই।":"No saved documents.",
+            "ডকুমেন্টের নাম লিখুন":"Enter document name","ডকুমেন্টের আইডি নম্বর লিখুন":"Enter animal ID number",
+            "প্রাণীর ধরন নির্বাচন বা লিখুন":"Select or type animal type","যেমন: চিকিৎসা, ক্রয়, বিক্রয়":"e.g. treatment, purchase, sale",
+            "ডকুমেন্ট সম্পর্কে বিবরণ বা নোট লিখুন":"Enter document description or note",
+            "প্রাণীর আইডি নম্বর লিখুন":"Enter animal ID number","বিভাগ নির্বাচন বা লিখুন":"Select or type category",
+            "টাকার পরিমাণ":"Amount","বিবরণ লিখুন":"Enter description","নির্বাচন করুন বা লিখুন":"Select or type",
+            "নাম লিখুন":"Enter name","ক্রেতার নাম লিখুন":"Enter buyer name","ঠিকানা লিখুন":"Enter address",
+            "মোবাইল নাম্বার লিখুন":"Enter mobile number","NID নাম্বার লিখুন":"Enter NID number",
+            "প্রাণীর আইডি":"Animal ID","প্রাণীর নাম":"Animal Name","অটো হিসাব":"Auto Calculation",
+            "পরিচিতি, জাত, বা টাইপ দিয়ে অনুসন্ধান করুন...":"Search by identification, breed or type...",
+            "সব নির্বাচন":"Select All","সব প্রাণী নির্বাচন":"Select All Animals","সব ডকুমেন্ট মার্ক করুন":"Mark All Documents",
+            "সব লেনদেন মার্ক করুন":"Mark All Transactions","সব রশিদ মার্ক করুন":"Mark All Receipts",
+            "সব ডকুমেন্ট মার্ক করুন":"Mark All Documents","সব নির্বাচন":"Select All",
+            "কবুতর":"Pigeon","হাঁস":"Duck","মুরগি":"Chicken","মাছ":"Fish","গরু":"Cow","ছাগল":"Goat",
+            "কোয়েল পাখি":"Quail","হাঁস-মুরগি":"Poultry","চিকিৎসা":"Treatment","ক্রয়":"Purchase","বিক্রয়":"Sale",
+            "টিকা":"Vaccination","পরিচয় পত্র":"Identity Document","পরীক্ষার রিপোর্ট":"Test Report",
+            "স্বাস্থ্য পরীক্ষা":"Health Checkup","খাদ্য ও খাবার":"Feed & Food","খরচের রসিদ":"Expense Receipt",
+            "প্রজনন":"Breeding","পরিবহন":"Transport","লাইসেন্স / অনুমতি":"License / Permit","চুক্তিপত্র":"Agreement",
+            "ক্যাশ":"Cash","বিকাশ":"bKash","নগদ (Nagad)":"Nagad","রকেট":"Rocket","ব্যাংক":"Bank",
+            "অপেক্ষমাণ":"Pending","যাত্রা পথে আছে":"In Transit","পাঠানো হয়েছে":"Shipped",
+            "পৌঁছে দেওয়া হয়েছে":"Delivered","সরাসরি নিয়েছেন":"Collected in Person",
+            "স্বাগতম, ":"Welcome, ","যাচাই করা হচ্ছে...":"Checking...","অজানা সমস্যা":"Unknown error",
+            "নতুন একাউন্ট তৈরি করুন":"Create New Account","একাউন্ট তৈরি করুন":"Create Account",
+            "ইতিমধ্যে একাউন্ট আছে? সাইন ইন করুন":"Already have an account? Sign in",
+            "অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন।":"Account created and signed in.",
+            "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন করে তারপর সাইন ইন করুন।":"Account created. Verify your email, then sign in.",
+            "লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।":"Login was not completed. Please try again.",
+            "লগইন সফল।":"Login successful.","লগইন সমস্যা:":"Login error:",
+            "সংযোগ সমস্যা:":"Connection error:","ইন্টারনেট/CDN সংযোগ পরীক্ষা করুন।":"Check your internet/CDN connection.",
+            "ফাইলের সর্বোচ্চ আকার ১০ MB হতে পারবে।":"Maximum file size is 10 MB.",
+            "সংরক্ষিত ছবি":"Saved Photos","ফাইল আলাদা করে খুলুন / ডাউনলোড করুন":"Open / Download File Separately",
+            "ফাইল খুলতে সমস্যা হয়েছে:":"Unable to open file:","ডিলিট করার জন্য প্রাণী নির্বাচন করুন।":"Select animals to delete.",
+            "নির্বাচিত":"Selected","টি প্রাণীর তথ্য মুছে ফেলতে চান?":" animal record(s) will be deleted. Continue?",
+            "মুছে ফেলতে ব্যর্থ:":"Could not delete:","প্রাণী পাওয়া যায়নি":"Animal not found",
+            "ভিডিওটি পড়া যাচ্ছে না।":"Unable to read the video.","ভিডিও সর্বোচ্চ ১০ সেকেন্ডের হতে পারবে।":"Video must be no longer than 10 seconds.",
+            "ফাইল আপলোড ব্যর্থ:":"File upload failed:","এডিট সংরক্ষণে ত্রুটি:":"Error saving edit:",
+            "সংরক্ষণে ত্রুটি:":"Save error:","লেনদেন লোডে ত্রুটি:":"Error loading transactions:",
+            "ডিলিট করার জন্য লেনদেন মার্ক করুন":"Mark transactions to delete","মার্ক করা লেনদেনগুলো ডিলিট করতে চান?":"Delete the marked transactions?",
+            "ডিলিট ব্যর্থ:":"Delete failed:","এই প্রাণীর আইডি ইতিমধ্যে দেওয়া হয়েছে। একই আইডি আবার দেওয়া যাবে না।":"This animal ID already exists. Duplicate IDs are not allowed.",
+            "অগ্রিম":"Advance","পরিশোধ সম্পন্ন":"Paid","বাকি":"Due","বিক্রিত পণ্যের তালিকা:":"Sold Items:",
+            "রশিদটি পাওয়া যায়নি":"Receipt not found","আপডেট":"Update","ডিলিট করার জন্য রশিদ মার্ক করুন":"Mark receipts to delete",
+            "মার্ক করা রশিদগুলো ডিলিট করতে চান?":"Delete the marked receipts?","রশিদ ডিলিট ব্যর্থ:":"Receipt deletion failed:",
+            "আগে লগইন করুন":"Please log in first","একই প্রাণীর আইডি একাধিকবার দেওয়া যাবে না।":"The same animal ID cannot be used more than once.",
+            "বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও দর লিখুন":"Enter ID, name, quantity and rate in each completed sold-item row",
+            "* চিহ্নযুক্ত তথ্য পূরণ করুন":"Please complete the fields marked with *",
+            "টাকার পরিমাণ সঠিকভাবে লিখুন":"Enter a valid amount","রশিদ আপডেট":"Update Receipt","রশিদ সংরক্ষণ":"Save Receipt",
+            "ডকুমেন্ট আপলোড ও সংরক্ষণ হচ্ছে...":"Uploading and saving document...",
+            "আপলোড ব্যর্থ:":"Upload failed:","সংরক্ষণে সমস্যা:":"Save problem:",
+            "ফাইল পাওয়া যায়নি":"File not found","ডকুমেন্ট পাওয়া যায়নি":"Document not found",
+            "ডকুমেন্ট শিরোনাম খালি রাখা যাবে না":"Document title cannot be empty",
+            "নতুন ডকুমেন্ট আপলোড করা যায়নি:":"Could not upload new document:",
+            "এডিট সংরক্ষণ করা যায়নি:":"Could not save edit:","পুরোনো ডকুমেন্ট সরানো যায়নি:":"Could not remove old document:",
+            "ডিলিট করার জন্য ডকুমেন্ট মার্ক করুন":"Mark documents to delete",
+            "মার্ক করা ডকুমেন্টগুলো ডিলিট করতে চান?":"Delete the marked documents?",
+            "আপডেট ব্যর্থ:":"Update failed:","মুছে ফেলতে চান?":"Are you sure you want to delete?",
+            "লেনদেন আপডেট করা যায়নি:":"Could not update transaction:",
+            "তথ্যের ধরন":"Record Type","প্রাণীর আইডি নম্বর":"Animal ID Number","জাত / নোট":"Breed / Note",
+            "ওজন / পরিমাণ":"Weight / Quantity","ক্রয়ের উৎস":"Purchase Source","ক্রয় মূল্য":"Purchase Price",
+            "টিকা ও চিকিৎসার তথ্য":"Vaccination & Treatment Information","ঘর / শেড / পুকুর নম্বর":"House / Shed / Pond Number",
+            "প্রাণীর বর্তমান অবস্থা":"Current Animal Status","বিক্রির তারিখ":"Sale Date",
+            "অতিবাহিত সময় / বয়স":"Elapsed Time / Age","প্রাণীর ছবি / ফাইল":"Animal Photo / File",
+            "ডকুমেন্ট আপলোড করা ফাইল":"Uploaded Document File","ডকুমেন্ট ফাইলের পথ":"Document File Path",
+            "আয় / ব্যয়ের ধরন":"Income / Expense Type","পেমেন্ট পদ্ধতি":"Payment Method",
+            "প্রাণীর তথ্য":"Animal Information","ডকুমেন্ট":"Document","আয়-ব্যয়":"Income-Expense",
+            "সুস্থ হচ্ছে":"Recovering","সুস্থ":"Healthy","রোগাক্রান্ত":"Sick"
+        };
+        let agroFishLanguage = 'bn';
+        try { agroFishLanguage = localStorage.getItem('agroFishBD02Language') === 'en' ? 'en' : 'bn'; } catch (_) {}
+        function translateAgroFishNode(node) {
+            if (!node || agroFishLanguage !== 'en') return;
+            const parent = node.parentElement;
+            if (parent && parent.closest('script,style,textarea,input,td,.document-item-grid,.document-list,.receipt-preview,[data-user-content]')) return;
+            const original = node.nodeValue;
+            const trimmed = original.trim();
+            if (!trimmed) return;
+            let translated = agroFishTranslations[trimmed];
+            if (!translated) {
+                translated = trimmed;
+                for (const [bn,en] of Object.entries(agroFishTranslations)) {
+                    if (bn.length > 3 && translated.includes(bn)) translated = translated.split(bn).join(en);
+                }
+            }
+            if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
+        }
+        function applyAgroFishLanguage() {
+            document.documentElement.lang = agroFishLanguage;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) translateAgroFishNode(node);
+            document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(el => {
+                ['placeholder','title','aria-label','alt'].forEach(attr => {
+                    const value = el.getAttribute(attr);
+                    if (value && agroFishLanguage === 'en' && agroFishTranslations[value]) el.setAttribute(attr, agroFishTranslations[value]);
+                    else if (value && agroFishLanguage === 'bn') {
+                        const reverse = Object.keys(agroFishTranslations).find(key => agroFishTranslations[key] === value);
+                        if (reverse) el.setAttribute(attr, reverse);
+                    }
+                });
+            });
+            ['authLanguageToggle','appLanguageToggle'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) button.textContent = agroFishLanguage === 'bn' ? 'English' : 'বাংলা';
+            });
+            document.title = 'Agro Fish BD 02';
+        }
+        function toggleAgroFishLanguage() {
+            agroFishLanguage = agroFishLanguage === 'bn' ? 'en' : 'bn';
+            try { localStorage.setItem('agroFishBD02Language', agroFishLanguage); } catch (_) {}
+            applyAgroFishLanguage();
+        }
+        const agroFishLanguageObserver = new MutationObserver(mutations => {
+            if (agroFishLanguage !== 'en') return;
+            mutations.forEach(mutation => {
+                if (mutation.type === 'characterData') translateAgroFishNode(mutation.target);
+                mutation.addedNodes?.forEach(added => {
+                    if (added.nodeType === Node.TEXT_NODE) translateAgroFishNode(added);
+                    else if (added.nodeType === Node.ELEMENT_NODE) {
+                        const walker = document.createTreeWalker(added, NodeFilter.SHOW_TEXT);
+                        let child; while ((child = walker.nextNode())) translateAgroFishNode(child);
+                    }
+                });
+            });
+        });
+        agroFishLanguageObserver.observe(document.body, {subtree:true,childList:true,characterData:true});
+        applyAgroFishLanguage();
 
         // Initialize
         document.getElementById('recordDate').valueAsDate = new Date();
