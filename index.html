@@ -104,6 +104,8 @@
         #salesReceiptSavedView { min-height:0; overflow:auto; }
         #salesReceiptSavedView .records-table { min-width:1800px; table-layout:auto; }
         #salesReceiptSavedView .records-table th, #salesReceiptSavedView .records-table td { text-align:center; vertical-align:middle; white-space:normal; }
+        /* Keep each saved-receipt column heading on one line; let the table widen and scroll horizontally instead of breaking words. */
+        #salesReceiptSavedView .records-table th { white-space:nowrap !important; overflow-wrap:normal !important; word-break:keep-all !important; }
         @media (max-width:700px) {
             .receipt-product-row { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
             .receipt-product-row .form-group label { font-size:clamp(6px,1.55vw,9px); }
