@@ -2898,6 +2898,8 @@
         // Shared breadcrumb navigation: show only the path used to reach the current screen.
         function selectNavButton(button) {
             if (!button) return;
+            const searchResults = document.getElementById('globalSearchResults');
+            if (searchResults) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; }
             const nav = document.getElementById('mainNav');
             const home = document.getElementById('homeNavButton');
             const id = button.id;
@@ -2936,6 +2938,8 @@
             else goHome();
         }
         function goHome() {
+            const searchResults = document.getElementById('globalSearchResults');
+            if (searchResults) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; }
             document.body.classList.remove('animal-entry-mode');
             try { localStorage.setItem('agroFish02CurrentView', 'homeNavButton'); } catch (_) {}
             setPageBack(function() { goHome(); }, false);
