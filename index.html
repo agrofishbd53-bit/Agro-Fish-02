@@ -760,6 +760,11 @@
             overflow-x:hidden !important;
             -webkit-overflow-scrolling:touch;
         }
+        html[lang="en"] .document-item-grid > div:nth-child(10)::before { content:"Date" !important; }
+        html[lang="en"] .document-item-grid > div:nth-child(11)::before { content:"Document Name" !important; }
+        html[lang="en"] .document-item-grid > div:nth-child(12)::before { content:"Animal ID" !important; }
+        html[lang="en"] .document-item-grid > div:nth-child(13)::before { content:"Document Title" !important; }
+        html[lang="en"] .document-item-grid > div:nth-child(14)::before { content:"Document Type" !important; }
     </style>
 </head>
 <body>
@@ -3392,7 +3397,7 @@
         function translateAgroFishNode(node) {
             if (!node) return;
             const parent = node.parentElement;
-            if (parent && parent.closest('script,style,textarea,input,td,.document-item-grid,.document-list,.receipt-preview,[data-user-content]')) return;
+            if (parent && (parent.closest('script,style,textarea,input,td,.receipt-preview,[data-user-content]') || (parent.closest('.document-item-grid') && !parent.closest('.document-item-grid button')))) return;
             const current = node.nodeValue;
             if (!current || !current.trim()) return;
             let original = agroFishOriginalTextNodes.get(node);
