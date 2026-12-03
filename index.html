@@ -3332,13 +3332,34 @@
         };
         let agroFishLanguage = 'bn';
         try { agroFishLanguage = localStorage.getItem('agroFishBD02Language') === 'en' ? 'en' : 'bn'; } catch (_) {}
+        const agroFishOriginalTextNodes = new WeakMap();
+        const agroFishOriginalAttributes = new WeakMap();
         function translateAgroFishNode(node) {
-            if (!node || agroFishLanguage !== 'en') return;
+            if (!node) return;
             const parent = node.parentElement;
             if (parent && parent.closest('script,style,textarea,input,td,.document-item-grid,.document-list,.receipt-preview,[data-user-content]')) return;
-            const original = node.nodeValue;
+            const current = node.nodeValue;
+            if (!current || !current.trim()) return;
+            let original = agroFishOriginalTextNodes.get(node);
+            if (agroFishLanguage === 'bn') {
+                if (original !== undefined) {
+                    const expectedEnglish = agroFishTranslations[original.trim()];
+                    if (current.trim() === expectedEnglish || current.trim() !== original.trim()) node.nodeValue = current.replace(current.trim(), original.trim());
+                    agroFishOriginalTextNodes.delete(node);
+                }
+                return;
+            }
+            if (original === undefined) {
+                original = current;
+                agroFishOriginalTextNodes.set(node, original);
+            } else {
+                const expected = agroFishTranslations[original.trim()];
+                if (current.trim() !== original.trim() && current.trim() !== expected) {
+                    original = current;
+                    agroFishOriginalTextNodes.set(node, original);
+                }
+            }
             const trimmed = original.trim();
-            if (!trimmed) return;
             let translated = agroFishTranslations[trimmed];
             if (!translated) {
                 translated = trimmed;
@@ -3346,7 +3367,23 @@
                     if (bn.length > 3 && translated.includes(bn)) translated = translated.split(bn).join(en);
                 }
             }
-            if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
+            if (translated !== trimmed) node.nodeValue = current.replace(current.trim(), translated);
+        }
+        function translateAgroFishAttribute(el, attr) {
+            const value = el.getAttribute(attr);
+            if (value == null) return;
+            let saved = agroFishOriginalAttributes.get(el);
+            if (!saved) { saved = {}; agroFishOriginalAttributes.set(el, saved); }
+            if (agroFishLanguage === 'bn') {
+                if (saved[attr] !== undefined) {
+                    el.setAttribute(attr, saved[attr]);
+                    delete saved[attr];
+                }
+                return;
+            }
+            if (saved[attr] === undefined) saved[attr] = value;
+            const original = saved[attr];
+            if (agroFishTranslations[original]) el.setAttribute(attr, agroFishTranslations[original]);
         }
         function applyAgroFishLanguage() {
             document.documentElement.lang = agroFishLanguage;
@@ -3354,14 +3391,7 @@
             let node;
             while ((node = walker.nextNode())) translateAgroFishNode(node);
             document.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(el => {
-                ['placeholder','title','aria-label','alt'].forEach(attr => {
-                    const value = el.getAttribute(attr);
-                    if (value && agroFishLanguage === 'en' && agroFishTranslations[value]) el.setAttribute(attr, agroFishTranslations[value]);
-                    else if (value && agroFishLanguage === 'bn') {
-                        const reverse = Object.keys(agroFishTranslations).find(key => agroFishTranslations[key] === value);
-                        if (reverse) el.setAttribute(attr, reverse);
-                    }
-                });
+                ['placeholder','title','aria-label','alt'].forEach(attr => translateAgroFishAttribute(el, attr));
             });
             ['authLanguageToggle','appLanguageToggle'].forEach(id => {
                 const button = document.getElementById(id);
