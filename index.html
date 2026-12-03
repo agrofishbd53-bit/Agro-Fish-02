@@ -2486,12 +2486,43 @@
                     const topSpace = document.createElement('div');
                     topSpace.style.cssText = 'height:80px;min-height:80px;flex:0 0 80px;';
                     const toolbar = document.createElement('div');
-                    toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:flex-end;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;';
+                    toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
+                    const shareButton = document.createElement('button');
+                    shareButton.type = 'button';
+                    shareButton.textContent = 'শেয়ার';
+                    shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#198754;color:#fff;font-size:15px;font-weight:600;';
+                    shareButton.addEventListener('click', async () => {
+                        try {
+                            const serial = String(v.receiptSerial || 'receipt').replace(/[^a-zA-Z0-9-বাংলা০-৯_-]/g, '_');
+                            const receiptFile = new File([receiptHtml], 'Agro-Fish-Receipt-' + serial + '.html', { type: 'text/html' });
+                            if (navigator.share && navigator.canShare && navigator.canShare({ files: [receiptFile] })) {
+                                await navigator.share({ title: 'বিক্রয় রশিদ', text: 'Agro Fish 02 - বিক্রয় রশিদ', files: [receiptFile] });
+                            } else if (navigator.share) {
+                                const shareText = [
+                                    'Agro Fish 02 - বিক্রয় রশিদ',
+                                    'সিরিয়াল নাম্বার: ' + (v.receiptSerial || '-'),
+                                    'তারিখ: ' + (v.receiptDate || '-'),
+                                    'ক্রেতার নাম: ' + (v.receiptBuyer || '-'),
+                                    'মোবাইল: ' + (v.receiptMobile || '-'),
+                                    'বিক্রিত প্রাণী: ' + items.map(item => (item.receiptAnimalName || '-') + ' — ' + (item.receiptQuantity || '-') + ' — ' + money(item.receiptItemAmount)).join('; '),
+                                    'সর্বমোট: ' + money(total),
+                                    'প্রদেয় টাকা: ' + money(payable),
+                                    'অগ্রিম / বকেয়া: ' + advanceDueText
+                                ].join('\n');
+                                await navigator.share({ title: 'বিক্রয় রশিদ', text: shareText });
+                            } else {
+                                alert('এই ব্রাউজারে শেয়ার সুবিধা নেই।');
+                            }
+                        } catch (shareError) {
+                            if (shareError.name !== 'AbortError') alert('রশিদ শেয়ার করা যায়নি: ' + (shareError.message || 'আবার চেষ্টা করুন'));
+                        }
+                    });
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
                     closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;';
                     closeButton.addEventListener('click', () => preview.remove());
+                    toolbar.appendChild(shareButton);
                     toolbar.appendChild(closeButton);
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
