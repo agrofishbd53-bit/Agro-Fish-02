@@ -2390,9 +2390,11 @@
                 if (topline[0]) topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
                 const rawReceiptDate = String(v.receiptDate || '');
                 const dateParts = rawReceiptDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                const receiptDateObject = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3])) : new Date();
                 const formattedReceiptDate = dateParts ? dateParts[3] + '-' + dateParts[2] + '-' + dateParts[1] : rawReceiptDate;
-                const printTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><span class="print-time"><b>প্রিন্টের সময়:</b> ' + escapeHtml(printTime) + '</span>';
+                const printTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+                const receiptWeekday = receiptDateObject.toLocaleDateString('bn-BD', { weekday: 'long' });
+                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
                 if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
