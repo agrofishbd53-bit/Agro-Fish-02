@@ -2979,35 +2979,51 @@
                 .replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit))
                 .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
             const q = normalize(rawQuery);
-            const digits = q.replace(/[^0-9]/g, '');
-            const parseDateQuery = value => {
-                const nums = normalize(value).match(/\d+/g) || [];
-                if (nums.length !== 3) return null;
-                let year, month, day;
-                if (nums[0].length === 4) [year, month, day] = nums;
-                else if (nums[2].length === 4) [day, month, year] = nums;
-                else return null;
-                const y=Number(year), m=Number(month), d=Number(day);
-                const check = new Date(y,m-1,d);
-                if (m<1 || m>12 || d<1 || check.getFullYear()!==y || check.getMonth()!==m-1 || check.getDate()!==d) return null;
-                return {iso:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),
-                    dmy:d+'/'+m+'/'+y, compact:String(d)+String(m)+String(y)};
+            const queryDigits = q.replace(/[^0-9]/g, '');
+            const parseDate = value => {
+                const text = normalize(value);
+                let m = text.match(/(^|[^0-9])(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?=$|[^0-9])/);
+                let y, mo, d;
+                if (m) { y=Number(m[2]); mo=Number(m[3]); d=Number(m[4]); }
+                else {
+                    m = text.match(/(^|[^0-9])(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})(?=$|[^0-9])/);
+                    if (!m) return null;
+                    d=Number(m[2]); mo=Number(m[3]); y=Number(m[4]);
+                }
+                const check = new Date(y,mo-1,d);
+                if (y<1000 || mo<1 || mo>12 || d<1 || check.getFullYear()!==y || check.getMonth()!==mo-1 || check.getDate()!==d) return null;
+                return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
             };
-            const queryDate = parseDateQuery(rawQuery);
-            const dateParts = value => {
-                if (!value) return {display:'', keys:[]};
-                const raw = String(value).slice(0,10);
-                const p=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-                if (!p) return {display:raw,keys:[normalize(raw)]};
-                const y=Number(p[1]),m=Number(p[2]),d=Number(p[3]);
-                return {display:d+'/'+m+'/'+y,keys:[raw,d+'/'+m+'/'+y,d+'-'+m+'-'+y,
-                    String(d)+String(m)+String(y),String(y)+String(m)+String(d),
-                    new Date(y,m-1,d).toLocaleDateString('bn-BD')]};
+            const queryDate = parseDate(rawQuery);
+            const collectValues = (value, out=[]) => {
+                if (value == null) return out;
+                if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') out.push(String(value));
+                else if (Array.isArray(value)) value.forEach(item=>collectValues(item,out));
+                else if (typeof value === 'object') Object.keys(value).forEach(key=>collectValues(value[key],out));
+                return out;
+            };
+            const dateKeysFrom = values => {
+                const found = new Set();
+                values.forEach(value => {
+                    const text=normalize(value);
+                    const re=/(^|[^0-9])(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{4})(?=$|[^0-9])/g;
+                    let match;
+                    while ((match=re.exec(text))!==null) {
+                        const canonical=parseDate(match[2]);
+                        if (canonical) found.add(canonical);
+                    }
+                });
+                return found;
+            };
+            const displayDate = value => {
+                const canonical=parseDate(value);
+                if (!canonical) return String(value||'');
+                const [y,m,d]=canonical.split('-');
+                return Number(d)+'/'+Number(m)+'/'+y;
             };
             resultsBox.classList.remove('hidden');
             resultsBox.innerHTML = '<div style="padding:10px">সংরক্ষিত তথ্য খোঁজা হচ্ছে...</div>';
             try {
-                // Refresh every saved-data source before searching so newly saved receipts/documents are included.
                 const [animalResult] = await Promise.all([
                     supabaseClient.from('animals').select('*').order('created_at',{ascending:false}),
                     loadFinance(),
@@ -3019,12 +3035,15 @@
             }
             const matches = [];
             const add = (kind, date, title, details, source) => {
-                const dateInfo = dateParts(date);
-                const searchable = normalize([dateInfo.display,dateInfo.keys.join(' '),title,details,JSON.stringify(source || {})].join(' '));
-                const numericSearchable = searchable.replace(/[^0-9]/g,'');
-                let found = searchable.includes(q);
-                if (!found && queryDate) found = dateInfo.keys.some(key => normalize(key).includes(normalize(queryDate.iso)) || normalize(key).includes(normalize(queryDate.dmy)) || normalize(key).includes(normalize(queryDate.compact)));
-                if (!found && digits.length >= 3) found = numericSearchable.includes(digits);
+                const values=collectValues(source);
+                values.push(String(date||''),String(title||''),String(details||''));
+                const searchable=normalize(values.join(' '));
+                const foundDates=dateKeysFrom(values);
+                let found = q.length>0 && searchable.includes(q);
+                if (!found && queryDate) found=foundDates.has(queryDate);
+                if (!found && queryDigits.length>=3) {
+                    found=values.some(value=>normalize(value).replace(/[^0-9]/g,'').includes(queryDigits));
+                }
                 if (found) matches.push({kind,date,title,details});
             };
             records.forEach(row => {
@@ -3057,7 +3076,7 @@
                 '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল ('+matches.length+')</div>'+
                 (matches.length?matches.map(item=>'<div style="padding:9px 5px;border-top:1px solid #e5e7eb">'+
                     '<div style="font-weight:700">'+esc(item.kind)+' — '+esc(item.title)+'</div>'+
-                    '<div style="font-size:13px;color:#555">তারিখ: '+esc(item.date?dateParts(item.date).display:'-')+'</div>'+
+                    '<div style="font-size:13px;color:#555">তারিখ: '+esc(item.date?displayDate(item.date):'-')+'</div>'+
                     '<div style="font-size:13px;color:#444;overflow-wrap:anywhere">'+esc(item.details)+'</div></div>').join(''):
                     '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>')+'</div>';
         }
