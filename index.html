@@ -247,8 +247,9 @@
         .form-group input, .form-group select, .form-group textarea { padding:clamp(5px, .7vw, 10px); font-size:clamp(10px, .95vw, 14px); }
         .form-row { gap:clamp(4px, .8vw, 15px); }
         .home-footer { text-align:center; padding:12px 8px; color:#0f5128; font-size:18px; font-weight:600; }
-        .home-footer .footer-agro { color:#72A84A; }
+        .home-footer .footer-agro { color:#A6533D; }
         .home-footer .footer-fish { color:#A6533D; }
+        .home-footer .footer-bd { color:#0F5128; }
         .home-footer .footer-zero-two { color:#D4A72C; }
         #appContainer:not(.home-view) .home-footer { display:none; }
         .btn { padding:clamp(6px, .8vw, 12px) clamp(8px, 1.4vw, 24px); font-size:clamp(10px, .95vw, 14px); }
@@ -1217,7 +1218,7 @@
                     </table>
                 </div>
             </div>
-            <div class="home-footer"><span class="footer-agro">Agro</span> <span class="footer-fish">Fish</span> <span class="footer-zero-two">BD 02</span> - ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</div>
+            <div class="home-footer"><span class="footer-agro">এগ্রো</span> <span class="footer-fish">ফিস</span> <span class="footer-bd">বিডি</span> <span class="footer-zero-two">০২</span> - ব্যক্তিগত প্রাণী ও নথি ব্যবস্থাপনা</div>
         </div>
     </div>
 
@@ -2505,8 +2506,8 @@
                     const paymentNode = document.createElement('div');
                     paymentNode.className = 'payment-method-print';
                     paymentNode.innerHTML = (paymentMethod
-                        ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + escapeHtml(paymentMethod)
-                        : '') + '<div><b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> সুস্থ</div>';
+                        ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + (paymentMethod === 'ক্যাশ' ? '<span style="color:#000">' + escapeHtml(paymentMethod) + '</span>' : escapeHtml(paymentMethod))
+                        : '') + '<div><b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> <span style="color:#000">সুস্থ</span></div>';
                     const totalsRow = document.createElement('div');
                     totalsRow.className = 'receipt-totals-row';
                     totalsRow.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;';
@@ -2555,7 +2556,7 @@
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
-                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;margin-left:auto;';
                     closeButton.addEventListener('click', () => preview.remove());
                     toolbar.appendChild(closeButton);
                     const viewer = document.createElement('iframe');
