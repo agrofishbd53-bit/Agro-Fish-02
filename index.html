@@ -2406,23 +2406,46 @@
                 const words = parsed.querySelector('.words');
                 if (words) words.innerHTML = '<b>কথায় টাকা:</b> ' + escapeHtml(amountWords);
 
-                const frame = document.createElement('iframe');
-                frame.style.position = 'fixed';
-                frame.style.right = '0';
-                frame.style.bottom = '0';
-                frame.style.width = '0';
-                frame.style.height = '0';
-                frame.style.border = '0';
-                frame.setAttribute('aria-hidden', 'true');
-                frame.onload = function() {
-                    const printWindow = frame.contentWindow;
-                    if (!printWindow) return;
-                    printWindow.onafterprint = function() { frame.remove(); };
-                    printWindow.focus();
-                    printWindow.print();
-                };
-                frame.srcdoc = '<!doctype html>\n' + parsed.documentElement.outerHTML;
-                document.body.appendChild(frame);
+                const receiptHtml = '<!doctype html>\\n' + parsed.documentElement.outerHTML;
+                if (window.matchMedia('(max-width: 700px)').matches) {
+                    const preview = document.createElement('div');
+                    preview.setAttribute('role', 'dialog');
+                    preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
+                    preview.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;';
+                    const toolbar = document.createElement('div');
+                    toolbar.style.cssText = 'height:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;padding:6px 10px;background:#f3f4f6;border-bottom:1px solid #ddd;';
+                    const closeButton = document.createElement('button');
+                    closeButton.type = 'button';
+                    closeButton.textContent = 'বন্ধ করুন';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;';
+                    closeButton.addEventListener('click', () => preview.remove());
+                    toolbar.appendChild(closeButton);
+                    const viewer = document.createElement('iframe');
+                    viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
+                    viewer.style.cssText = 'display:block;width:100%;height:calc(100% - 48px);border:0;background:#fff;flex:1;';
+                    viewer.srcdoc = receiptHtml;
+                    preview.appendChild(toolbar);
+                    preview.appendChild(viewer);
+                    document.body.appendChild(preview);
+                } else {
+                    const frame = document.createElement('iframe');
+                    frame.style.position = 'fixed';
+                    frame.style.right = '0';
+                    frame.style.bottom = '0';
+                    frame.style.width = '0';
+                    frame.style.height = '0';
+                    frame.style.border = '0';
+                    frame.setAttribute('aria-hidden', 'true');
+                    frame.onload = function() {
+                        const printWindow = frame.contentWindow;
+                        if (!printWindow) return;
+                        printWindow.onafterprint = function() { frame.remove(); };
+                        printWindow.focus();
+                        printWindow.print();
+                    };
+                    frame.srcdoc = receiptHtml;
+                    document.body.appendChild(frame);
+                }
             } catch (error) {
                 console.error('Receipt print error:', error);
                 alert('প্রিন্ট তৈরি করা যায়নি: ' + (error.message || 'অজানা সমস্যা'));
