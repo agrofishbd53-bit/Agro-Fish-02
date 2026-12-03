@@ -879,6 +879,7 @@
         <div class="container">
             <div class="section-backbar" id="sectionBackbar"><button type="button" class="back-button" onclick="goBackPage()">← Back</button></div>
             <div class="global-search"><input id="globalSearchInput" type="search" placeholder="খুঁজুন..." onkeydown="if(event.key==='Enter')globalSearchRecords()"><button onclick="globalSearchRecords()">সার্চ</button></div>
+            <div id="globalSearchResults" class="hidden" aria-live="polite"></div>
             <div class="hidden" aria-hidden="true"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
             <div class="stats-grid" id="dashboardStats">
                 <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ ০.০০</h3></div>
@@ -2962,16 +2963,74 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function globalSearchRecords() {
-            document.getElementById('appContainer').classList.remove('home-view');
-            const q = (document.getElementById('globalSearchInput').value || '').trim().toLowerCase();
-            const filtered = records.filter(r => [r.name,getAnimalType(r),r.breed,r.health,r.status,r.notes].some(v => String(v || '').toLowerCase().includes(q)));
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.getElementById('addRecord').classList.add('active');
-            document.getElementById('animalEntryCard').classList.add('hidden');
-            document.getElementById('savedAnimalsCard').classList.remove('hidden');
-            selectNavButton(document.getElementById('addRecordNavButton'));
-            setPageBack(function() { showAnimalEntry(); }, true);
-            renderRecords(filtered);
+            const input = document.getElementById('globalSearchInput');
+            const resultsBox = document.getElementById('globalSearchResults');
+            const rawQuery = String(input.value || '').trim();
+            if (!rawQuery) {
+                resultsBox.classList.add('hidden');
+                resultsBox.innerHTML = '';
+                return;
+            }
+            const normalize = value => String(value == null ? '' : value)
+                .toLowerCase()
+                .replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit))
+                .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+            const q = normalize(rawQuery);
+            const dateText = value => {
+                if (!value) return '';
+                const raw = String(value).slice(0, 10);
+                const parts = raw.split('-');
+                if (parts.length === 3) {
+                    const [year, month, day] = parts;
+                    return [raw, day + '/' + month + '/' + year, day + '-' + month + '-' + year,
+                        new Date(year, Number(month)-1, Number(day)).toLocaleDateString('bn-BD')].join(' ');
+                }
+                return raw;
+            };
+            const matches = [];
+            const add = (kind, date, title, details, source) => {
+                const haystack = normalize([dateText(date), title, details, JSON.stringify(source || {})].join(' '));
+                if (haystack.includes(q)) matches.push({ kind, date, title, details });
+            };
+            records.forEach(row => {
+                const meta = getAnimalMeta(row);
+                const date = meta.date || row.created_at || '';
+                add('প্রাণীর তথ্য', date, row.name || getAnimalType(row) || 'প্রাণীর তথ্য',
+                    'আইডি: ' + (meta.idNumber || '-') + ' | ধরন: ' + (getAnimalType(row) || '-') + ' | জাত/নোট: ' + (row.breed || meta.note || '-'), row);
+            });
+            documents.forEach(row => {
+                const info = getDocumentDetails(row);
+                const date = info.documentDate || row.created_at || '';
+                add('ডকুমেন্ট', date, info.name || info.category || 'ডকুমেন্ট',
+                    'প্রাণীর আইডি: ' + (info.animalId || '-') + ' | শিরোনাম: ' + (info.category || '-') + ' | ধরণ: ' + (info.type || '') + ' | ফাইল: ' + (info.fileName || ''), row);
+            });
+            financeData.forEach(row => {
+                if (isSalesReceipt(row)) {
+                    const info = getSalesReceiptDetails(row);
+                    const items = Array.isArray(info.receiptItems) ? info.receiptItems : [];
+                    const productText = items.map(item => 'আইডি: ' + (item.receiptAnimalId || '-') + ', নাম: ' + (item.receiptAnimalName || '-')).join(' | ');
+                    const date = info.receiptDate || row.transaction_date || row.created_at || '';
+                    add('বিক্রয় রশিদ', date, 'রশিদ: ' + (info.receiptSerial || '-'),
+                        productText + ' | ক্রেতা: ' + (info.receiptBuyer || '-') + ' | মোট: ৳' + (info.receiptTotal || row.amount || ''), row);
+                } else {
+                    const info = getFinanceDetails(row);
+                    const date = row.transaction_date || info.transactionDate || row.created_at || '';
+                    const type = String(row.transaction_type || row.type || '').toLowerCase() === 'expense' ? 'ব্যয়' : 'আয়';
+                    add('আয়-ব্যয়ের হিসাব', date, type + ': ৳' + (row.amount ?? ''),
+                        'বিভাগ: ' + (row.category || '-') + ' | বিবরণ: ' + (info.description || row.description || '-') + ' | প্রাণীর আইডি: ' + (info.animalId || '-'), row);
+                }
+            });
+            const esc = value => documentText(value == null ? '' : value);
+            matches.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+            resultsBox.classList.remove('hidden');
+            resultsBox.innerHTML = '<div style="background:#fff;border-radius:10px;padding:12px;margin:0 0 15px;box-shadow:0 2px 8px rgba(0,0,0,.08)">' +
+                '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল (' + matches.length + ')</div>' +
+                (matches.length ? matches.map(item => '<div style="padding:9px 5px;border-top:1px solid #e5e7eb">' +
+                    '<div style="font-weight:700">' + esc(item.kind) + ' — ' + esc(item.title) + '</div>' +
+                    '<div style="font-size:13px;color:#555">তারিখ: ' + esc(item.date ? dateText(item.date) : '-') + '</div>' +
+                    '<div style="font-size:13px;color:#444;overflow-wrap:anywhere">' + esc(item.details) + '</div></div>').join('') :
+                    '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>') +
+                '</div>';
         }
 
         // Edit record
