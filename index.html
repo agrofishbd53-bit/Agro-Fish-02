@@ -2329,17 +2329,108 @@
         }
         function printSalesReceipt(receiptData) {
             const v = receiptData || receiptValues();
-            const safe = value => documentText(value || '-');
-            const rows = [
-                ['সিরিয়াল নাম্বার',v.receiptSerial],['বিক্রয়ের তারিখ',v.receiptDate],
-                ['বিক্রিত পণ্যের তালিকা',(v.receiptItems || []).map((item,index) => (index + 1) + '. আইডি: ' + item.receiptAnimalId + ', নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', বিক্রয় মূল্য: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' | ') || ''],
-                ['ডেলিভারি চার্জ',v.receiptDelivery || '০'],['মোট টাকা (ডেলিভারি চার্জসহ)',v.receiptTotal],
-                ['প্রদেয় টাকা',v.receiptPayable],['অগ্রিম বা বকেয়া',v.receiptAdvanceDue],
-                ['ক্রেতার নাম',v.receiptBuyer],['মোবাইল নাম্বার',v.receiptMobile],
-                ['পেমেন্টের মাধ্যম',v.receiptPaymentMethod],['ডেলিভারির অবস্থা',v.receiptDeliveryStatus],
-                ['ঠিকানা',v.receiptAddress],['NID নাম্বার',v.receiptNid]
+            const safe = value => documentText(value === undefined || value === null || value === '' ? '-' : value);
+            const money = value => '৳ ' + (Number(value) || 0).toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+            const showDate = value => {
+                if (!value) return '-';
+                const date = String(value);
+                const parsed = new Date(date.length === 10 ? date + 'T00:00:00' : date);
+                return Number.isNaN(parsed.getTime()) ? safe(date) : parsed.toLocaleDateString('bn-BD');
+            };
+            const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
+            const itemTotal = items.reduce((sum, item) => sum + (Number(item.receiptItemAmount) || 0), 0);
+            const delivery = Number(v.receiptDelivery) || 0;
+            const total = Number(v.receiptTotal) || (itemTotal + delivery);
+            const payable = Number(v.receiptPayable) || 0;
+            const advanceDue = v.receiptAdvanceDue || '৳ 0';
+            const animalIds = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ') || '-';
+            const numberWords = number => {
+                const words = [
+                    'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ',
+                    'বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ',
+                    'চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট',
+                    'ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি',
+                    'আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'
+                ];
+                const underThousand = n => {
+                    const parts = [];
+                    if (n >= 100) { parts.push(words[Math.floor(n / 100)] + ' শত'); n %= 100; }
+                    if (n > 0) parts.push(words[n]);
+                    return parts.join(' ');
+                };
+                let n = Math.max(0, Math.floor(Number(number) || 0));
+                if (!n) return words[0];
+                const parts = [];
+                const units = [[10000000,'কোটি'],[100000,'লক্ষ'],[1000,'হাজার'],[100,'শত']];
+                units.forEach(([size,label]) => {
+                    if (n >= size) {
+                        const count = Math.floor(n / size);
+                        parts.push((size === 100 ? words[count] : (count < 100 ? words[count] : underThousand(count))) + ' ' + label);
+                        n %= size;
+                    }
+                });
+                if (n > 0) parts.push(words[n]);
+                return parts.join(' ');
+            };
+            const wholeAmount = Math.floor(total);
+            const paisa = Math.round((total - wholeAmount) * 100);
+            const amountWords = numberWords(wholeAmount) + ' টাকা' + (paisa ? ' ' + numberWords(paisa) + ' পয়সা' : '') + ' মাত্র';
+            const productRows = items.map((item,index) =>
+                '<tr><td>' + (index + 1).toLocaleString('bn-BD') + '</td><td>' + safe(item.receiptAnimalName) + '</td><td>' + safe(item.receiptQuantity) + '</td><td>' + money(item.receiptRate) + '</td><td>' + money(item.receiptItemAmount) + '</td></tr>'
+            ).join('') || '<tr><td>১</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>';
+            const buyerField = (label,value) => '<div class="buyer-field"><span>' + label + ':</span> <strong>' + safe(value) + '</strong></div>';
+            const totals = [
+                ['মোট টাকা', money(itemTotal)],
+                ['ডেলিভারি চার্জ', money(delivery)],
+                ['সর্বমোট (চার্জসহ)', money(total)],
+                ['প্রদেয় টাকা', money(payable)],
+                ['বকেয়া / অগ্রিম', safe(advanceDue)]
             ];
-            const printHtml = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,"Noto Sans Bengali",sans-serif;padding:0;color:#222;font-size:14px}h2{text-align:center;margin:0 0 18px}table{width:100%;border-collapse:collapse;table-layout:fixed}td{padding:9px;border:1px solid #999;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:32%;font-weight:600;background:#f5f5f5}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h2>বিক্রয় রশিদ</h2><table>' + rows.map(row => '<tr><td>' + safe(row[0]) + '</td><td>' + safe(row[1]) + '</td></tr>').join('') + '</table></body></html>';
+            const totalsRows = totals.map(([label,value]) =>
+                '<tr><td colspan="3"></td><td class="total-label">' + label + '</td><td class="total-value">' + value + '</td></tr>'
+            ).join('');
+            const printHtml = '<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>বিক্রয় রশিদ</title><style>' +
+                '@page{size:A4 portrait;margin:13mm}' +
+                '*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali",sans-serif;color:#222;margin:0;font-size:13px;line-height:1.45}' +
+                '.brand{text-align:center;font-size:24px;font-weight:800;color:#14532d;margin:0 0 2px}' +
+                '.receipt-title{text-align:center;font-size:20px;font-weight:800;margin:0 0 12px;color:#222}' +
+                '.serial-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 7px;font-size:13px;font-weight:700}' +
+                '.serial-code{color:#0876bd;font-weight:800;font-size:15px;letter-spacing:.3px}' +
+                '.date-line{margin:0 0 8px;font-weight:700}.animal-id{margin:0 0 10px;font-weight:700}' +
+                '.buyer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin:0 0 12px}' +
+                '.buyer-field{min-height:27px;border-bottom:1px dotted #555;padding:3px 2px;overflow-wrap:anywhere}' +
+                '.buyer-field span{font-weight:700}.buyer-field strong{font-weight:500}' +
+                'table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}' +
+                'th,td{border:1px solid #333;padding:8px 5px;text-align:center;vertical-align:middle;overflow-wrap:anywhere}' +
+                'th{font-weight:800;background:#f4f4f4}th:nth-child(1){width:13%}th:nth-child(2){width:31%}th:nth-child(3){width:15%}th:nth-child(4){width:19%}th:nth-child(5){width:22%}' +
+                '.total-label{text-align:right;font-weight:700}.total-value{text-align:right;font-weight:700;white-space:nowrap}' +
+                '.amount-words{margin:10px 0 7px;font-weight:700}.important-note{text-align:center;color:#e87516;font-size:17px;font-weight:900;margin:8px 0}' +
+                '.notice{text-align:center;font-weight:700;margin:5px 0}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:30px 0 18px;align-items:end}' +
+                '.signature{text-align:left;border-top:1px solid #333;padding-top:5px;min-height:28px}.signature.right{text-align:right}.on-behalf{text-align:right;font-weight:700;margin-top:4px}' +
+                '.footer{text-align:center;margin-top:16px;font-size:12px;line-height:1.6}.footer-email{color:#0876bd;font-weight:700}' +
+                '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+                '</style></head><body>' +
+                '<h1 class="brand">Agro F!sh Bangladesh</h1>' +
+                '<h2 class="receipt-title">বিক্রয় রিসিপ্ট<br>বিক্রয় রশিদ</h2>' +
+                '<div class="serial-line"><span>Serial Number: ' + safe(v.receiptSerial) + '</span><span class="serial-code">AFBD-00000000</span></div>' +
+                '<div class="date-line">বিক্রয়ের তারিখ: ' + showDate(v.receiptDate) + '</div>' +
+                '<div class="animal-id">প্রাণীর আইডি: ' + safe(animalIds) + '</div>' +
+                '<div class="buyer-grid">' +
+                    buyerField('ক্রেতার নাম',v.receiptBuyer) +
+                    buyerField('মোবাইল নম্বর',v.receiptMobile) +
+                    buyerField('ঠিকানা',v.receiptAddress) +
+                    buyerField('NID',v.receiptNid) +
+                '</div>' +
+                '<table><thead><tr><th>ক্রমিক নং</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>দর</th><th>টাকা</th></tr></thead><tbody>' +
+                    productRows + totalsRows +
+                '</tbody></table>' +
+                '<div class="amount-words">কথায় টাকা: ' + safe(amountWords) + '</div>' +
+                '<div class="important-note">এই লেখা আরো বড় এবং বোল্ড কালার হবে কমলা</div>' +
+                '<div class="notice">প্রাণী ভালোভাবে যাচাই করে নিবেন।</div>' +
+                '<div class="notice">বিঃ দ্রঃ বিক্রিত প্রাণী ফেরৎ নেওয়া হয় না।</div>' +
+                '<div class="signatures"><div class="signature">ক্রেতার স্বাক্ষর: __________________</div><div><div class="signature right">বিক্রেতার স্বাক্ষর: __________________</div><div class="on-behalf">পক্ষে-এগ্রো ফিস বাংলাদেশ</div></div></div>' +
+                '<div class="footer">ঠিকানাঃ শুন্না ট্যাংরা, কোনাপাড়া, ডেমরা, ঢাকা-১৩৬০<br>মোবাইল: +8801886026884 · ইমেইল: agrofishbd1@gmail.com<br><span class="footer-email">agrofishbd53@gmail.com</span></div>' +
+                '</body></html>';
             const printFrame = document.createElement('iframe');
             printFrame.style.position = 'fixed';
             printFrame.style.right = '0';
@@ -2358,7 +2449,6 @@
             printFrame.srcdoc = printHtml;
             document.body.appendChild(printFrame);
         }
-
         // UPDATE FINANCE STATS
         function updateFinanceStats() {
             const income = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((s, f) => s + f.amount, 0);
