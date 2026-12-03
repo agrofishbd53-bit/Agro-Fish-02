@@ -2380,7 +2380,7 @@
                 const topline = parsed.querySelectorAll('.topline span');
                 if (topline[0]) topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
                 const rawReceiptDate = String(v.receiptDate || '');
-                const dateParts = rawReceiptDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+                const dateParts = rawReceiptDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
                 const formattedReceiptDate = dateParts ? dateParts[3] + '-' + dateParts[2] + '-' + dateParts[1] : rawReceiptDate;
                 const printTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><span class="print-time"><b>প্রিন্টের সময়:</b> ' + escapeHtml(printTime) + '</span>';
