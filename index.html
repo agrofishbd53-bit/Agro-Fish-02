@@ -2048,7 +2048,7 @@
                 receiptWeight: row.querySelector('.receipt-weight').value.trim(),
                 receiptRate: row.querySelector('.receipt-rate').value.trim(),
                 receiptItemAmount: row.querySelector('.receipt-item-amount').value.trim()
-            })).filter(item => item.receiptAnimalId || item.receiptAnimalName || item.receiptQuantity || item.receiptWeight || item.receiptRate);
+            })).filter(item => item.receiptAnimalId || item.receiptAnimalName || item.receiptQuantity || item.receiptRate);
         }
         function resetReceiptProductRows() {
             const container = document.getElementById('receiptProductRows');
