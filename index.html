@@ -2420,7 +2420,7 @@
                 }
 
                 const totals = parsed.querySelectorAll('.totals div b:nth-child(2)');
-                const values = [money(itemTotal), money(delivery), money(total), money(payable), advanceDue];
+                const values = [money(itemTotal), money(delivery), money(total), money(payable), toEnglishDigits(advanceDue)];
                 totals.forEach((node, index) => {
                     if (index < values.length) node.textContent = values[index];
                     if (index === 4) {
