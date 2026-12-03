@@ -2496,7 +2496,7 @@
                     shareButton.textContent = 'শেয়ার';
                     shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#198754;color:#fff;font-size:15px;font-weight:600;';
                     shareButton.addEventListener('click', async () => {
-                        const serial = String(v.receiptSerial || 'receipt').replace(/[^a-zA-Z0-9_\\-\\u0980-\\u09FF]/g, '_');
+                        const serial = String(v.receiptSerial || 'receipt').replace(/[^a-zA-Z0-9_\-\u0980-\u09FF]/g, '_');
                         const receiptFile = new File([receiptHtml], 'Agro-Fish-Receipt-' + serial + '.html', { type: 'text/html' });
                         const shareText = [
                             'Agro Fish 02 - বিক্রয় রশিদ',
@@ -2509,7 +2509,7 @@
                             'সর্বমোট: ' + money(total),
                             'প্রদেয় টাকা: ' + money(payable),
                             'অগ্রিম / বকেয়া: ' + advanceDueText
-                        ].join('\\n');
+                        ].join('\n');
                         try {
                             if (navigator.share && navigator.canShare && navigator.canShare({ files: [receiptFile] })) {
                                 await navigator.share({ title: 'বিক্রয় রশিদ', text: 'Agro Fish 02 - বিক্রয় রশিদ', files: [receiptFile] });
