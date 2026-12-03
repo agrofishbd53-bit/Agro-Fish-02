@@ -2439,9 +2439,9 @@
                     const paymentMethod = String(v.receiptPaymentMethod || '').trim();
                     const paymentNode = document.createElement('div');
                     paymentNode.className = 'payment-method-print';
-                    paymentNode.innerHTML = paymentMethod
+                    paymentNode.innerHTML = (paymentMethod
                         ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + escapeHtml(paymentMethod)
-                        : '';
+                        : '') + '<div><b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> সুস্থ</div>';
                     const totalsRow = document.createElement('div');
                     totalsRow.className = 'receipt-totals-row';
                     totalsRow.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;';
