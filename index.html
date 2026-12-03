@@ -2245,7 +2245,7 @@
             if (!tbody) return;
             const serialNumber = row => {
                 const v = getSalesReceiptDetails(row);
-                const match = String(v.receiptSerial || '').match(/(\\d+)$/);
+                const match = String(v.receiptSerial || '').match(/(\d+)$/);
                 return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
             };
             const saved = financeData.filter(isSalesReceipt).sort((a,b) => {
@@ -2982,11 +2982,11 @@
             const queryDigits = q.replace(/[^0-9]/g, '');
             const parseDate = value => {
                 const text = normalize(value);
-                let m = text.match(/(^|[^0-9])(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?=$|[^0-9])/);
+                let m = text.match(/(^|[^0-9])(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?=$|[^0-9])/);
                 let y, mo, d;
                 if (m) { y=Number(m[2]); mo=Number(m[3]); d=Number(m[4]); }
                 else {
-                    m = text.match(/(^|[^0-9])(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})(?=$|[^0-9])/);
+                    m = text.match(/(^|[^0-9])(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})(?=$|[^0-9])/);
                     if (!m) return null;
                     d=Number(m[2]); mo=Number(m[3]); y=Number(m[4]);
                 }
@@ -3006,7 +3006,7 @@
                 const found = new Set();
                 values.forEach(value => {
                     const text=normalize(value);
-                    const re=/(^|[^0-9])(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{4})(?=$|[^0-9])/g;
+                    const re=/(^|[^0-9])(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})(?=$|[^0-9])/g;
                     let match;
                     while ((match=re.exec(text))!==null) {
                         const canonical=parseDate(match[2]);
