@@ -2379,7 +2379,11 @@
 
                 const topline = parsed.querySelectorAll('.topline span');
                 if (topline[0]) topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
-                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(v.receiptDate || '-');
+                const rawReceiptDate = String(v.receiptDate || '');
+                const dateParts = rawReceiptDate.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+                const formattedReceiptDate = dateParts ? dateParts[3] + '-' + dateParts[2] + '-' + dateParts[1] : rawReceiptDate;
+                const printTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><span class="print-time"><b>প্রিন্টের সময়:</b> ' + escapeHtml(printTime) + '</span>';
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
                 if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
@@ -2412,8 +2416,10 @@
                     preview.setAttribute('role', 'dialog');
                     preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
                     preview.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;';
+                    const topSpace = document.createElement('div');
+                    topSpace.style.cssText = 'height:120px;min-height:120px;flex:0 0 120px;';
                     const toolbar = document.createElement('div');
-                    toolbar.style.cssText = 'height:76px;min-height:76px;display:flex;align-items:center;justify-content:flex-end;padding:12px 18px 18px;background:#f3f4f6;border-top:1px solid #ddd;';
+                    toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:flex-end;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;';
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'বন্ধ করুন';
@@ -2422,10 +2428,11 @@
                     toolbar.appendChild(closeButton);
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
-                    viewer.style.cssText = 'display:block;width:100%;height:calc(100% - 76px);border:0;background:#fff;flex:1;min-height:0;';
+                    viewer.style.cssText = 'display:block;width:100%;height:auto;border:0;background:#fff;flex:1;min-height:0;';
                     viewer.srcdoc = receiptHtml;
-                    preview.appendChild(viewer);
+                    preview.appendChild(topSpace);
                     preview.appendChild(toolbar);
+                    preview.appendChild(viewer);
                     document.body.appendChild(preview);
                 } else {
                     const frame = document.createElement('iframe');
