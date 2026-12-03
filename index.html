@@ -2389,7 +2389,7 @@
                 const topline = parsed.querySelectorAll('.topline span');
                 if (topline[0]) {
                     topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
-                    topline[0].style.paddingTop = '5px';
+                    topline[0].style.paddingTop = '10px';
                 }
                 const rawReceiptDate = String(v.receiptDate || '');
                 const dateParts = rawReceiptDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
