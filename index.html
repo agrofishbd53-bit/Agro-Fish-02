@@ -2339,6 +2339,15 @@
             const total = Number(v.receiptTotal) || (itemTotal + delivery);
             const payable = Number(v.receiptPayable) || 0;
             const advanceDue = v.receiptAdvanceDue || 'বকেয়া ৳ ' + Math.max(0, total - payable).toLocaleString('bn-BD');
+            const advanceDueText = String(advanceDue).trim();
+            let advanceDueColor = '#dc2626';
+            let advanceDueShadow = 'none';
+            if (advanceDueText.includes('পরিশোধ সম্পন্ন')) {
+                advanceDueColor = '#15803d';
+            } else if (advanceDueText.startsWith('অগ্রিম')) {
+                advanceDueColor = '#9a6700';
+                advanceDueShadow = '0 0 1px #d4af37,0 0 5px rgba(212,175,55,.55)';
+            }
             const numberWords = number => {
                 const words = [
                     'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ',
@@ -2406,11 +2415,18 @@
 
                 const totals = parsed.querySelectorAll('.totals div b:nth-child(2)');
                 const values = [money(itemTotal), money(delivery), money(total), money(payable), advanceDue];
-                totals.forEach((node, index) => { if (index < values.length) node.textContent = values[index]; });
+                totals.forEach((node, index) => {
+                    if (index < values.length) node.textContent = values[index];
+                    if (index === 4) {
+                        node.style.color = advanceDueColor;
+                        node.style.fontWeight = '700';
+                        node.style.textShadow = advanceDueShadow;
+                    }
+                });
                 const words = parsed.querySelector('.words');
                 if (words) words.innerHTML = '<b>কথায় টাকা:</b> <span class="amount">' + escapeHtml(amountWords) + '</span>';
 
-                const receiptHtml = '<!doctype html>\\n' + parsed.documentElement.outerHTML;
+                const receiptHtml = '<!doctype html>' + parsed.documentElement.outerHTML;
                 if (window.matchMedia('(max-width: 700px)').matches) {
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
