@@ -2436,22 +2436,33 @@
 
                 const totalsBox = parsed.querySelector('.totals');
                 if (totalsBox) {
+                    const paymentMethod = String(v.receiptPaymentMethod || '').trim();
                     const paymentNode = document.createElement('div');
                     paymentNode.className = 'payment-method-print';
-                    const method = String(v.receiptPaymentMethod || '').trim().toLowerCase();
-                    const options = [
-                        { label: 'ক্যাশ', match: ['ক্যাশ','cash'] },
-                        { label: 'বিকাশ/নগদ/রকেট', match: ['বিকাশ','নগদ','রকেট','bkash','nagad','rocket'] },
-                        { label: 'ব্যাংক/চেক', match: ['ব্যাংক','চেক','bank'] },
-                        { label: 'অন্যান্য', match: ['অন্যান্য','অন্য','other'] }
-                    ];
-                    paymentNode.innerHTML = '<b>পেমেন্টের মাধ্যম:</b><br>' + options.map(option =>
-                        (option.match.some(value => method.includes(value)) ? '☑ ' : '□ ') + option.label
-                    ).join('<br>');
-                    paymentNode.style.cssText = 'width:40%;float:left;margin-top:8px;line-height:2.1;';
-                    totalsBox.parentNode.insertBefore(paymentNode, totalsBox);
-                    const wordsNode = parsed.querySelector('.words');
-                    if (wordsNode) wordsNode.style.clear = 'both';
+                    paymentNode.innerHTML = paymentMethod
+                        ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + escapeHtml(paymentMethod)
+                        : '';
+                    const totalsRow = document.createElement('div');
+                    totalsRow.className = 'receipt-totals-row';
+                    totalsRow.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;';
+                    paymentNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;align-self:center;line-height:1.5;';
+                    totalsBox.style.width = '58%';
+                    totalsBox.style.marginLeft = '0';
+                    totalsBox.style.flex = '0 0 58%';
+                    totalsBox.parentNode.insertBefore(totalsRow, totalsBox);
+                    totalsRow.appendChild(paymentNode);
+                    totalsRow.appendChild(totalsBox);
+                }
+                const signBox = parsed.querySelector('.sign');
+                if (signBox) {
+                    const buyerSignature = signBox.children[0];
+                    if (buyerSignature && !buyerSignature.querySelector('.buyer-sign-date-label')) {
+                        const dateLabel = document.createElement('div');
+                        dateLabel.className = 'buyer-sign-date-label';
+                        dateLabel.textContent = 'তারিখঃ';
+                        dateLabel.style.cssText = 'margin-top:8px;text-align:left;';
+                        buyerSignature.appendChild(dateLabel);
+                    }
                 }
                 const totals = parsed.querySelectorAll('.totals div b:nth-child(2)');
                 const values = [money(itemTotal), money(delivery), money(total), money(payable), toEnglishDigits(advanceDue)];
