@@ -2333,13 +2333,14 @@
             const escapeHtml = value => String(value === undefined || value === null || value === '' ? '-' : value)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-            const money = value => '৳ ' + (Number(value) || 0).toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+            const toEnglishDigits = value => String(value ?? '').replace(/[০-৯]/g, digit => '0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(digit)]);
+            const money = value => '৳ ' + (Number(toEnglishDigits(value)) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
             const itemTotal = items.reduce((sum, item) => sum + (Number(item.receiptItemAmount) || 0), 0);
             const delivery = Number(v.receiptDelivery) || 0;
             const total = Number(v.receiptTotal) || (itemTotal + delivery);
             const payable = Number(v.receiptPayable) || 0;
             const advanceDue = v.receiptAdvanceDue || 'বকেয়া ৳ ' + Math.max(0, total - payable).toLocaleString('bn-BD');
-            const advanceDueText = String(advanceDue).trim();
+            const advanceDueText = toEnglishDigits(String(advanceDue).trim());
             let advanceDueColor = '#dc2626';
             let advanceDueShadow = 'none';
             if (advanceDueText.includes('পরিশোধ সম্পন্ন')) {
@@ -2410,9 +2411,9 @@
                 const tableBody = parsed.querySelector('.items tbody');
                 if (tableBody) {
                     tableBody.innerHTML = items.map((item, index) =>
-                        '<tr><td>' + (index + 1).toLocaleString('bn-BD') + '</td>' +
+                        '<tr><td>' + String(index + 1).padStart(2, '0') + '</td>' +
                         '<td>' + escapeHtml(item.receiptAnimalName) + '</td>' +
-                        '<td>' + escapeHtml(item.receiptQuantity) + '</td>' +
+                        '<td>' + escapeHtml(toEnglishDigits(item.receiptQuantity)) + '</td>' +
                         '<td>' + escapeHtml(money(item.receiptRate)) + '</td>' +
                         '<td>' + escapeHtml(money(item.receiptItemAmount)) + '</td></tr>'
                     ).join('');
