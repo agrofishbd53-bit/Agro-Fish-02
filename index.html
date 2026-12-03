@@ -1092,7 +1092,7 @@
                                 </div>
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>প্রদেয় টাকা <span style="color:red">*</span></label><input type="number" id="receiptPayable" min="0" step="any" placeholder="প্রদেয় টাকা" oninput="updateReceiptAdvanceDue()" required></div>
-                                    <div class="form-group"><label>বকেয়া অগ্রিম</label><input type="text" id="receiptAdvanceDue" placeholder="অটো হিসাব" readonly aria-readonly="true" style="font-weight:700;cursor:default;"></div>
+                                    <div class="form-group"><label>বকেয়া / অগ্রিম</label><input type="text" id="receiptAdvanceDue" placeholder="অটো হিসাব" readonly aria-readonly="true" style="font-weight:700;cursor:default;"></div>
                                 </div>
                                 <div class="finance-form-row">
                                     <div class="form-group"><label>পেমেন্টের মাধ্যম</label><input type="text" id="receiptPaymentMethod" list="receiptPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="receiptPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ (Nagad)"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
@@ -1115,7 +1115,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>বকেয়া অগ্রিম</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>বকেয়া / অগ্রিম</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -2128,7 +2128,7 @@
                 ['ডেলিভারি চার্জ', 'receiptDelivery'],
                 ['মোট টাকা (ডেলিভারি চার্জসহ)', 'receiptTotal'],
                 ['প্রদেয় টাকা', 'receiptPayable'],
-                ['বকেয়া অগ্রিম', 'receiptAdvanceDue'],
+                ['বকেয়া / অগ্রিম', 'receiptAdvanceDue'],
                 ['অগ্রিম বা বকেয়া', 'receiptAdvanceDue'],
                 ['ক্রেতার নাম', 'receiptBuyer'],
                 ['মোবাইল নাম্বার', 'receiptMobile'],
@@ -2299,7 +2299,7 @@
                 'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '০'),
                 'মোট টাকা (ডেলিভারি চার্জসহ): ' + v.receiptTotal,
                 'প্রদেয় টাকা: ' + v.receiptPayable,
-                'বকেয়া অগ্রিম: ' + v.receiptAdvanceDue,
+                'বকেয়া / অগ্রিম: ' + v.receiptAdvanceDue,
                 'ক্রেতার নাম: ' + v.receiptBuyer,
                 'মোবাইল নাম্বার: ' + v.receiptMobile,
                 'পেমেন্টের মাধ্যম: ' + v.receiptPaymentMethod,
@@ -2509,7 +2509,7 @@
                                     'বিক্রিত প্রাণী: ' + items.map(item => (item.receiptAnimalName || '-') + ' — ' + (item.receiptQuantity || '-') + ' — ' + money(item.receiptItemAmount)).join('; '),
                                     'সর্বমোট: ' + money(total),
                                     'প্রদেয় টাকা: ' + money(payable),
-                                    'বকেয়া অগ্রিম: ' + advanceDueText
+                                    'বকেয়া / অগ্রিম: ' + advanceDueText
                                 ].join('\n');
                                 await navigator.share({ title: 'বিক্রয় রশিদ', text: shareText });
                             } else {
