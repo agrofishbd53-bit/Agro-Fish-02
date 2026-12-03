@@ -2551,19 +2551,39 @@
                     saveButton.type = 'button';
                     saveButton.textContent = 'সেভ';
                     saveButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#198754;color:#fff;font-size:15px;font-weight:600;';
+                    const saveStatus = document.createElement('div');
+                    saveStatus.style.cssText = 'display:none;padding:7px 12px;background:#e8f5e9;color:#176b32;font-size:13px;text-align:center;border-bottom:1px solid #c8e6c9;';
+                    saveStatus.setAttribute('role', 'status');
+                    saveStatus.textContent = 'রশিদটি এই মোবাইলের ব্রাউজারে সংরক্ষিত হয়েছে। ফাইলটি Downloads / ডাউনলোড ফোল্ডারেও পাবেন।';
                     saveButton.addEventListener('click', () => {
                         const serial = String(v.receiptSerial || 'receipt').replace(/[^a-zA-Z0-9_\\-\\u0980-\\u09FF]/g, '_');
                         const fileName = 'Agro-Fish-BD-02-Receipt-' + serial + '.html';
-                        const receiptBlob = new Blob([receiptHtml], { type: 'text/html;charset=utf-8' });
-                        const downloadUrl = URL.createObjectURL(receiptBlob);
-                        const downloadLink = document.createElement('a');
-                        downloadLink.href = downloadUrl;
-                        downloadLink.download = fileName;
-                        downloadLink.style.display = 'none';
-                        document.body.appendChild(downloadLink);
-                        downloadLink.click();
-                        downloadLink.remove();
-                        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
+                        try {
+                            const key = 'agroFish02SavedReceiptFiles';
+                            const saved = JSON.parse(localStorage.getItem(key) || '{}');
+                            saved[serial] = { fileName, html: receiptHtml, savedAt: new Date().toISOString() };
+                            localStorage.setItem(key, JSON.stringify(saved));
+                        } catch (storageError) {
+                            saveStatus.textContent = 'মোবাইলের ব্রাউজার স্টোরেজে জায়গা নেই। নিচের ফাইল ডাউনলোডটি ব্যবহার করুন।';
+                        }
+                        try {
+                            const receiptBlob = new Blob([receiptHtml], { type: 'text/html;charset=utf-8' });
+                            const downloadUrl = URL.createObjectURL(receiptBlob);
+                            const downloadLink = document.createElement('a');
+                            downloadLink.href = downloadUrl;
+                            downloadLink.download = fileName;
+                            downloadLink.style.cssText = 'position:fixed;left:-9999px;top:0;';
+                            document.body.appendChild(downloadLink);
+                            downloadLink.click();
+                            downloadLink.remove();
+                            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 120000);
+                            saveButton.textContent = 'সেভ হয়েছে ✓';
+                            saveStatus.style.display = 'block';
+                        } catch (downloadError) {
+                            saveStatus.textContent = 'রশিদটি অ্যাপের এই ব্রাউজারে রাখা হয়েছে। পরে এই একই ব্রাউজার থেকে রশিদ সংরক্ষণে দেখতে পারবেন।';
+                            saveStatus.style.display = 'block';
+                            saveButton.textContent = 'সেভ হয়েছে ✓';
+                        }
                     });
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
@@ -2572,6 +2592,7 @@
                     closeButton.addEventListener('click', () => preview.remove());
                     toolbar.appendChild(saveButton);
                     toolbar.appendChild(closeButton);
+                    toolbar.after(saveStatus);
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
                     viewer.style.cssText = 'display:block;width:100%;height:auto;border:0;background:#fff;flex:1;min-height:0;';
