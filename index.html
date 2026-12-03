@@ -2404,7 +2404,7 @@
                 const values = [money(itemTotal), money(delivery), money(total), money(payable), advanceDue];
                 totals.forEach((node, index) => { if (index < values.length) node.textContent = values[index]; });
                 const words = parsed.querySelector('.words');
-                if (words) words.innerHTML = '<b>কথায় টাকা:</b> ' + escapeHtml(amountWords);
+                if (words) words.innerHTML = '<b>কথায় টাকা:</b> <span class="amount">' + escapeHtml(amountWords) + '</span>';
 
                 const receiptHtml = '<!doctype html>\\n' + parsed.documentElement.outerHTML;
                 if (window.matchMedia('(max-width: 700px)').matches) {
@@ -2413,7 +2413,7 @@
                     preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
                     preview.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;';
                     const toolbar = document.createElement('div');
-                    toolbar.style.cssText = 'height:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;padding:6px 10px;background:#f3f4f6;border-bottom:1px solid #ddd;';
+                    toolbar.style.cssText = 'height:76px;min-height:76px;display:flex;align-items:center;justify-content:flex-end;padding:12px 18px 18px;background:#f3f4f6;border-top:1px solid #ddd;';
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'বন্ধ করুন';
@@ -2422,10 +2422,10 @@
                     toolbar.appendChild(closeButton);
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
-                    viewer.style.cssText = 'display:block;width:100%;height:calc(100% - 48px);border:0;background:#fff;flex:1;';
+                    viewer.style.cssText = 'display:block;width:100%;height:calc(100% - 76px);border:0;background:#fff;flex:1;min-height:0;';
                     viewer.srcdoc = receiptHtml;
-                    preview.appendChild(toolbar);
                     preview.appendChild(viewer);
+                    preview.appendChild(toolbar);
                     document.body.appendChild(preview);
                 } else {
                     const frame = document.createElement('iframe');
