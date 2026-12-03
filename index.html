@@ -717,7 +717,7 @@
                 flex:0 1 auto !important;
                 flex-direction:row !important;
                 align-items:center !important;
-                justify-content:flex-start !important;
+                justify-content:center !important;
                 gap:9px !important;
                 width:100% !important;
                 min-width:0 !important;
@@ -739,21 +739,21 @@
             }
             #appContainer .header .brand-copy {
                 display:flex !important;
-                flex:1 1 auto !important;
+                flex:0 1 auto !important;
                 flex-direction:column !important;
-                align-items:flex-start !important;
+                align-items:center !important;
                 justify-content:center !important;
                 gap:3px !important;
                 width:auto !important;
                 min-width:0 !important;
-                text-align:left !important;
+                text-align:center !important;
             }
             #appContainer .header .brand-copy strong {
                 display:block !important;
                 grid-column:auto !important;
                 grid-row:auto !important;
                 justify-self:auto !important;
-                text-align:left !important;
+                text-align:center !important;
                 font-size:clamp(16px,4.2vw,19px) !important;
                 line-height:1.2 !important;
             }
@@ -762,7 +762,7 @@
                 grid-column:auto !important;
                 grid-row:auto !important;
                 justify-self:auto !important;
-                text-align:left !important;
+                text-align:center !important;
                 white-space:normal !important;
                 font-size:clamp(8px,2.2vw,11px) !important;
                 line-height:1.25 !important;
@@ -850,7 +850,7 @@
         <div class="header">
             <div class="brand-group">
                 <img class="brand-logo" src="https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1" loading="eager" decoding="async" alt="Agro Fish BD 02">
-                <div class="brand-copy"><strong><span class="brand-agro">Agro</span> <span class="brand-fish">Fish</span> <span class="brand-bd">BD</span> <span class="brand-zero-two">02</span></strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
+                <div class="brand-copy"><strong><span class="brand-agro">এগ্রো</span> <span class="brand-fish">ফিস</span> <span class="brand-bd">বিডি</span> <span class="brand-zero-two">০২</span></strong><small>প্রাণী, ডকুমেন্ট ও আয় ব্যয় ব্যবস্থাপনা</small></div>
             </div>
             <div class="top-actions">
                 <span id="welcomeMsg" style="margin-right:8px;">স্বাগতম!</span>
@@ -2552,52 +2552,12 @@
                     topSpace.style.cssText = 'height:80px;min-height:80px;flex:0 0 80px;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
-                    const saveButton = document.createElement('button');
-                    saveButton.type = 'button';
-                    saveButton.textContent = 'সেভ';
-                    saveButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#198754;color:#fff;font-size:15px;font-weight:600;';
-                    const saveStatus = document.createElement('div');
-                    saveStatus.style.cssText = 'display:none;padding:7px 12px;background:#e8f5e9;color:#176b32;font-size:13px;text-align:center;border-bottom:1px solid #c8e6c9;';
-                    saveStatus.setAttribute('role', 'status');
-                    saveStatus.textContent = 'রশিদের একটি কপি এই মোবাইলের ব্রাউজার স্টোরেজে রাখা হয়েছে। ডাউনলোড সফল হলে ফাইলটি Downloads / ডাউনলোড ফোল্ডারেও পাবেন।';
-                    saveButton.addEventListener('click', () => {
-                        const serial = String(v.receiptSerial || 'receipt').replace(/[^a-zA-Z0-9_\\-\\u0980-\\u09FF]/g, '_');
-                        const fileName = 'Agro-Fish-BD-02-Receipt-' + serial + '.html';
-                        try {
-                            const key = 'agroFish02SavedReceiptFiles';
-                            const saved = JSON.parse(localStorage.getItem(key) || '{}');
-                            saved[serial] = { fileName, html: receiptHtml, savedAt: new Date().toISOString() };
-                            localStorage.setItem(key, JSON.stringify(saved));
-                        } catch (storageError) {
-                            saveStatus.textContent = 'মোবাইলের ব্রাউজার স্টোরেজে জায়গা নেই। নিচের ফাইল ডাউনলোডটি ব্যবহার করুন।';
-                        }
-                        try {
-                            const receiptBlob = new Blob([receiptHtml], { type: 'text/html;charset=utf-8' });
-                            const downloadUrl = URL.createObjectURL(receiptBlob);
-                            const downloadLink = document.createElement('a');
-                            downloadLink.href = downloadUrl;
-                            downloadLink.download = fileName;
-                            downloadLink.style.cssText = 'position:fixed;left:-9999px;top:0;';
-                            document.body.appendChild(downloadLink);
-                            downloadLink.click();
-                            downloadLink.remove();
-                            window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 120000);
-                            saveButton.textContent = 'সেভ হয়েছে ✓';
-                            saveStatus.style.display = 'block';
-                        } catch (downloadError) {
-                            saveStatus.textContent = 'রশিদের কপি এই মোবাইলের ব্রাউজার স্টোরেজে রাখা হয়েছে। ডাউনলোড অনুমতি না দিলে ডিভাইসের ব্রাউজারের ডাউনলোড অনুমতি পরীক্ষা করুন।';
-                            saveStatus.style.display = 'block';
-                            saveButton.textContent = 'সেভ হয়েছে ✓';
-                        }
-                    });
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
                     closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;';
                     closeButton.addEventListener('click', () => preview.remove());
-                    toolbar.appendChild(saveButton);
                     toolbar.appendChild(closeButton);
-                    toolbar.after(saveStatus);
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
                     viewer.style.cssText = 'display:block;width:100%;height:auto;border:0;background:#fff;flex:1;min-height:0;';
