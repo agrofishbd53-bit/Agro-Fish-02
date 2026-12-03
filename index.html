@@ -725,7 +725,14 @@
                 min-height:0 !important;
             }
             #appContainer .header .brand-logo {
-                display:none !important;
+                display:block !important;
+                width:clamp(48px,14vw,64px) !important;
+                height:clamp(48px,14vw,64px) !important;
+                max-width:64px !important;
+                max-height:64px !important;
+                flex:0 0 auto !important;
+                object-fit:contain !important;
+                margin:0 auto 5px !important;
             }
             #appContainer .header .brand-copy {
                 display:flex !important;
