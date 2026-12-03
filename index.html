@@ -2235,7 +2235,10 @@
         }
         function isSalesReceipt(row) {
             const extra = row && row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
-            return extra.__salesReceipt === true || !!extra.receipt;
+            const description = String(row && row.description || '');
+            return extra.__salesReceipt === true || !!extra.receipt ||
+                String(row && row.category || '').includes('পশু বিক্রয়') ||
+                description.includes('বিক্রয় রশিদ') || description.includes('সিরিয়াল নাম্বার:');
         }
         function renderSalesReceipts() {
             const tbody = document.getElementById('salesReceiptBody');
@@ -2962,7 +2965,7 @@
             goHome();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        function globalSearchRecords() {
+        async function globalSearchRecords() {
             const input = document.getElementById('globalSearchInput');
             const resultsBox = document.getElementById('globalSearchResults');
             const rawQuery = String(input.value || '').trim();
@@ -2976,63 +2979,88 @@
                 .replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit))
                 .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
             const q = normalize(rawQuery);
-            const dateText = value => {
-                if (!value) return '';
-                const raw = String(value).slice(0, 10);
-                const parts = raw.split('-');
-                if (parts.length === 3) {
-                    const [year, month, day] = parts;
-                    return [raw, day + '/' + month + '/' + year, day + '-' + month + '-' + year,
-                        new Date(year, Number(month)-1, Number(day)).toLocaleDateString('bn-BD')].join(' ');
-                }
-                return raw;
+            const digits = q.replace(/[^0-9]/g, '');
+            const parseDateQuery = value => {
+                const nums = normalize(value).match(/\d+/g) || [];
+                if (nums.length !== 3) return null;
+                let year, month, day;
+                if (nums[0].length === 4) [year, month, day] = nums;
+                else if (nums[2].length === 4) [day, month, year] = nums;
+                else return null;
+                const y=Number(year), m=Number(month), d=Number(day);
+                const check = new Date(y,m-1,d);
+                if (m<1 || m>12 || d<1 || check.getFullYear()!==y || check.getMonth()!==m-1 || check.getDate()!==d) return null;
+                return {iso:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),
+                    dmy:d+'/'+m+'/'+y, compact:String(d)+String(m)+String(y)};
             };
+            const queryDate = parseDateQuery(rawQuery);
+            const dateParts = value => {
+                if (!value) return {display:'', keys:[]};
+                const raw = String(value).slice(0,10);
+                const p=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                if (!p) return {display:raw,keys:[normalize(raw)]};
+                const y=Number(p[1]),m=Number(p[2]),d=Number(p[3]);
+                return {display:d+'/'+m+'/'+y,keys:[raw,d+'/'+m+'/'+y,d+'-'+m+'-'+y,
+                    String(d)+String(m)+String(y),String(y)+String(m)+String(d),
+                    new Date(y,m-1,d).toLocaleDateString('bn-BD')]};
+            };
+            resultsBox.classList.remove('hidden');
+            resultsBox.innerHTML = '<div style="padding:10px">সংরক্ষিত তথ্য খোঁজা হচ্ছে...</div>';
+            try {
+                // Refresh every saved-data source before searching so newly saved receipts/documents are included.
+                const [animalResult] = await Promise.all([
+                    supabaseClient.from('animals').select('*').order('created_at',{ascending:false}),
+                    loadFinance(),
+                    loadDocuments()
+                ]);
+                if (animalResult.data) records = animalResult.data;
+            } catch (error) {
+                console.error('সার্চের তথ্য রিফ্রেশ করা যায়নি:',error);
+            }
             const matches = [];
             const add = (kind, date, title, details, source) => {
-                const haystack = normalize([dateText(date), title, details, JSON.stringify(source || {})].join(' '));
-                if (haystack.includes(q)) matches.push({ kind, date, title, details });
+                const dateInfo = dateParts(date);
+                const searchable = normalize([dateInfo.display,dateInfo.keys.join(' '),title,details,JSON.stringify(source || {})].join(' '));
+                const numericSearchable = searchable.replace(/[^0-9]/g,'');
+                let found = searchable.includes(q);
+                if (!found && queryDate) found = dateInfo.keys.some(key => normalize(key).includes(normalize(queryDate.iso)) || normalize(key).includes(normalize(queryDate.dmy)) || normalize(key).includes(normalize(queryDate.compact)));
+                if (!found && digits.length >= 3) found = numericSearchable.includes(digits);
+                if (found) matches.push({kind,date,title,details});
             };
             records.forEach(row => {
-                const meta = getAnimalMeta(row);
-                const date = meta.date || row.created_at || '';
-                add('প্রাণীর তথ্য', date, row.name || getAnimalType(row) || 'প্রাণীর তথ্য',
-                    'আইডি: ' + (meta.idNumber || '-') + ' | ধরন: ' + (getAnimalType(row) || '-') + ' | জাত/নোট: ' + (row.breed || meta.note || '-'), row);
+                const meta=getAnimalMeta(row), date=meta.date || row.created_at || '';
+                add('প্রাণীর তথ্য',date,row.name || getAnimalType(row) || 'প্রাণীর তথ্য',
+                    'আইডি নম্বর: '+(meta.idNumber||'')+' | ধরন: '+(getAnimalType(row)||'')+' | জাত/নোট: '+(row.breed||meta.note||''),row);
             });
             documents.forEach(row => {
-                const info = getDocumentDetails(row);
-                const date = info.documentDate || row.created_at || '';
-                add('ডকুমেন্ট', date, info.name || info.category || 'ডকুমেন্ট',
-                    'প্রাণীর আইডি: ' + (info.animalId || '-') + ' | শিরোনাম: ' + (info.category || '-') + ' | ধরণ: ' + (info.type || '') + ' | ফাইল: ' + (info.fileName || ''), row);
+                const info=getDocumentDetails(row), date=info.documentDate || row.created_at || '';
+                add('ডকুমেন্ট',date,info.name || info.category || 'ডকুমেন্ট',
+                    'প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info});
             });
             financeData.forEach(row => {
                 if (isSalesReceipt(row)) {
-                    const info = getSalesReceiptDetails(row);
-                    const items = Array.isArray(info.receiptItems) ? info.receiptItems : [];
-                    const productText = items.map(item => 'আইডি: ' + (item.receiptAnimalId || '-') + ', নাম: ' + (item.receiptAnimalName || '-')).join(' | ');
-                    const date = info.receiptDate || row.transaction_date || row.created_at || '';
-                    add('বিক্রয় রশিদ', date, 'রশিদ: ' + (info.receiptSerial || '-'),
-                        productText + ' | ক্রেতা: ' + (info.receiptBuyer || '-') + ' | মোট: ৳' + (info.receiptTotal || row.amount || ''), row);
+                    const info=getSalesReceiptDetails(row), items=Array.isArray(info.receiptItems)?info.receiptItems:[];
+                    const date=info.receiptDate || row.transaction_date || row.created_at || '';
+                    const productText=items.map(item=>'আইডি নম্বর: '+(item.receiptAnimalId||'')+', প্রাণীর নাম: '+(item.receiptAnimalName||'')).join(' | ');
+                    add('বিক্রয় রশিদ',date,'সিরিয়াল নাম্বার: '+(info.receiptSerial||''),
+                        productText+' | ক্রেতা: '+(info.receiptBuyer||'')+' | মোবাইল নাম্বার: '+(info.receiptMobile||'')+' | NID: '+(info.receiptNid||'')+' | ঠিকানা: '+(info.receiptAddress||'')+' | মোট টাকা: ৳'+(info.receiptTotal||row.amount||'')+' | প্রদেয়: '+(info.receiptPayable||''),{...row,...info,receiptItems:items});
                 } else {
-                    const info = getFinanceDetails(row);
-                    const date = row.transaction_date || info.transactionDate || row.created_at || '';
-                    const type = String(row.transaction_type || row.type || '').toLowerCase() === 'expense' ? 'ব্যয়' : 'আয়';
-                    add('আয়-ব্যয়ের হিসাব', date, type + ': ৳' + (row.amount ?? ''),
-                        'বিভাগ: ' + (row.category || '-') + ' | বিবরণ: ' + (info.description || row.description || '-') + ' | প্রাণীর আইডি: ' + (info.animalId || '-'), row);
+                    const info=getFinanceDetails(row),date=row.transaction_date || info.transactionDate || row.created_at || '';
+                    const type=String(row.transaction_type||row.type||'').toLowerCase()==='expense'?'ব্যয়':'আয়';
+                    add('আয়-ব্যয়ের হিসাব',date,type+': ৳'+(row.amount??''),
+                        'বিভাগ: '+(row.category||'')+' | বিবরণ: '+(info.description||row.description||'')+' | প্রাণীর আইডি: '+(info.animalId||'')+' | নাম: '+(info.personName||''),{...row,...info});
                 }
             });
-            const esc = value => documentText(value == null ? '' : value);
-            matches.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
-            resultsBox.classList.remove('hidden');
-            resultsBox.innerHTML = '<div style="background:#fff;border-radius:10px;padding:12px;margin:0 0 15px;box-shadow:0 2px 8px rgba(0,0,0,.08)">' +
-                '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল (' + matches.length + ')</div>' +
-                (matches.length ? matches.map(item => '<div style="padding:9px 5px;border-top:1px solid #e5e7eb">' +
-                    '<div style="font-weight:700">' + esc(item.kind) + ' — ' + esc(item.title) + '</div>' +
-                    '<div style="font-size:13px;color:#555">তারিখ: ' + esc(item.date ? dateText(item.date) : '-') + '</div>' +
-                    '<div style="font-size:13px;color:#444;overflow-wrap:anywhere">' + esc(item.details) + '</div></div>').join('') :
-                    '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>') +
-                '</div>';
+            const esc=value=>documentText(value==null?'':value);
+            matches.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+            resultsBox.innerHTML='<div style="background:#fff;border-radius:10px;padding:12px;margin:0 0 15px;box-shadow:0 2px 8px rgba(0,0,0,.08)">'+
+                '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল ('+matches.length+')</div>'+
+                (matches.length?matches.map(item=>'<div style="padding:9px 5px;border-top:1px solid #e5e7eb">'+
+                    '<div style="font-weight:700">'+esc(item.kind)+' — '+esc(item.title)+'</div>'+
+                    '<div style="font-size:13px;color:#555">তারিখ: '+esc(item.date?dateParts(item.date).display:'-')+'</div>'+
+                    '<div style="font-size:13px;color:#444;overflow-wrap:anywhere">'+esc(item.details)+'</div></div>').join(''):
+                    '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>')+'</div>';
         }
-
         // Edit record
         function editRecord(id) {
             const r = records.find(x => x.id === id);
