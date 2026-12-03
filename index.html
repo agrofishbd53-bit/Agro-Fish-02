@@ -2387,17 +2387,10 @@
                 const parsed = new DOMParser().parseFromString(sourceHtml, 'text/html');
 
                 const topline = parsed.querySelectorAll('.topline span');
-                const toplineContainer = parsed.querySelector('.topline');
-                if (toplineContainer) toplineContainer.style.marginBottom = '4px';
                 if (topline[0]) {
-                    const serialLine = parsed.createElement('div');
-                    serialLine.className = 'receipt-serial';
-                    serialLine.innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
-                    serialLine.style.margin = '0 0 2px';
-                    toplineContainer.insertAdjacentElement('afterend', serialLine);
-                    topline[0].textContent = '';
+                    topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
+                    topline[0].style.paddingTop = '5px';
                 }
-                if (topline[1]) topline[1].style.marginTop = '8px';
                 const rawReceiptDate = String(v.receiptDate || '');
                 const dateParts = rawReceiptDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
                 const receiptDateObject = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3])) : new Date();
@@ -2407,10 +2400,7 @@
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
-                if (animalIdLine) {
-                    animalIdLine.style.marginTop = '2px';
-                    animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
-                }
+                if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
 
                 const buyerValues = [v.receiptBuyer, v.receiptMobile, v.receiptAddress, v.receiptNid];
                 parsed.querySelectorAll('.details .value').forEach((node, index) => {
