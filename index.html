@@ -2697,7 +2697,7 @@
                 printStamp.className = 'print-generated-at';
                 printStamp.textContent = 'Print: ' + printDate + ' | ' + printClock;
                 const printStampStyle = parsed.createElement('style');
-                printStampStyle.textContent = '@media print { .print-generated-at { display:block!important; position:absolute!important; top:1mm!important; right:2mm!important; z-index:5!important; padding:0 2px!important; background:#fff!important; color:#555!important; font:7px/1 Arial,sans-serif!important; white-space:nowrap!important; } } .print-generated-at { display:none; }';
+                printStampStyle.textContent = '@media print { .print-generated-at { display:block!important; position:absolute!important; top:-5mm!important; right:2mm!important; z-index:5!important; padding:0 2px!important; background:#fff!important; color:#555!important; font:7px/1 Arial,sans-serif!important; white-space:nowrap!important; } } .print-generated-at { display:none; }';
                 parsed.head.appendChild(printStampStyle);
                 const receiptPage = parsed.querySelector('.receipt');
                 if (receiptPage) receiptPage.appendChild(printStamp);
