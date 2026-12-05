@@ -2059,7 +2059,7 @@
             const container = document.getElementById('receiptProductRows');
             if (!container) return;
             const index = container.querySelectorAll('.receipt-product-row').length;
-            if (index >= 5) return;
+            if (index >= 10) return;
             const row = document.createElement('div');
             row.className = 'receipt-product-row';
             row.dataset.receiptRow = String(index);
@@ -2380,8 +2380,8 @@
             if (!form.reportValidity()) return;
             calculateReceiptTotal();
             const v = receiptValues();
-            const productItems = (v.receiptItems || []).slice(0, 5);
-            if (!productItems.length || productItems.length > 5 || productItems.some(item => !item.receiptAnimalId || !item.receiptAnimalName || !item.receiptQuantity || !item.receiptRate)) return alert('বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও দর লিখুন। সর্বোচ্চ ৫টি পণ্য যোগ করা যাবে।');
+            const productItems = (v.receiptItems || []).slice(0, 10);
+            if (!productItems.length || productItems.length > 5 || productItems.some(item => !item.receiptAnimalId || !item.receiptAnimalName || !item.receiptQuantity || !item.receiptRate)) return alert('বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও দর লিখুন। সর্বোচ্চ ১০টি পণ্য যোগ করা যাবে।');
             if (!v.receiptPayable) return alert('* চিহ্নযুক্ত তথ্য পূরণ করুন');
             const payable = Number(v.receiptPayable);
             const total = Number(v.receiptTotal || 0);
@@ -2431,7 +2431,7 @@
         }
         async function printSalesReceipt(receiptData) {
             const v = receiptData || receiptValues();
-            const items = Array.isArray(v.receiptItems) ? v.receiptItems.slice(0, 5) : [];
+            const items = Array.isArray(v.receiptItems) ? v.receiptItems.slice(0, 10) : [];
             const escapeHtml = value => String(value === undefined || value === null || value === '' ? '-' : value)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -2527,7 +2527,7 @@
                 }
                 const tableBody = parsed.querySelector('.items tbody');
                 if (tableBody) {
-                    tableBody.innerHTML = items.slice(0, 5).map((item, index) =>
+                    tableBody.innerHTML = items.slice(0, 10).map((item, index) =>
                         '<tr><td>' + String(index + 1).padStart(2, '0') + '</td>' +
                         '<td>' + escapeHtml(item.receiptAnimalId) + '</td>' +
                         '<td>' + escapeHtml(item.receiptAnimalName) + '</td>' +
