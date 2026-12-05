@@ -2843,7 +2843,7 @@
                         doc.documentElement.style.cssText = 'overflow:hidden;width:100%;height:100%;';
                         doc.body.style.cssText = 'margin:0;width:760px;min-width:760px;background:#fff;transform-origin:top left;';
                         const fixedLayout = doc.createElement('style');
-                        fixedLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important;transform:translateY(4px)!important}.small{bottom:-60px!important}.logo{width:70px!important;height:70px!important}.details{grid-template-columns:1fr 1fr!important}.topline{flex-direction:row!important}.totals{width:58%!important}.items th,.items td{padding:9px 7px!important;font-size:13px!important}';
+                        fixedLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important;transform:translateY(-6px)!important}.small{bottom:-60px!important}.logo{width:70px!important;height:70px!important}.details{grid-template-columns:1fr 1fr!important}.topline{flex-direction:row!important}.totals{width:58%!important}.items th,.items td{padding:9px 7px!important;font-size:13px!important}';
                         doc.head.appendChild(fixedLayout);
                         const footer = receipt.querySelector('.small');
                         const footerHeight = footer ? footer.offsetHeight : 0;
@@ -2853,7 +2853,7 @@
                         const availableWidth = Math.max(1, viewer.clientWidth - 12);
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight);
-                        doc.body.style.transform = 'scale(' + scale + ')';
+                        doc.body.style.transform = 'translateY(10px) scale(' + scale + ')';
                     };
                     viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
