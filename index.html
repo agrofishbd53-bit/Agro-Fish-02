@@ -2829,7 +2829,7 @@
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
-                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;margin-left:auto;';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;margin-left:auto;position:relative;top:24px;z-index:2;';
                     closeButton.addEventListener('click', () => preview.remove());
                     toolbar.appendChild(closeButton);
                     const viewer = document.createElement('iframe');
