@@ -2113,6 +2113,11 @@
             const unit = isKilogram ? (isBanglaInput ? ' কেজি' : ' kg') : (isBanglaInput ? ' গ্রাম' : ' gram');
             field.value = enteredAmount + unit;
         }
+        function formatReceiptWeightForPrint(value) {
+            const field = { value: String(value || '').trim() };
+            applyReceiptWeightUnit(field);
+            return field.value || '-';
+        }
         function handleReceiptProductInput(field) {
             const row = field.closest('.receipt-product-row');
             if (!row) return;
@@ -2533,7 +2538,7 @@
                         '<td>' + escapeHtml(item.receiptAnimalId) + '</td>' +
                         '<td>' + escapeHtml(item.receiptAnimalName) + '</td>' +
                         '<td>' + escapeHtml(toEnglishDigits(item.receiptQuantity)) + '</td>' +
-                        '<td>' + escapeHtml(item.receiptWeight || '-') + '</td>' +
+                        '<td>' + escapeHtml(formatReceiptWeightForPrint(item.receiptWeight)) + '</td>' +
                         '<td>' + escapeHtml(money(item.receiptRate)) + '</td>' +
                         '<td>' + escapeHtml(money(item.receiptItemAmount)) + '</td></tr>'
                     ).join('');
