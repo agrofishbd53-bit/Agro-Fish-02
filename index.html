@@ -91,6 +91,18 @@
         .receipt-buyer-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
         .receipt-buyer-row .form-group { min-width:0; }
         .receipt-buyer-row input { min-width:0; padding:8px 6px; }
+        .receipt-customer-due-panel { margin:10px 0 12px; border:1px solid #d7dfd8; border-radius:8px; background:#f8faf8; color:#173b2a; }
+        .receipt-customer-due-panel > summary { cursor:pointer; padding:10px 13px; font-weight:700; color:#174b31; list-style-position:inside; }
+        .receipt-customer-due-content { padding:10px 12px 12px; border-top:1px solid #d7dfd8; }
+        .receipt-customer-lookup-status { margin-bottom:8px; font-size:13px; color:#555; }
+        .receipt-customer-payment-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+        .receipt-customer-payment-action { display:flex; justify-content:flex-start; margin:8px 0; }
+        .receipt-customer-due-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0; }
+        .receipt-customer-due-summary > div { padding:9px; background:#fff; border:1px solid #e1e7e2; border-radius:6px; text-align:center; }
+        .receipt-customer-due-summary strong { display:block; margin-top:4px; font-size:17px; }
+        .receipt-customer-due-history { width:100%; border-collapse:collapse; margin-top:8px; background:#fff; }
+        .receipt-customer-due-history th,.receipt-customer-due-history td { border:1px solid #e1e7e2; padding:6px; text-align:center; font-size:12px; }
+        @media(max-width:700px) { .receipt-customer-payment-fields,.receipt-customer-due-summary { grid-template-columns:1fr; } }
         .receipt-product-heading { margin:10px 0 6px; }
         .form-group.receipt-product-heading > label { color:#e87516 !important; font-weight:800 !important; font-size:17px !important; }
         .receipt-product-row .form-group > label { display:block; width:100%; text-align:center; }
@@ -1147,9 +1159,25 @@
                                 <div class="finance-form-row receipt-buyer-row">
                                     <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
                                     <div class="form-group"><label>ঠিকানা</label><input type="text" id="receiptAddress" placeholder="ঠিকানা লিখুন"></div>
-                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল নাম্বার লিখুন"></div>
-                                    <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID নাম্বার লিখুন"></div>
+                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল / আন্তর্জাতিক নম্বর লিখুন" onblur="loadReceiptCustomerByPhone()"></div>
+                                    <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID / পাসপোর্ট নম্বর"></div>
                                 </div>
+                                <details id="receiptCustomerDuePanel" class="receipt-customer-due-panel" ontoggle="if(this.open) refreshReceiptCustomerDue()">
+                                    <summary>ক্রেতার বকেয়া ও টাকা জমার হিসাব</summary>
+                                    <div class="receipt-customer-due-content">
+                                        <div id="receiptCustomerLookupStatus" class="receipt-customer-lookup-status">মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।</div>
+                                        <div id="receiptCustomerDueSummary"></div>
+                                        <div class="receipt-customer-payment-fields">
+                                            <div class="form-group"><label>আজ কত টাকা জমা দিলেন?</label><input type="number" id="receiptDuePaymentAmount" min="0.01" step="any" placeholder="টাকার পরিমাণ"></div>
+                                            <div class="form-group"><label>জমার তারিখ</label><input type="date" id="receiptDuePaymentDate"></div>
+                                            <div class="form-group"><label>পেমেন্টের মাধ্যম</label><input type="text" id="receiptDuePaymentMethod" list="receiptPaymentMethodOptions" placeholder="নগদ / ব্যাংক / অন্যান্য"></div>
+                                        </div>
+                                        <div class="receipt-customer-payment-action">
+                                            <button type="button" class="btn btn-primary" onclick="saveCustomerDuePayment()">বকেয়া টাকা জমা সংরক্ষণ</button>
+                                        </div>
+                                        <div id="receiptCustomerDueHistory"></div>
+                                    </div>
+                                </details>
                                 <div class="form-group receipt-product-heading"><label>বিক্রিত পণ্যের তালিকা <span style="color:red">*</span></label></div>
                                 <div id="receiptProductRows">
                                     <div class="receipt-product-row" data-receipt-row="0">
@@ -2196,6 +2224,126 @@
             document.getElementById('receiptTotal').value = (itemAmount + delivery).toFixed(2);
             updateReceiptAdvanceDue();
         }
+        function normalizeCustomerPhone(value) {
+            let digits = String(value || '').replace(/[^0-9]/g, '');
+            if (digits.startsWith('00')) digits = digits.slice(2);
+            // Bangladesh international and local forms are treated as the same number.
+            if (digits.startsWith('8801') && digits.length >= 13) digits = '0' + digits.slice(3);
+            return digits;
+        }
+        function getCustomerReceiptsByPhone(phone) {
+            const key = normalizeCustomerPhone(phone);
+            if (!key) return [];
+            return financeData.filter(isSalesReceipt).filter(row => {
+                const details = getSalesReceiptDetails(row);
+                return normalizeCustomerPhone(details.receiptMobile) === key;
+            }).sort((a,b) => String(a.created_at || a.transaction_date || '').localeCompare(String(b.created_at || b.transaction_date || '')));
+        }
+        function getCustomerDueData(phone) {
+            const key = normalizeCustomerPhone(phone);
+            const receipts = getCustomerReceiptsByPhone(phone);
+            const payments = financeData.filter(row => {
+                const extra = row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
+                return extra.__customerDuePayment === true && normalizeCustomerPhone(extra.customerMobile || extra.customerPhoneKey) === key;
+            }).sort((a,b) => String(a.transaction_date || a.created_at || '').localeCompare(String(b.transaction_date || b.created_at || '')));
+            const salesDue = receipts.reduce((sum,row) => {
+                const v = getSalesReceiptDetails(row);
+                const total = Number(v.receiptTotal) || 0;
+                const paid = Number(v.receiptPayable ?? row.amount) || 0;
+                return sum + Math.max(0,total-paid);
+            },0);
+            const paidTotal = payments.reduce((sum,row) => sum + (Number(row.amount) || 0),0);
+            return { key, receipts, payments, salesDue, paidTotal, balance:Math.max(0,salesDue-paidTotal) };
+        }
+        function renderCustomerDuePanel(phone) {
+            const summary = document.getElementById('receiptCustomerDueSummary');
+            const history = document.getElementById('receiptCustomerDueHistory');
+            const status = document.getElementById('receiptCustomerLookupStatus');
+            if (!summary || !history || !status) return;
+            const key = normalizeCustomerPhone(phone);
+            if (!key) {
+                status.textContent = 'মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।';
+                summary.innerHTML = '';
+                history.innerHTML = '';
+                return;
+            }
+            const data = getCustomerDueData(phone);
+            if (!data.receipts.length) {
+                status.textContent = 'এই নম্বরে আগের কোনো বিক্রয় রসিদ পাওয়া যায়নি। নতুন ক্রেতার তথ্য লিখুন।';
+                summary.innerHTML = '';
+                history.innerHTML = '';
+                return;
+            }
+            status.textContent = 'এই নম্বরের ক্রেতার আগের রসিদ ও টাকা জমার হিসাব পাওয়া গেছে।';
+            const money = value => '৳' + formatReceiptMoney(value);
+            summary.innerHTML = '<div>মোট বিক্রয় বকেয়া<strong>' + money(data.salesDue) + '</strong></div><div>এ পর্যন্ত জমা<strong style="color:#15803d">' + money(data.paidTotal) + '</strong></div><div>বর্তমান বকেয়া<strong style="color:' + (data.balance > 0 ? '#dc2626' : '#15803d') + '">' + money(data.balance) + '</strong></div>';
+            const rows = data.payments.slice().reverse().map(row => {
+                const extra = row.extra_data || {};
+                const date = row.transaction_date || extra.paymentDate || row.created_at || '';
+                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('bn-BD') : '-';
+                return '<tr><td>' + shownDate + '</td><td>৳' + formatReceiptMoney(row.amount) + '</td><td>' + documentText(extra.paymentMethod || '-') + '</td></tr>';
+            }).join('');
+            history.innerHTML = '<strong>টাকা জমার ইতিহাস</strong><table class="receipt-customer-due-history"><thead><tr><th>তারিখ</th><th>জমা</th><th>মাধ্যম</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">এখনো কোনো টাকা জমা নেই</td></tr>') + '</tbody></table>';
+            const amountField = document.getElementById('receiptDuePaymentAmount');
+            const dateField = document.getElementById('receiptDuePaymentDate');
+            if (dateField && !dateField.value) dateField.value = localDateValue();
+            const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
+            if (saveButton) saveButton.disabled = data.balance <= 0;
+        }
+        async function loadReceiptCustomerByPhone() {
+            const phoneField = document.getElementById('receiptMobile');
+            if (!phoneField) return;
+            const phone = phoneField.value.trim();
+            if (!normalizeCustomerPhone(phone)) return;
+            const matches = getCustomerReceiptsByPhone(phone);
+            if (matches.length) {
+                const latest = getSalesReceiptDetails(matches[matches.length - 1]);
+                ['receiptBuyer','receiptAddress','receiptNid','receiptPaymentMethod','receiptDeliveryStatus'].forEach(id => {
+                    const field = document.getElementById(id);
+                    const key = ({receiptBuyer:'receiptBuyer',receiptAddress:'receiptAddress',receiptNid:'receiptNid',receiptPaymentMethod:'receiptPaymentMethod',receiptDeliveryStatus:'receiptDeliveryStatus'})[id];
+                    if (field) field.value = latest[key] || '';
+                });
+            } else {
+                ['receiptBuyer','receiptAddress','receiptNid','receiptPaymentMethod','receiptDeliveryStatus'].forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field) field.value = '';
+                });
+            }
+            renderCustomerDuePanel(phone);
+        }
+        async function refreshReceiptCustomerDue() {
+            const phone = document.getElementById('receiptMobile')?.value || '';
+            renderCustomerDuePanel(phone);
+            const dateField = document.getElementById('receiptDuePaymentDate');
+            if (dateField && !dateField.value) dateField.value = localDateValue();
+        }
+        async function saveCustomerDuePayment() {
+            if (!currentUser || !supabaseClient) return alert('আগে লগইন করুন');
+            const phone = document.getElementById('receiptMobile')?.value.trim() || '';
+            const data = getCustomerDueData(phone);
+            if (!data.key || !data.receipts.length) return alert('আগে সংরক্ষিত ক্রেতার মোবাইল নম্বর লিখুন।');
+            if (data.balance <= 0) return alert('এই ক্রেতার কোনো বকেয়া নেই।');
+            const amount = Number(document.getElementById('receiptDuePaymentAmount')?.value);
+            const paymentDate = document.getElementById('receiptDuePaymentDate')?.value || localDateValue();
+            const paymentMethod = document.getElementById('receiptDuePaymentMethod')?.value.trim() || '';
+            if (!Number.isFinite(amount) || amount <= 0) return alert('জমার টাকার পরিমাণ সঠিকভাবে লিখুন।');
+            if (amount > data.balance) return alert('জমার পরিমাণ বর্তমান বকেয়ার চেয়ে বেশি হতে পারবে না।');
+            const entry = {
+                transaction_type:'income',
+                amount,
+                category:'বকেয়া আদায়',
+                description:'ক্রেতার পুরোনো বকেয়া পরিশোধ | মোবাইল: ' + phone + ' | জমা: ' + amount + ' | মাধ্যম: ' + paymentMethod,
+                transaction_date:paymentDate,
+                extra_data:{__agroFishFinance:true,__customerDuePayment:true,customerMobile:phone,customerPhoneKey:data.key,paymentDate,paymentMethod},
+                owner_id:currentUser.id
+            };
+            const { error } = await supabaseClient.from('transactions').insert([entry]);
+            if (error) return alert('বকেয়া টাকা সংরক্ষণ হয়নি: ' + error.message);
+            document.getElementById('receiptDuePaymentAmount').value = '';
+            await loadFinance();
+            renderCustomerDuePanel(phone);
+            alert('বকেয়া টাকা জমা সংরক্ষণ হয়েছে।');
+        }
         function receiptValues() {
             const ids = ['receiptSerial','receiptDate','receiptHealthStatus','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptPaymentMethod','receiptDeliveryStatus','receiptAddress','receiptNid'];
             const values = {};
@@ -2272,6 +2420,7 @@
                     ...details,
                     ...savedReceipt,
                     receiptPaymentMethod: String(savedReceipt.receiptPaymentMethod || details.receiptPaymentMethod || '').trim(),
+                    receiptCustomerPhoneKey: String(savedReceipt.receiptCustomerPhoneKey || normalizeCustomerPhone(savedReceipt.receiptMobile || details.receiptMobile || '')).trim(),
                     receiptSavedAt: String(savedReceipt.receiptSavedAt || (row && row.created_at) || '')
                 };
             }
@@ -2365,6 +2514,8 @@
             document.getElementById('receiptDeliveryStatus').value = v.receiptDeliveryStatus || '';
             document.getElementById('receiptAddress').value = v.receiptAddress || '';
             document.getElementById('receiptNid').value = v.receiptNid || '';
+            document.getElementById('receiptDuePaymentDate').value = localDateValue();
+            renderCustomerDuePanel(v.receiptMobile || '');
             resetReceiptProductRows();
             const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
             items.forEach((item, index) => {
@@ -2409,6 +2560,7 @@
             const total = Number(v.receiptTotal || 0);
             if (!Number.isFinite(payable) || payable < 0 || !Number.isFinite(total)) return alert('টাকার পরিমাণ সঠিকভাবে লিখুন');
             v.receiptSavedAt = new Date().toISOString();
+            v.receiptCustomerPhoneKey = normalizeCustomerPhone(v.receiptMobile);
             const description = 'বিক্রয় রশিদ | ' + [
                 'সিরিয়াল নাম্বার: ' + v.receiptSerial,
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
@@ -2448,6 +2600,11 @@
             if (resetSubmitButton) resetSubmitButton.textContent = 'সেভ';
             resetReceiptProductRows();
             document.getElementById('receiptDate').value = localDateValue();
+            document.getElementById('receiptDuePaymentDate').value = localDateValue();
+            document.getElementById('receiptCustomerDuePanel').open = false;
+            document.getElementById('receiptCustomerLookupStatus').textContent = 'মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।';
+            document.getElementById('receiptCustomerDueSummary').innerHTML = '';
+            document.getElementById('receiptCustomerDueHistory').innerHTML = '';
             await loadFinance();
             setNewReceiptSerial();
             calculateReceiptTotal();
