@@ -1159,10 +1159,10 @@
                                 <div class="finance-form-row receipt-buyer-row">
                                     <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
                                     <div class="form-group"><label>ঠিকানা</label><input type="text" id="receiptAddress" placeholder="ঠিকানা লিখুন"></div>
-                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল / আন্তর্জাতিক নম্বর লিখুন" onblur="loadReceiptCustomerByPhone()"></div>
+                                    <div class="form-group"><label>মোবাইল নাম্বার</label><input type="tel" id="receiptMobile" placeholder="মোবাইল / আন্তর্জাতিক নম্বর লিখুন" oninput="loadReceiptCustomerByPhone()" onblur="loadReceiptCustomerByPhone()"></div>
                                     <div class="form-group"><label>NID নাম্বার</label><input type="text" id="receiptNid" placeholder="NID / পাসপোর্ট নম্বর"></div>
                                 </div>
-                                <details id="receiptCustomerDuePanel" class="receipt-customer-due-panel" ontoggle="if(this.open) refreshReceiptCustomerDue()">
+                                <details id="receiptCustomerDuePanel" class="receipt-customer-due-panel" style="display:none" ontoggle="if(this.open) refreshReceiptCustomerDue()">
                                     <summary>ক্রেতার বকেয়া ও টাকা জমার হিসাব</summary>
                                     <div class="receipt-customer-due-content">
                                         <div id="receiptCustomerLookupStatus" class="receipt-customer-lookup-status">মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।</div>
@@ -2258,31 +2258,36 @@
             return { key, receipts, payments, salesDue, paidTotal, balance:Math.max(0,salesDue-paidTotal) };
         }
         function renderCustomerDuePanel(phone) {
+            const panel = document.getElementById('receiptCustomerDuePanel');
             const summary = document.getElementById('receiptCustomerDueSummary');
             const history = document.getElementById('receiptCustomerDueHistory');
             const status = document.getElementById('receiptCustomerLookupStatus');
-            if (!summary || !history || !status) return;
+            if (!panel || !summary || !history || !status) return;
+            const saveButton = panel.querySelector('.receipt-customer-payment-action button');
+            const hidePanel = () => {
+                panel.open = false;
+                panel.style.display = 'none';
+                summary.innerHTML = '';
+                history.innerHTML = '';
+                if (saveButton) saveButton.disabled = true;
+            };
             const key = normalizeCustomerPhone(phone);
             if (!key) {
                 status.textContent = 'মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।';
-                summary.innerHTML = '';
-                history.innerHTML = '';
-                const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
-                if (saveButton) saveButton.disabled = true;
+                hidePanel();
                 return;
             }
             const data = getCustomerDueData(phone);
-            if (!data.receipts.length) {
-                status.textContent = 'এই নম্বরে আগের কোনো বিক্রয় রসিদ পাওয়া যায়নি। নতুন ক্রেতার তথ্য লিখুন।';
-                summary.innerHTML = '';
-                history.innerHTML = '';
-                const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
-                if (saveButton) saveButton.disabled = true;
+            if (!data.receipts.length || data.balance <= 0) {
+                status.textContent = '';
+                hidePanel();
                 return;
             }
+            panel.style.display = 'block';
+            panel.open = true;
             status.textContent = 'এই নম্বরের ক্রেতার আগের রসিদ ও টাকা জমার হিসাব পাওয়া গেছে।';
             const money = value => '৳' + formatReceiptMoney(value);
-            summary.innerHTML = '<div>মোট বিক্রয় বকেয়া<strong>' + money(data.salesDue) + '</strong></div><div>এ পর্যন্ত জমা<strong style="color:#15803d">' + money(data.paidTotal) + '</strong></div><div>বর্তমান বকেয়া<strong style="color:' + (data.balance > 0 ? '#dc2626' : '#15803d') + '">' + money(data.balance) + '</strong></div>';
+            summary.innerHTML = '<div>মোট বিক্রয় বকেয়া<strong>' + money(data.salesDue) + '</strong></div><div>এ পর্যন্ত জমা<strong style="color:#15803d">' + money(data.paidTotal) + '</strong></div><div>বর্তমান বকেয়া<strong style="color:#dc2626">' + money(data.balance) + '</strong></div>';
             const rows = data.payments.slice().reverse().map(row => {
                 const extra = row.extra_data || {};
                 const date = row.transaction_date || extra.paymentDate || row.created_at || '';
@@ -2293,14 +2298,16 @@
             const amountField = document.getElementById('receiptDuePaymentAmount');
             const dateField = document.getElementById('receiptDuePaymentDate');
             if (dateField && !dateField.value) dateField.value = localDateValue();
-            const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
-            if (saveButton) saveButton.disabled = data.balance <= 0;
+            if (saveButton) saveButton.disabled = false;
         }
         async function loadReceiptCustomerByPhone() {
             const phoneField = document.getElementById('receiptMobile');
             if (!phoneField) return;
             const phone = phoneField.value.trim();
-            if (!normalizeCustomerPhone(phone)) return;
+            if (!normalizeCustomerPhone(phone)) {
+                renderCustomerDuePanel('');
+                return;
+            }
             const phoneKey = normalizeCustomerPhone(phone);
             const matches = getCustomerReceiptsByPhone(phone);
             if (matches.length) {
@@ -2836,7 +2843,7 @@
                         doc.documentElement.style.cssText = 'overflow:hidden;width:100%;height:100%;';
                         doc.body.style.cssText = 'margin:0;width:760px;min-width:760px;background:#fff;transform-origin:top left;';
                         const fixedLayout = doc.createElement('style');
-                        fixedLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important}.logo{width:70px!important;height:70px!important}.details{grid-template-columns:1fr 1fr!important}.topline{flex-direction:row!important}.totals{width:58%!important}.items th,.items td{padding:9px 7px!important;font-size:13px!important}';
+                        fixedLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important;transform:translateY(-6px)!important}.small{bottom:-54px!important}.logo{width:70px!important;height:70px!important}.details{grid-template-columns:1fr 1fr!important}.topline{flex-direction:row!important}.totals{width:58%!important}.items th,.items td{padding:9px 7px!important;font-size:13px!important}';
                         doc.head.appendChild(fixedLayout);
                         const contentHeight = Math.max(receipt.scrollHeight, 940);
                         const scale = Math.min((viewer.clientWidth - 8) / 760, (viewer.clientHeight - 8) / contentHeight);
