@@ -2685,9 +2685,6 @@
                 if (!response.ok) throw new Error('প্রিন্টের HTML টেমপ্লেট লোড করা যায়নি');
                 const sourceHtml = await response.text();
                 const parsed = new DOMParser().parseFromString(sourceHtml, 'text/html');
-                // Timestamp is added after the saved receipt date/time has been initialized.
-                const selectionWarning = parsed.querySelector('.selection-warning');
-                if (selectionWarning) selectionWarning.textContent = 'প্রাণী ভালো করে যাচাই / বাছাই করে নিলাম এবং চেক করে ক্রয় করলাম।';
 
                 const topline = parsed.querySelectorAll('.topline span');
                 if (topline[0]) {
@@ -2703,27 +2700,10 @@
                 const printTime = savedAtDate.toLocaleTimeString('en-US', {
                     timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                 });
-                // Add the current print timestamp only to the printed page; keep the saved receipt content unchanged.
-                const printMoment = new Date();
-                const printDate = new Intl.DateTimeFormat('en-GB', {
-                    timeZone: 'Asia/Dhaka', day: '2-digit', month: '2-digit', year: 'numeric'
-                }).format(printMoment);
-                const printClock = printMoment.toLocaleTimeString('en-US', {
-                    timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true
-                });
-                const printStamp = parsed.createElement('div');
-                printStamp.className = 'print-generated-at';
-                printStamp.innerHTML = 'রসিদের তারিখ/সময়: ' + escapeHtml(formattedReceiptDate + ' ' + printTime) +
-                    '<br>প্রিন্টের তারিখ/সময়: ' + escapeHtml(printDate + ' ' + printClock);
-                const printStampStyle = parsed.createElement('style');
-                printStampStyle.textContent = '@media print { .print-generated-at { display:block!important; position:fixed!important; top:3mm!important; right:14mm!important; z-index:9999!important; padding:0 2px!important; background:#fff!important; color:#555!important; font:6px/1.35 Arial,sans-serif!important; text-align:right!important; white-space:nowrap!important; } } .print-generated-at { display:none; }';
-                parsed.head.appendChild(printStampStyle);
-                // Date/time are printed above and outside the receipt border.
-                parsed.body.appendChild(printStamp);
                 const receiptWeekday = savedAtDate.toLocaleDateString('bn-BD', {
                     timeZone: 'Asia/Dhaka', weekday: 'long'
                 });
-                if (topline[1]) topline[1].remove();
+                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate) + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
                 if (topline[2]) topline[2].remove();
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
