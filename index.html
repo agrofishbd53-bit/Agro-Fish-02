@@ -2571,11 +2571,11 @@
                     totalsRow.appendChild(totalsBox);
                     const healthRow = document.createElement('div');
                     healthRow.className = 'payment-health-row';
-                    healthRow.style.cssText = 'display:flex;align-items:flex-start;width:100%;gap:0;margin-top:4px;';
+                    healthRow.style.cssText = 'display:flex;align-items:flex-start;width:100%;gap:0;margin-top:0;padding-top:0;';
                     const healthNode = document.createElement('div');
                     healthNode.className = 'payment-health-print';
                     healthNode.innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
-                    healthNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;line-height:1.5;color:#D4AF37;font-size:17px;';
+                    healthNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;line-height:1.5;color:#D4AF37;font-size:17px;margin:0;padding:0;';
                     const healthSpacer = document.createElement('div');
                     healthSpacer.style.cssText = 'width:58%;flex:0 0 58%;';
                     healthRow.appendChild(healthNode);
