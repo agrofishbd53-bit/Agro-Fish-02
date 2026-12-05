@@ -1139,9 +1139,10 @@
                             <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                             <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)">
                                 <input type="hidden" id="receiptEditId">
-                                <div class="finance-form-row">
+                                <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
+                                    <div class="form-group"><label>প্রাণীর স্বাস্থ্য / অবস্থা</label><select id="receiptHealthStatus"><option value="">নির্বাচন করুন</option><option value="সুস্থ">সুস্থ</option><option value="অসুস্থ">অসুস্থ</option><option value="চিকিৎসাধীন">চিকিৎসাধীন</option><option value="অন্যান্য">অন্যান্য</option></select></div>
                                 </div>
                                 <div class="finance-form-row receipt-buyer-row">
                                     <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
@@ -2196,7 +2197,7 @@
             updateReceiptAdvanceDue();
         }
         function receiptValues() {
-            const ids = ['receiptSerial','receiptDate','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptPaymentMethod','receiptDeliveryStatus','receiptAddress','receiptNid'];
+            const ids = ['receiptSerial','receiptDate','receiptHealthStatus','receiptDelivery','receiptTotal','receiptPayable','receiptAdvanceDue','receiptBuyer','receiptMobile','receiptPaymentMethod','receiptDeliveryStatus','receiptAddress','receiptNid'];
             const values = {};
             ids.forEach(id => {
                 const field = document.getElementById(id);
@@ -2222,6 +2223,7 @@
             const fields = [
                 ['সিরিয়াল নাম্বার', 'receiptSerial'],
                 ['বিক্রয়ের তারিখ', 'receiptDate'],
+                ['প্রাণীর স্বাস্থ্য / অবস্থা', 'receiptHealthStatus'],
                 ['ডেলিভারি চার্জ', 'receiptDelivery'],
                 ['মোট টাকা (ডেলিভারি চার্জসহ)', 'receiptTotal'],
                 ['প্রদেয় টাকা', 'receiptPayable'],
@@ -2343,6 +2345,7 @@
             document.getElementById('receiptEditId').value = row.id;
             document.getElementById('receiptSerial').value = v.receiptSerial || '';
             document.getElementById('receiptDate').value = v.receiptDate || row.transaction_date || '';
+            document.getElementById('receiptHealthStatus').value = v.receiptHealthStatus || '';
             document.getElementById('receiptDelivery').value = v.receiptDelivery || '0';
             document.getElementById('receiptPayable').value = v.receiptPayable ?? row.amount ?? '';
             document.getElementById('receiptBuyer').value = v.receiptBuyer || '';
@@ -2397,6 +2400,7 @@
             const description = 'বিক্রয় রশিদ | ' + [
                 'সিরিয়াল নাম্বার: ' + v.receiptSerial,
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
+                'প্রাণীর স্বাস্থ্য / অবস্থা: ' + (v.receiptHealthStatus || ''),
                 'বিক্রিত পণ্যের তালিকা: ' + productItems.map((item, index) => (index + 1) + ') প্রাণীর আইডি: ' + item.receiptAnimalId + ', প্রাণীর নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', ওজন: ' + item.receiptWeight + ', বিক্রয় মূল্য: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' ; '),
                 'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '০'),
                 'মোট টাকা (ডেলিভারি চার্জসহ): ' + v.receiptTotal,
@@ -2509,6 +2513,7 @@
                 const printTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
                 const receiptWeekday = receiptDateObject.toLocaleDateString('bn-BD', { weekday: 'long' });
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
+                if (topline[2]) topline[2].innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(v.receiptHealthStatus || '-');
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
                 if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
@@ -2551,9 +2556,9 @@
                     const paymentMethod = String(v.receiptPaymentMethod || '').trim();
                     const paymentNode = document.createElement('div');
                     paymentNode.className = 'payment-method-print';
-                    paymentNode.innerHTML = (paymentMethod
+                    paymentNode.innerHTML = paymentMethod
                         ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + (paymentMethod === 'ক্যাশ' ? '<span style="color:#000">' + escapeHtml(paymentMethod) + '</span>' : escapeHtml(paymentMethod))
-                        : '') + '<div><b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> <span style="color:#000">সুস্থ</span></div>';
+                        : '';
                     const totalsRow = document.createElement('div');
                     totalsRow.className = 'receipt-totals-row';
                     totalsRow.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;';
