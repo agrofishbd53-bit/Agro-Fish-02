@@ -2389,7 +2389,7 @@
             calculateReceiptTotal();
             const v = receiptValues();
             const productItems = (v.receiptItems || []).slice(0, 10);
-            if (!productItems.length || productItems.length > 5 || productItems.some(item => !item.receiptAnimalId || !item.receiptAnimalName || !item.receiptQuantity || !item.receiptRate)) return alert('বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও দর লিখুন। সর্বোচ্চ ১০টি পণ্য যোগ করা যাবে।');
+            if (!productItems.length || productItems.length > 10 || productItems.some(item => !item.receiptAnimalId || !item.receiptAnimalName || !item.receiptQuantity || !item.receiptRate)) return alert('বিক্রিত পণ্যের প্রতিটি পূরণ করা সারিতে আইডি, নাম, পরিমাণ ও বিক্রয় মূল্য লিখুন। সর্বোচ্চ ১০টি পণ্য যোগ করা যাবে।');
             if (!v.receiptPayable) return alert('* চিহ্নযুক্ত তথ্য পূরণ করুন');
             const payable = Number(v.receiptPayable);
             const total = Number(v.receiptTotal || 0);
