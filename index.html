@@ -1142,7 +1142,7 @@
                                 <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
-                                    <div class="form-group"><label>প্রাণীর স্বাস্থ্য / অবস্থা</label><select id="receiptHealthStatus"><option value="">নির্বাচন করুন</option><option value="সুস্থ">সুস্থ</option><option value="অসুস্থ">অসুস্থ</option><option value="চিকিৎসাধীন">চিকিৎসাধীন</option><option value="অন্যান্য">অন্যান্য</option></select></div>
+                                    <div class="form-group"><label>প্রাণীর স্বাস্থ্য / অবস্থা</label><input type="text" id="receiptHealthStatus" list="receiptHealthOptions" value="সুস্থ" placeholder="স্বাস্থ্য / অবস্থা লিখুন"><datalist id="receiptHealthOptions"><option value="সুস্থ"></option><option value="অসুস্থ"></option><option value="চিকিৎসাধীন"></option><option value="অন্যান্য"></option></datalist></div>
                                 </div>
                                 <div class="finance-form-row receipt-buyer-row">
                                     <div class="form-group"><label>ক্রেতার নাম</label><input type="text" id="receiptBuyer" placeholder="ক্রেতার নাম লিখুন"></div>
@@ -2513,7 +2513,7 @@
                 const printTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
                 const receiptWeekday = receiptDateObject.toLocaleDateString('bn-BD', { weekday: 'long' });
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
-                if (topline[2]) topline[2].innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(v.receiptHealthStatus || '-');
+                if (topline[2]) topline[2].innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
                 if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
