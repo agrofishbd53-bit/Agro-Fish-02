@@ -30,27 +30,28 @@ h3.receipt-title{color:#f28c18;text-align:center;font-size:24px;font-weight:700;
 .demo{max-width:760px;margin:12px auto;color:#555;font-size:12px}
 @media print{
   @page{size:A4 portrait;margin:4mm}
-  html,body{width:100%;height:auto;margin:0!important;padding:0!important;background:#fff!important}
+  html,body{width:100%;height:100%;margin:0!important;padding:0!important;background:#fff!important}
   body{background:#fff}
   .demo{display:none!important}
   .receipt{
-    box-sizing:border-box;width:100%;max-width:none;min-height:0;height:auto;
-    margin:0!important;padding:5px 12px;border:1px solid #333;
+    box-sizing:border-box;width:100%;max-width:none;height:289mm;min-height:289mm;
+    margin:0!important;padding:20px 26px;border:1px solid #333;
+    display:flex;flex-direction:column;
     break-inside:avoid!important;page-break-inside:avoid!important;
     break-after:avoid!important;page-break-after:avoid!important;
   }
-  .logo{width:58px;height:58px;margin-bottom:0}
-  .topline{margin:5px 0 4px}
-  .details{gap:4px 12px;margin:4px 0 6px}
-  .detail .value{min-height:16px}
-  .animalid{margin:3px 0 5px}
-  .items{margin:4px 0 5px;table-layout:fixed}
-  .items th,.items td{padding:3px 2px;line-height:1.15}
-  .totals div{padding:2px 3px;line-height:1.15}
-  .words{margin:5px 0 7px;min-height:0}
-  .notes{margin:2px 0;line-height:1.15}
-  .sign{margin-top:10px}
-  .small{margin-top:6px;gap:3px}
+  .logo{width:70px;height:70px;margin:0 auto 4px}
+  .topline{margin:18px 0 14px}
+  .details{gap:12px 22px;margin:10px 0 20px}
+  .detail .value{min-height:20px}
+  .animalid{margin:10px 0 16px}
+  .items{flex:1 1 auto;height:100%;margin:12px 0 16px;table-layout:fixed}
+  .items th,.items td{padding:9px 7px;line-height:normal}
+  .totals div{padding:7px 4px;line-height:normal}
+  .words{margin:16px 0 24px;min-height:24px}
+  .notes{margin:8px 0;line-height:normal}
+  .sign{margin-top:58px}
+  .small{margin-top:22px;gap:5px}
 }
 @media(max-width:600px){.receipt{margin:8px;padding:14px 12px;min-height:0}.logo{width:150px;height:150px}.details{grid-template-columns:1fr}.totals{width:100%}.topline{flex-direction:column;gap:5px}.items th,.items td{padding:6px 3px;font-size:11px}}
 </style></head><body>
