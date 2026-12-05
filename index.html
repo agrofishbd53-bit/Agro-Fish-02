@@ -2271,9 +2271,11 @@
                 return {
                     ...details,
                     ...savedReceipt,
-                    receiptPaymentMethod: String(savedReceipt.receiptPaymentMethod || details.receiptPaymentMethod || '').trim()
+                    receiptPaymentMethod: String(savedReceipt.receiptPaymentMethod || details.receiptPaymentMethod || '').trim(),
+                    receiptSavedAt: String(savedReceipt.receiptSavedAt || (row && row.created_at) || '')
                 };
             }
+            details.receiptSavedAt = String((row && row.created_at) || '');
             return details;
         }
         function isSalesReceipt(row) {
@@ -2406,6 +2408,7 @@
             const payable = Number(v.receiptPayable);
             const total = Number(v.receiptTotal || 0);
             if (!Number.isFinite(payable) || payable < 0 || !Number.isFinite(total)) return alert('টাকার পরিমাণ সঠিকভাবে লিখুন');
+            v.receiptSavedAt = new Date().toISOString();
             const description = 'বিক্রয় রশিদ | ' + [
                 'সিরিয়াল নাম্বার: ' + v.receiptSerial,
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
@@ -2515,13 +2518,19 @@
                     topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
                     topline[0].style.paddingTop = '10px';
                 }
-                const rawReceiptDate = String(v.receiptDate || '');
-                const dateParts = rawReceiptDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-                const receiptDateObject = dateParts ? new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3])) : new Date();
-                const formattedReceiptDate = dateParts ? dateParts[3] + '-' + dateParts[2] + '-' + dateParts[1] : rawReceiptDate;
-                const printTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-                const receiptWeekday = receiptDateObject.toLocaleDateString('bn-BD', { weekday: 'long' });
-                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
+                const savedAtDate = v.receiptSavedAt ? new Date(v.receiptSavedAt) : new Date();
+                const savedDateParts = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Dhaka', day: '2-digit', month: '2-digit', year: 'numeric'
+                }).formatToParts(savedAtDate);
+                const savedDateValues = Object.fromEntries(savedDateParts.map(part => [part.type, part.value]));
+                const formattedReceiptDate = savedDateValues.day + '-' + savedDateValues.month + '-' + savedDateValues.year;
+                const printTime = savedAtDate.toLocaleTimeString('en-US', {
+                    timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+                });
+                const receiptWeekday = savedAtDate.toLocaleDateString('bn-BD', {
+                    timeZone: 'Asia/Dhaka', weekday: 'long'
+                });
+                if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate) + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
                 if (topline[2]) topline[2].remove();
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
