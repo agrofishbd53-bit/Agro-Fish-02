@@ -1155,7 +1155,7 @@
                                         <div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>
-                                        <div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন"></div>
+                                        <div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>
                                         <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>
                                     </div>
@@ -2065,7 +2065,7 @@
             row.innerHTML = '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
-                '<div class="form-group"><label>ওজন</label><input type="text" class="receipt-weight" placeholder="ওজন"></div>' +
+                '<div class="form-group"><label>ওজন</label><input type="text" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>' +
                 '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
             container.appendChild(row);
@@ -2094,6 +2094,22 @@
                 duplicateField.focus();
             }
             return !duplicateField;
+        }
+        function prepareReceiptWeightInput(field) {
+            field.value = field.value.replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '').trim();
+        }
+        function applyReceiptWeightUnit(field) {
+            const raw = String(field.value || '').trim();
+            if (!raw) return;
+            const numericText = raw
+                .replace(/[০-৯]/g, digit => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
+                .replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '')
+                .replace(/,/g, '');
+            const amount = Number(numericText);
+            if (!Number.isFinite(amount) || amount <= 0) return;
+            const isKilogram = numericText.includes('.') || amount < 10;
+            field.value = raw.replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '').trim()
+                + (isKilogram ? ' কেজি / kg' : ' গ্রাম / Gram');
         }
         function handleReceiptProductInput(field) {
             const row = field.closest('.receipt-product-row');
@@ -2129,7 +2145,7 @@
                 '<div class="form-group"><label>প্রাণীর আইডি</label><input type="text" id="receiptAnimalId" class="receipt-animal-id" placeholder="প্রাণীর আইডি" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
-                '<div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন"></div>' +
+                '<div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>' +
                 '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div></div>';
         }
