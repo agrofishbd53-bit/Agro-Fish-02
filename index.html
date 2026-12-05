@@ -2686,6 +2686,21 @@
                 const sourceHtml = await response.text();
                 const parsed = new DOMParser().parseFromString(sourceHtml, 'text/html');
 
+                const outsidePrintStamp = parsed.createElement('div');
+                outsidePrintStamp.className = 'outside-print-timestamp';
+                const printMoment = new Date();
+                const printDate = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Dhaka', day: '2-digit', month: '2-digit', year: 'numeric'
+                }).format(printMoment);
+                const printClock = new Intl.DateTimeFormat('en-US', {
+                    timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true
+                }).format(printMoment);
+                outsidePrintStamp.textContent = 'প্রিন্টের তারিখ: ' + printDate + ' | সময়: ' + printClock;
+                parsed.body.insertBefore(outsidePrintStamp, parsed.body.firstChild);
+                const outsideStampStyle = parsed.createElement('style');
+                outsideStampStyle.textContent = '@media print { .outside-print-timestamp { position: absolute; top: 4mm; right: 6mm; font: 9px Arial, sans-serif; color: #333; white-space: nowrap; } } @media screen { .outside-print-timestamp { display: none !important; } }';
+                parsed.head.appendChild(outsideStampStyle);
+
                 const topline = parsed.querySelectorAll('.topline span');
                 if (topline[0]) {
                     topline[0].innerHTML = '<b>Serial Number:</b> ' + escapeHtml(v.receiptSerial);
