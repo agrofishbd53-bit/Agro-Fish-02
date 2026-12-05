@@ -2852,7 +2852,8 @@
                         doc.body.style.height = contentHeight + 'px';
                         const availableWidth = Math.max(1, viewer.clientWidth - 12);
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
-                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight);
+                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.85;
+                        doc.body.style.transformOrigin = 'top center';
                         doc.body.style.transform = 'scale(' + scale + ')';
                     };
                     viewer.srcdoc = receiptHtml;
