@@ -2821,9 +2821,9 @@
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
                     preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
-                    preview.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;';
+                    preview.style.cssText = 'position:fixed;inset:0 0 auto 0;height:100dvh;max-height:100dvh;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
                     const topSpace = document.createElement('div');
-                    topSpace.style.cssText = 'height:64px;min-height:64px;flex:0 0 64px;';
+                    topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
                     const closeButton = document.createElement('button');
@@ -2847,10 +2847,12 @@
                         doc.head.appendChild(fixedLayout);
                         const footer = receipt.querySelector('.small');
                         const footerHeight = footer ? footer.offsetHeight : 0;
-                        const footerBottom = receipt.offsetHeight + 60 + footerHeight + 16;
+                        const footerBottom = receipt.offsetHeight + 60 + footerHeight + 24;
                         const contentHeight = Math.max(receipt.scrollHeight, footerBottom, 940);
                         doc.body.style.height = contentHeight + 'px';
-                        const scale = Math.min((viewer.clientWidth - 8) / 760, (viewer.clientHeight - 8) / contentHeight);
+                        const availableWidth = Math.max(1, viewer.clientWidth - 12);
+                        const availableHeight = Math.max(1, viewer.clientHeight - 16);
+                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight);
                         doc.body.style.transform = 'scale(' + scale + ')';
                     };
                     viewer.srcdoc = receiptHtml;
