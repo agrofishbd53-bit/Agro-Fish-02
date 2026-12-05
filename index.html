@@ -822,6 +822,8 @@
             overflow-x:hidden !important;
             -webkit-overflow-scrolling:touch;
         }
+        /* Sales receipt only: constrain the form to the viewport so added animal rows scroll to the save buttons. */
+        #salesReceiptForm { max-height:calc(100dvh - 220px); }
     </style>
 </head>
 <body>
