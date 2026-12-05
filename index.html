@@ -2096,19 +2096,19 @@
             return !duplicateField;
         }
         function prepareReceiptWeightInput(field) {
-            field.value = field.value.replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '').trim();
+            field.value = field.value.replace(/\s*(?:গ্রাম\s*\/\s*Gram|কেজি\s*\/\s*kg)\s*$/i, '').trim();
         }
         function applyReceiptWeightUnit(field) {
             const raw = String(field.value || '').trim();
             if (!raw) return;
             const numericText = raw
                 .replace(/[০-৯]/g, digit => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
-                .replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '')
+                .replace(/\s*(?:গ্রাম\s*\/\s*Gram|কেজি\s*\/\s*kg)\s*$/i, '')
                 .replace(/,/g, '');
             const amount = Number(numericText);
             if (!Number.isFinite(amount) || amount <= 0) return;
             const isKilogram = numericText.includes('.') || amount < 10;
-            field.value = raw.replace(/\\s*(?:গ্রাম\\s*\\/\\s*Gram|কেজি\\s*\\/\\s*kg)\\s*$/i, '').trim()
+            field.value = raw.replace(/\s*(?:গ্রাম\s*\/\s*Gram|কেজি\s*\/\s*kg)\s*$/i, '').trim()
                 + (isKilogram ? ' কেজি / kg' : ' গ্রাম / Gram');
         }
         function handleReceiptProductInput(field) {
