@@ -2103,15 +2103,15 @@
             const raw = String(field.value || '').trim();
             if (!raw) return;
             const isBanglaInput = /[\u0980-\u09FF]/.test(raw);
-            const numericText = raw
+            const enteredAmount = raw.replace(/\s*(?:গ্রাম|gram|কেজি|kg)\s*$/i, '').trim();
+            const numericText = enteredAmount
                 .replace(/[০-৯]/g, digit => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
-                .replace(/\s*(?:গ্রাম|gram|কেজি|kg)\s*$/i, '')
                 .replace(/,/g, '');
             const amount = Number(numericText);
             if (!Number.isFinite(amount) || amount <= 0) return;
             const isKilogram = numericText.includes('.') || amount < 10;
             const unit = isKilogram ? (isBanglaInput ? ' কেজি' : ' kg') : (isBanglaInput ? ' গ্রাম' : ' gram');
-            field.value = numericText.trim() + unit;
+            field.value = enteredAmount + unit;
         }
         function handleReceiptProductInput(field) {
             const row = field.closest('.receipt-product-row');
