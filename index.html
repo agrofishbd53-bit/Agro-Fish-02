@@ -2513,7 +2513,7 @@
                 const printTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
                 const receiptWeekday = receiptDateObject.toLocaleDateString('bn-BD', { weekday: 'long' });
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate || '-') + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
-                if (topline[2]) topline[2].innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
+                if (topline[2]) topline[2].remove();
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
                 const animalIdLine = parsed.querySelector('.animalid');
                 if (animalIdLine) animalIdLine.innerHTML = '<b>প্রাণীর আইডি:</b> ' + escapeHtml(animalId || '-');
@@ -2569,6 +2569,18 @@
                     totalsBox.parentNode.insertBefore(totalsRow, totalsBox);
                     totalsRow.appendChild(paymentNode);
                     totalsRow.appendChild(totalsBox);
+                    const healthRow = document.createElement('div');
+                    healthRow.className = 'payment-health-row';
+                    healthRow.style.cssText = 'display:flex;align-items:flex-start;width:100%;gap:0;margin-top:4px;';
+                    const healthNode = document.createElement('div');
+                    healthNode.className = 'payment-health-print';
+                    healthNode.innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
+                    healthNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;line-height:1.5;color:#D4AF37;font-size:17px;';
+                    const healthSpacer = document.createElement('div');
+                    healthSpacer.style.cssText = 'width:58%;flex:0 0 58%;';
+                    healthRow.appendChild(healthNode);
+                    healthRow.appendChild(healthSpacer);
+                    totalsRow.parentNode.insertBefore(healthRow, totalsRow.nextSibling);
                 }
                 const signBox = parsed.querySelector('.sign');
                 if (signBox) {
