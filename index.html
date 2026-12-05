@@ -2681,7 +2681,7 @@
             const amountWords = numberWords(wholeAmount) + ' টাকা' + (paisa ? ' ' + numberWords(paisa) + ' পয়সা' : '') + ' মাত্র';
 
             try {
-                const response = await fetch('./Agro-Fish-Bangladesh-সম্পূর্ণ-বিক্রয়-রিসিপ্ট-নমুনা.html', { cache: 'no-store' });
+                const response = await fetch('./receipt-template.html', { cache: 'no-store' });
                 if (!response.ok) throw new Error('প্রিন্টের HTML টেমপ্লেট লোড করা যায়নি');
                 const sourceHtml = await response.text();
                 const parsed = new DOMParser().parseFromString(sourceHtml, 'text/html');
