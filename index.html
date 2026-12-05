@@ -2213,12 +2213,14 @@
         }
         function getSalesReceiptDetails(row) {
             const extra = row && row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
-            if (extra.__salesReceipt && extra.receipt) return extra.receipt;
-            try {
-                const parsed = JSON.parse(row && row.description || '');
-                if (parsed && parsed.__salesReceipt && parsed.receipt) return parsed.receipt;
-            } catch (_) {}
+            let savedReceipt = extra.__salesReceipt && extra.receipt ? extra.receipt : null;
             const description = String(row && row.description || '');
+            if (!savedReceipt) {
+                try {
+                    const parsed = JSON.parse(description);
+                    if (parsed && parsed.__salesReceipt && parsed.receipt) savedReceipt = parsed.receipt;
+                } catch (_) {}
+            }
             const details = {};
             const fields = [
                 ['সিরিয়াল নাম্বার', 'receiptSerial'],
@@ -2264,6 +2266,13 @@
                         receiptItemAmount: read('টাকা')
                     };
                 });
+            }
+            if (savedReceipt) {
+                return {
+                    ...details,
+                    ...savedReceipt,
+                    receiptPaymentMethod: String(savedReceipt.receiptPaymentMethod || details.receiptPaymentMethod || '').trim()
+                };
             }
             return details;
         }
@@ -2557,30 +2566,27 @@
                     const paymentNode = document.createElement('div');
                     paymentNode.className = 'payment-method-print';
                     paymentNode.innerHTML = paymentMethod
-                        ? '<b>পেমেন্টের মাধ্যম:</b> ☑ ' + (paymentMethod === 'ক্যাশ' ? '<span style="color:#000">' + escapeHtml(paymentMethod) + '</span>' : escapeHtml(paymentMethod))
-                        : '';
+                        ? '<b>পেমেন্টের মাধ্যম:</b> ' + escapeHtml(paymentMethod)
+                        : '<b>পেমেন্টের মাধ্যম:</b> -';
+                    const leftDetails = document.createElement('div');
+                    leftDetails.className = 'payment-health-details';
+                    leftDetails.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;align-self:center;color:#D4AF37;font-size:17px;line-height:1.5;margin:0;padding:0;';
+                    paymentNode.style.cssText = 'display:block;margin:0;padding:0;line-height:1.5;';
+                    const healthNode = document.createElement('div');
+                    healthNode.className = 'payment-health-print';
+                    healthNode.innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
+                    healthNode.style.cssText = 'display:block;text-align:left;line-height:1.5;margin:0;padding:0;';
+                    leftDetails.appendChild(paymentNode);
+                    leftDetails.appendChild(healthNode);
                     const totalsRow = document.createElement('div');
                     totalsRow.className = 'receipt-totals-row';
                     totalsRow.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;';
-                    paymentNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;align-self:center;line-height:1.5;color:#D4AF37;font-size:17px;';
                     totalsBox.style.width = '58%';
                     totalsBox.style.marginLeft = '0';
                     totalsBox.style.flex = '0 0 58%';
                     totalsBox.parentNode.insertBefore(totalsRow, totalsBox);
-                    totalsRow.appendChild(paymentNode);
+                    totalsRow.appendChild(leftDetails);
                     totalsRow.appendChild(totalsBox);
-                    const healthRow = document.createElement('div');
-                    healthRow.className = 'payment-health-row';
-                    healthRow.style.cssText = 'display:flex;align-items:flex-start;width:100%;gap:0;margin-top:0;padding-top:0;';
-                    const healthNode = document.createElement('div');
-                    healthNode.className = 'payment-health-print';
-                    healthNode.innerHTML = '<b>প্রাণীর স্বাস্থ্য / অবস্থা:</b> ' + escapeHtml(String(v.receiptHealthStatus || '').trim() || 'সুস্থ');
-                    healthNode.style.cssText = 'width:42%;flex:0 0 42%;text-align:left;line-height:1.5;color:#D4AF37;font-size:17px;margin:0;padding:0;';
-                    const healthSpacer = document.createElement('div');
-                    healthSpacer.style.cssText = 'width:58%;flex:0 0 58%;';
-                    healthRow.appendChild(healthNode);
-                    healthRow.appendChild(healthSpacer);
-                    totalsRow.parentNode.insertBefore(healthRow, totalsRow.nextSibling);
                 }
                 const signBox = parsed.querySelector('.sign');
                 if (signBox) {
