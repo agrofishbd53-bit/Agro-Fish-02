@@ -1338,6 +1338,8 @@
         let documents = [];
         let currentUser = null;
         let isSignUp = false;
+        let receiptCustomerAutoLoaded = false;
+        let activeReceiptCustomerPhoneKey = '';
 
         // Authentication Functions
         async function checkSession() {
@@ -2265,6 +2267,8 @@
                 status.textContent = 'মোবাইল নম্বর লিখলে ক্রেতার আগের বকেয়া ও জমার হিসাব দেখা যাবে।';
                 summary.innerHTML = '';
                 history.innerHTML = '';
+                const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
+                if (saveButton) saveButton.disabled = true;
                 return;
             }
             const data = getCustomerDueData(phone);
@@ -2272,6 +2276,8 @@
                 status.textContent = 'এই নম্বরে আগের কোনো বিক্রয় রসিদ পাওয়া যায়নি। নতুন ক্রেতার তথ্য লিখুন।';
                 summary.innerHTML = '';
                 history.innerHTML = '';
+                const saveButton = document.querySelector('#receiptCustomerDuePanel .receipt-customer-payment-action button');
+                if (saveButton) saveButton.disabled = true;
                 return;
             }
             status.textContent = 'এই নম্বরের ক্রেতার আগের রসিদ ও টাকা জমার হিসাব পাওয়া গেছে।';
@@ -2295,19 +2301,25 @@
             if (!phoneField) return;
             const phone = phoneField.value.trim();
             if (!normalizeCustomerPhone(phone)) return;
+            const phoneKey = normalizeCustomerPhone(phone);
             const matches = getCustomerReceiptsByPhone(phone);
             if (matches.length) {
                 const latest = getSalesReceiptDetails(matches[matches.length - 1]);
                 ['receiptBuyer','receiptAddress','receiptNid','receiptPaymentMethod','receiptDeliveryStatus'].forEach(id => {
                     const field = document.getElementById(id);
-                    const key = ({receiptBuyer:'receiptBuyer',receiptAddress:'receiptAddress',receiptNid:'receiptNid',receiptPaymentMethod:'receiptPaymentMethod',receiptDeliveryStatus:'receiptDeliveryStatus'})[id];
-                    if (field) field.value = latest[key] || '';
+                    if (field) field.value = latest[id] || '';
                 });
+                receiptCustomerAutoLoaded = true;
+                activeReceiptCustomerPhoneKey = phoneKey;
             } else {
-                ['receiptBuyer','receiptAddress','receiptNid','receiptPaymentMethod','receiptDeliveryStatus'].forEach(id => {
-                    const field = document.getElementById(id);
-                    if (field) field.value = '';
-                });
+                if (receiptCustomerAutoLoaded && activeReceiptCustomerPhoneKey !== phoneKey) {
+                    ['receiptBuyer','receiptAddress','receiptNid','receiptPaymentMethod','receiptDeliveryStatus'].forEach(id => {
+                        const field = document.getElementById(id);
+                        if (field) field.value = '';
+                    });
+                }
+                receiptCustomerAutoLoaded = false;
+                activeReceiptCustomerPhoneKey = phoneKey;
             }
             renderCustomerDuePanel(phone);
         }
@@ -2510,6 +2522,8 @@
             document.getElementById('receiptPayable').value = v.receiptPayable ?? row.amount ?? '';
             document.getElementById('receiptBuyer').value = v.receiptBuyer || '';
             document.getElementById('receiptMobile').value = v.receiptMobile || '';
+            receiptCustomerAutoLoaded = !!v.receiptMobile;
+            activeReceiptCustomerPhoneKey = normalizeCustomerPhone(v.receiptMobile || '');
             document.getElementById('receiptPaymentMethod').value = v.receiptPaymentMethod || '';
             document.getElementById('receiptDeliveryStatus').value = v.receiptDeliveryStatus || '';
             document.getElementById('receiptAddress').value = v.receiptAddress || '';
@@ -2595,6 +2609,8 @@
             const submitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
             if (submitButton) submitButton.textContent = 'সেভ';
             form.reset();
+            receiptCustomerAutoLoaded = false;
+            activeReceiptCustomerPhoneKey = '';
             document.getElementById('receiptEditId').value = '';
             const resetSubmitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
             if (resetSubmitButton) resetSubmitButton.textContent = 'সেভ';
