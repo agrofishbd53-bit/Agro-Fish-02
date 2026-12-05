@@ -56,7 +56,7 @@ h3.receipt-title{color:#f28c18;text-align:center;font-size:24px;font-weight:700;
   .small{left:0;right:0;bottom:-14mm;margin:0;gap:4px;font-size:16px}
   .small-contact{margin-top:0;position:static;top:auto;font-size:16px}
 }
-@media(max-width:600px){.receipt{margin:8px;padding:14px 12px;min-height:0}.logo{width:150px;height:150px}.details{grid-template-columns:1fr}.totals{width:100%}.topline{flex-direction:column;gap:5px}.items th,.items td{padding:6px 3px;font-size:11px}}
+@media print and (max-device-width:600px){.receipt{transform:translateY(-6px)!important}.small{bottom:4px!important}}\n@media(max-width:600px){.receipt{margin:8px;padding:14px 12px;min-height:0}.logo{width:150px;height:150px}.details{grid-template-columns:1fr}.totals{width:100%}.topline{flex-direction:column;gap:5px}.items th,.items td{padding:6px 3px;font-size:11px}}
 </style></head><body>
 
 <div class="receipt">
