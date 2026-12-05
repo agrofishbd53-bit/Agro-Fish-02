@@ -2281,8 +2281,10 @@
                 return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
             };
             const saved = financeData.filter(isSalesReceipt).sort((a,b) => {
-                const difference = serialNumber(a) - serialNumber(b);
-                return difference || String(a.transaction_date || a.created_at || '').localeCompare(String(b.transaction_date || b.created_at || ''));
+                const createdDifference = String(b.created_at || '').localeCompare(String(a.created_at || ''));
+                if (createdDifference) return createdDifference;
+                const dateDifference = String(b.transaction_date || '').localeCompare(String(a.transaction_date || ''));
+                return dateDifference || serialNumber(b) - serialNumber(a);
             });
             const cell = value => documentText(value === undefined || value === null || value === '' ? '-' : value);
             const itemCell = (items, key) => (items || []).map(item => cell(item[key])).join('<br>') || '-';
