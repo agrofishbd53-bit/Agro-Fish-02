@@ -1086,6 +1086,50 @@
                 height:34px !important;
             }
         }
+
+        /* Mobile saved monthly-feed purchases: keep all table columns in one row and scroll to view them. */
+        @media (max-width:700px) {
+            #monthlyFeed #monthlyFeedSavedView {
+                display:flex !important;
+                flex-direction:column !important;
+                height:100% !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #monthlyFeed #monthlyFeedSavedList {
+                display:block !important;
+                flex:1 1 auto !important;
+                width:100% !important;
+                min-width:0 !important;
+                min-height:0 !important;
+                overflow:auto !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior:contain;
+                touch-action:pan-x pan-y;
+            }
+            #monthlyFeed #monthlyFeedSavedList table.records-table {
+                width:max-content !important;
+                min-width:1250px !important;
+                max-width:none !important;
+                table-layout:auto !important;
+                border-collapse:collapse !important;
+            }
+            #monthlyFeed #monthlyFeedSavedList table.records-table th,
+            #monthlyFeed #monthlyFeedSavedList table.records-table td {
+                white-space:nowrap !important;
+                min-width:85px !important;
+                padding:6px 8px !important;
+                font-size:11px !important;
+                vertical-align:middle !important;
+            }
+            #monthlyFeed #monthlyFeedSavedList table.records-table td:nth-child(4),
+            #monthlyFeed #monthlyFeedSavedList table.records-table td:nth-child(5),
+            #monthlyFeed #monthlyFeedSavedList table.records-table td:nth-child(6),
+            #monthlyFeed #monthlyFeedSavedList table.records-table td:nth-child(7),
+            #monthlyFeed #monthlyFeedSavedList table.records-table td:nth-child(8) {
+                min-width:115px !important;
+            }
+        }
 </style>
 </head>
 <body>
