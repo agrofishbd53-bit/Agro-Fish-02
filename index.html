@@ -1131,58 +1131,62 @@
             }
         }
 
-        /* Saved records: preserve one horizontal row on desktop and mobile; allow scrolling within each saved view. */
+        /* Saved records: one horizontal row; swipe/scroll right to reveal remaining columns. */
         #salesReceiptSavedView,
         #financeSavedView,
         #monthlyFeed #monthlyFeedSavedView,
         #appContainer #savedAnimalsCard,
         #appContainer #documentSavedView {
+            width:100% !important;
             max-width:100% !important;
             min-width:0 !important;
-            max-height:calc(100vh - 210px) !important;
-            overflow:auto !important;
+            max-height:none !important;
+            height:auto !important;
+            overflow-x:auto !important;
+            overflow-y:visible !important;
             -webkit-overflow-scrolling:touch !important;
-            overscroll-behavior:contain;
+            overscroll-behavior-x:contain;
             box-sizing:border-box !important;
         }
-        #salesReceiptSavedView .records-table {
-            width:max-content !important;
-            min-width:1800px !important;
-            table-layout:auto !important;
-        }
-        #financeSavedView .records-table {
-            width:max-content !important;
-            min-width:760px !important;
-            table-layout:auto !important;
-        }
-        #appContainer #savedAnimalsCard .animal-records-table {
-            width:max-content !important;
-            min-width:1400px !important;
-            table-layout:auto !important;
-        }
-        #monthlyFeed #monthlyFeedSavedList {
-            width:max-content !important;
-            min-width:100% !important;
-            max-width:none !important;
-            overflow:visible !important;
-        }
+        #salesReceiptSavedView .records-table,
+        #financeSavedView .records-table,
+        #appContainer #savedAnimalsCard .animal-records-table,
         #monthlyFeed #monthlyFeedSavedList table.records-table {
             width:max-content !important;
-            min-width:1250px !important;
             table-layout:auto !important;
+            border-collapse:collapse !important;
+        }
+        #salesReceiptSavedView .records-table { min-width:1800px !important; }
+        #financeSavedView .records-table { min-width:760px !important; }
+        #appContainer #savedAnimalsCard .animal-records-table { min-width:1400px !important; }
+        #monthlyFeed #monthlyFeedSavedList table.records-table { min-width:1250px !important; }
+        #salesReceiptSavedView .records-table th,
+        #salesReceiptSavedView .records-table td,
+        #financeSavedView .records-table th,
+        #financeSavedView .records-table td,
+        #appContainer #savedAnimalsCard .animal-records-table th,
+        #appContainer #savedAnimalsCard .animal-records-table td,
+        #monthlyFeed #monthlyFeedSavedList table.records-table th,
+        #monthlyFeed #monthlyFeedSavedList table.records-table td {
+            white-space:nowrap !important;
+            overflow-wrap:normal !important;
+            word-break:keep-all !important;
         }
         #appContainer #documentSavedView #documentList {
-            width:max-content !important;
-            min-width:100% !important;
-            max-width:none !important;
-            overflow:visible !important;
+            display:block !important;
+            width:100% !important;
+            max-width:100% !important;
+            overflow-x:auto !important;
+            overflow-y:visible !important;
+            -webkit-overflow-scrolling:touch !important;
         }
         #appContainer #documentSavedView .document-item {
             display:flex !important;
-            width:max-content !important;
-            min-width:100% !important;
-            max-width:none !important;
             justify-content:flex-start !important;
+            width:max-content !important;
+            min-width:919px !important;
+            max-width:none !important;
+            flex-wrap:nowrap !important;
         }
         #appContainer #documentSavedView .document-item-grid {
             display:grid !important;
@@ -1194,21 +1198,18 @@
             padding:0 !important;
             gap:12px !important;
             text-align:center !important;
+            white-space:nowrap !important;
             font-size:12px !important;
         }
-        #appContainer #documentSavedView .document-item-grid > b {
-            display:block !important;
-            white-space:nowrap !important;
-        }
-        #appContainer #documentSavedView .document-item-grid > input.document-mark {
-            position:static !important;
-        }
+        #appContainer #documentSavedView .document-item-grid > b { display:block !important; white-space:nowrap !important; }
+        #appContainer #documentSavedView .document-item-grid > input.document-mark { position:static !important; }
         #appContainer #documentSavedView .document-item-grid > div,
         #appContainer #documentSavedView .document-item-grid > button {
             width:auto !important;
             min-width:0 !important;
             white-space:nowrap !important;
             overflow-wrap:normal !important;
+            word-break:keep-all !important;
             text-align:center !important;
         }
         @media (max-width:700px) {
@@ -1217,38 +1218,20 @@
             #monthlyFeed #monthlyFeedSavedView,
             #appContainer #savedAnimalsCard,
             #appContainer #documentSavedView {
-                width:100% !important;
-                max-width:100% !important;
-                max-height:calc(100dvh - 190px) !important;
-                overflow:auto !important;
-                -webkit-overflow-scrolling:touch !important;
-                touch-action:pan-x pan-y !important;
-            }
-            #salesReceiptSavedView .records-table,
-            #financeSavedView .records-table,
-            #appContainer #savedAnimalsCard .animal-records-table,
-            #monthlyFeed #monthlyFeedSavedList table.records-table {
-                width:max-content !important;
-                table-layout:auto !important;
+                max-height:none !important;
+                overflow-x:auto !important;
+                overflow-y:visible !important;
+                touch-action:pan-x !important;
             }
             #salesReceiptSavedView .records-table { min-width:1800px !important; }
             #financeSavedView .records-table { min-width:760px !important; }
             #appContainer #savedAnimalsCard .animal-records-table { min-width:1400px !important; }
             #monthlyFeed #monthlyFeedSavedList table.records-table { min-width:1250px !important; }
-            #salesReceiptSavedView .records-table th,
-            #salesReceiptSavedView .records-table td,
-            #financeSavedView .records-table th,
-            #financeSavedView .records-table td,
-            #appContainer #savedAnimalsCard .animal-records-table th,
-            #appContainer #savedAnimalsCard .animal-records-table td,
-            #monthlyFeed #monthlyFeedSavedList table.records-table th,
-            #monthlyFeed #monthlyFeedSavedList table.records-table td {
-                white-space:nowrap !important;
-                overflow-wrap:normal !important;
-                font-size:11px !important;
-                padding:6px 8px !important;
+            #appContainer #documentSavedView #documentList {
+                overflow-x:auto !important;
+                overflow-y:visible !important;
+                touch-action:pan-x !important;
             }
-            #appContainer #documentSavedView .document-list-toolbar { width:max-content !important; min-width:100% !important; }
             #appContainer #documentSavedView .document-item-grid {
                 grid-template-columns:38px 82px 140px 82px 125px 125px 145px 130px 52px !important;
                 min-width:919px !important;
