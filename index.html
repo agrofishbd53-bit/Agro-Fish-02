@@ -2204,8 +2204,7 @@
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
                 extra_data:{__monthlyFeedPurchase:true, monthlyFeed:info}, owner_id:currentUser.id
             }]);
-            if (error) { alert('সংরক্ষণে ত্রুটি: ' + error.message); return; }
-            alert('খাবার কেনার তথ্য সংরক্ষণ হয়েছে।');
+            if (error) return;
             document.getElementById('monthlyFeedForm').reset();
             document.getElementById('feedPurchaseDate').valueAsDate = new Date();
             document.getElementById('monthlyFeedRows').innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedRowHtml();
