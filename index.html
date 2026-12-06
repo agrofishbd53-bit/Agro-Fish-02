@@ -2065,7 +2065,6 @@
             if (!datalist) return;
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const selectedElsewhere = new Set(rows
-                .filter(row => !changedInput || row !== changedInput.closest('.monthly-feed-row'))
                 .map(row => row.querySelector('.feed-food-name').value.trim())
                 .filter(Boolean));
             const availableNames = monthlyFeedFoodNames.filter(name =>
