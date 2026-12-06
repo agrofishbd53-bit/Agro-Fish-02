@@ -3722,7 +3722,7 @@
                 if (target) {
                     target.style.outline = '3px solid #eab308';
                     target.style.backgroundColor = '#fff8cc';
-                    target.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+                    target.scrollIntoView({behavior:'smooth',block:'center',inline:window.matchMedia('(max-width:700px)').matches?'start':'nearest'});
                     setTimeout(() => { target.style.outline = ''; target.style.backgroundColor = ''; }, 5000);
                 }
             };
