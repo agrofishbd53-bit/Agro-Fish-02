@@ -1131,6 +1131,38 @@
             }
         }
 
+
+        /* Saved lists start at the LEFT edge: first show Mark/Delete, then swipe left to reveal columns to the right. */
+        #salesReceiptSavedView,
+        #financeSavedView,
+        #monthlyFeed #monthlyFeedSavedView,
+        #monthlyFeed #monthlyFeedSavedList,
+        #appContainer #savedAnimalsCard,
+        #appContainer #documentSavedView,
+        #appContainer #documentSavedView #documentList {
+            direction:ltr !important;
+            scroll-snap-type:none !important;
+        }
+        #salesReceiptSavedView .records-table,
+        #financeSavedView .records-table,
+        #monthlyFeed #monthlyFeedSavedList table.records-table,
+        #appContainer #savedAnimalsCard .animal-records-table,
+        #appContainer #documentSavedView .document-item,
+        #appContainer #documentSavedView .document-item-grid {
+            direction:ltr !important;
+        }
+        #salesReceiptSavedView .records-table th,
+        #salesReceiptSavedView .records-table td,
+        #financeSavedView .records-table th,
+        #financeSavedView .records-table td,
+        #monthlyFeed #monthlyFeedSavedList table.records-table th,
+        #monthlyFeed #monthlyFeedSavedList table.records-table td,
+        #appContainer #savedAnimalsCard .animal-records-table th,
+        #appContainer #savedAnimalsCard .animal-records-table td,
+        #appContainer #documentSavedView .document-item-grid > * {
+            direction:rtl !important;
+        }
+
         /* Saved records: one horizontal row; swipe/scroll right to reveal remaining columns. */
         #salesReceiptSavedView,
         #financeSavedView,
