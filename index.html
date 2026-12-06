@@ -2092,11 +2092,12 @@
                 const priceField = row.querySelector('.feed-price');
                 const quantity = Number(quantityField.value || 0);
                 const price = Number(priceField.value || 0);
-                const total = quantity * price;
+                const unit = unitField.value.trim() || 'কেজি';
+                const billableQuantity = unit === 'গ্রাম' ? quantity / 1000 : quantity;
+                const total = billableQuantity * price;
                 row.querySelector('.feed-line-total').value = total ? total.toFixed(2) : '';
                 grand += total;
                 if (quantityField.value.trim() !== '') {
-                    const unit = unitField.value.trim() || 'কেজি';
                     quantityByUnit.set(unit, (quantityByUnit.get(unit) || 0) + quantity);
                 }
             });
