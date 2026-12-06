@@ -3563,7 +3563,9 @@
             const body = document.getElementById('transactionHistoryBody');
             if (!body) return;
             const query = String(document.getElementById('transactionHistorySearch')?.value || '').trim().toLowerCase();
-            const rows = getCombinedTransactionRows().filter(row => {
+            // This view belongs to the Finance module only. Other modules contribute
+            // to Home totals, but their saved records remain in their own module lists.
+            const rows = getFinanceModuleRows().filter(row => {
                 const info = getFinanceDetails(row);
                 const haystack = [row.transaction_date, row.category, row.description, info.paymentMethod, info.personName, row.amount, row.transaction_type].join(' ').toLowerCase();
                 return !query || haystack.includes(query);
