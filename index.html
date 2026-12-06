@@ -1131,26 +1131,36 @@
             }
         }
 
-        /* Home transaction history only: enable vertical scrolling when opened. */
+        /* Home transaction history only: keep Back and Search fixed; scroll the table area. */
         #appContainer #transactionHistoryView.active {
             display:block !important;
             flex:1 1 auto !important;
             min-height:0 !important;
             height:auto !important;
+            overflow:hidden !important;
+        }
+        #appContainer #transactionHistoryView.active > .transaction-history-card {
+            display:flex !important;
+            flex-direction:column !important;
+            height:100% !important;
+            min-height:0 !important;
+            overflow:hidden !important;
+            margin:0 0 12px !important;
+        }
+        #transactionHistoryView .transaction-history-topbar,
+        #transactionHistoryView .transaction-history-search {
+            flex:0 0 auto !important;
+        }
+        #transactionHistoryView .transaction-history-table-scroll {
+            flex:1 1 auto !important;
+            min-height:0 !important;
             overflow-y:auto !important;
-            overflow-x:hidden !important;
-            -webkit-overflow-scrolling:touch;
-            overscroll-behavior-y:contain;
-        }
-        #appContainer #transactionHistoryView.active > .card {
-            height:auto !important;
-            min-height:100% !important;
-            overflow:visible !important;
-            margin-bottom:12px;
-        }
-        #transactionHistoryView .card > div[style*="overflow-x:auto"] {
             overflow-x:auto !important;
-            overflow-y:visible !important;
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior:contain;
+        }
+        #transactionHistoryView .transaction-history-table-scroll .records-table {
+            margin-top:0;
         }
 </style>
 </head>
@@ -1220,13 +1230,13 @@
                 <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions" role="button" tabindex="0" onclick="showTransactionHistory()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTransactionHistory()}" style="cursor:pointer">0</h3></div>
             </div>
             <div id="transactionHistoryView" class="section" style="display:none">
-                <div class="card">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div class="card transaction-history-card">
+                    <div class="transaction-history-topbar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
                         <h2>লেনদেন সংরক্ষণ</h2>
                         <button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button>
                     </div>
-                    <div style="display:flex;gap:8px;margin:10px 0"><input type="search" id="transactionHistorySearch" placeholder="তারিখ, নাম বা ডকুমেন্টের নাম লিখুন..." onkeydown="if(event.key==='Enter')renderTransactionHistory()" style="width:100%;margin:0"><button type="button" class="btn btn-success" onclick="renderTransactionHistory()">সার্চ</button></div>
-                    <div style="overflow-x:auto">
+                    <div class="transaction-history-search" style="display:flex;gap:8px;margin:10px 0"><input type="search" id="transactionHistorySearch" placeholder="তারিখ, নাম বা ডকুমেন্টের নাম লিখুন..." onkeydown="if(event.key==='Enter')renderTransactionHistory()" style="width:100%;margin:0"><button type="button" class="btn btn-success" onclick="renderTransactionHistory()">সার্চ</button></div>
+                    <div class="transaction-history-table-scroll" style="overflow-x:auto">
                         <table class="records-table">
                             <thead><tr><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>বিবরণ</th><th>আয়</th><th>ব্যয়</th></tr></thead>
                             <tbody id="transactionHistoryBody"></tbody>
