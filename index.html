@@ -195,7 +195,7 @@
         @media (max-width:700px) { .document-list-toolbar { width:100%; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:14px 7px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
-        .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
+        .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) minmax(95px,130px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
         .document-item-grid > * { min-width:0; max-width:100%; overflow-wrap:normal; }
         .document-item-grid button { white-space:normal !important; padding:3px 5px !important; font-size:inherit; }
         @media (max-width:700px) {
@@ -1005,7 +1005,7 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table animal-records-table">
-                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>এডিট</th></tr></thead>
+                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
                         <tbody id="recordsBody"></tbody>
                     </table>
                     <div id="animalEditModal" class="modal">
@@ -1164,7 +1164,7 @@
                             <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
                         <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রাতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>এডিট</th></tr></thead>
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রাতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
                             <tbody id="financeBody"></tbody>
                         </table>
                         <div id="financeEditModal" class="modal">
@@ -1273,7 +1273,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>সর্বশেষ এডিট</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -1506,6 +1506,13 @@
             showAuth();
         }
 
+        function lastEditValue(value) {
+            if (!value) return 'এডিট করা হয়নি';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return 'এডিট করা হয়নি';
+            return date.toLocaleString('bn-BD', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+        }
+
         // LOAD DATA from Supabase
         async function loadData() {
             const { data } = await supabaseClient.from('animals').select('*').order('created_at', { ascending: false });
@@ -1573,6 +1580,7 @@
                     '<td>' + ((getAnimalMeta(r).startDate || getAnimalMeta(r).date) ? calculateAnimalDuration(getAnimalMeta(r).date || getAnimalMeta(r).startDate) : '-') + '</td>' +
                     '<td>' + (getAnimalMeta(r).status || 'আছে') + '</td>' +
                     '<td>' + (getAnimalMeta(r).photoPath ? '<button type="button" class="btn btn-success" style="padding:5px 10px" data-view-animal-file-id="' + String(r.id) + '">দেখুন</button>' : '-') + '</td>' +
+                    '<td>' + lastEditValue(getAnimalMeta(r).lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" data-edit-animal-id="' + String(r.id) + '">✏️</button></td>' +
                 '</tr>').join('');
             tbody.onclick = function(event) {
@@ -1762,9 +1770,10 @@
                 const { error: photoError } = await supabaseClient.storage.from('agro-fish-documents').upload(photoPath, photoFile, { upsert: true });
                 if (photoError) { alert('ফাইল আপলোড ব্যর্থ: ' + photoError.message); return; }
             }
-            const date = document.getElementById('animalEditDate').value;
+            const date = previousMeta.date || (current.created_at ? String(current.created_at).slice(0,10) : '');
             const meta = {
                 ...previousMeta,
+                lastEditedAt: new Date().toISOString(),
                 __agroFishAnimalMeta: true,
                 idNumber: document.getElementById('animalEditIdNumber').value.trim(),
                 age: '',
@@ -2037,6 +2046,7 @@
                     '<td>' + documentText(info.paymentMethod || '-') + '</td>' +
                     '<td>' + documentText(info.personName || '-') + '</td>' +
                     '<td>' + documentText(typeof f.description === 'string' ? f.description : '') + '</td>' +
+                    '<td>' + lastEditValue(f.extra_data && f.extra_data.__lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editFinanceDescription(\'' + documentText(f.id) + '\')">✏️</button></td>' +
                 '</tr>';
             }).join('');
@@ -2153,7 +2163,7 @@
             if (error) { box.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
             if (!data || !data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
             const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-            box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
+            box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
                 const items = Array.isArray(info.items) ? info.items : [];
                 const lines = values => values.length ? values.map(value => '<div style="padding:3px 0;border-bottom:1px solid #eee">' + value + '</div>').join('') : '-';
@@ -2170,6 +2180,7 @@
                     '<td>' + lines(items.map(item => '৳' + safe(item.price || '0'))) + '</td>' +
                     '<td>' + lines(items.map(item => '৳' + safe(item.total || '0'))) + '</td>' +
                     '<td>' + safe(grandQuantity || '-') + '</td><td>৳' + safe(row.amount || 0) + '</td>' +
+                    '<td>' + lastEditValue(row.extra_data && row.extra_data.__lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editMonthlyFeedPurchase(this.dataset.id)" data-id="' + safe(row.id) + '">✏️</button></td></tr>';
             }).join('') + '</tbody></table>';
         }
@@ -2249,12 +2260,15 @@
             if (invalid || !items.length || total <= 0) return;
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
-            const info = {date,shop,items};
             const editId = document.getElementById('monthlyFeedEditId').value;
+            const existingFeed = editId ? financeData.find(item => String(item.id) === String(editId)) : null;
+            const previousFeedExtra = existingFeed && existingFeed.extra_data && typeof existingFeed.extra_data === 'object' ? existingFeed.extra_data : {};
+            const previousFeedInfo = previousFeedExtra.monthlyFeed || {};
+            const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,items};
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
-                extra_data:{__monthlyFeedPurchase:true, monthlyFeed:info}, owner_id:currentUser.id
+                extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
             const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
             if (result.error) return;
@@ -2785,6 +2799,7 @@
                     '<td>' + cell(v.receiptMobile) + '</td>' +
                     '<td>' + cell(v.receiptAddress) + '</td>' +
                     '<td>' + cell(v.receiptNid) + '</td>' +
+                    '<td>' + lastEditValue(row.extra_data && row.extra_data.__lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" data-edit-receipt-id="' + cell(row.id) + '">✏️</button></td>' +
                     '<td><button type="button" class="btn btn-info" style="padding:5px 10px" aria-label="প্রিন্ট" title="প্রিন্ট" data-print-receipt-id="' + cell(row.id) + '">🖨️</button></td>' +
                 '</tr>';
@@ -2880,16 +2895,22 @@
                 'ঠিকানা: ' + v.receiptAddress,
                 'NID নাম্বার: ' + v.receiptNid
             ].join(' | ');
+            const editingId = document.getElementById('receiptEditId').value;
+            const priorReceiptRow = editingId ? financeData.find(item => String(item.id) === String(editingId)) : null;
+            const priorReceiptExtra = priorReceiptRow && priorReceiptRow.extra_data && typeof priorReceiptRow.extra_data === 'object' ? priorReceiptRow.extra_data : {};
+            if (editingId) {
+                const priorReceipt = getSalesReceiptDetails(priorReceiptRow);
+                v.receiptDate = priorReceipt.receiptDate || priorReceiptRow.transaction_date || v.receiptDate;
+            }
             const entry = {
                 transaction_type: 'income',
                 amount: payable,
                 category: 'পশু বিক্রয়',
                 description,
                 transaction_date: v.receiptDate || localDateValue(),
-                extra_data: { __agroFishFinance: true, __salesReceipt: true, receipt: v },
+                extra_data: { ...priorReceiptExtra, __agroFishFinance: true, __salesReceipt: true, ...(editingId ? {__lastEditedAt:new Date().toISOString()} : {}), receipt: v },
                 owner_id: currentUser.id
             };
-            const editingId = document.getElementById('receiptEditId').value;
             const result = editingId
                 ? await supabaseClient.from('transactions').update(entry).eq('id', editingId)
                 : await supabaseClient.from('transactions').insert([entry]);
@@ -3243,6 +3264,7 @@
                         '<b>ডকুমেন্ট শিরোনাম</b>' +
                         '<b>ডকুমেন্টের ধরন</b>' +
                         '<b>ডকুমেন্ট আপলোড</b>' +
+                        '<b>সর্বশেষ এডিট</b>' +
                         '<b>এডিট</b>' +
                         '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
                         '<div>' + date + '</div>' +
@@ -3251,6 +3273,7 @@
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
                         '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
+                        '<div>' + lastEditValue(info.lastEditedAt) + '</div>' +
                         '<button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
                     '</div>' +
                     '</div>';
@@ -3361,8 +3384,10 @@
             }
             const oldFilePath = row.file_path || '';
             const updated = {
+                ...info,
                 __agroFishDocument: true,
-                documentDate: document.getElementById('documentEditDate').value || '',
+                lastEditedAt: new Date().toISOString(),
+                documentDate: info.documentDate || (row.created_at ? String(row.created_at).slice(0,10) : ''),
                 name: document.getElementById('documentEditName').value.trim(),
                 animalId: document.getElementById('documentEditAnimalId').value.trim(),
                 category,
@@ -3727,12 +3752,13 @@
             const amount = Number(document.getElementById('financeEditAmount').value);
             if (!Number.isFinite(amount) || amount <= 0) return alert('টাকার পরিমাণ সঠিকভাবে লিখুন');
             const extra = row.extra_data && typeof row.extra_data === 'object' ? { ...row.extra_data } : {};
+            extra.__lastEditedAt = new Date().toISOString();
             extra.__agroFishFinance = true;
             extra.animalId = document.getElementById('financeEditAnimalId').value.trim();
             extra.paymentMethod = document.getElementById('financeEditPaymentMethod').value.trim();
             extra.personName = document.getElementById('financeEditPersonName').value.trim();
             const { error } = await supabaseClient.from('transactions').update({
-                transaction_date: document.getElementById('financeEditDate').value || null,
+                transaction_date: row.transaction_date || (row.created_at ? String(row.created_at).slice(0,10) : null),
                 transaction_type: document.getElementById('financeEditType').value,
                 category: document.getElementById('financeEditCategory').value.trim(),
                 amount,
