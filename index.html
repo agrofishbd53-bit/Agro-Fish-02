@@ -3602,7 +3602,9 @@
         function renderTransactionHistory() {
             const body = document.getElementById('transactionHistoryBody');
             if (!body) return;
-            const query = String(document.getElementById('transactionHistorySearch')?.value || '').trim().toLowerCase();
+            const searchInput = document.getElementById('transactionHistorySearch');
+            const query = String(searchInput?.value || '').trim().toLowerCase();
+            if (searchInput) searchInput.value = '';
             const allRows = getCombinedTransactionRows();
             const rows = allRows.filter(row => {
                 if (!query) return true;
