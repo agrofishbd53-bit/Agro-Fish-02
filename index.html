@@ -930,8 +930,8 @@
             <div class="hidden" aria-hidden="true"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
             <div class="stats-grid" id="dashboardStats">
                 <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ 0.00</h3></div>
-                <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ ০.০০</h3></div>
-                <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ ০.০০</h3></div>
+                <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ 0.00</h3></div>
+                <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ 0.00</h3></div>
                 <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">0</h3></div>
             </div>
             <!-- Monthly Feed Management -->
@@ -948,7 +948,7 @@
                                 <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
                             </div>
                             <div id="monthlyFeedRows"></div>
-                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ ০.০০"></div></div>
+                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
                             <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -1023,7 +1023,7 @@
                                     <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalEditType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"></div>
                                 </div>
                                 <div class="finance-form-row">
-                                    <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalEditWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
+                                    <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalEditWeight" placeholder="যেমন: 6 কেজি, 600 গ্রাম অথবা 6 পিস"></div>
                                     <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalEditCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                                 </div>
                                 <div class="finance-form-row">
@@ -1039,7 +1039,7 @@
                                     <div class="form-group"><label>ঘর /শেড/অনন্য</label><input type="text" id="animalEditLocation" placeholder="যেখানে রাখা আছে"></div>
                                 </div>
                                 <div class="finance-form-row">
-                                    <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalEditStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (১৫ অক্ষর)"></div>
+                                    <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalEditStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (15 অক্ষর)"></div>
                                     <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalEditDuration" readonly></div>
                                 </div>
                                 <div class="finance-form-row">
@@ -2436,7 +2436,6 @@
         function applyReceiptWeightUnit(field) {
             const raw = String(field.value || '').trim();
             if (!raw) return;
-            const isBanglaInput = /[\u0980-\u09FF]/.test(raw);
             const enteredAmount = raw.replace(/\s*(?:গ্রাম|gram|কেজি|kg)\s*$/i, '').trim();
             const numericText = enteredAmount
                 .replace(/[০-৯]/g, digit => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
@@ -2444,7 +2443,7 @@
             const amount = Number(numericText);
             if (!Number.isFinite(amount) || amount <= 0) return;
             const isKilogram = numericText.includes('.') || amount < 10;
-            const unit = isKilogram ? (isBanglaInput ? ' কেজি' : ' kg') : (isBanglaInput ? ' গ্রাম' : ' gram');
+            const unit = isKilogram ? ' কেজি' : ' গ্রাম';
             field.value = enteredAmount + unit;
         }
         function formatReceiptWeightForPrint(value) {
