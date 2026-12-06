@@ -2313,7 +2313,9 @@
             if (!tbody) return;
             tbody.innerHTML = financeData.filter(f => {
                 const extra = f.extra_data && typeof f.extra_data === 'object' ? f.extra_data : {};
-                return !extra.__salesReceipt;
+                // Keep each module's records in its own saved list; finance shows only direct finance entries.
+                return !isSalesReceipt(f) && !extra.__monthlyFeedPurchase &&
+                    String(f.category || '') !== 'মাসিক খাবার ব্যবস্থাপনা';
             }).map(f => {
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
