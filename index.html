@@ -1203,7 +1203,7 @@
                         <h2>লেনদেন সংরক্ষণ</h2>
                         <button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button>
                     </div>
-                    <input type="search" id="transactionHistorySearch" placeholder="লেনদেন খুঁজুন..." oninput="renderTransactionHistory()" style="width:100%;margin:10px 0">
+                    <div style="display:flex;gap:8px;margin:10px 0"><input type="search" id="transactionHistorySearch" placeholder="তারিখ, নাম বা ডকুমেন্টের নাম লিখুন..." onkeydown="if(event.key==='Enter')renderTransactionHistory()" style="width:100%;margin:0"><button type="button" class="btn btn-success" onclick="renderTransactionHistory()">সার্চ</button></div>
                     <div style="overflow-x:auto">
                         <table class="records-table">
                             <thead><tr><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>বিবরণ</th><th>আয়</th><th>ব্যয়</th></tr></thead>
@@ -3563,14 +3563,33 @@
             const body = document.getElementById('transactionHistoryBody');
             if (!body) return;
             const query = String(document.getElementById('transactionHistorySearch')?.value || '').trim().toLowerCase();
-            // This view belongs to the Finance module only. Other modules contribute
-            // to Home totals, but their saved records remain in their own module lists.
-            const rows = getFinanceModuleRows().filter(row => {
+            const allRows = getCombinedTransactionRows();
+            const rows = allRows.filter(row => {
+                if (!query) return true;
                 const info = getFinanceDetails(row);
-                const haystack = [row.transaction_date, row.category, row.description, info.paymentMethod, info.personName, row.amount, row.transaction_type].join(' ').toLowerCase();
-                return !query || haystack.includes(query);
+                const dateValue = row.transaction_date || info.transactionDate || row.created_at || '';
+                const dateText = dateValue ? new Date(String(dateValue).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '';
+                const sales = isSalesReceipt(row) ? getSalesReceiptDetails(row) : {};
+                const monthlyExtra = row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
+                const monthly = monthlyExtra.monthlyFeed && typeof monthlyExtra.monthlyFeed === 'object' ? monthlyExtra.monthlyFeed : {};
+                const rowAnimalIds = [info.animalId, ...(sales.receiptItems || []).flatMap(item => [item.receiptAnimalId, item.receiptAnimalName])].filter(Boolean).map(value => String(value).toLowerCase());
+                const linkedDocumentText = (Array.isArray(documents) ? documents : []).map(doc => {
+                    const detail = getDocumentDetails(doc);
+                    const docAnimalId = String(detail.animalId || '').toLowerCase();
+                    return docAnimalId && rowAnimalIds.includes(docAnimalId) ? [detail.name, detail.category, detail.type, detail.note, doc.title, doc.file_name].join(' ') : '';
+                }).join(' ');
+                const searchText = [
+                    dateValue, dateText, row.category, row.description, info.paymentMethod,
+                    info.personName, info.animalId, info.description, row.amount,
+                    row.transaction_type, row.type, sales.receiptSerial, sales.receiptBuyer,
+                    ...(sales.receiptItems || []).flatMap(item => [item.receiptAnimalName, item.receiptAnimalId]),
+                    ...Object.values(monthly), linkedDocumentText
+                ].join(' ').toLowerCase();
+                const normalizedQuery = query.replace(/-/g, '/');
+                return searchText.includes(query) || searchText.includes(normalizedQuery);
             });
-            body.innerHTML = rows.map(row => {
+            const visibleRows = query ? rows : rows.slice(0, 15);
+            body.innerHTML = visibleRows.map(row => {
                 const type = String(row.transaction_type || row.type || '').toLowerCase();
                 const info = getFinanceDetails(row);
                 const dateValue = row.transaction_date || info.transactionDate || row.created_at || '';
