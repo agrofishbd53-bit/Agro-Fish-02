@@ -3548,16 +3548,21 @@
                     setTimeout(() => { target.style.outline = ''; target.style.backgroundColor = ''; }, 5000);
                 }
             };
+            // Activate the original module first; saved-list functions only switch
+            // the inner view and cannot reveal a section that is currently inactive.
             if (kind === 'animal') {
+                showSection('addRecord', document.getElementById('addRecordNavButton'));
                 await showSavedAnimals();
                 highlight('tr[data-animal-id="' + CSS.escape(String(id)) + '"]');
             } else if (kind === 'receipt') {
                 await showSavedSalesReceipts();
                 highlight('tr[data-receipt-id="' + CSS.escape(String(id)) + '"]');
             } else if (kind === 'monthlyFeed') {
+                showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
                 await showSavedMonthlyFeed();
                 highlight('tr[data-monthly-feed-id="' + CSS.escape(String(id)) + '"]');
             } else {
+                showSection('finance', document.getElementById('financeNavButton'));
                 await showSavedFinance();
                 highlight('tr[data-finance-id="' + CSS.escape(String(id)) + '"]');
             }
