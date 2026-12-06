@@ -2045,8 +2045,8 @@
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"></div>' +
-                '<div class="form-group">' + label('পরিমাণ') + '<input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" value="কেজি" placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group">' + label('পরিমাণ') + '<input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);autoMonthlyFeedUnit(this);calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" value="কেজি" placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="this.closest('.monthly-feed-row').dataset.unitManuallySet='true';calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group">' + label('প্রতি এককের দাম') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group">' + label('মোট টাকা') + '<input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
@@ -2064,6 +2064,13 @@
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             initMonthlyFeed();
+        }
+        function autoMonthlyFeedUnit(quantityInput) {
+            const row = quantityInput.closest('.monthly-feed-row');
+            if (!row || row.dataset.unitManuallySet === 'true') return;
+            const quantity = Number(quantityInput.value);
+            const unitField = row.querySelector('.feed-unit');
+            unitField.value = quantityInput.value.trim() !== '' && quantity >= 100 ? 'গ্রাম' : 'কেজি';
         }
         function ensureMonthlyFeedRow(input) {
             const rows = document.querySelectorAll('#monthlyFeedRows .monthly-feed-row');
