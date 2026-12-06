@@ -2238,7 +2238,7 @@
             const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
-            const sourceRows = financeData.map(row => {
+            const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
@@ -2307,16 +2307,23 @@
             if (selectAll) selectAll.checked = false;
             await loadFinance();
         }
+        // Each module owns its saved records; only direct finance entries appear in Finance.
+        function isOtherModuleTransaction(row) {
+            const extra = row && row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
+            return isSalesReceipt(row) ||
+                extra.__customerDuePayment === true ||
+                extra.__monthlyFeedPurchase === true ||
+                String(row && row.category || '') === 'মাসিক খাবার ব্যবস্থাপনা';
+        }
+        function getFinanceModuleRows() {
+            return financeData.filter(row => !isOtherModuleTransaction(row));
+        }
+
         // RENDER TRANSACTIONS
         function renderFinance() {
             const tbody = document.getElementById('financeBody');
             if (!tbody) return;
-            tbody.innerHTML = financeData.filter(f => {
-                const extra = f.extra_data && typeof f.extra_data === 'object' ? f.extra_data : {};
-                // Keep each module's records in its own saved list; finance shows only direct finance entries.
-                return !isSalesReceipt(f) && !extra.__monthlyFeedPurchase &&
-                    String(f.category || '') !== 'মাসিক খাবার ব্যবস্থাপনা';
-            }).map(f => {
+            tbody.innerHTML = getFinanceModuleRows().map(f => {
                 const info = getFinanceDetails(f);
                 const financeDate = f.transaction_date || info.transactionDate || f.created_at || '';
                 const financeType = String(f.transaction_type || f.type || '');
