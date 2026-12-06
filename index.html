@@ -1218,7 +1218,7 @@
                                 <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                             </div>
                             <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
+                                <thead><tr><th>মার্ক</th><th style="white-space:nowrap">সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
                                 <tbody id="salesReceiptBody"></tbody>
                             </table>
                         </div>
@@ -2485,7 +2485,7 @@
                 }
                 return '<tr>' +
                     '<td><input type="checkbox" class="receipt-mark" value="' + cell(row.id) + '" aria-label="রশিদ মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + cell(v.receiptSerial) + '</td>' +
+                    '<td style="white-space:nowrap">' + cell(v.receiptSerial) + '</td>' +
                     '<td>' + cell(shownDate) + '</td>' +
                     '<td>' + itemCell(items, 'receiptAnimalId') + '</td>' +
                     '<td>' + itemCell(items, 'receiptAnimalName') + '</td>' +
