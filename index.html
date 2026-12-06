@@ -1308,7 +1308,29 @@
         #transactionHistoryView .transaction-history-table-scroll .records-table {
             margin-top:0;
         }
-        /* Home page search only: keep the search bar in place and scroll results below it. */
+        /* Home page search only: keep the search controls fixed and scroll only its results. */
+        #appContainer.home-view.home-search-results-open {
+            display:flex !important;
+            flex-direction:column !important;
+            height:100dvh !important;
+            min-height:0 !important;
+            overflow:hidden !important;
+        }
+        #appContainer.home-view.home-search-results-open .container {
+            display:flex !important;
+            flex:1 1 auto !important;
+            flex-direction:column !important;
+            min-height:0 !important;
+            height:auto !important;
+            overflow:hidden !important;
+        }
+        #appContainer.home-view.home-search-results-open .global-search {
+            position:relative;
+            z-index:2;
+            flex:0 0 auto !important;
+            background:#f5f5f5;
+        }
+        /* Home page search only: results occupy the remaining area and scroll independently. */
         #appContainer.home-view #globalSearchResults:not(.hidden) {
             display:block !important;
             flex:1 1 auto;
