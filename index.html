@@ -942,7 +942,7 @@
                         <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
                             <input type="hidden" id="monthlyFeedEditId">
                             <div class="monthly-feed-meta-row">
-                                <div class="form-group"><label>কেনার তারিখ</label><input type="date" id="feedPurchaseDate" required></div>
+                                <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
                             </div>
                             <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
@@ -969,7 +969,7 @@
                     <h2>প্রাণীর তথ্য যোগ করুন</h2>
                     <form id="recordForm" onsubmit="saveRecord(event)">
                         <div class="animal-form-row-4">
-                            <div class="form-group"><label>তারিখ</label><input type="date" id="recordDate" onchange="updateAnimalDuration()"></div>
+                            <div class="form-group"><label>তারিখ</label><input type="date" lang="en" id="recordDate" onchange="updateAnimalDuration()"></div>
                             <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalName" list="animalNameOptions" placeholder="প্রাণীর নাম লিখুন"><datalist id="animalNameOptions"></datalist></div>
                             <div class="form-group"><label>আইডি নম্বর</label><input type="text" id="animalIdNumber" placeholder="আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
@@ -1015,7 +1015,7 @@
                             <form id="animalEditForm" onsubmit="saveAnimalEdit(event)">
                                 <input type="hidden" id="animalEditId">
                                 <div class="finance-form-row">
-                                    <div class="form-group"><label>তারিখ</label><input type="date" id="animalEditDate" onchange="updateAnimalEditDuration()"></div>
+                                    <div class="form-group"><label>তারিখ</label><input type="date" lang="en" id="animalEditDate" onchange="updateAnimalEditDuration()"></div>
                                     <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="animalEditName" placeholder="প্রাণীর নাম লিখুন"></div>
                                 </div>
                                 <div class="finance-form-row">
@@ -1092,7 +1092,7 @@
                                 <form id="documentEditForm" onsubmit="saveDocumentEdit(event)">
                                     <input type="hidden" id="documentEditId">
                                     <div class="finance-form-row">
-                                        <div class="form-group"><label>তারিখ</label><input type="date" id="documentEditDate"></div>
+                                        <div class="form-group"><label>তারিখ</label><input type="date" lang="en" id="documentEditDate"></div>
                                         <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="documentEditName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
                                     </div>
                                     <div class="finance-form-row">
@@ -1122,7 +1122,7 @@
                     <div id="financeEntryView">
                         <form id="financeForm" onsubmit="saveFinance(event)">
                             <div class="finance-entry-fields">
-                                <div class="form-group"><label>তারিখ</label><input type="date" id="finDate"></div>
+                                <div class="form-group"><label>তারিখ</label><input type="date" lang="en" id="finDate"></div>
                                 <div class="form-group"><label>লেনদেনের ধরন <span style="color:red">*</span></label><select id="finType" required onchange="updateFinancePersonLabel()"><option value="" selected disabled>নির্বাচন করুন</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
                                 <div class="form-group"><label>বিভাগ</label><input type="text" id="finCategory" list="finCategoryOptions" placeholder="বিভাগ নির্বাচন বা লিখুন"><datalist id="finCategoryOptions"><option value="পশু বিক্রয়"><option value="পশু ক্রয়"><option value="মাছ ক্রয়"><option value="মাছ বিক্রয়"><option value="ব্যবসা"><option value="খাদ্য"><option value="চিকিৎসা"><option value="টিকা"><option value="শ্রমিক মজুরি"><option value="বেতন"><option value="পরিবহন"><option value="সরঞ্জাম"><option value="অন্যান্য"></datalist></div>
                                 <div class="form-group"><label>টাকার পরিমাণ <span style="color:red">*</span></label><input type="number" id="finAmount" min="0.01" step="0.01" placeholder="টাকার পরিমাণ" required></div>
@@ -1174,7 +1174,7 @@
                                 <form id="financeEditForm" onsubmit="saveFinanceEdit(event)">
                                     <input type="hidden" id="financeEditId">
                                     <div class="finance-form-row">
-                                        <div class="form-group"><label>তারিখ</label><input type="date" id="financeEditDate"></div>
+                                        <div class="form-group"><label>তারিখ</label><input type="date" lang="en" id="financeEditDate"></div>
                                         <div class="form-group"><label>লেনদেনের ধরন</label><select id="financeEditType" required onchange="updateFinancePersonLabel('financeEditType','financeEditPersonNameLabel')"><option value="" disabled>নির্বাচন করুন</option><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
                                     </div>
                                     <div class="finance-form-row">
@@ -1208,7 +1208,7 @@
                                 <input type="hidden" id="receiptEditId">
                                 <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
-                                    <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" id="receiptDate"></div>
+                                    <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" lang="en" id="receiptDate"></div>
                                     <div class="form-group"><label>প্রাণীর স্বাস্থ্য / অবস্থা</label><input type="text" id="receiptHealthStatus" list="receiptHealthOptions" value="সুস্থ" placeholder="স্বাস্থ্য / অবস্থা লিখুন"><datalist id="receiptHealthOptions"><option value="সুস্থ"></option><option value="অসুস্থ"></option><option value="চিকিৎসাধীন"></option><option value="অন্যান্য"></option></datalist></div>
                                 </div>
                                 <div class="finance-form-row receipt-buyer-row">
@@ -1224,7 +1224,7 @@
                                         <div id="receiptCustomerDueSummary"></div>
                                         <div class="receipt-customer-payment-fields">
                                             <div class="form-group"><label>আজ কত টাকা জমা দিলেন?</label><input type="number" id="receiptDuePaymentAmount" min="0.01" step="any" placeholder="টাকার পরিমাণ"></div>
-                                            <div class="form-group"><label>জমার তারিখ</label><input type="date" id="receiptDuePaymentDate"></div>
+                                            <div class="form-group"><label>জমার তারিখ</label><input type="date" lang="en" id="receiptDuePaymentDate"></div>
                                             <div class="form-group"><label>পেমেন্টের মাধ্যম</label><input type="text" id="receiptDuePaymentMethod" list="receiptPaymentMethodOptions" placeholder="নগদ / ব্যাংক / অন্যান্য"></div>
                                         </div>
                                         <div class="receipt-customer-payment-action">
@@ -1510,7 +1510,7 @@
             if (!value) return 'এডিট করা হয়নি';
             const date = new Date(value);
             if (Number.isNaN(date.getTime())) return 'এডিট করা হয়নি';
-            return date.toLocaleString('bn-BD', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
+            return date.toLocaleString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
         }
 
         // LOAD DATA from Supabase
@@ -1573,7 +1573,7 @@
             tbody.innerHTML = displayRecords.map(r =>
                 '<tr>' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
-                    '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-')) + '</td>' +
+                    '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB') : '-')) + '</td>' +
                     '<td>' + (getAnimalMeta(r).idNumber || '-') + '</td>' +
                     '<td>' + (r.name || '-') + '</td>' +
                     '<td>' + (getAnimalType(r) || '-') + '</td>' +
@@ -1980,7 +1980,7 @@
                 });
                 tableRows = Object.keys(byDate).sort((a,b) => b.localeCompare(a)).map(date => {
                     const item = byDate[date];
-                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('bn-BD') + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td></tr>';
+                    return '<tr><td>' + new Date(date + 'T00:00:00').toLocaleDateString('en-GB') + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td></tr>';
                 }).join('');
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>দৈনিক হিসাব</h3><table class="records-table finance-period-table monthly-daily-table"><thead><tr><th>তারিখ</th><th>আয়</th><th>ব্যয়</th></tr></thead><tbody>' + (tableRows || '<tr><td colspan="3">এই মাসে কোনো লেনদেন নেই</td></tr>') + '</tbody></table>';
             } else {
@@ -1993,7 +1993,7 @@
                 const monthOrder = ['10','11','12','01','02','03','04','05','06','07','08','09'];
                 tableRows = monthOrder.map(month => {
                     const item = byMonth[month];
-                    const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('bn-BD', {month:'long'});
+                    const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('en-GB', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
@@ -2044,7 +2044,7 @@
                 const typeLabel = normalizedFinanceType === 'income' ? 'আয়' : normalizedFinanceType === 'expense' ? 'ব্যয়' : (financeType || '-');
                 return '<tr>' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('en-GB') : '-') + '</td>' +
                     '<td class="' + (normalizedFinanceType === 'income' ? 'finance-income-text' : normalizedFinanceType === 'expense' ? 'finance-expense-text' : '') + '">' + documentText(typeLabel) + '</td>' +
                     '<td>' + documentText(f.category || '-') + '</td>' +
                     '<td>' + documentText(info.animalId || '-') + '</td>' +
@@ -2177,7 +2177,7 @@
                 items.forEach(item => { const unit = item.unit || 'কেজি'; totalsByUnit.set(unit,(totalsByUnit.get(unit)||0)+Number(item.quantity||0)); });
                 const grandQuantity = [...totalsByUnit.entries()].map(([unit,amount]) => amount + ' ' + unit).join(' + ');
                 const date = info.date || row.transaction_date || '';
-                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('bn-BD') : '-';
+                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
                 return '<tr><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
@@ -2594,7 +2594,7 @@
             const rows = data.payments.slice().reverse().map(row => {
                 const extra = row.extra_data || {};
                 const date = row.transaction_date || extra.paymentDate || row.created_at || '';
-                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('bn-BD') : '-';
+                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
                 return '<tr><td>' + shownDate + '</td><td>৳' + formatReceiptMoney(row.amount) + '</td><td>' + documentText(extra.paymentMethod || '-') + '</td></tr>';
             }).join('');
             history.innerHTML = '<strong>টাকা জমার ইতিহাস</strong><table class="receipt-customer-due-history"><thead><tr><th>তারিখ</th><th>জমা</th><th>মাধ্যম</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3">এখনো কোনো টাকা জমা নেই</td></tr>') + '</tbody></table>';
@@ -2775,7 +2775,7 @@
             tbody.innerHTML = saved.map(row => {
                 const v = getSalesReceiptDetails(row);
                 const date = v.receiptDate || row.transaction_date || row.created_at || '';
-                const shownDate = date ? new Date(date.length === 10 ? date + 'T00:00:00' : date).toLocaleDateString('bn-BD') : '-';
+                const shownDate = date ? new Date(date.length === 10 ? date + 'T00:00:00' : date).toLocaleDateString('en-GB') : '-';
                 const items = Array.isArray(v.receiptItems) ? v.receiptItems : [];
                 const advanceDue = String(v.receiptAdvanceDue || '');
                 let advanceDueStyle = 'font-weight:700;';
@@ -3033,7 +3033,7 @@
                 const printTime = savedAtDate.toLocaleTimeString('en-US', {
                     timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                 });
-                const receiptWeekday = savedAtDate.toLocaleDateString('bn-BD', {
+                const receiptWeekday = savedAtDate.toLocaleDateString('en-GB', {
                     timeZone: 'Asia/Dhaka', weekday: 'long'
                 });
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate) + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
@@ -3266,7 +3266,7 @@
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
                 const displayDate = info.documentDate || d.created_at || '';
-                const date = displayDate ? new Date(displayDate.length === 10 ? displayDate + 'T00:00:00' : displayDate).toLocaleDateString('bn-BD') : '-';
+                const date = displayDate ? new Date(displayDate.length === 10 ? displayDate + 'T00:00:00' : displayDate).toLocaleDateString('en-GB') : '-';
                 const id = documentText(String(d.id));
                 return '<div class="document-item">' +
                     '<div class="document-item-grid">' +
@@ -3474,7 +3474,7 @@
                     '<td>' + (r.weight || '-') + '</td>' +
                     '<td>৳' + (r.purchase_price || 0) + '</td>' +
                     '<td>' + (r.health || '-') + '</td>' +
-                    '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('bn-BD') : '-') + '</td>' +
+                    '<td>' + (r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB') : '-') + '</td>' +
                 '</tr>').join('');
         }
 
