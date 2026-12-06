@@ -940,6 +940,7 @@
                     <div id="monthlyFeedEntryView">
                         <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
                         <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
+                            <input type="hidden" id="monthlyFeedEditId">
                             <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>কেনার তারিখ</label><input type="date" id="feedPurchaseDate" required></div>
                             </div>
@@ -956,6 +957,7 @@
                     </div>
                     <div id="monthlyFeedSavedView" style="display:none">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>খাবার কেনা সংরক্ষণ</h2><button type="button" class="btn btn-warning" onclick="showMonthlyFeed()">← Back</button></div>
+                        <div class="finance-saved-actions"><input type="checkbox" id="selectAllMonthlyFeed" aria-label="সব খাবার কেনা মার্ক করুন" onchange="selectAllMonthlyFeed(this.checked)" style="width:20px;height:20px"><button type="button" onclick="deleteSelectedMonthlyFeed()" class="btn btn-danger">ডিলিট</button></div>
                         <div id="monthlyFeedSavedList"></div>
                     </div>
                 </div>
@@ -2144,16 +2146,65 @@
         }
         async function loadSavedMonthlyFeed() {
             const box = document.getElementById('monthlyFeedSavedList');
+            const selectAll = document.getElementById('selectAllMonthlyFeed');
+            if (selectAll) selectAll.checked = false;
             box.innerHTML = 'লোড হচ্ছে...';
             const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false});
             if (error) { box.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
             if (!data || !data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
-            box.innerHTML = '<table class="records-table"><thead><tr><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের বিবরণ</th><th>সর্বমোট টাকা</th></tr></thead><tbody>' + data.map(row => {
+            const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
-                const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
-                const foods = (info.items || []).map(item => safe(item.name) + ' — ' + safe(item.quantity) + ' ' + safe(item.unit) + ' × ৳' + safe(item.price) + ' = ৳' + safe(item.total)).join('<br>');
-                return '<tr><td>' + safe(info.date || row.transaction_date) + '</td><td>' + safe(info.shop || '-') + '</td><td>' + (foods || '-') + '</td><td>৳' + safe(row.amount) + '</td></tr>';
+                const items = Array.isArray(info.items) ? info.items : [];
+                const lines = values => values.length ? values.map(value => '<div style="padding:3px 0;border-bottom:1px solid #eee">' + value + '</div>').join('') : '-';
+                const totalsByUnit = new Map();
+                items.forEach(item => { const unit = item.unit || 'কেজি'; totalsByUnit.set(unit,(totalsByUnit.get(unit)||0)+Number(item.quantity||0)); });
+                const grandQuantity = [...totalsByUnit.entries()].map(([unit,amount]) => amount + ' ' + unit).join(' + ');
+                const date = info.date || row.transaction_date || '';
+                const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('bn-BD') : '-';
+                return '<tr><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
+                    '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td>' +
+                    '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
+                    '<td>' + lines(items.map(item => safe(item.quantity || '-'))) + '</td>' +
+                    '<td>' + lines(items.map(item => safe(item.unit || 'কেজি'))) + '</td>' +
+                    '<td>' + lines(items.map(item => '৳' + safe(item.price || '0'))) + '</td>' +
+                    '<td>' + lines(items.map(item => '৳' + safe(item.total || '0'))) + '</td>' +
+                    '<td>' + safe(grandQuantity || '-') + '</td><td>৳' + safe(row.amount || 0) + '</td>' +
+                    '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editMonthlyFeedPurchase(this.dataset.id)" data-id="' + safe(row.id) + '">✏️</button></td></tr>';
             }).join('') + '</tbody></table>';
+        }
+        function selectAllMonthlyFeed(checked) {
+            document.querySelectorAll('#monthlyFeedSavedList .monthly-feed-mark').forEach(input => input.checked = checked);
+        }
+        async function deleteSelectedMonthlyFeed() {
+            const ids = [...document.querySelectorAll('#monthlyFeedSavedList .monthly-feed-mark:checked')].map(input => input.value);
+            if (!ids.length || !confirm('মার্ক করা খাবার কেনার তথ্যগুলো ডিলিট করতে চান?')) return;
+            const {error} = await supabaseClient.from('transactions').delete().in('id',ids);
+            if (error) return;
+            await loadSavedMonthlyFeed();
+        }
+        async function editMonthlyFeedPurchase(id) {
+            const {data,error} = await supabaseClient.from('transactions').select('*').eq('id',id).single();
+            if (error || !data) return;
+            const info = data.extra_data && data.extra_data.monthlyFeed ? data.extra_data.monthlyFeed : {};
+            showMonthlyFeed();
+            document.getElementById('monthlyFeedEditId').value = data.id;
+            document.getElementById('feedPurchaseDate').value = info.date || data.transaction_date || '';
+            document.getElementById('feedShopName').value = info.shop || '';
+            const container = document.getElementById('monthlyFeedRows');
+            const savedItems = Array.isArray(info.items) ? info.items : [];
+            container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + (savedItems.length ? savedItems.map((item,index) => monthlyFeedRowHtml(index === 0)).join('') : monthlyFeedRowHtml(true));
+            savedItems.forEach((item,index) => {
+                const row = container.querySelectorAll('.monthly-feed-row')[index];
+                row.querySelector('.feed-food-name').value = item.name || '';
+                row.querySelector('.feed-quantity').value = item.quantity || '';
+                row.querySelector('.feed-unit').value = item.unit || 'কেজি';
+                row.dataset.unitManuallySet = 'true';
+                row.querySelector('.feed-price').value = item.price || '';
+            });
+            calculateMonthlyFeedTotal();
+            const submitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
+            if (submitButton) submitButton.textContent = 'আপডেট';
         }
         async function saveMonthlyFeedPurchase(event) {
             event.preventDefault();
@@ -2199,13 +2250,18 @@
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
             const info = {date,shop,items};
-            const {error} = await supabaseClient.from('transactions').insert([{
+            const editId = document.getElementById('monthlyFeedEditId').value;
+            const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
                 extra_data:{__monthlyFeedPurchase:true, monthlyFeed:info}, owner_id:currentUser.id
-            }]);
-            if (error) return;
+            };
+            const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
+            if (result.error) return;
+            document.getElementById('monthlyFeedEditId').value = '';
             document.getElementById('monthlyFeedForm').reset();
+            const submitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
+            if (submitButton) submitButton.textContent = 'সেভ';
             document.getElementById('feedPurchaseDate').valueAsDate = new Date();
             document.getElementById('monthlyFeedRows').innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedRowHtml();
             refreshMonthlyFeedFoodOptions();
