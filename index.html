@@ -1308,6 +1308,20 @@
         #transactionHistoryView .transaction-history-table-scroll .records-table {
             margin-top:0;
         }
+        /* Home page search only: keep the search bar in place and scroll results below it. */
+        #appContainer.home-view #globalSearchResults:not(.hidden) {
+            display:block !important;
+            flex:1 1 auto;
+            min-height:0;
+            max-height:100%;
+            overflow-y:auto;
+            overflow-x:hidden;
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior:contain;
+            padding-bottom:12px;
+        }
+        #appContainer.home-view.home-search-results-open #dashboardStats { display:none !important; }
+        #appContainer.home-view #globalSearchResults .home-search-result { font:inherit; }
 </style>
 </head>
 <body>
@@ -3858,7 +3872,7 @@
                 const displayDate = info.documentDate || d.created_at || '';
                 const date = displayDate ? new Date(displayDate.length === 10 ? displayDate + 'T00:00:00' : displayDate).toLocaleDateString('en-GB') : '-';
                 const id = documentText(String(d.id));
-                return '<div class="document-item">' +
+                return '<div class="document-item" data-document-row-id="' + id + '">' +
                     '<div class="document-item-grid">' +
                         '<b>মার্ক চিহ্ন</b>' +
                         '<b>তারিখ</b>' +
@@ -4166,6 +4180,7 @@
             if (!rawQuery) {
                 resultsBox.classList.add('hidden');
                 resultsBox.innerHTML = '';
+                document.getElementById('appContainer').classList.remove('home-search-results-open');
                 return;
             }
             const normalize = value => String(value == null ? '' : value)
@@ -4216,7 +4231,9 @@
                 return Number(d)+'/'+Number(m)+'/'+y;
             };
             resultsBox.classList.remove('hidden');
+            document.getElementById('appContainer').classList.add('home-search-results-open');
             resultsBox.innerHTML = '<div style="padding:10px">সংরক্ষিত তথ্য খোঁজা হচ্ছে...</div>';
+            input.value = '';
             try {
                 const [animalResult] = await Promise.all([
                     supabaseClient.from('animals').select('*').order('created_at',{ascending:false}),
@@ -4228,7 +4245,7 @@
                 console.error('সার্চের তথ্য রিফ্রেশ করা যায়নি:',error);
             }
             const matches = [];
-            const add = (kind, date, title, details, source) => {
+            const add = (kind, date, title, details, source, sourceId) => {
                 const values=collectValues(source);
                 values.push(String(date||''),String(title||''),String(details||''));
                 const searchable=normalize(values.join(' '));
@@ -4238,41 +4255,76 @@
                 if (!found && queryDigits.length>=3) {
                     found=values.some(value=>normalize(value).replace(/[^0-9]/g,'').includes(queryDigits));
                 }
-                if (found) matches.push({kind,date,title,details});
+                if (found) matches.push({kind,date,title,details,sourceId:String(sourceId || '')});
             };
             records.forEach(row => {
                 const meta=getAnimalMeta(row), date=meta.date || row.created_at || '';
-                add('প্রাণীর তথ্য',date,row.name || getAnimalType(row) || 'প্রাণীর তথ্য',
-                    'আইডি নম্বর: '+(meta.idNumber||'')+' | ধরন: '+(getAnimalType(row)||'')+' | জাত/নোট: '+(row.breed||meta.note||''),row);
+                add('animal',date,row.name || getAnimalType(row) || 'প্রাণীর তথ্য',
+                    'আইডি নম্বর: '+(meta.idNumber||'')+' | ধরন: '+(getAnimalType(row)||'')+' | জাত/নোট: '+(row.breed||meta.note||''),row,row.id);
             });
             documents.forEach(row => {
                 const info=getDocumentDetails(row), date=info.documentDate || row.created_at || '';
-                add('ডকুমেন্ট',date,info.name || info.category || 'ডকুমেন্ট',
-                    'প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info});
+                add('document',date,info.name || info.category || 'ডকুমেন্ট',
+                    'প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info},row.id);
             });
             financeData.forEach(row => {
                 if (isSalesReceipt(row)) {
                     const info=getSalesReceiptDetails(row), items=Array.isArray(info.receiptItems)?info.receiptItems:[];
                     const date=info.receiptDate || row.transaction_date || row.created_at || '';
                     const productText=items.map(item=>'আইডি নম্বর: '+(item.receiptAnimalId||'')+', প্রাণীর নাম: '+(item.receiptAnimalName||'')).join(' | ');
-                    add('বিক্রয় রশিদ',date,'সিরিয়াল নাম্বার: '+(info.receiptSerial||''),
-                        productText+' | ক্রেতা: '+(info.receiptBuyer||'')+' | মোবাইল নাম্বার: '+(info.receiptMobile||'')+' | NID: '+(info.receiptNid||'')+' | ঠিকানা: '+(info.receiptAddress||'')+' | মোট টাকা: ৳'+(info.receiptTotal||row.amount||'')+' | প্রদেয়: '+(info.receiptPayable||''),{...row,...info,receiptItems:items});
+                    add('receipt',date,'সিরিয়াল নাম্বার: '+(info.receiptSerial||''),
+                        productText+' | ক্রেতা: '+(info.receiptBuyer||'')+' | মোবাইল নাম্বার: '+(info.receiptMobile||'')+' | NID: '+(info.receiptNid||'')+' | ঠিকানা: '+(info.receiptAddress||'')+' | মোট টাকা: ৳'+(info.receiptTotal||row.amount||'')+' | প্রদেয়: '+(info.receiptPayable||''),{...row,...info,receiptItems:items},row.id);
                 } else {
                     const info=getFinanceDetails(row),date=row.transaction_date || info.transactionDate || row.created_at || '';
                     const type=String(row.transaction_type||row.type||'').toLowerCase()==='expense'?'ব্যয়':'আয়';
-                    add('আয়-ব্যয়ের হিসাব',date,type+': ৳'+(row.amount??''),
-                        'বিভাগ: '+(row.category||'')+' | বিবরণ: '+(info.description||row.description||'')+' | প্রাণীর আইডি: '+(info.animalId||'')+' | নাম: '+(info.personName||''),{...row,...info});
+                    add('finance',date,type+': ৳'+(row.amount??''),
+                        'বিভাগ: '+(row.category||'')+' | বিবরণ: '+(info.description||row.description||'')+' | প্রাণীর আইডি: '+(info.animalId||'')+' | নাম: '+(info.personName||''),{...row,...info},row.id);
                 }
             });
             const esc=value=>documentText(value==null?'':value);
             matches.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
             resultsBox.innerHTML='<div style="background:#fff;border-radius:10px;padding:12px;margin:0 0 15px;box-shadow:0 2px 8px rgba(0,0,0,.08)">'+
                 '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল ('+matches.length+')</div>'+
-                (matches.length?matches.map(item=>'<div style="padding:9px 5px;border-top:1px solid #e5e7eb">'+
-                    '<div style="font-weight:700">'+esc(item.kind)+' — '+esc(item.title)+'</div>'+
+                (matches.length?matches.map((item,index)=>'<button type="button" class="home-search-result" data-result-index="'+index+'" style="display:block;width:100%;text-align:left;padding:9px 5px;border:0;border-top:1px solid #e5e7eb;background:transparent;color:inherit;cursor:pointer">'+
+                    '<div style="font-weight:700">'+esc(item.kind==='animal'?'প্রাণীর তথ্য':item.kind==='document'?'ডকুমেন্ট':item.kind==='receipt'?'বিক্রয় রশিদ':'আয়-ব্যয়ের হিসাব')+' — '+esc(item.title)+'</div>'+
                     '<div style="font-size:13px;color:#555">তারিখ: '+esc(item.date?displayDate(item.date):'-')+'</div>'+
-                    '<div style="font-size:13px;color:#444;overflow-wrap:normal">'+esc(item.details)+'</div></div>').join(''):
+                    '<div style="font-size:13px;color:#444;overflow-wrap:normal">'+esc(item.details)+'</div></button>').join(''):
                     '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>')+'</div>';
+            resultsBox.querySelectorAll('.home-search-result').forEach(button => button.addEventListener('click', () => {
+                const item=matches[Number(button.dataset.resultIndex)];
+                if (item) openGlobalSearchResult(item.kind,item.sourceId);
+            }));
+        }
+        async function openGlobalSearchResult(kind,id) {
+            const highlight = selector => {
+                const target=document.querySelector(selector);
+                if (!target) return;
+                target.style.outline='3px solid #eab308';
+                target.style.backgroundColor='#fff8cc';
+                target.scrollIntoView({behavior:'smooth',block:'center',inline:'start'});
+                setTimeout(()=>{target.style.outline='';target.style.backgroundColor='';},5000);
+            };
+            if (kind === 'animal') {
+                showSection('addRecord',document.getElementById('addRecordNavButton'));
+                await showSavedAnimals();
+                highlight('tr[data-animal-id="'+CSS.escape(String(id))+'"]');
+            } else if (kind === 'document') {
+                showDocumentUpload();
+                await showSavedDocuments();
+                const target=[...document.querySelectorAll('#documentList .document-item')].find(el=>el.dataset.documentRowId===String(id));
+                if (target) {
+                    target.style.outline='3px solid #eab308'; target.style.backgroundColor='#fff8cc';
+                    target.scrollIntoView({behavior:'smooth',block:'center',inline:'start'});
+                    setTimeout(()=>{target.style.outline='';target.style.backgroundColor='';},5000);
+                }
+            } else if (kind === 'receipt') {
+                await showSavedSalesReceipts();
+                highlight('tr[data-receipt-id="'+CSS.escape(String(id))+'"]');
+            } else {
+                showSection('finance',document.getElementById('financeNavButton'));
+                await showSavedFinance();
+                highlight('tr[data-finance-id="'+CSS.escape(String(id))+'"]');
+            }
         }
         // Edit record
         function editRecord(id) {
