@@ -3532,9 +3532,9 @@
             view.style.display = 'block';
             view.classList.add('active');
             document.getElementById('appContainer').classList.add('home-view');
-            // Refresh all saved transaction rows before rendering the Home history.
-            // This ensures module saves made since the last finance load are included.
-            await loadFinance();
+            // Refresh only the shared data used by the Home transaction list.
+            const { data, error } = await supabaseClient.from('transactions').select('*');
+            if (!error && data) financeData = data;
             renderTransactionHistory();
         }
         async function openTransactionSource(kind, id) {
@@ -3546,25 +3546,18 @@
                     target.style.backgroundColor = '#fff8cc';
                     target.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
                     setTimeout(() => { target.style.outline = ''; target.style.backgroundColor = ''; }, 5000);
-                } else {
-                    console.warn('লেনদেনের মূল সংরক্ষিত রেকর্ডটি তালিকায় পাওয়া যায়নি:', kind, id);
                 }
             };
-            // Switch to the owning module before opening its saved-record list.
-            // Otherwise the list can load while the Home section remains visible.
             if (kind === 'animal') {
-                showSection('addRecord', document.getElementById('addRecordNavButton'));
                 await showSavedAnimals();
                 highlight('tr[data-animal-id="' + CSS.escape(String(id)) + '"]');
             } else if (kind === 'receipt') {
                 await showSavedSalesReceipts();
                 highlight('tr[data-receipt-id="' + CSS.escape(String(id)) + '"]');
             } else if (kind === 'monthlyFeed') {
-                showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
                 await showSavedMonthlyFeed();
                 highlight('tr[data-monthly-feed-id="' + CSS.escape(String(id)) + '"]');
             } else {
-                showSection('finance', document.getElementById('financeNavButton'));
                 await showSavedFinance();
                 highlight('tr[data-finance-id="' + CSS.escape(String(id)) + '"]');
             }
@@ -3598,7 +3591,7 @@
                 const normalizedQuery = query.replace(/-/g, '/');
                 return searchText.includes(query) || searchText.includes(normalizedQuery);
             });
-            const visibleRows = query ? rows : rows.slice(0, 15);
+            const visibleRows = rows;
             body.innerHTML = visibleRows.map(row => {
                 const type = String(row.transaction_type || row.type || '').toLowerCase();
                 const info = getFinanceDetails(row);
