@@ -1130,6 +1130,28 @@
                 min-width:115px !important;
             }
         }
+
+        /* Home transaction history only: enable vertical scrolling when opened. */
+        #appContainer #transactionHistoryView.active {
+            display:block !important;
+            flex:1 1 auto !important;
+            min-height:0 !important;
+            height:auto !important;
+            overflow-y:auto !important;
+            overflow-x:hidden !important;
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior-y:contain;
+        }
+        #appContainer #transactionHistoryView.active > .card {
+            height:auto !important;
+            min-height:100% !important;
+            overflow:visible !important;
+            margin-bottom:12px;
+        }
+        #transactionHistoryView .card > div[style*="overflow-x:auto"] {
+            overflow-x:auto !important;
+            overflow-y:visible !important;
+        }
 </style>
 </head>
 <body>
