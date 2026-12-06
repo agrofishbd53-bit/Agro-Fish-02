@@ -932,7 +932,22 @@
                 <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ 0.00</h3></div>
                 <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ 0.00</h3></div>
                 <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ 0.00</h3></div>
-                <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">0</h3></div>
+                <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions" role="button" tabindex="0" onclick="showTransactionHistory()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTransactionHistory()}" style="cursor:pointer">0</h3></div>
+            </div>
+            <div id="transactionHistoryView" class="section" style="display:none">
+                <div class="card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                        <h2>লেনদেন সংরক্ষণ</h2>
+                        <button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button>
+                    </div>
+                    <input type="search" id="transactionHistorySearch" placeholder="লেনদেন খুঁজুন..." oninput="renderTransactionHistory()" style="width:100%;margin:10px 0">
+                    <div style="overflow-x:auto">
+                        <table class="records-table">
+                            <thead><tr><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>বিবরণ</th><th>আয়</th><th>ব্যয়</th></tr></thead>
+                            <tbody id="transactionHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
             <!-- Monthly Feed Management -->
             <div id="monthlyFeed" class="section">
@@ -3195,9 +3210,32 @@
             }
         }
         // UPDATE FINANCE STATS
+        function getAnimalPurchaseExpenseRows() {
+            return records.map(record => {
+                const meta = getAnimalMeta(record);
+                const amount = Number(meta.purchasePrice) || 0;
+                if (amount <= 0) return null;
+                return {
+                    id: 'animal-purchase-' + record.id,
+                    transaction_type: 'expense',
+                    amount,
+                    category: 'প্রাণী ক্রয়',
+                    description: 'প্রাণী: ' + (record.name || '-') + (meta.idNumber ? ' | আইডি: ' + meta.idNumber : ''),
+                    transaction_date: meta.date || (record.created_at || '').slice(0,10),
+                    __animalPurchase: true
+                };
+            }).filter(Boolean);
+        }
+        function getCombinedTransactionRows() {
+            return financeData.concat(getAnimalPurchaseExpenseRows()).filter(row => {
+                const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
+                return type === 'income' || type === 'expense';
+            }).sort((a,b) => String(b.transaction_date || b.created_at || '').localeCompare(String(a.transaction_date || a.created_at || '')));
+        }
         function updateFinanceStats() {
-            const income = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((s, f) => s + f.amount, 0);
-            const expense = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'expense').reduce((s, f) => s + f.amount, 0);
+            const combinedRows = getCombinedTransactionRows();
+            const income = combinedRows.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+            const expense = combinedRows.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'expense').reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
             document.getElementById('totalIncome').textContent = '৳' + income.toFixed(2);
             document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
             document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3205,12 +3243,45 @@
             const balanceElement = document.getElementById('dashboardBalance');
             balanceElement.textContent = '৳ ' + balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
             balanceElement.style.color = balance < 0 ? '#dc3545' : balance > 0 ? '#198754' : '#1e3c72';
-            document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('en-US');
+            document.getElementById('dashboardTransactions').textContent = combinedRows.length.toLocaleString('en-US');
             const monthIncome = document.getElementById('monthIncome');
             const monthExpense = document.getElementById('monthExpense');
             if (monthIncome) monthIncome.textContent = income.toFixed(2);
             if (monthExpense) monthExpense.textContent = expense.toFixed(2);
         }
+        function closeTransactionHistory() {
+            const view = document.getElementById('transactionHistoryView');
+            if (view) view.style.display = 'none';
+        }
+        function showTransactionHistory() {
+            const view = document.getElementById('transactionHistoryView');
+            if (!view) return;
+            view.style.display = 'block';
+            renderTransactionHistory();
+        }
+        function renderTransactionHistory() {
+            const body = document.getElementById('transactionHistoryBody');
+            if (!body) return;
+            const query = String(document.getElementById('transactionHistorySearch')?.value || '').trim().toLowerCase();
+            const rows = getCombinedTransactionRows().filter(row => {
+                const info = getFinanceDetails(row);
+                const haystack = [row.transaction_date, row.category, row.description, info.paymentMethod, info.personName, row.amount, row.transaction_type].join(' ').toLowerCase();
+                return !query || haystack.includes(query);
+            });
+            body.innerHTML = rows.map(row => {
+                const type = String(row.transaction_type || row.type || '').toLowerCase();
+                const info = getFinanceDetails(row);
+                const dateValue = row.transaction_date || info.transactionDate || row.created_at || '';
+                const date = dateValue ? new Date(String(dateValue).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
+                const amount = (Number(row.amount) || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+                const description = row.__animalPurchase ? row.description : (isSalesReceipt(row) ? ('বিক্রয় রশিদ | ' + (getSalesReceiptDetails(row).receiptSerial || '') + ' | ' + (getSalesReceiptDetails(row).receiptBuyer || '') + ' | ' + (getSalesReceiptDetails(row).receiptItems || []).map(item => item.receiptAnimalName || item.receiptAnimalId).join(', ')) : (row.description || ''));
+                return '<tr><td>' + documentText(date) + '</td><td>' + (type === 'income' ? 'আয়' : 'ব্যয়') + '</td><td>' + documentText(row.category || '-') + '</td><td>' + documentText(description || '-') + '</td><td class="finance-income-text">' + (type === 'income' ? '৳ ' + amount : '-') + '</td><td class="finance-expense-text">' + (type === 'expense' ? '৳ ' + amount : '-') + '</td></tr>';
+            }).join('') || '<tr><td colspan="6">কোনো লেনদেন পাওয়া যায়নি</td></tr>';
+        }
+        document.addEventListener('click', function(event) {
+            const button = event.target && event.target.closest ? event.target.closest('button') : null;
+            if (button && !button.closest('#transactionHistoryView')) closeTransactionHistory();
+        });
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
