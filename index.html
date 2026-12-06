@@ -867,7 +867,42 @@
             #monthlyFeed .monthly-feed-actions { gap:6px; }
             #monthlyFeed .monthly-feed-actions .btn { min-width:0; flex:1; padding:9px 5px; font-size:clamp(10px,2.5vw,13px); }
         }
-    </style>
+    
+        /* Mobile layout: retain desktop row structure and fit the app within the screen without page scrolling. */
+        @media (max-width:700px) {
+            html, body { width:100%; height:100%; min-height:0; overflow:hidden !important; }
+            body { height:100dvh; min-height:0; }
+            #appContainer { width:100%; height:100dvh; min-height:0; overflow:hidden !important; display:flex; flex-direction:column; }
+            #appContainer .container { flex:1 1 auto; min-height:0; overflow:hidden !important; }
+            #appContainer .section { flex:1 1 auto; min-height:0; overflow:hidden !important; }
+            #appContainer .section.active > .card { height:100%; min-height:0; overflow:hidden !important; }
+            #appContainer .form-row { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:3px !important; }
+            #appContainer .animal-form-row-4 { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:3px !important; }
+            #appContainer .animal-form-row-5 { grid-template-columns:repeat(5,minmax(0,1fr)) !important; gap:3px !important; }
+            #appContainer .animal-form-row-3 { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:3px !important; }
+            #appContainer .animal-extra-row { grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:3px !important; }
+            #appContainer .form-group { min-width:0; margin-bottom:3px !important; }
+            #appContainer .form-group label { font-size:clamp(6px,1.65vw,10px) !important; margin-bottom:2px !important; }
+            #appContainer .form-group input,
+            #appContainer .form-group select,
+            #appContainer .form-group textarea { min-width:0; width:100%; box-sizing:border-box; padding:4px 2px !important; font-size:clamp(7px,1.8vw,11px) !important; }
+            #monthlyFeed .monthly-feed-meta-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:4px !important; }
+            #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr .75fr .4fr 1fr .9fr !important; gap:3px !important; }
+            #monthlyFeed .monthly-feed-row .form-group { min-width:0; margin-bottom:3px !important; }
+            #monthlyFeed .monthly-feed-row label { font-size:clamp(6px,1.65vw,10px) !important; }
+            #monthlyFeed .monthly-feed-row input { min-width:0; padding:4px 2px !important; font-size:clamp(7px,1.8vw,11px) !important; }
+            #monthlyFeed .monthly-feed-row .feed-unit-input { height:28px !important; }
+            #monthlyFeed .monthly-feed-grand-total { gap:4px; }
+            #monthlyFeed .monthly-feed-grand-total .form-group { width:min(48%,220px); }
+            #monthlyFeed .monthly-feed-actions { gap:4px; }
+            #monthlyFeed .monthly-feed-actions .btn { min-width:0; padding:6px 3px; font-size:clamp(8px,2vw,11px); }
+            #salesReceiptForm { max-height:100% !important; overflow:hidden !important; }
+            #salesReceiptSavedView, #financeSavedView { overflow:hidden !important; }
+            #salesReceiptSavedView .records-table, #financeSavedView .records-table { min-width:0 !important; width:100%; table-layout:fixed !important; }
+            #salesReceiptSavedView .records-table th, #salesReceiptSavedView .records-table td,
+            #financeSavedView .records-table th, #financeSavedView .records-table td { padding:2px 1px !important; font-size:clamp(5px,1.35vw,8px) !important; overflow-wrap:anywhere; }
+        }
+</style>
 </head>
 <body>
     <!-- Auth Container -->
