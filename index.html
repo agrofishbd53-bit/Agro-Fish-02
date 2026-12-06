@@ -3525,13 +3525,16 @@
             const view = document.getElementById('transactionHistoryView');
             if (view) { view.style.display = 'none'; view.classList.remove('active'); }
         }
-        function showTransactionHistory() {
+        async function showTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
             if (!view) return;
             document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
             view.style.display = 'block';
             view.classList.add('active');
             document.getElementById('appContainer').classList.add('home-view');
+            // Refresh all saved transaction rows before rendering the Home history.
+            // This ensures module saves made since the last finance load are included.
+            await loadFinance();
             renderTransactionHistory();
         }
         async function openTransactionSource(kind, id) {
