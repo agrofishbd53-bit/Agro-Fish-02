@@ -4274,6 +4274,11 @@
                     const productText=items.map(item=>'আইডি নম্বর: '+(item.receiptAnimalId||'')+', প্রাণীর নাম: '+(item.receiptAnimalName||'')).join(' | ');
                     add('receipt',date,'সিরিয়াল নাম্বার: '+(info.receiptSerial||''),
                         productText+' | ক্রেতা: '+(info.receiptBuyer||'')+' | মোবাইল নাম্বার: '+(info.receiptMobile||'')+' | NID: '+(info.receiptNid||'')+' | ঠিকানা: '+(info.receiptAddress||'')+' | মোট টাকা: ৳'+(info.receiptTotal||row.amount||'')+' | প্রদেয়: '+(info.receiptPayable||''),{...row,...info,receiptItems:items},row.id);
+                } else if ((row.extra_data && row.extra_data.__monthlyFeedPurchase === true) || String(row.category || '') === 'মাসিক খাবার ব্যবস্থাপনা') {
+                    const info=row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
+                    const items=Array.isArray(info.items)?info.items:[];
+                    add('monthlyFeed',info.date || row.transaction_date || row.created_at || '',info.shop || 'মাসিক খাবার কেনা',
+                        'দোকানের নাম: '+(info.shop||'')+' | খাবার: '+items.map(item=>item.name||'').join(', ')+' | পরিমাণ: '+items.map(item=>item.quantity||'').join(', ')+' | মোট টাকা: ৳'+(row.amount||''),row,row.id);
                 } else {
                     const info=getFinanceDetails(row),date=row.transaction_date || info.transactionDate || row.created_at || '';
                     const type=String(row.transaction_type||row.type||'').toLowerCase()==='expense'?'ব্যয়':'আয়';
@@ -4286,7 +4291,7 @@
             resultsBox.innerHTML='<div style="background:#fff;border-radius:10px;padding:12px;margin:0 0 15px;box-shadow:0 2px 8px rgba(0,0,0,.08)">'+
                 '<div style="font-weight:700;margin-bottom:8px">সার্চের ফলাফল ('+matches.length+')</div>'+
                 (matches.length?matches.map((item,index)=>'<button type="button" class="home-search-result" data-result-index="'+index+'" style="display:block;width:100%;text-align:left;padding:9px 5px;border:0;border-top:1px solid #e5e7eb;background:transparent;color:inherit;cursor:pointer">'+
-                    '<div style="font-weight:700">'+esc(item.kind==='animal'?'প্রাণীর তথ্য':item.kind==='document'?'ডকুমেন্ট':item.kind==='receipt'?'বিক্রয় রশিদ':'আয়-ব্যয়ের হিসাব')+' — '+esc(item.title)+'</div>'+
+                    '<div style="font-weight:700">'+esc(item.kind==='animal'?'প্রাণীর তথ্য':item.kind==='document'?'ডকুমেন্ট':item.kind==='receipt'?'বিক্রয় রশিদ':item.kind==='monthlyFeed'?'মাসিক খাবার ব্যবস্থাপনা':'আয়-ব্যয়ের হিসাব')+' — '+esc(item.title)+'</div>'+
                     '<div style="font-size:13px;color:#555">তারিখ: '+esc(item.date?displayDate(item.date):'-')+'</div>'+
                     '<div style="font-size:13px;color:#444;overflow-wrap:normal">'+esc(item.details)+'</div></button>').join(''):
                     '<div style="padding:10px 0;border-top:1px solid #e5e7eb">কোনো তথ্য পাওয়া যায়নি।</div>')+'</div>';
@@ -4320,6 +4325,10 @@
             } else if (kind === 'receipt') {
                 await showSavedSalesReceipts();
                 highlight('tr[data-receipt-id="'+CSS.escape(String(id))+'"]');
+            } else if (kind === 'monthlyFeed') {
+                showSection('monthlyFeed',document.getElementById('monthlyFeedNavButton'));
+                await showSavedMonthlyFeed();
+                highlight('tr[data-monthly-feed-id="'+CSS.escape(String(id))+'"]');
             } else {
                 showSection('finance',document.getElementById('financeNavButton'));
                 await showSavedFinance();
