@@ -2046,7 +2046,7 @@
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"></div>' +
                 '<div class="form-group">' + label('পরিমাণ') + '<input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" value="কেজি" placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group">' + label('প্রতি এককের দাম') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group">' + label('মোট টাকা') + '<input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
@@ -2089,7 +2089,7 @@
                 row.querySelector('.feed-line-total').value = total ? total.toFixed(2) : '';
                 grand += total;
                 if (quantityField.value.trim() !== '') {
-                    const unit = unitField.value.trim() || 'একক উল্লেখ নেই';
+                    const unit = unitField.value.trim() || 'কেজি';
                     quantityByUnit.set(unit, (quantityByUnit.get(unit) || 0) + quantity);
                 }
             });
@@ -2124,7 +2124,7 @@
             const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => ({
                 name: row.querySelector('.feed-food-name').value.trim(),
                 quantity: row.querySelector('.feed-quantity').value,
-                unit: row.querySelector('.feed-unit').value.trim(),
+                unit: row.querySelector('.feed-unit').value.trim() || 'কেজি',
                 price: row.querySelector('.feed-price').value,
                 total: row.querySelector('.feed-line-total').value
             })).filter(item => item.name || item.quantity || item.price);
@@ -2136,7 +2136,7 @@
                 const quantity = row.querySelector('.feed-quantity').value.trim();
                 const unit = row.querySelector('.feed-unit').value.trim();
                 const price = row.querySelector('.feed-price').value.trim();
-                return Boolean(name || quantity || unit || price);
+                return Boolean(name || quantity || price);
             });
             const rowsToCheck = usedRows.length ? usedRows : [rows[0]];
             let invalid = false;
