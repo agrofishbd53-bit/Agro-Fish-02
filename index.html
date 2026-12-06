@@ -4121,6 +4121,7 @@
             if (!button) return;
             const searchResults = document.getElementById('globalSearchResults');
             if (searchResults) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; }
+            document.getElementById('appContainer').classList.remove('home-search-results-open');
             const nav = document.getElementById('mainNav');
             const home = document.getElementById('homeNavButton');
             const id = button.id;
@@ -4165,6 +4166,7 @@
         function goHome() {
             const searchResults = document.getElementById('globalSearchResults');
             if (searchResults) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; }
+            document.getElementById('appContainer').classList.remove('home-search-results-open');
             document.body.classList.remove('animal-entry-mode');
             try { localStorage.setItem('agroFish02CurrentView', 'homeNavButton'); } catch (_) {}
             setPageBack(function() { goHome(); }, false);
