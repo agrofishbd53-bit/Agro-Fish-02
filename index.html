@@ -1132,6 +1132,8 @@
         }
 
 
+        /* Saved-list horizontal scrolling applies ONLY on mobile; desktop keeps its full-page layout. */
+        @media (max-width:700px) {
         /* Saved lists start at the LEFT edge: first show Mark/Delete, then swipe left to reveal columns to the right. */
         #salesReceiptSavedView,
         #financeSavedView,
@@ -1244,7 +1246,6 @@
             word-break:keep-all !important;
             text-align:center !important;
         }
-        @media (max-width:700px) {
             #salesReceiptSavedView,
             #financeSavedView,
             #monthlyFeed #monthlyFeedSavedView,
