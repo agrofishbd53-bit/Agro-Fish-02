@@ -2165,11 +2165,16 @@
                 total: row.querySelector('.feed-line-total').value
             })).filter(item => item.name || item.quantity || item.price);
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
-            const duplicateFoodNames = items.filter((item, index) => item.name && items.some((other, otherIndex) => otherIndex !== index && other.name === item.name));
-            if (duplicateFoodNames.length) {
-                const duplicate = duplicateFoodNames[0].name;
-                const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => row.querySelector('.feed-food-name').value.trim() === duplicate);
-                if (duplicateRow) duplicateRow.querySelector('.feed-food-name').value = '';
+            const seenFoodNames = new Set();
+            const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => {
+                const name = row.querySelector('.feed-food-name').value.trim();
+                if (!name) return false;
+                if (seenFoodNames.has(name)) return true;
+                seenFoodNames.add(name);
+                return false;
+            });
+            if (duplicateRow) {
+                duplicateRow.querySelector('.feed-food-name').value = '';
                 refreshMonthlyFeedFoodOptions();
                 return;
             }
