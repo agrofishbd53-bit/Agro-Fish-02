@@ -929,10 +929,10 @@
             <div id="globalSearchResults" class="hidden" aria-live="polite"></div>
             <div class="hidden" aria-hidden="true"><span id="totalRecords">0</span><span id="totalAnimals">0</span><span id="totalFish">0</span><span id="totalIncome">৳0</span></div>
             <div class="stats-grid" id="dashboardStats">
-                <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ ০.০০</h3></div>
+                <div class="stat-card"><p>মোট আয়</p><h3 id="dashboardIncome">৳ 0.00</h3></div>
                 <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ ০.০০</h3></div>
                 <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ ০.০০</h3></div>
-                <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">০</h3></div>
+                <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions">0</h3></div>
             </div>
             <!-- Monthly Feed Management -->
             <div id="monthlyFeed" class="section">
@@ -975,7 +975,7 @@
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
                         </div>
                         <div class="animal-form-row-4">
-                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: ৬ কেজি, ৬০০ গ্রাম অথবা ৬ পিস"></div>
+                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: 6 কেজি, 600 গ্রাম অথবা 6 পিস"></div>
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                             <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
@@ -987,7 +987,7 @@
                             <div class="form-group"><label>ঘর /শেড/অনন্য</label><input type="text" id="animalLocation" placeholder="যেখানে রাখা আছে"></div>
                         </div>
                         <div class="animal-form-row-4">
-                            <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (১৫ অক্ষর)"><datalist id="animalStatusOptions"><option value="আছে"><option value="বিক্রি হয়েছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"></datalist></div>
+                            <div class="form-group"><label>প্রাণীর বর্তমান অবস্থা</label><input type="text" id="animalStatus" list="animalStatusOptions" maxlength="15" placeholder="লিখুন বা আগের অবস্থা বাছুন (15 অক্ষর)"><datalist id="animalStatusOptions"><option value="আছে"><option value="বিক্রি হয়েছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"></datalist></div>
                             <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalDuration" readonly placeholder="এখানে প্রথমে যে তারিখ আছে তা অটো হিসাবে বসবে।"></div>
                             <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalPhoto" accept="*/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
                             <div class="form-group"><label>জাত/নোট</label><textarea id="animalDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
@@ -1557,8 +1557,8 @@
                 years--;
                 months += 12;
             }
-            const bn = value => new Intl.NumberFormat('bn-BD').format(value);
-            const bn2 = value => new Intl.NumberFormat('bn-BD', {minimumIntegerDigits: 2, useGrouping: false}).format(value);
+            const bn = value => new Intl.NumberFormat('en-US').format(value);
+            const bn2 = value => new Intl.NumberFormat('en-US', {minimumIntegerDigits: 2, useGrouping: false}).format(value);
             return 'আজ ' + bn(years) + ' বছর-' + bn(months) + ' মাস-' + bn2(days) + ' দিন';
         }
         function updateAnimalDuration() {
@@ -1970,7 +1970,7 @@
             const selectedRows = sourceRows.filter(row => monthly ? row.date.slice(0, 7) === selectedMonth : row.date.slice(0, 4) === String(selectedYear));
             const income = selectedRows.filter(row => row.type === 'income').reduce((sum, row) => sum + row.amount, 0);
             const expense = selectedRows.filter(row => row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
-            const money = value => '৳' + value.toLocaleString('bn-BD', {minimumFractionDigits:2, maximumFractionDigits:2});
+            const money = value => '৳' + value.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
             let tableRows = '';
             if (monthly) {
                 const byDate = {};
@@ -2493,7 +2493,7 @@
         function formatReceiptMoney(value) {
             const amount = Number(value) || 0;
             const formatted = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/0+$/, '').replace(/\\.$/, '');
-            return Number(formatted).toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+            return Number(formatted).toLocaleString('en-US', { maximumFractionDigits: 2 });
         }
         function updateReceiptAdvanceDue() {
             const totalField = document.getElementById('receiptTotal');
@@ -2797,7 +2797,7 @@
                     '<td style="white-space:nowrap">' + itemCell(items, 'receiptWeight') + '</td>' +
                     '<td>' + itemCell(items, 'receiptRate') + '</td>' +
                     '<td>' + itemCell(items, 'receiptItemAmount') + '</td>' +
-                    '<td>' + cell(v.receiptDelivery || '০') + '</td>' +
+                    '<td>' + cell(v.receiptDelivery || '0') + '</td>' +
                     '<td>৳' + cell(v.receiptTotal || row.amount || 0) + '</td>' +
                     '<td>৳' + cell(v.receiptPayable || row.amount || 0) + '</td>' +
                     '<td><span style="' + advanceDueStyle + '">' + cell(v.receiptAdvanceDue) + '</span></td>' +
@@ -2892,7 +2892,7 @@
                 'বিক্রয়ের তারিখ: ' + v.receiptDate,
                 'প্রাণীর স্বাস্থ্য / অবস্থা: ' + (v.receiptHealthStatus || ''),
                 'বিক্রিত পণ্যের তালিকা: ' + productItems.map((item, index) => (index + 1) + ') প্রাণীর আইডি: ' + item.receiptAnimalId + ', প্রাণীর নাম: ' + item.receiptAnimalName + ', পরিমাণ: ' + item.receiptQuantity + ', ওজন: ' + item.receiptWeight + ', বিক্রয় মূল্য: ' + item.receiptRate + ', টাকা: ' + item.receiptItemAmount).join(' ; '),
-                'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '০'),
+                'ডেলিভারি চার্জ: ' + (v.receiptDelivery || '0'),
                 'মোট টাকা (ডেলিভারি চার্জসহ): ' + v.receiptTotal,
                 'প্রদেয় টাকা: ' + v.receiptPayable,
                 'অগ্রিম / বকেয়া: ' + v.receiptAdvanceDue,
@@ -2956,7 +2956,7 @@
             const delivery = Number(v.receiptDelivery) || 0;
             const total = Number(v.receiptTotal) || (itemTotal + delivery);
             const payable = Number(v.receiptPayable) || 0;
-            const advanceDue = v.receiptAdvanceDue || 'বকেয়া ৳ ' + Math.max(0, total - payable).toLocaleString('bn-BD');
+            const advanceDue = v.receiptAdvanceDue || 'বকেয়া ৳ ' + Math.max(0, total - payable).toLocaleString('en-US');
             const advanceDueText = toEnglishDigits(String(advanceDue).trim());
             let advanceDueColor = '#dc2626';
             let advanceDueShadow = 'none';
@@ -3200,13 +3200,13 @@
             const income = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'income').reduce((s, f) => s + f.amount, 0);
             const expense = financeData.filter(f => String(f.transaction_type || f.type || '').toLowerCase() === 'expense').reduce((s, f) => s + f.amount, 0);
             document.getElementById('totalIncome').textContent = '৳' + income.toFixed(2);
-            document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
-            document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('dashboardIncome').textContent = '৳ ' + income.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+            document.getElementById('dashboardExpense').textContent = '৳ ' + expense.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
             const balance = income - expense;
             const balanceElement = document.getElementById('dashboardBalance');
-            balanceElement.textContent = '৳ ' + balance.toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+            balanceElement.textContent = '৳ ' + balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
             balanceElement.style.color = balance < 0 ? '#dc3545' : balance > 0 ? '#198754' : '#1e3c72';
-            document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('bn-BD');
+            document.getElementById('dashboardTransactions').textContent = financeData.length.toLocaleString('en-US');
             const monthIncome = document.getElementById('monthIncome');
             const monthExpense = document.getElementById('monthExpense');
             if (monthIncome) monthIncome.textContent = income.toFixed(2);
