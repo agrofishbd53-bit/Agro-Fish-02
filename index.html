@@ -2198,6 +2198,8 @@
             const {data,error} = await supabaseClient.from('transactions').select('*').eq('id',id).single();
             if (error || !data) return;
             const info = data.extra_data && data.extra_data.monthlyFeed ? data.extra_data.monthlyFeed : {};
+            const cachedIndex = financeData.findIndex(item => String(item.id) === String(data.id));
+            if (cachedIndex >= 0) financeData[cachedIndex] = data; else financeData.push(data);
             showMonthlyFeed();
             document.getElementById('monthlyFeedEditId').value = data.id;
             document.getElementById('feedPurchaseDate').value = info.date || data.transaction_date || '';
@@ -2803,7 +2805,7 @@
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" data-edit-receipt-id="' + cell(row.id) + '">✏️</button></td>' +
                     '<td><button type="button" class="btn btn-info" style="padding:5px 10px" aria-label="প্রিন্ট" title="প্রিন্ট" data-print-receipt-id="' + cell(row.id) + '">🖨️</button></td>' +
                 '</tr>';
-            }).join('') || '<tr><td colspan="21">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
+            }).join('') || '<tr><td colspan="22">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
             tbody.onclick = function(event) {
                 const editButton = event.target.closest('button[data-edit-receipt-id]');
                 if (editButton) { editSalesReceipt(editButton.getAttribute('data-edit-receipt-id')); return; }
