@@ -1516,7 +1516,12 @@
         // LOAD DATA from Supabase
         async function loadData() {
             const { data } = await supabaseClient.from('animals').select('*').order('created_at', { ascending: false });
-            if (data) records = data.sort((a,b) => { const da=getAnimalMeta(a).date || (a.created_at||'').slice(0,10); const db=getAnimalMeta(b).date || (b.created_at||'').slice(0,10); return db.localeCompare(da); });
+            if (data) records = data.sort((a,b) => {
+                const da=getAnimalMeta(a).date || (a.created_at||'').slice(0,10);
+                const db=getAnimalMeta(b).date || (b.created_at||'').slice(0,10);
+                const dateOrder = db.localeCompare(da);
+                return dateOrder || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            });
             renderRecords();
             updateStats();
             loadFinance();
@@ -1901,7 +1906,8 @@
                 financeData = data.sort((a, b) => {
                     const da = a.transaction_date || getFinanceDetails(a).transactionDate || a.created_at || '';
                     const db = b.transaction_date || getFinanceDetails(b).transactionDate || b.created_at || '';
-                    return String(db).localeCompare(String(da));
+                    const dateOrder = String(db).slice(0,10).localeCompare(String(da).slice(0,10));
+                    return dateOrder || String(b.created_at || '').localeCompare(String(a.created_at || ''));
                 });
             }
             renderFinance();
@@ -2159,7 +2165,7 @@
             const selectAll = document.getElementById('selectAllMonthlyFeed');
             if (selectAll) selectAll.checked = false;
             box.innerHTML = 'লোড হচ্ছে...';
-            const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false});
+            const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
             if (error) { box.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
             if (!data || !data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
             const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -2759,10 +2765,10 @@
                 return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
             };
             const saved = financeData.filter(isSalesReceipt).sort((a,b) => {
+                const dateDifference = String(b.transaction_date || '').slice(0,10).localeCompare(String(a.transaction_date || '').slice(0,10));
+                if (dateDifference) return dateDifference;
                 const createdDifference = String(b.created_at || '').localeCompare(String(a.created_at || ''));
-                if (createdDifference) return createdDifference;
-                const dateDifference = String(b.transaction_date || '').localeCompare(String(a.transaction_date || ''));
-                return dateDifference || serialNumber(b) - serialNumber(a);
+                return createdDifference || serialNumber(b) - serialNumber(a);
             });
             const cell = value => documentText(value === undefined || value === null || value === '' ? '-' : value);
             const itemCell = (items, key) => (items || []).map(item => cell(item[key])).join('<br>') || '-';
@@ -3250,7 +3256,12 @@
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
             }
-            const ordered = [...documents].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+            const ordered = [...documents].sort((a,b) => {
+                const da = getDocumentDetails(a).documentDate || (a.created_at || '').slice(0,10);
+                const db = getDocumentDetails(b).documentDate || (b.created_at || '').slice(0,10);
+                const dateOrder = String(db).localeCompare(String(da));
+                return dateOrder || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            });
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
                 const info = getDocumentDetails(d);
