@@ -2072,8 +2072,8 @@
             if (error) { box.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
             if (!data || !data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
             box.innerHTML = '<table class="records-table"><thead><tr><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের বিবরণ</th><th>সর্বমোট টাকা</th></tr></thead><tbody>' + data.map(row => {
-                let info = {}; try { info = JSON.parse(row.description || '{}'); } catch (_) {}
-                const safe = value => escapeHtml(String(value == null ? '' : value));
+                const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
+                const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');
                 const foods = (info.items || []).map(item => safe(item.name) + ' — ' + safe(item.quantity) + ' ' + safe(item.unit) + ' × ৳' + safe(item.price) + ' = ৳' + safe(item.total)).join('<br>');
                 return '<tr><td>' + safe(info.date || row.transaction_date) + '</td><td>' + safe(info.shop || '-') + '</td><td>' + (foods || '-') + '</td><td>৳' + safe(row.amount) + '</td></tr>';
             }).join('') + '</tbody></table>';
@@ -2097,7 +2097,7 @@
             const info = {date,shop,items};
             const {error} = await supabaseClient.from('transactions').insert([{
                 transaction_type:'Expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
-                description:JSON.stringify(info), transaction_date:date,
+                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
                 extra_data:{__monthlyFeedPurchase:true, monthlyFeed:info}, owner_id:currentUser.id
             }]);
             if (error) { alert('সংরক্ষণে ত্রুটি: ' + error.message); return; }
