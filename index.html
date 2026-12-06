@@ -852,16 +852,18 @@
         #monthlyFeed .monthly-feed-row .form-group { min-width:0; margin-bottom:8px; }
         #monthlyFeed .monthly-feed-row label { font-size:13px; white-space:nowrap; }
         #monthlyFeed .monthly-feed-row input { min-width:0; padding:9px 6px; }
-        #monthlyFeed .monthly-feed-row .feed-unit-label { height:38px; display:flex; align-items:center; justify-content:center; border:2px solid #e0e0e0; border-radius:8px; background:#f8faf8; font-weight:700; color:#14532d; }
-        #monthlyFeed .monthly-feed-grand-total { display:flex; justify-content:flex-end; }
+        #monthlyFeed .monthly-feed-row .feed-unit-input { height:38px; padding:7px 5px; text-align:center; }
+        #monthlyFeed .monthly-feed-row .feed-invalid { border:2px solid #dc2626 !important; }
+        #monthlyFeed .monthly-feed-grand-total { display:flex; justify-content:flex-end; gap:10px; }
         #monthlyFeed .monthly-feed-grand-total .form-group { width:min(100%,300px); }
+
         #monthlyFeed .monthly-feed-actions { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:6px; }
         #monthlyFeed .monthly-feed-actions .btn { width:auto; min-width:170px; }
         @media(max-width:700px) {
             #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr .75fr .4fr 1fr .9fr; gap:3px; }
             #monthlyFeed .monthly-feed-row label { font-size:clamp(7px,1.8vw,11px); }
             #monthlyFeed .monthly-feed-row input { padding:7px 3px; font-size:clamp(8px,2vw,12px); }
-            #monthlyFeed .monthly-feed-row .feed-unit-label { height:34px; font-size:11px; }
+            #monthlyFeed .monthly-feed-row .feed-unit-input { height:34px; font-size:clamp(8px,2vw,11px); padding:5px 2px; }
             #monthlyFeed .monthly-feed-actions { gap:6px; }
             #monthlyFeed .monthly-feed-actions .btn { min-width:0; flex:1; padding:9px 5px; font-size:clamp(10px,2.5vw,13px); }
         }
@@ -945,7 +947,7 @@
                                 <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
                             </div>
                             <div id="monthlyFeedRows"></div>
-                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ ০.০০"></div></div>
+                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ ০.০০"></div></div>
                             <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -2043,8 +2045,8 @@
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group"><label>খাবারের নাম</label><input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group"><label>কেজি</label><div class="feed-unit-label">কেজি</div></div>' +
-                '<div class="form-group"><label>প্রতি কেজির দাম</label><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();ensureMonthlyFeedRow(this)"></div>' +
+                '<div class="form-group"><label>একক</label><input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" placeholder="একক লিখুন" oninput="calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group"><label>প্রতি কেজির দাম</label><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group"><label>মোট টাকা</label><input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
         function initMonthlyFeed() {
@@ -2052,7 +2054,7 @@
             if (date && !date.value) date.valueAsDate = new Date();
             const list = document.getElementById('monthlyFeedRows');
             if (list && !list.children.length) {
-                list.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist>' + monthlyFeedRowHtml();
+                list.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedRowHtml();
             }
             calculateMonthlyFeedTotal();
         }
@@ -2070,15 +2072,29 @@
                 document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml());
             }
         }
+        function clearMonthlyFeedInvalid(input) {
+            if (input && input.value.trim() !== '') input.classList.remove('feed-invalid');
+        }
         function calculateMonthlyFeedTotal() {
             let grand = 0;
+            const quantityByUnit = new Map();
             document.querySelectorAll('#monthlyFeedRows .monthly-feed-row').forEach(row => {
-                const quantity = Number(row.querySelector('.feed-quantity').value || 0);
-                const price = Number(row.querySelector('.feed-price').value || 0);
+                const quantityField = row.querySelector('.feed-quantity');
+                const unitField = row.querySelector('.feed-unit');
+                const priceField = row.querySelector('.feed-price');
+                const quantity = Number(quantityField.value || 0);
+                const price = Number(priceField.value || 0);
                 const total = quantity * price;
                 row.querySelector('.feed-line-total').value = total ? total.toFixed(2) : '';
                 grand += total;
+                if (quantityField.value.trim() !== '') {
+                    const unit = unitField.value.trim() || 'একক উল্লেখ নেই';
+                    quantityByUnit.set(unit, (quantityByUnit.get(unit) || 0) + quantity);
+                }
             });
+            const quantitySummary = [...quantityByUnit.entries()].map(([unit, amount]) => amount + ' ' + unit).join(' + ');
+            const quantityField = document.getElementById('feedGrandQuantity');
+            if (quantityField) quantityField.value = quantitySummary;
             const field = document.getElementById('feedGrandTotal');
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
@@ -2107,15 +2123,28 @@
             const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => ({
                 name: row.querySelector('.feed-food-name').value.trim(),
                 quantity: row.querySelector('.feed-quantity').value,
-                unit: 'কেজি',
+                unit: row.querySelector('.feed-unit').value.trim(),
                 price: row.querySelector('.feed-price').value,
                 total: row.querySelector('.feed-line-total').value
             })).filter(item => item.name || item.quantity || item.price);
-            const total = items.reduce((sum,item) => sum + Number(item.total || 0), 0);
-            if (!items.length || items.some(item => !item.quantity || !item.price) || total <= 0) {
-                alert('পরিমাণ ও প্রতি কেজির দাম পূরণ করুন।');
-                return;
-            }
+            const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
+            rows.forEach(row => row.querySelectorAll('.feed-quantity,.feed-price').forEach(field => field.classList.remove('feed-invalid')));
+            const usedRows = rows.filter(row => {
+                const name = row.querySelector('.feed-food-name').value.trim();
+                const quantity = row.querySelector('.feed-quantity').value.trim();
+                const unit = row.querySelector('.feed-unit').value.trim();
+                const price = row.querySelector('.feed-price').value.trim();
+                return Boolean(name || quantity || unit || price);
+            });
+            const rowsToCheck = usedRows.length ? usedRows : [rows[0]];
+            let invalid = false;
+            rowsToCheck.forEach(row => {
+                const quantityField = row.querySelector('.feed-quantity');
+                const priceField = row.querySelector('.feed-price');
+                if (!quantityField.value.trim()) { quantityField.classList.add('feed-invalid'); invalid = true; }
+                if (!priceField.value.trim()) { priceField.classList.add('feed-invalid'); invalid = true; }
+            });
+            if (invalid || !items.length || total <= 0) return;
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
             const info = {date,shop,items};
@@ -2128,7 +2157,7 @@
             alert('খাবার কেনার তথ্য সংরক্ষণ হয়েছে।');
             document.getElementById('monthlyFeedForm').reset();
             document.getElementById('feedPurchaseDate').valueAsDate = new Date();
-            document.getElementById('monthlyFeedRows').innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist>' + monthlyFeedRowHtml();
+            document.getElementById('monthlyFeedRows').innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedRowHtml();
             calculateMonthlyFeedTotal();
         }
 
