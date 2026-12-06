@@ -845,6 +845,26 @@
             z-index:5;
             flex-shrink:0;
         }
+        /* Monthly feed form: date and shop each occupy their own row; item fields stay on one line. */
+        #monthlyFeed .monthly-feed-meta-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+        #monthlyFeed .monthly-feed-meta-row .form-group { margin-bottom:8px; }
+        #monthlyFeed .monthly-feed-row { display:grid !important; grid-template-columns:1.35fr .8fr .45fr 1.15fr 1fr; gap:8px; align-items:end; }
+        #monthlyFeed .monthly-feed-row .form-group { min-width:0; margin-bottom:8px; }
+        #monthlyFeed .monthly-feed-row label { font-size:13px; white-space:nowrap; }
+        #monthlyFeed .monthly-feed-row input { min-width:0; padding:9px 6px; }
+        #monthlyFeed .monthly-feed-row .feed-unit-label { height:38px; display:flex; align-items:center; justify-content:center; border:2px solid #e0e0e0; border-radius:8px; background:#f8faf8; font-weight:700; color:#14532d; }
+        #monthlyFeed .monthly-feed-grand-total { display:flex; justify-content:flex-end; }
+        #monthlyFeed .monthly-feed-grand-total .form-group { width:min(100%,300px); }
+        #monthlyFeed .monthly-feed-actions { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:6px; }
+        #monthlyFeed .monthly-feed-actions .btn { width:auto; min-width:170px; }
+        @media(max-width:700px) {
+            #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr .75fr .4fr 1fr .9fr; gap:3px; }
+            #monthlyFeed .monthly-feed-row label { font-size:clamp(7px,1.8vw,11px); }
+            #monthlyFeed .monthly-feed-row input { padding:7px 3px; font-size:clamp(8px,2vw,12px); }
+            #monthlyFeed .monthly-feed-row .feed-unit-label { height:34px; font-size:11px; }
+            #monthlyFeed .monthly-feed-actions { gap:6px; }
+            #monthlyFeed .monthly-feed-actions .btn { min-width:0; flex:1; padding:9px 5px; font-size:clamp(10px,2.5vw,13px); }
+        }
     </style>
 </head>
 <body>
@@ -886,6 +906,7 @@
         <div class="nav" id="mainNav">
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
+            <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
@@ -917,13 +938,15 @@
                     <div id="monthlyFeedEntryView">
                         <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
                         <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
-                            <div class="finance-form-row">
+                            <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>কেনার তারিখ</label><input type="date" id="feedPurchaseDate" required></div>
+                            </div>
+                            <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
                             </div>
                             <div id="monthlyFeedRows"></div>
-                            <div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ ০.০০"></div>
-                            <div class="finance-actions">
+                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ ০.০০"></div></div>
+                            <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
                             </div>
@@ -2017,11 +2040,11 @@
 
         const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','অন্যান্য'];
         function monthlyFeedRowHtml() {
-            return '<div class="finance-form-row monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
+            return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group"><label>খাবারের নাম</label><input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group"><label>একক</label><select class="feed-unit" onchange="calculateMonthlyFeedTotal()"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option></select></div>' +
-                '<div class="form-group"><label>প্রতি কেজি বা গ্রাম দাম</label><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();ensureMonthlyFeedRow(this)"></div>' +
+                '<div class="form-group"><label>কেজি</label><div class="feed-unit-label">কেজি</div></div>' +
+                '<div class="form-group"><label>প্রতি কেজির দাম</label><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group"><label>মোট টাকা</label><input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
         function initMonthlyFeed() {
@@ -2062,6 +2085,7 @@
         function showSavedMonthlyFeed() {
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
+            selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
             setPageBack(function(){ showMonthlyFeed(); }, false);
             loadSavedMonthlyFeed();
         }
@@ -2083,13 +2107,13 @@
             const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => ({
                 name: row.querySelector('.feed-food-name').value.trim(),
                 quantity: row.querySelector('.feed-quantity').value,
-                unit: row.querySelector('.feed-unit').value,
+                unit: 'কেজি',
                 price: row.querySelector('.feed-price').value,
                 total: row.querySelector('.feed-line-total').value
             })).filter(item => item.name || item.quantity || item.price);
             const total = items.reduce((sum,item) => sum + Number(item.total || 0), 0);
-            if (!items.length || items.some(item => !item.name || !item.quantity || !item.price) || total <= 0) {
-                alert('খাবারের নাম, পরিমাণ ও প্রতি কেজি বা গ্রামের দাম পূরণ করুন।');
+            if (!items.length || items.some(item => !item.quantity || !item.price) || total <= 0) {
+                alert('পরিমাণ ও প্রতি কেজির দাম পূরণ করুন।');
                 return;
             }
             const date = document.getElementById('feedPurchaseDate').value;
@@ -3307,6 +3331,8 @@
             else if (id === 'receiptSavedNavButton') trail = [document.getElementById('salesReceiptNavButton'), button];
             else if (id === 'salesReceiptNavButton') trail = [button];
             else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
+            else if (id === 'monthlyFeedNavButton') trail = [button];
+            else if (id === 'monthlyFeedSavedNavButton') trail = [document.getElementById('monthlyFeedNavButton'), button];
             else trail = [button];
             nav.classList.add('finance-flow-nav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
@@ -3332,6 +3358,8 @@
             else if (saved === 'receiptSavedNavButton') { showSalesReceipt(); showSavedSalesReceipts(); }
             else if (saved === 'documentNavButton') showDocumentUpload();
             else if (saved === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
+            else if (saved === 'monthlyFeedNavButton') showMonthlyFeed();
+            else if (saved === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
             else goHome();
         }
         function goHome() {
@@ -3349,6 +3377,7 @@
             document.getElementById('financeMonthlyNavButton').classList.add('is-hidden');
             document.getElementById('financeYearlyNavButton').classList.add('is-hidden');
             document.getElementById('documentSavedNavButton').classList.add('is-hidden');
+            document.getElementById('monthlyFeedSavedNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.add('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
