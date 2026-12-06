@@ -1586,7 +1586,7 @@
         function renderRecords(displayRecords = records) {
             const tbody = document.getElementById('recordsBody');
             tbody.innerHTML = displayRecords.map(r =>
-                '<tr>' +
+                '<tr data-animal-id="' + String(r.id) + '">' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
                     '<td>' + (getAnimalMeta(r).date || (r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB') : '-')) + '</td>' +
                     '<td>' + (getAnimalMeta(r).idNumber || '-') + '</td>' +
@@ -2014,14 +2014,14 @@
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
             }
         }
-        function showSavedFinance() {
+        async function showSavedFinance() {
             setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeReportView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'block';
             document.getElementById('financeSectionTitle').style.display = 'none';
             selectNavButton(document.getElementById('financeSavedNavButton'));
-            loadFinance();
+            await loadFinance();
         }
         function showFinanceEntry() {
             setPageBack(function() { goHome(); }, false);
@@ -2057,7 +2057,7 @@
                 const financeType = String(f.transaction_type || f.type || '');
                 const normalizedFinanceType = financeType.trim().toLowerCase();
                 const typeLabel = normalizedFinanceType === 'income' ? 'আয়' : normalizedFinanceType === 'expense' ? 'ব্যয়' : (financeType || '-');
-                return '<tr>' +
+                return '<tr data-finance-id="' + documentText(f.id) + '">' +
                     '<td><input type="checkbox" class="finance-mark" value="' + documentText(f.id) + '" aria-label="লেনদেন মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + (financeDate ? new Date(financeDate.length === 10 ? financeDate + 'T00:00:00' : financeDate).toLocaleDateString('en-GB') : '-') + '</td>' +
                     '<td class="' + (normalizedFinanceType === 'income' ? 'finance-income-text' : normalizedFinanceType === 'expense' ? 'finance-expense-text' : '') + '">' + documentText(typeLabel) + '</td>' +
@@ -2168,12 +2168,12 @@
             const field = document.getElementById('feedGrandTotal');
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
-        function showSavedMonthlyFeed() {
+        async function showSavedMonthlyFeed() {
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
             selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
             setPageBack(function(){ showMonthlyFeed(); }, false);
-            loadSavedMonthlyFeed();
+            await loadSavedMonthlyFeed();
         }
         async function loadSavedMonthlyFeed() {
             const box = document.getElementById('monthlyFeedSavedList');
@@ -2193,7 +2193,7 @@
                 const grandQuantity = [...totalsByUnit.entries()].map(([unit,amount]) => amount + ' ' + unit).join(' + ');
                 const date = info.date || row.transaction_date || '';
                 const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
-                return '<tr><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
+                return '<tr data-monthly-feed-id="' + safe(row.id) + '"><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.quantity || '-'))) + '</td>' +
@@ -2800,7 +2800,7 @@
                 } else if (advanceDue.trim().startsWith('বাকি') || advanceDue.toLowerCase().includes('due')) {
                     advanceDueStyle += 'color:#dc2626;';
                 }
-                return '<tr>' +
+                return '<tr data-receipt-id="' + cell(row.id) + '">' +
                     '<td><input type="checkbox" class="receipt-mark" value="' + cell(row.id) + '" aria-label="রশিদ মার্ক করুন" style="width:20px;height:20px"></td>' +
                     '<td style="white-space:nowrap">' + cell(String(v.receiptSerial || '').replace(/[০-৯]/g, digit => '0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(digit)])) + '</td>' +
                     '<td>' + cell(shownDate) + '</td>' +
@@ -3251,13 +3251,41 @@
         }
         function closeTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
-            if (view) view.style.display = 'none';
+            if (view) { view.style.display = 'none'; view.classList.remove('active'); }
         }
         function showTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
             if (!view) return;
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
             view.style.display = 'block';
+            view.classList.add('active');
+            document.getElementById('appContainer').classList.add('home-view');
             renderTransactionHistory();
+        }
+        async function openTransactionSource(kind, id) {
+            closeTransactionHistory();
+            const highlight = selector => {
+                const target = document.querySelector(selector);
+                if (target) {
+                    target.style.outline = '3px solid #eab308';
+                    target.style.backgroundColor = '#fff8cc';
+                    target.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+                    setTimeout(() => { target.style.outline = ''; target.style.backgroundColor = ''; }, 5000);
+                }
+            };
+            if (kind === 'animal') {
+                await showSavedAnimals();
+                highlight('tr[data-animal-id="' + CSS.escape(String(id)) + '"]');
+            } else if (kind === 'receipt') {
+                await showSavedSalesReceipts();
+                highlight('tr[data-receipt-id="' + CSS.escape(String(id)) + '"]');
+            } else if (kind === 'monthlyFeed') {
+                await showSavedMonthlyFeed();
+                highlight('tr[data-monthly-feed-id="' + CSS.escape(String(id)) + '"]');
+            } else {
+                await showSavedFinance();
+                highlight('tr[data-finance-id="' + CSS.escape(String(id)) + '"]');
+            }
         }
         function renderTransactionHistory() {
             const body = document.getElementById('transactionHistoryBody');
@@ -3275,8 +3303,19 @@
                 const date = dateValue ? new Date(String(dateValue).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
                 const amount = (Number(row.amount) || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
                 const description = row.__animalPurchase ? row.description : (isSalesReceipt(row) ? ('বিক্রয় রশিদ | ' + (getSalesReceiptDetails(row).receiptSerial || '') + ' | ' + (getSalesReceiptDetails(row).receiptBuyer || '') + ' | ' + (getSalesReceiptDetails(row).receiptItems || []).map(item => item.receiptAnimalName || item.receiptAnimalId).join(', ')) : (row.description || ''));
-                return '<tr><td>' + documentText(date) + '</td><td>' + (type === 'income' ? 'আয়' : 'ব্যয়') + '</td><td>' + documentText(row.category || '-') + '</td><td>' + documentText(description || '-') + '</td><td class="finance-income-text">' + (type === 'income' ? '৳ ' + amount : '-') + '</td><td class="finance-expense-text">' + (type === 'expense' ? '৳ ' + amount : '-') + '</td></tr>';
+                const sourceKind = row.__animalPurchase ? 'animal' : isSalesReceipt(row) ? 'receipt' : String(row.category || '') === 'মাসিক খাবার ব্যবস্থাপনা' ? 'monthlyFeed' : 'finance';
+                const sourceId = row.__animalPurchase ? String(row.id).replace(/^animal-purchase-/, '') : row.id;
+                return '<tr role="button" tabindex="0" data-source-kind="' + sourceKind + '" data-source-id="' + documentText(sourceId) + '" style="cursor:pointer"><td>' + documentText(date) + '</td><td>' + (type === 'income' ? 'আয়' : 'ব্যয়') + '</td><td>' + documentText(row.category || '-') + '</td><td>' + documentText(description || '-') + '</td><td class="finance-income-text">' + (type === 'income' ? '৳ ' + amount : '-') + '</td><td class="finance-expense-text">' + (type === 'expense' ? '৳ ' + amount : '-') + '</td></tr>';
             }).join('') || '<tr><td colspan="6">কোনো লেনদেন পাওয়া যায়নি</td></tr>';
+            body.onclick = function(event) {
+                const row = event.target.closest('tr[data-source-kind]');
+                if (row) openTransactionSource(row.dataset.sourceKind, row.dataset.sourceId);
+            };
+            body.onkeydown = function(event) {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                const row = event.target.closest('tr[data-source-kind]');
+                if (row) { event.preventDefault(); openTransactionSource(row.dataset.sourceKind, row.dataset.sourceId); }
+            };
         }
         document.addEventListener('click', function(event) {
             const button = event.target && event.target.closest ? event.target.closest('button') : null;
