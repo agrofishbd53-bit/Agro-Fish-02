@@ -864,7 +864,7 @@
         }
 
         /* Monthly feed breadcrumb: only this section's three-level path. */
-        #monthlyFeedBreadcrumb { display:none; align-items:center; gap:5px; flex-wrap:wrap; margin:0 auto 7px; max-width:1200px; padding:0 20px; }
+        #monthlyFeedBreadcrumb { display:none; align-items:center; gap:5px; flex-wrap:nowrap; white-space:nowrap; overflow-x:auto; overflow-y:hidden; margin:0 auto 7px; max-width:1200px; padding:0 20px; }
         #monthlyFeedBreadcrumb.visible { display:flex; }
         #monthlyFeedBreadcrumb button { border:0; border-radius:6px; padding:6px 10px; background:#0f5128; color:#fff; font-size:12px; font-weight:600; cursor:pointer; }
         #monthlyFeedBreadcrumb button.current { background:#fff2b3; color:#14532d; }
@@ -2026,11 +2026,10 @@
             max-width:100% !important;
             box-sizing:border-box !important;
         }\n        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
-        /* Remove every Back control belonging to the saved feed-purchase-record screen. */
+        /* Breadcrumb navigation replaces Back controls in the feed-purchase record flow. */
+        #feedPurchaseRecordView > div:first-child button[onclick="showMonthlyFeed()"] { display:none !important; }
         body.feed-purchase-record-saved-view #sectionBackbar,
-        body.feed-purchase-record-saved-view #feedPurchaseRecordView > div:first-child button,
-        body:has(#feedPurchaseRecordSavedView:not([hidden])) #sectionBackbar,
-        body:has(#feedPurchaseRecordSavedView:not([hidden])) #feedPurchaseRecordView > div:first-child button { display:none !important; }
+        body:has(#feedPurchaseRecordSavedView:not([hidden])) #sectionBackbar { display:none !important; }
 </style>
 </head>
 <body>
