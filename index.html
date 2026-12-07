@@ -5104,9 +5104,19 @@
             const history = document.getElementById('transactionHistoryView');
             if (history) { history.classList.remove('active'); history.style.display = 'none'; }
             const nav = document.getElementById('mainNav');
-            if (nav) nav.querySelectorAll('button').forEach(button => {
-                button.classList.remove('is-hidden', 'active');
-            });
+            if (nav) {
+                // Home shows only the primary menu. Nested/saved-page buttons stay hidden.
+                const homeMenuIds = new Set([
+                    'homeNavButton', 'monthlyFeedNavButton', 'salesReceiptNavButton',
+                    'summaryNavButton', 'csvNavButton', 'addRecordNavButton',
+                    'documentNavButton', 'financeNavButton'
+                ]);
+                nav.querySelectorAll('button').forEach(button => {
+                    button.classList.remove('active');
+                    if (homeMenuIds.has(button.id)) button.classList.remove('is-hidden');
+                    else button.classList.add('is-hidden');
+                });
+            }
             const home = document.getElementById('homeNavButton');
             if (home) home.classList.add('active');
             agroFishPageTrail = [];
