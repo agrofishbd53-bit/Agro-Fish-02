@@ -5772,6 +5772,58 @@
                 scroll-margin-inline:50% !important;
             }
         }
+
+        /* Animal Add on mobile: preserve the desktop four-fields-per-row form structure. */
+        @media (max-width:700px) {
+            body.animal-entry-mode #recordForm {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:stretch !important;
+                gap:clamp(3px,0.8vw,6px) !important;
+                width:100% !important;
+                min-width:0 !important;
+            }
+            body.animal-entry-mode #recordForm > .animal-form-row-4 {
+                display:grid !important;
+                grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+                width:100% !important;
+                min-width:0 !important;
+                gap:clamp(2px,0.7vw,5px) !important;
+                margin:0 !important;
+                flex:0 0 auto !important;
+            }
+            body.animal-entry-mode #recordForm > .animal-form-row-4 > .form-group {
+                min-width:0 !important;
+                width:100% !important;
+                margin:0 !important;
+            }
+            body.animal-entry-mode #recordForm > .animal-form-row-4 .form-group label {
+                min-width:0 !important;
+                min-height:2.2em !important;
+                max-height:2.2em !important;
+                overflow:hidden !important;
+                font-size:clamp(6px,1.7vw,10px) !important;
+                line-height:1.1 !important;
+                white-space:normal !important;
+                overflow-wrap:anywhere !important;
+            }
+            body.animal-entry-mode #recordForm > .animal-form-row-4 input,
+            body.animal-entry-mode #recordForm > .animal-form-row-4 select,
+            body.animal-entry-mode #recordForm > .animal-form-row-4 textarea {
+                box-sizing:border-box !important;
+                display:block !important;
+                width:100% !important;
+                min-width:0 !important;
+                height:clamp(24px,6.8vw,32px) !important;
+                min-height:clamp(24px,6.8vw,32px) !important;
+                padding:2px !important;
+                font-size:clamp(7px,1.9vw,11px) !important;
+            }
+            body.animal-entry-mode #recordForm > .animal-form-row-4 input[type="file"] {
+                font-size:clamp(5px,1.45vw,8px) !important;
+                padding:1px !important;
+            }
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
