@@ -2709,7 +2709,7 @@
             const escaped = String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
             const nameControl = '<input type="text" class="feed-record-name" value="' + escaped + '" ' + (editableName ? '' : 'readonly') + ' aria-label="খাবারের নাম">';
             return '<div class="feed-record-item">' + nameControl +
-                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" placeholder="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
+                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" placeholder="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="this.closest('.feed-record-item').dataset.unitManuallySet='true';calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
                 '<input type="number" class="feed-record-price" min="0" step="any" placeholder="দাম" oninput="calculateFeedPurchaseRecordRow(this);ensureFeedPurchaseRecordRow(this)">' +
                 '<input type="number" class="feed-record-total" min="0" step="any" placeholder="মোট" oninput="updateFeedPurchaseRecordGrandTotal()"></div>';
         }
@@ -2795,7 +2795,7 @@
                 unit:row.querySelector('.feed-record-unit').value,
                 price:row.querySelector('.feed-record-price').value.trim(),
                 total:row.querySelector('.feed-record-total').value.trim()
-            })).filter(item => item.name || item.quantity || item.price || item.total);
+            })).filter(item => item.quantity || item.price || item.total);
             if (!date || !items.length) return alert('তারিখ ও খাবারের তথ্য লিখুন');
             if (items.some(item => !item.quantity || !item.price)) return alert('প্রতিটি ব্যবহৃত সারিতে পরিমাণ ও প্রতি দাম লিখুন');
             const total = items.reduce((sum,item)=>sum+Number(item.total||0),0);
