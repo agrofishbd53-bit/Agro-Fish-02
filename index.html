@@ -5129,7 +5129,7 @@
             if (nav) {
                 nav.style.display = '';
                 const homeMenuIds = new Set([
-                    'monthlyFeedNavButton', 'salesReceiptNavButton',
+                    'homeNavButton', 'monthlyFeedNavButton', 'salesReceiptNavButton',
                     'summaryNavButton', 'csvNavButton', 'addRecordNavButton',
                     'documentNavButton', 'financeNavButton'
                 ]);
@@ -5157,6 +5157,11 @@
         function renderAppBreadcrumb() {
             const host = document.getElementById('appBreadcrumb');
             if (!host) return;
+            if (!agroFishPageTrail.length) {
+                host.innerHTML = '';
+                host.classList.remove('visible');
+                return;
+            }
             const esc = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
             const homeLabel = (document.getElementById('homeNavButton')?.textContent || 'হোম').trim();
             const home = '<button type="button" class="breadcrumb-home" onclick="goHome()" aria-label="হোমে যান">'+esc(homeLabel)+'</button>';
