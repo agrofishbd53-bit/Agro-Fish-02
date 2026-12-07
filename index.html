@@ -853,7 +853,10 @@
         #monthlyFeedBreadcrumb button.current { background:#fff2b3; color:#14532d; }
         #monthlyFeedBreadcrumb .crumb-sep { color:#64748b; font-size:12px; }
         #monthlyFeed #feedPurchaseRecordView { width:100%; }
-        #monthlyFeed #feedPurchaseRecordView .card { padding:8px !important; margin:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode > .card { padding:8px !important; margin:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode { margin-top:4px; }
+        #monthlyFeed.feed-purchase-record-mode > .card > #feedPurchaseRecordView > div:first-child { margin-bottom:3px !important; }
+        #monthlyFeed.feed-purchase-record-mode > .card > #feedPurchaseRecordView > div:first-child .btn { padding:4px 8px !important; font-size:11px; }
         #feedPurchaseRecordView .feed-record-grid-head > div { padding:3px 2px; font-size:10px; line-height:1.1; }
         #feedPurchaseRecordView .feed-record-item { padding:1px 0; min-height:22px; }
         #feedPurchaseRecordView .feed-record-item input { height:21px; padding:1px 3px; font-size:10px; border-radius:3px; }
@@ -871,7 +874,7 @@
         @media(max-width:700px) {
             #monthlyFeedBreadcrumb { padding:0 7px; gap:3px; margin-bottom:4px; }
             #monthlyFeedBreadcrumb button { padding:5px 5px; font-size:clamp(8px,2vw,10px); }
-            #monthlyFeed #feedPurchaseRecordView .card { padding:5px !important; }
+            #monthlyFeed.feed-purchase-record-mode > .card { padding:5px !important; }
             #feedPurchaseRecordView .feed-record-item { min-height:19px; }
             #feedPurchaseRecordView .feed-record-item input { height:18px; padding:0 2px; font-size:clamp(7px,1.75vw,9px); }
             #feedPurchaseRecordView .feed-record-quantity { height:18px; }
@@ -2752,6 +2755,7 @@
             bar.classList.add('visible');
         }
         function showMonthlyFeed() {
+            document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
@@ -2778,6 +2782,7 @@
             updateFeedPurchaseRecordGrandTotal();
         }
         function showFeedPurchaseRecord() {
+            document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
@@ -2875,6 +2880,7 @@
             alert('খাবার কেনার রেকর্ড সংরক্ষণ হয়েছে');
         }
         async function showSavedFeedPurchaseRecords() {
+            document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             document.getElementById('feedPurchaseRecordSavedView').style.display = 'block';
