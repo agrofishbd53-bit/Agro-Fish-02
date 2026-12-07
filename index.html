@@ -2025,14 +2025,7 @@
             min-width:0 !important;
             max-width:100% !important;
             box-sizing:border-box !important;
-        }\n        /* Mobile only: hide the extra saved-record Back/Mark/Delete row under Save and Saved Records.
-           Preserve the main Back button above the food purchase form. */
-        @media (max-width:767px) {
-            body:not(.feed-purchase-record-saved-view) #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
-                display:none !important;
-            }
-        }
-        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
+        }\n        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -2165,7 +2158,7 @@
                                 </div>
                             </form>
                         </div>
-                        <div id="feedPurchaseRecordSavedView" style="display:none">
+                        <div id="feedPurchaseRecordSavedView" hidden style="display:none !important">
                             <div class="finance-saved-top">
                                 <h2>সংরক্ষিত রেকর্ড</h2>
                                 <button type="button" class="btn btn-warning" onclick="showFeedPurchaseRecord()">← Back</button>
