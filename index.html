@@ -5093,6 +5093,34 @@
                 '</tr>').join('');
         }
 
+        // Return to the real Home view without affecting authentication/session state.
+        function goHome() {
+            const app = document.getElementById('appContainer');
+            if (app) app.classList.add('home-view');
+            document.querySelectorAll('#appContainer .section').forEach(section => {
+                section.classList.remove('active');
+                section.style.display = '';
+            });
+            const history = document.getElementById('transactionHistoryView');
+            if (history) { history.classList.remove('active'); history.style.display = 'none'; }
+            const nav = document.getElementById('mainNav');
+            if (nav) nav.querySelectorAll('button').forEach(button => {
+                button.classList.remove('is-hidden', 'active');
+            });
+            const home = document.getElementById('homeNavButton');
+            if (home) home.classList.add('active');
+            agroFishPageTrail = [];
+            renderAppBreadcrumb();
+            const backbar = document.getElementById('sectionBackbar');
+            if (backbar) backbar.classList.remove('visible');
+            pageBackAction = function() {};
+            try {
+                localStorage.setItem('agroFish02CurrentView', 'homeNavButton');
+                localStorage.removeItem('agroFish02CurrentSubView');
+            } catch (_) {}
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
         // Universal page history and display-only breadcrumbs.
         let pageBackAction = function() { goHome(); };
         let agroFishPageTrail = [];
@@ -5582,6 +5610,7 @@
         checkSession();
     </script>
 
+    <style>
         /* Food purchase record: compact desktop columns, responsive mobile sizing, and empty field interiors. */
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
@@ -5607,13 +5636,11 @@
                 gap:2px !important;
                 width:100% !important;
             }
-            body.feed-purchase-record-saved-view #sectionBackbar {
-                display:none !important;
-            }
             #monthlyFeed.feed-purchase-record-mode #monthlyFeedSavedView {
                 display:none !important;
             }
         }
+    </style>
 
 <!-- document-view-deploy-retry -->
 <!-- auth-session-original-config -->
