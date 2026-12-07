@@ -3230,6 +3230,7 @@
             bar.classList.add('visible');
         }
         function showMonthlyFeed() {
+            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
@@ -3257,6 +3258,7 @@
             updateFeedPurchaseRecordGrandTotal();
         }
         function showFeedPurchaseRecord() {
+            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
@@ -3356,6 +3358,7 @@
             alert('খাবার কেনার রেকর্ড সংরক্ষণ হয়েছে');
         }
         async function showSavedFeedPurchaseRecords() {
+            try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
@@ -4950,9 +4953,15 @@
         }
         function restoreSavedView() {
             let saved = 'homeNavButton';
-            try { saved = localStorage.getItem('agroFish02CurrentView') || 'homeNavButton'; } catch (_) {}
+            let savedSubView = '';
+            try {
+                saved = localStorage.getItem('agroFish02CurrentView') || 'homeNavButton';
+                savedSubView = localStorage.getItem('agroFish02CurrentSubView') || '';
+            } catch (_) {}
             const byId = id => document.getElementById(id);
-            if (saved === 'addRecordNavButton') showSection('addRecord', byId(saved));
+            if (saved === 'homeNavButton') goHome();
+            else if (saved === 'summaryNavButton') showSection('summary', byId(saved));
+            else if (saved === 'addRecordNavButton') showSection('addRecord', byId(saved));
             else if (saved === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
             else if (saved === 'financeNavButton') openFinanceMain(byId(saved));
             else if (saved === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
@@ -4964,6 +4973,11 @@
             else if (saved === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else if (saved === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (saved === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
+            else if (saved === 'monthlyFeedRecordNavButton') {
+                showMonthlyFeed();
+                showFeedPurchaseRecord();
+                if (savedSubView === 'feedPurchaseRecordSavedView') showSavedFeedPurchaseRecords();
+            }
             else goHome();
         }
         function goHome() {
