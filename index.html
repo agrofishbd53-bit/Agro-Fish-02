@@ -848,7 +848,7 @@
         /* Monthly feed form: date and shop each occupy their own row; item fields stay on one line. */
         #monthlyFeed .monthly-feed-meta-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
         #monthlyFeed .monthly-feed-meta-row .form-group { margin-bottom:8px; }
-        #monthlyFeed .monthly-feed-row { display:grid !important; grid-template-columns:1.35fr 1.15fr .8fr 1fr; gap:8px; align-items:end; }
+        #monthlyFeed .monthly-feed-table-head, #monthlyFeed .monthly-feed-row { display:grid !important; grid-template-columns:1.35fr 1.15fr .8fr 1fr; gap:8px; align-items:end; }\n        #monthlyFeed .monthly-feed-table-head { font-weight:700; text-align:center; padding:7px 0; border-bottom:2px solid #999; }
         #monthlyFeed .monthly-feed-row .form-group { min-width:0; margin-bottom:8px; }
         #monthlyFeed .monthly-feed-row label { font-size:13px; white-space:nowrap; }
         #monthlyFeed .monthly-feed-row input { min-width:0; padding:9px 6px; }
@@ -860,7 +860,7 @@
         #monthlyFeed .monthly-feed-actions { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:6px; }
         #monthlyFeed .monthly-feed-actions .btn { width:auto; min-width:170px; }
         @media(max-width:700px) {
-            #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr 1.15fr .75fr .9fr; gap:3px; }
+            #monthlyFeed .monthly-feed-table-head, #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr 1.15fr .75fr .9fr; gap:3px; }
             #monthlyFeed .monthly-feed-row label { font-size:clamp(7px,1.8vw,11px); }
             #monthlyFeed .monthly-feed-row input { padding:7px 3px; font-size:clamp(8px,2vw,12px); }
             #monthlyFeed .monthly-feed-row .feed-unit-choice { padding:5px 1px; font-size:clamp(7px,1.7vw,10px); }\n            #monthlyFeed .monthly-feed-row .feed-quantity-display { font-size:clamp(6px,1.5vw,9px); }
@@ -887,7 +887,7 @@
             #appContainer .form-group select,
             #appContainer .form-group textarea { min-width:0; width:100%; box-sizing:border-box; padding:4px 2px !important; font-size:clamp(7px,1.8vw,11px) !important; }
             #monthlyFeed .monthly-feed-meta-row { grid-template-columns:minmax(0,1fr) !important; gap:4px !important; }
-            #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr 1.15fr .75fr .9fr !important; gap:3px !important; }
+            #monthlyFeed .monthly-feed-table-head, #monthlyFeed .monthly-feed-row { grid-template-columns:1.25fr 1.15fr .75fr .9fr !important; gap:3px !important; }
             #monthlyFeed .monthly-feed-row .form-group { min-width:0; margin-bottom:3px !important; }
             #monthlyFeed .monthly-feed-row label { font-size:clamp(6px,1.65vw,10px) !important; }
             #monthlyFeed .monthly-feed-row input { min-width:0; padding:4px 2px !important; font-size:clamp(7px,1.8vw,11px) !important; }
@@ -1512,7 +1512,7 @@
                                 <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
                             </div>
                             <div id="monthlyFeedRows"></div>
-                            <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
+                            <div class="monthly-feed-grand-total"><div class="monthly-feed-grand-spacer"></div><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="মোট পরিমাণ"></div><div class="monthly-feed-grand-spacer"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
                             <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-success">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -2648,13 +2648,16 @@
         function monthlyFeedDatalistsHtml() {
             return '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist>';
         }
+        function monthlyFeedHeaderHtml() {
+            return '<div class="monthly-feed-table-head"><div>পণ্যের নাম</div><div>কেজি / গ্রাম / প্যাকেট / পিস</div><div>টাকা</div><div>মোট টাকা</div></div>';
+        }
         function initMonthlyFeed() {
             const date = document.getElementById('feedPurchaseDate');
             if (date && !date.value) date.valueAsDate = new Date();
             const list = document.getElementById('monthlyFeedRows');
             if (list && !list.children.length) {
-                list.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedFoodNames.map((name,index) => {
-                    return monthlyFeedRowHtml(index === 0).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name + '"');
+                list.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedHeaderHtml() + monthlyFeedFoodNames.map(name => {
+                    return monthlyFeedRowHtml(false).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name + '"');
                 }).join('');
             }
             refreshMonthlyFeedFoodOptions();
@@ -2811,7 +2814,7 @@
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
             const names = [...new Set([...monthlyFeedFoodNames, ...savedItems.map(item => item.name).filter(Boolean)])];
-            container.innerHTML = monthlyFeedDatalistsHtml() + names.map((name,index) => monthlyFeedRowHtml(index === 0).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"')).join('');
+            container.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedHeaderHtml() + names.map(name => monthlyFeedRowHtml(false).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"')).join('');
             savedItems.forEach(item => {
                 const row = [...container.querySelectorAll('.monthly-feed-row')].find(r => r.querySelector('.feed-food-name').value === item.name);
                 if (!row) return;
@@ -2836,7 +2839,7 @@
                 unit: row.querySelector('.feed-unit').value.trim() || 'কেজি',
                 price: row.querySelector('.feed-price').value,
                 total: row.querySelector('.feed-line-total').value
-            })).filter(item => item.name || item.quantity || item.price);
+            })).filter(item => item.quantity || item.price);
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const seenFoodNames = new Set();
             const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => {
@@ -2858,7 +2861,7 @@
                 const quantity = row.querySelector('.feed-quantity').value.trim();
                 const unit = row.querySelector('.feed-unit').value.trim();
                 const price = row.querySelector('.feed-price').value.trim();
-                return Boolean(name || quantity || price);
+                return Boolean(quantity || price);
             });
             const rowsToCheck = usedRows.length ? usedRows : [rows[0]];
             let invalid = false;
