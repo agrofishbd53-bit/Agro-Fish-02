@@ -2032,6 +2032,7 @@
                 display:none !important;
             }
         }
+        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
 </style>
 </head>
 <body>
@@ -3395,7 +3396,9 @@
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             document.getElementById('feedPurchaseRecordView').style.display = 'block';
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'block';
-            document.getElementById('feedPurchaseRecordSavedView').style.display = 'none';
+            const savedView = document.getElementById('feedPurchaseRecordSavedView');
+            savedView.hidden = true;
+            savedView.style.setProperty('display', 'none', 'important');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             initFeedPurchaseRecord();
         }
@@ -3494,7 +3497,9 @@
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
-            document.getElementById('feedPurchaseRecordSavedView').style.display = 'block';
+            const savedView = document.getElementById('feedPurchaseRecordSavedView');
+            savedView.hidden = false;
+            savedView.style.setProperty('display', 'block', 'important');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             await loadSavedFeedPurchaseRecords();
         }
