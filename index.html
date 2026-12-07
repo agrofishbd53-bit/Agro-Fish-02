@@ -1812,6 +1812,27 @@
             }
         }
 
+        /* Food purchase record only: compact rows, larger readable text, and less unused space. */
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row { margin:0 0 3px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row .form-group { width:132px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row label { font-size:11px !important; margin:0 0 2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row input { height:22px !important; padding:1px 4px !important; font-size:11px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals { grid-template-columns:1.2fr .9fr .85fr .9fr !important; gap:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head > div { min-height:23px !important; padding:3px 2px !important; font-size:12px !important; line-height:1.1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item { height:22px !important; min-height:22px !important; padding:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item input { height:21px !important; min-height:21px !important; padding:1px 3px !important; font-size:12px !important; border-radius:3px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity { height:21px !important; min-height:21px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity input { height:19px !important; min-height:19px !important; font-size:12px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity select { height:19px !important; min-height:19px !important; padding:0 1px !important; font-size:10px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals { margin-top:3px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box { padding:3px 2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box strong { font-size:10px !important; line-height:1.1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box span { font-size:12px !important; line-height:1.1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions { margin-top:4px !important; gap:5px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions .btn { min-width:0 !important; height:25px !important; padding:2px 12px !important; font-size:11px !important; }
+
         /* Keep the original top navigation; remove only the repeated lower monthly-feed breadcrumb. */
         #monthlyFeedBreadcrumb { display:none !important; }
 </style>
