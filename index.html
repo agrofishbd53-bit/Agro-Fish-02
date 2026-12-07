@@ -1477,6 +1477,48 @@
             #feedPurchaseRecordView .feed-record-actions .btn { padding:5px 3px; font-size:clamp(8px,2vw,10px); }
         }
 
+
+        /* Final compact layout for the monthly-feed purchase record only. */
+        #monthlyFeed #monthlyFeedEntryView > h2,
+        #monthlyFeed #feedPurchaseRecordView > div:first-child h2,
+        #monthlyFeed #monthlyFeedSavedView > div:first-child h2 { display:none !important; }
+        #monthlyFeed #monthlyFeedBreadcrumb { margin:0 auto 3px !important; }
+        #monthlyFeed.feed-purchase-record-mode > .card { padding:3px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView { padding:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView > div:first-child { min-height:0 !important; height:0 !important; overflow:hidden !important; margin:0 !important; padding:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row { margin:0 0 2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row .form-group { width:112px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row label { font-size:9px !important; margin:0 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-date-row input { height:18px !important; padding:0 2px !important; font-size:9px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-saved-summary { grid-template-columns:1.15fr .85fr .8fr .85fr !important; gap:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head > div { padding:1px !important; font-size:9px !important; line-height:1 !important; border-radius:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item { min-height:0 !important; height:17px !important; padding:0 !important; line-height:1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item input { height:16px !important; min-height:16px !important; padding:0 2px !important; font-size:9px !important; border-radius:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity { height:16px !important; min-height:16px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity input { height:14px !important; min-height:14px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity select { height:14px !important; min-height:14px !important; padding:0 !important; font-size:7px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals { margin-top:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box { padding:1px !important; border-radius:2px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box strong { font-size:8px !important; line-height:1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box span { font-size:10px !important; line-height:1.1 !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions { margin-top:3px !important; gap:4px !important; }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions .btn { min-width:0 !important; height:23px !important; padding:2px 12px !important; font-size:10px !important; }
+        @media(max-width:700px) {
+            #monthlyFeed.feed-purchase-record-mode > .card { padding:2px !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals { grid-template-columns:1.1fr .85fr .8fr .85fr !important; gap:1px !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head > div { font-size:clamp(7px,1.8vw,9px) !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item input { font-size:clamp(7px,1.8vw,9px) !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-quantity select { font-size:6px !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box strong { font-size:7px !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box span { font-size:9px !important; }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions .btn { font-size:9px !important; padding:2px 5px !important; }
+        }
+
 </style>
 </head>
 <body>
@@ -2778,11 +2820,13 @@
             const bar = document.getElementById('monthlyFeedBreadcrumb');
             if (!bar) return;
             if (!current) { bar.classList.remove('visible'); bar.innerHTML=''; return; }
-            const items = [
-                {label:'হোম', current:false, action:'goHome()'},
-                {label:'মাসিক খাবার ব্যবস্থাপনা', current:current==='মাসিক খাবার ব্যবস্থাপনা', action:'showMonthlyFeed()'},
-                {label:current, current:true, action:''}
-            ];
+            const items = [{label:'হোম', current:false, action:'goHome()'}];
+            if (current !== 'মাসিক খাবার ব্যবস্থাপনা') {
+                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
+                items.push({label:current, current:true, action:''});
+            } else {
+                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:true, action:''});
+            }
             bar.innerHTML = items.map((item,index) =>
                 (index ? '<span class="crumb-sep">›</span>' : '') +
                 '<button type="button" class="'+(item.current?'current':'')+'" '+(item.action?'onclick="'+item.action+'"':'aria-current="page"')+'>'+item.label+'</button>'
