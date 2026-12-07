@@ -1519,6 +1519,9 @@
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-actions .btn { font-size:9px !important; padding:2px 5px !important; }
         }
 
+
+        /* On monthly-feed child screens, show the breadcrumb as the sole navigation path. */
+        body.monthly-feed-subpage #mainNav { display:none !important; }
 </style>
 </head>
 <body>
@@ -2819,7 +2822,8 @@
         function setMonthlyFeedBreadcrumb(current) {
             const bar = document.getElementById('monthlyFeedBreadcrumb');
             if (!bar) return;
-            if (!current) { bar.classList.remove('visible'); bar.innerHTML=''; return; }
+            if (!current) { bar.classList.remove('visible'); bar.innerHTML=''; document.body.classList.remove('monthly-feed-subpage'); return; }
+            document.body.classList.toggle('monthly-feed-subpage', current !== 'মাসিক খাবার ব্যবস্থাপনা');
             const items = [{label:'হোম', current:false, action:'goHome()'}];
             if (current !== 'মাসিক খাবার ব্যবস্থাপনা') {
                 items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
