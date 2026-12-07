@@ -1537,6 +1537,62 @@
         }
 
 
+        /* Saved documents on mobile: show record values in one horizontal row, not a second label row. */
+        @media (max-width:700px) {
+            #appContainer #documentSavedView #documentList {
+                display:block !important;
+                width:100% !important;
+                max-width:100% !important;
+                overflow-x:auto !important;
+                overflow-y:visible !important;
+                -webkit-overflow-scrolling:touch !important;
+                touch-action:pan-x !important;
+            }
+            #appContainer #documentSavedView .document-item {
+                display:block !important;
+                width:100% !important;
+                min-width:0 !important;
+                box-sizing:border-box !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView .document-item-grid {
+                display:grid !important;
+                grid-template-columns:38px 82px 140px 82px 125px 125px 145px 130px 52px !important;
+                grid-auto-flow:row !important;
+                width:max-content !important;
+                min-width:919px !important;
+                max-width:none !important;
+                padding:0 !important;
+                gap:12px !important;
+                align-items:center !important;
+                white-space:nowrap !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > b {
+                display:none !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > input.document-mark {
+                position:static !important;
+                grid-column:auto !important;
+                grid-row:auto !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div,
+            #appContainer #documentSavedView .document-item-grid > button {
+                grid-column:auto !important;
+                grid-row:auto !important;
+                width:auto !important;
+                min-width:0 !important;
+                white-space:nowrap !important;
+                overflow:visible !important;
+                text-overflow:clip !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div::before {
+                display:none !important;
+                content:none !important;
+            }
+        }
+
         /* Keep the original top navigation; remove only the repeated lower monthly-feed breadcrumb. */
         #monthlyFeedBreadcrumb { display:none !important; }
 </style>
