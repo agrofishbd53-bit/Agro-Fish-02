@@ -5170,6 +5170,15 @@
             ).join('');
             host.innerHTML = home + path;
             host.classList.add('visible');
+            // Keep the active page label centered on mobile; smoothly shift the path as pages change.
+            const currentCrumb = host.querySelector('.breadcrumb-item.current');
+            if (currentCrumb) {
+                requestAnimationFrame(() => {
+                    const target = currentCrumb.offsetLeft + currentCrumb.offsetWidth / 2 - host.clientWidth / 2;
+                    const maxScroll = Math.max(0, host.scrollWidth - host.clientWidth);
+                    host.scrollTo({ left: Math.max(0, Math.min(maxScroll, target)), behavior: 'smooth' });
+                });
+            }
             // Page-level Back buttons inside cards duplicate the single shared Back control.
             document.querySelectorAll('#appContainer .section button').forEach(button => {
                 if (/^(←\s*)?Back$/i.test((button.textContent || '').trim())) button.style.display = 'none';
@@ -5747,6 +5756,20 @@
                 flex:0 0 auto !important;
                 font-size:clamp(8px,2.3vw,10px) !important;
                 line-height:1 !important;
+            }
+        }
+
+        /* Center the breadcrumb row and smoothly keep the selected page centered on phones. */
+        @media (max-width:700px) {
+            #appContainer .app-breadcrumb {
+                justify-content:center !important;
+                scroll-behavior:smooth !important;
+                scroll-padding-inline:50% !important;
+            }
+            #appContainer .app-breadcrumb .breadcrumb-home,
+            #appContainer .app-breadcrumb .breadcrumb-item,
+            #appContainer .app-breadcrumb .breadcrumb-separator {
+                scroll-margin-inline:50% !important;
             }
         }
 </style>
