@@ -3339,14 +3339,15 @@
             if (!current) { bar.classList.remove('visible'); bar.innerHTML=''; document.body.classList.remove('monthly-feed-subpage'); return; }
             document.body.classList.toggle('monthly-feed-subpage', Boolean(current));
             const items = [{label:'হোম', current:false, action:'goHome()'}];
-            if (current !== 'মাসিক খাবার ব্যবস্থাপনা') {
-                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
-                if (current === 'সংরক্ষিত রেকর্ড') {
-                    items.push({label:'খাবার কেনার রেকর্ড', current:false, action:'showFeedPurchaseRecord()'});
-                }
-                items.push({label:current, current:true, action:''});
-            } else {
+            if (current === 'মাসিক খাবার ব্যবস্থাপনা') {
                 items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:true, action:''});
+            } else if (current === 'খাবার কেনার রেকর্ড') {
+                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
+                items.push({label:'খাবার কেনার রেকর্ড', current:true, action:''});
+            } else if (current === 'সংরক্ষিত রেকর্ড') {
+                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
+                items.push({label:'খাবার কেনার রেকর্ড', current:false, action:'showFeedPurchaseRecord()'});
+                items.push({label:'সংরক্ষিত রেকর্ড', current:true, action:''});
             }
             bar.innerHTML = items.map((item,index) =>
                 (index ? '<span class="crumb-sep">›</span>' : '') +
@@ -3500,6 +3501,7 @@
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
             savedView.hidden = false;
             savedView.style.setProperty('display', 'block', 'important');
+            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             await loadSavedFeedPurchaseRecords();
         }
