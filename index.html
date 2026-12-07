@@ -3275,6 +3275,7 @@
         }
         function showMonthlyFeed() {
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
+            document.body.classList.remove('feed-purchase-record-saved-view');
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
@@ -3288,9 +3289,9 @@
             const escaped = String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
             const nameControl = '<input type="text" class="feed-record-name" value="' + escaped + '" ' + (editableName ? '' : 'readonly') + ' aria-label="খাবারের নাম">';
             return '<div class="feed-record-item">' + nameControl +
-                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" placeholder="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="this.parentElement.parentElement.dataset.unitManuallySet=1;calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
-                '<input type="number" class="feed-record-price" min="0" step="any" placeholder="দাম" oninput="calculateFeedPurchaseRecordRow(this);ensureFeedPurchaseRecordRow(this)">' +
-                '<input type="number" class="feed-record-total" min="0" step="any" placeholder="মোট" oninput="updateFeedPurchaseRecordGrandTotal()"></div>';
+                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" aria-label="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="this.parentElement.parentElement.dataset.unitManuallySet=1;calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
+                '<input type="number" class="feed-record-price" min="0" step="any" aria-label="প্রতি দাম" oninput="calculateFeedPurchaseRecordRow(this);ensureFeedPurchaseRecordRow(this)">' +
+                '<input type="number" class="feed-record-total" min="0" step="any" aria-label="মোট টাকা" readonly></div>';
         }
         function initFeedPurchaseRecord() {
             const date = document.getElementById('feedRecordDate');
@@ -3303,6 +3304,7 @@
         }
         function showFeedPurchaseRecord() {
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
+            document.body.classList.remove('feed-purchase-record-saved-view');
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
@@ -3403,7 +3405,9 @@
         }
         async function showSavedFeedPurchaseRecords() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
+            document.body.classList.add('feed-purchase-record-saved-view');
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
+            document.getElementById('monthlyFeedSavedView').style.display = 'none';
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             document.getElementById('feedPurchaseRecordSavedView').style.display = 'block';
@@ -5465,6 +5469,40 @@
         updateFinancePersonLabel();
         checkSession();
     </script>
+
+        /* Food purchase record: compact desktop columns, responsive mobile sizing, and empty field interiors. */
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-saved-summary {
+            grid-template-columns:165px 115px 115px 115px !important;
+            gap:3px !important;
+            width:max-content !important;
+            max-width:100% !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item input::placeholder {
+            color:transparent !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total {
+            background:#f8fafc !important;
+        }
+        @media(max-width:700px) {
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-saved-summary {
+                grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.9fr) !important;
+                gap:2px !important;
+                width:100% !important;
+            }
+            body.feed-purchase-record-saved-view #sectionBackbar {
+                display:none !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #monthlyFeedSavedView {
+                display:none !important;
+            }
+        }
+
 <!-- document-view-deploy-retry -->
 <!-- auth-session-original-config -->
 </body>
