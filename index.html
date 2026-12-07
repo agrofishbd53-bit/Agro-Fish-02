@@ -191,11 +191,11 @@
         .modal-content { background: white; margin: 50px auto; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
         .close-btn { float: right; font-size: 28px; cursor: pointer; color: #999; }
         .close-btn:hover { color: #333; }
-        .document-list-toolbar { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; width:840px; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; }
-        .document-list-toolbar > h3 { min-width:0; padding-right:92px; overflow-wrap:normal; word-break:keep-all; }
+        .document-list-toolbar { position:relative; display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; width:1015px; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; white-space:nowrap; }
+        .document-list-toolbar > h3 { min-width:0; margin:0 !important; padding-right:0; overflow-wrap:normal; word-break:keep-all; }
         .document-list-toolbar > div { display:flex; align-items:center; justify-content:flex-start; gap:10px; margin:0; padding:0; }
         .document-list-toolbar > button { position:absolute; top:0; right:0; }
-        @media (max-width:700px) { .document-list-toolbar { width:100%; } }
+        @media (max-width:700px) { .document-list-toolbar { width:calc(100% - 18px); max-width:none; margin-left:9px; margin-right:9px; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:14px 7px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
         .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) minmax(95px,130px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
