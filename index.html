@@ -332,7 +332,7 @@
             align-items: stretch;
             gap: 8px;
         }
-        #appContainer.home-view #homeNavButton { grid-column: 1; grid-row: 1; }
+        #appContainer.home-view #homeNavButton { grid-column: 1 / 3; grid-row: 1; }
         #appContainer.home-view #salesReceiptNavButton { grid-column: 1; grid-row: 2; }
         #appContainer.home-view #summaryNavButton { grid-column: 2; grid-row: 2; }
         #appContainer.home-view #csvNavButton { grid-column: 3; grid-row: 2; }
@@ -346,9 +346,9 @@
             white-space: normal;
             grid-column: auto;
         }
-        #appContainer.home-view #mainNav #homeNavButton { grid-column: 1; grid-row: 1; background:#7e22ce; color:#fff; }
+        #appContainer.home-view #mainNav #homeNavButton { grid-column: 1 / 3; grid-row: 1; background:#7e22ce; color:#fff; }
         #appContainer.home-view #mainNav #homeNavButton:hover { background:#7e22ce; color:#fff; }
-        #appContainer.home-view #mainNav #monthlyFeedNavButton { grid-column: 2; grid-row: 1; background:#14532d; color:#fff; }
+        #appContainer.home-view #mainNav #monthlyFeedNavButton { grid-column: 3; grid-row: 1; background:#14532d; color:#fff; }
         #appContainer.home-view #mainNav #monthlyFeedNavButton:hover { background:#14532d; color:#fff; }
         #appContainer.home-view #dashboardStats {
             display: grid;
@@ -1564,6 +1564,7 @@
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
+            <button id="monthlyFeedRecordNavButton" class="is-hidden" onclick="showFeedPurchaseRecord()">খাবার কেনার রেকর্ড</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
@@ -2872,6 +2873,7 @@
             document.getElementById('feedPurchaseRecordView').style.display = 'block';
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'block';
             document.getElementById('feedPurchaseRecordSavedView').style.display = 'none';
+            selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             initFeedPurchaseRecord();
         }
         function autoFeedRecordUnit(input) {
@@ -2967,6 +2969,7 @@
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             document.getElementById('feedPurchaseRecordSavedView').style.display = 'block';
+            selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             await loadSavedFeedPurchaseRecords();
         }
         async function loadSavedFeedPurchaseRecords() {
@@ -4531,7 +4534,7 @@
             else if (id === 'salesReceiptNavButton') trail = [button];
             else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
             else if (id === 'monthlyFeedNavButton') trail = [button];
-            else if (id === 'monthlyFeedSavedNavButton') trail = [document.getElementById('monthlyFeedNavButton'), button];
+            else if (id === 'monthlyFeedSavedNavButton' || id === 'monthlyFeedRecordNavButton') trail = [document.getElementById('monthlyFeedNavButton'), button];
             else trail = [button];
             nav.classList.add('finance-flow-nav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
@@ -4578,6 +4581,7 @@
             document.getElementById('financeYearlyNavButton').classList.add('is-hidden');
             document.getElementById('documentSavedNavButton').classList.add('is-hidden');
             document.getElementById('monthlyFeedSavedNavButton').classList.add('is-hidden');
+            document.getElementById('monthlyFeedRecordNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.add('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
