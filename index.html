@@ -1662,6 +1662,77 @@
             }
         }
 
+        /* Mobile only: saved document row ends exactly after its last field; no wrapped items or trailing blank width. */
+        @media (max-width:700px) {
+            #appContainer #documentSavedView {
+                width:100% !important;
+                min-width:0 !important;
+                max-width:100% !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView #documentList {
+                display:block !important;
+                width:100% !important;
+                min-width:0 !important;
+                max-width:100% !important;
+                overflow-x:auto !important;
+                overflow-y:hidden !important;
+                -webkit-overflow-scrolling:touch !important;
+                box-sizing:border-box !important;
+            }
+            #appContainer #documentSavedView .document-item {
+                display:block !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                padding:10px 9px !important;
+                box-sizing:border-box !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView .document-item-grid {
+                display:flex !important;
+                flex-flow:row nowrap !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                padding:0 !important;
+                margin:0 !important;
+                gap:12px !important;
+                white-space:nowrap !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > b {
+                display:none !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > input.document-mark {
+                display:block !important;
+                position:static !important;
+                flex:0 0 20px !important;
+                width:20px !important;
+                margin:0 !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div,
+            #appContainer #documentSavedView .document-item-grid > button {
+                display:block !important;
+                flex:0 0 auto !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                white-space:nowrap !important;
+                overflow:visible !important;
+                text-overflow:clip !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div::before {
+                display:none !important;
+                content:none !important;
+            }
+        }
+
         /* Keep the original top navigation; remove only the repeated lower monthly-feed breadcrumb. */
         #monthlyFeedBreadcrumb { display:none !important; }
 </style>
