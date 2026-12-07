@@ -3575,9 +3575,15 @@
                 const printTime = savedAtDate.toLocaleTimeString('en-US', {
                     timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
                 });
-                const receiptWeekday = savedAtDate.toLocaleDateString('en-GB', {
+                const weekdayEnglish = savedAtDate.toLocaleDateString('en-US', {
                     timeZone: 'Asia/Dhaka', weekday: 'long'
                 });
+                const weekdayBangla = {
+                    Sunday: 'রবিবার', Monday: 'সোমবার', Tuesday: 'মঙ্গলবার',
+                    Wednesday: 'বুধবার', Thursday: 'বৃহস্পতিবার', Friday: 'শুক্রবার',
+                    Saturday: 'শনিবার'
+                };
+                const receiptWeekday = weekdayBangla[weekdayEnglish] || weekdayEnglish;
                 if (topline[1]) topline[1].innerHTML = '<b>তারিখ:</b> ' + escapeHtml(formattedReceiptDate) + '<br><b>সময়:</b> ' + escapeHtml(printTime) + '<br><b>রোজ:</b> ' + escapeHtml(receiptWeekday);
                 if (topline[2]) topline[2].remove();
                 const animalId = items.map(item => String(item.receiptAnimalId || '').trim()).filter(Boolean).join(', ');
