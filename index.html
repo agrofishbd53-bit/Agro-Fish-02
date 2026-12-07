@@ -2668,10 +2668,7 @@
         function refreshMonthlyFeedFoodOptions(changedInput) {
             const datalist = document.getElementById('feedFoodOptions');
             if (!datalist) return;
-            const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
-            const selectedElsewhere = new Set(rows.map(row => row.querySelector('.feed-food-name').value.trim()).filter(Boolean));
-            const availableNames = monthlyFeedFoodNames.filter(name => !selectedElsewhere.has(name));
-            datalist.innerHTML = availableNames.map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>').join('');
+            datalist.innerHTML = monthlyFeedFoodNames.map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>').join('');
         }
         function validateMonthlyFeedFoodName(input) {
             if (!input) return;
