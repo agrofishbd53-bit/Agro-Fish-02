@@ -1408,12 +1408,28 @@
             margin:0;
             padding-left:clamp(18px,2.3vw,28px);
         }
-        #monthlyFeedRecordPage .monthly-feed-record-food-list li {
-            padding:clamp(3px,0.6vw,7px) clamp(3px,0.7vw,8px);
+        #monthlyFeedRecordPage .monthly-feed-record-food-box { margin-top:0; }
+        #monthlyFeedRecordPage .feed-purchase-record-row {
+            display:grid;
+            grid-template-columns:1.35fr 1.15fr .8fr 1fr;
+            gap:8px;
+            align-items:end;
+            padding:7px 0;
             border-bottom:1px solid #ddd;
-            min-width:0;
-            font-size:clamp(10px,1.1vw,16px);
-            overflow-wrap:anywhere;
+        }
+        #monthlyFeedRecordPage .feed-purchase-record-row .form-group { min-width:0; margin:0; }
+        #monthlyFeedRecordPage .feed-purchase-record-row label { display:block; font-size:clamp(10px,1vw,14px); }
+        #monthlyFeedRecordPage .feed-purchase-record-row input,
+        #monthlyFeedRecordPage .feed-purchase-record-row select { width:100%; min-width:0; box-sizing:border-box; }
+        #monthlyFeedRecordPage .feed-purchase-record-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+        #monthlyFeedRecordPage .feed-purchase-record-actions .btn { background:#0f5128; border-color:#0f5128; color:#fff; }
+        @media(max-width:700px) {
+            #monthlyFeedRecordPage .feed-purchase-record-row { grid-template-columns:1.2fr 1fr .8fr .9fr; gap:4px; }
+            #monthlyFeedRecordPage .feed-purchase-record-row label { font-size:10px; }
+            #monthlyFeedRecordPage .feed-purchase-record-row input,
+            #monthlyFeedRecordPage .feed-purchase-record-row select { padding:6px 3px; font-size:11px; }
+            #monthlyFeedRecordPage .feed-purchase-record-actions { gap:5px; }
+            #monthlyFeedRecordPage .feed-purchase-record-actions .btn { padding:7px 9px; font-size:11px; }
         }
 </style>
 </head>
@@ -1527,7 +1543,19 @@
                     </div>
                 </div>
             </div>
-            <div id="monthlyFeedRecordPage" class="section"><div class="card monthly-feed-record-food-box"><h2>খাবারের নামসমূহ</h2><ol id="monthlyFeedRecordFoodNames" class="monthly-feed-record-food-list"></ol></div></div>
+            <div id="monthlyFeedRecordPage" class="section">
+                <div class="card monthly-feed-record-food-box">
+                    <h2>খাবার কেনার রেকর্ড</h2>
+                    <div id="feedPurchaseRecordRows"></div>
+                    <div class="monthly-feed-record-actions">
+                        <button type="button" class="btn btn-primary" onclick="saveFeedPurchaseRecord()">সেভ</button>
+                        <button type="button" class="btn btn-success" onclick="showFeedPurchaseRecord(0)">প্রথম রেকর্ড</button>
+                        <button type="button" class="btn btn-success" onclick="showFeedPurchaseRecord(1)">দ্বিতীয় রেকর্ড</button>
+                        <button type="button" class="btn btn-success" onclick="showFeedPurchaseRecord(2)">তৃতীয় রেকর্ড</button>
+                    </div>
+                    <p id="feedPurchaseRecordStatus" aria-live="polite" style="margin:8px 0 0"></p>
+                </div>
+            </div>
 
             <!-- Add Record Section -->
             <div id="addRecord" class="section">
@@ -2749,10 +2777,81 @@
             const field = document.getElementById('feedGrandTotal');
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
+        const feedPurchaseRecordFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','বুট','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার'];
+        const feedPurchaseRecordStorageKey = 'agroFish02FeedPurchaseRecords';
+        let feedPurchaseRecordSlots = [null,null,null];
+        let activeFeedPurchaseRecord = 0;
+        function feedPurchaseRecordRowHtml(name, index) {
+            const safe = String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            return '<div class="feed-purchase-record-row" data-record-food="' + safe + '">' +
+                '<div class="form-group"><label>' + safe + '</label><input class="feed-record-name" type="hidden" value="' + safe + '"><input class="feed-record-quantity" type="number" min="0" step="any" placeholder="পরিমাণ" aria-label="' + safe + ' পরিমাণ" oninput="calculateFeedPurchaseRecordTotal()"></div>' +
+                '<div class="form-group"><label>কেজি / গ্রাম / প্যাকেট / পিস</label><select class="feed-record-unit" aria-label="' + safe + ' একক" onchange="calculateFeedPurchaseRecordTotal()"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
+                '<div class="form-group"><label>টাকা</label><input class="feed-record-price" type="number" min="0" step="any" placeholder="টাকা" aria-label="' + safe + ' টাকা" oninput="calculateFeedPurchaseRecordTotal()"></div>' +
+                '<div class="form-group"><label>মোট টাকা</label><input class="feed-record-total" type="text" readonly placeholder="অটো হিসাব"></div></div>';
+        }
+        function renderFeedPurchaseRecordRows(data) {
+            const box = document.getElementById('feedPurchaseRecordRows');
+            if (!box) return;
+            box.innerHTML = feedPurchaseRecordFoodNames.map((name,index) => feedPurchaseRecordRowHtml(name,index)).join('');
+            if (data && Array.isArray(data.items)) data.items.forEach(item => {
+                const row = [...box.querySelectorAll('.feed-purchase-record-row')].find(el => el.dataset.recordFood === item.name);
+                if (!row) return;
+                row.querySelector('.feed-record-quantity').value = item.quantity || '';
+                row.querySelector('.feed-record-unit').value = item.unit || 'কেজি';
+                row.querySelector('.feed-record-price').value = item.price || '';
+            });
+            calculateFeedPurchaseRecordTotal();
+        }
+        function calculateFeedPurchaseRecordTotal() {
+            let grand = 0;
+            document.querySelectorAll('#feedPurchaseRecordRows .feed-purchase-record-row').forEach(row => {
+                const quantity = Number(row.querySelector('.feed-record-quantity').value || 0);
+                const unit = row.querySelector('.feed-record-unit').value;
+                const price = Number(row.querySelector('.feed-record-price').value || 0);
+                const total = (unit === 'গ্রাম' ? quantity / 1000 : quantity) * price;
+                row.querySelector('.feed-record-total').value = total ? total.toFixed(2) : '';
+                grand += total;
+            });
+            const status = document.getElementById('feedPurchaseRecordStatus');
+            if (status) status.textContent = 'সর্বমোট টাকা: ৳ ' + grand.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        }
+        function loadFeedPurchaseRecordSlots() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(feedPurchaseRecordStorageKey) || '[]');
+                feedPurchaseRecordSlots = [0,1,2].map(index => saved[index] || null);
+            } catch (_) { feedPurchaseRecordSlots = [null,null,null]; }
+        }
+        function showFeedPurchaseRecord(slot) {
+            activeFeedPurchaseRecord = slot;
+            renderFeedPurchaseRecordRows(feedPurchaseRecordSlots[slot]);
+            const status = document.getElementById('feedPurchaseRecordStatus');
+            if (status && !feedPurchaseRecordSlots[slot]) status.textContent = ['প্রথম','দ্বিতীয়','তৃতীয়'][slot] + ' রেকর্ড খালি আছে।';
+        }
+        function saveFeedPurchaseRecord() {
+            const items = [...document.querySelectorAll('#feedPurchaseRecordRows .feed-purchase-record-row')].map(row => ({
+                name: row.dataset.recordFood,
+                quantity: row.querySelector('.feed-record-quantity').value,
+                unit: row.querySelector('.feed-record-unit').value,
+                price: row.querySelector('.feed-record-price').value,
+                total: row.querySelector('.feed-record-total').value
+            })).filter(item => item.quantity.trim() || item.price.trim());
+            if (!items.length) {
+                const status = document.getElementById('feedPurchaseRecordStatus');
+                if (status) status.textContent = 'আগে খাবারের পরিমাণ বা টাকা লিখুন।';
+                return;
+            }
+            feedPurchaseRecordSlots = [{items,savedAt:new Date().toISOString()},feedPurchaseRecordSlots[0],feedPurchaseRecordSlots[1]];
+            try { localStorage.setItem(feedPurchaseRecordStorageKey,JSON.stringify(feedPurchaseRecordSlots)); }
+            catch (_) {}
+            activeFeedPurchaseRecord = 0;
+            renderFeedPurchaseRecordRows(null);
+            const status = document.getElementById('feedPurchaseRecordStatus');
+            if (status) status.textContent = 'সেভ হয়েছে — নতুন তথ্য প্রথম রেকর্ডে রাখা হয়েছে।';
+        }
         function showMonthlyFeedRecordPage() {
             showSection('monthlyFeedRecordPage', document.getElementById('monthlyFeedRecordNavButton'));
-            const foodList = document.getElementById('monthlyFeedRecordFoodNames');
-            if (foodList) foodList.innerHTML = monthlyFeedFoodNames.map(name => '<li>' + name + '</li>').join('');
+            loadFeedPurchaseRecordSlots();
+            showFeedPurchaseRecord(0);
             setPageBack(function(){ showMonthlyFeed(); }, true);
         }
         async function showSavedMonthlyFeed() {
