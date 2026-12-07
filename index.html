@@ -2633,23 +2633,39 @@
             const status = document.getElementById('authStatus');
             showAuth();
             status.style.color = '#555';
+            let session = null;
             try {
                 await ensureSupabaseClient();
-                const { data: { session }, error } = await supabaseClient.auth.getSession();
+                const { data, error } = await supabaseClient.auth.getSession();
                 if (error) throw error;
-                if (session) {
-                    currentUser = session.user;
-                    showApp();
-                    await loadData();
-                    restoreSavedView();
-                } else {
-                    status.textContent = '';
-                    showAuth();
-                }
+                session = data && data.session ? data.session : null;
             } catch (error) {
                 status.style.color = '#b00020';
                 status.textContent = 'সংযোগ সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
+                // A temporary connection/initialization problem must not sign the user out.
+                if (currentUser) showApp();
+                return;
+            }
+            if (!session) {
+                status.textContent = '';
                 showAuth();
+                return;
+            }
+            currentUser = session.user;
+            showApp();
+            // Keep the authenticated app visible if data loading or page restoration fails.
+            // These are application errors, not evidence that the user has logged out.
+            try {
+                await loadData();
+                restoreSavedView();
+            } catch (error) {
+                console.error('Agro Fish page/data restore error:', error);
+                try { goHome(); } catch (_) {}
+                const appStatus = document.getElementById('authStatus');
+                if (appStatus) {
+                    appStatus.style.color = '#b00020';
+                    appStatus.textContent = 'তথ্য লোডে সমস্যা হয়েছে। আপনি লগইন অবস্থায় আছেন; আবার রিফ্রেশ করুন।';
+                }
             }
         }
 
