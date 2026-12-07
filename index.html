@@ -2634,6 +2634,7 @@
         }
 
         const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','অন্যান্য'];
+        const monthlyFeedDefaultRowNames = monthlyFeedFoodNames.filter(name => name !== 'অন্যান্য');
         function monthlyFeedRowHtml(showLabels = true) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
@@ -2656,7 +2657,7 @@
             if (date && !date.value) date.valueAsDate = new Date();
             const list = document.getElementById('monthlyFeedRows');
             if (list && !list.children.length) {
-                list.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedHeaderHtml() + monthlyFeedFoodNames.map(name => {
+                list.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedHeaderHtml() + monthlyFeedDefaultRowNames.map(name => {
                     return monthlyFeedRowHtml(false).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name + '"');
                 }).join('');
             }
@@ -2813,7 +2814,7 @@
             document.getElementById('feedShopName').value = info.shop || '';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
-            const names = [...new Set([...monthlyFeedFoodNames, ...savedItems.map(item => item.name).filter(Boolean)])];
+            const names = [...new Set([...monthlyFeedDefaultRowNames, ...savedItems.map(item => item.name).filter(Boolean)])];
             container.innerHTML = monthlyFeedDatalistsHtml() + monthlyFeedHeaderHtml() + names.map(name => monthlyFeedRowHtml(false).replace('class="feed-food-name"', 'class="feed-food-name" value="' + name.replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"')).join('');
             savedItems.forEach(item => {
                 const row = [...container.querySelectorAll('.monthly-feed-row')].find(r => r.querySelector('.feed-food-name').value === item.name);
