@@ -1987,7 +1987,45 @@
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView .feed-record-saved-title input {
             flex:0 0 auto;
         }
-\n        /* Place only the monthly-feed saved-view Back button at the far upper-right; preserve the mark/delete row flow. */\n        #monthlyFeed #monthlyFeedSavedView { position:relative !important; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header { display:block !important; position:relative !important; width:100% !important; min-height:42px !important; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header .btn { position:absolute !important; top:0 !important; right:0 !important; margin:0 !important; z-index:2 !important; }\n        #monthlyFeed #monthlyFeedSavedView > div:first-child { width:100% !important; }\n</style>
+\n        /* Keep the saved-view page full-width; only the records list may scroll horizontally. */
+        #monthlyFeed #monthlyFeedSavedView {
+            position:relative !important;
+            display:flex !important;
+            flex-direction:column !important;
+            width:100% !important;
+            max-width:100% !important;
+            min-width:0 !important;
+            box-sizing:border-box !important;
+            overflow-x:hidden !important;
+            overflow-y:visible !important;
+        }
+        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header {
+            display:block !important;
+            position:relative !important;
+            flex:0 0 42px !important;
+            width:100% !important;
+            min-width:0 !important;
+            min-height:42px !important;
+            box-sizing:border-box !important;
+        }
+        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header .btn {
+            position:absolute !important;
+            top:0 !important;
+            right:0 !important;
+            margin:0 !important;
+            z-index:2 !important;
+        }
+        #monthlyFeed #monthlyFeedSavedView .finance-saved-actions {
+            position:relative !important;
+            flex:0 0 auto !important;
+            align-self:flex-start !important;
+        }
+        #monthlyFeed #monthlyFeedSavedList {
+            width:100% !important;
+            min-width:0 !important;
+            max-width:100% !important;
+            box-sizing:border-box !important;
+        }\n</style>
 </head>
 <body>
     <!-- Auth Container -->
