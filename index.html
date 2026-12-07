@@ -1733,6 +1733,85 @@
             }
         }
 
+        /* Mobile only: restore saved-document column headings and show date before mark. */
+        @media (max-width:700px) {
+            #appContainer #documentSavedView .document-item {
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+            }
+            #appContainer #documentSavedView .document-item-grid {
+                display:grid !important;
+                grid-template-columns:90px 64px 150px 105px 145px 135px 125px 130px 60px !important;
+                grid-auto-flow:row !important;
+                align-items:center !important;
+                justify-items:center !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                gap:10px 12px !important;
+                padding:0 !important;
+                margin:0 !important;
+                white-space:nowrap !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > b {
+                display:block !important;
+                min-width:0 !important;
+                width:100% !important;
+                font-size:12px !important;
+                white-space:normal !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(2) { grid-column:1; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(1) { grid-column:2; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(3) { grid-column:3; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(4) { grid-column:4; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(5) { grid-column:5; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(6) { grid-column:6; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(7) { grid-column:7; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(8) { grid-column:8; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > b:nth-child(9) { grid-column:9; grid-row:1; }
+            #appContainer #documentSavedView .document-item-grid > input.document-mark {
+                display:block !important;
+                position:static !important;
+                grid-column:2 !important;
+                grid-row:2 !important;
+                width:20px !important;
+                height:20px !important;
+                margin:0 !important;
+                justify-self:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div,
+            #appContainer #documentSavedView .document-item-grid > button {
+                display:block !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                white-space:nowrap !important;
+                overflow:visible !important;
+                text-overflow:clip !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
+                text-align:center !important;
+                justify-self:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(11) { grid-column:1; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(12) { grid-column:3; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(13) { grid-column:4; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(14) { grid-column:5; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(15) { grid-column:6; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > button:nth-child(16) { grid-column:7; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div:nth-child(17) { grid-column:8; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > button:nth-child(18) { grid-column:9; grid-row:2; }
+            #appContainer #documentSavedView .document-item-grid > div::before {
+                display:none !important;
+                content:none !important;
+            }
+        }
+
         /* Keep the original top navigation; remove only the repeated lower monthly-feed breadcrumb. */
         #monthlyFeedBreadcrumb { display:none !important; }
 </style>
