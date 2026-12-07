@@ -1026,34 +1026,6 @@
             }
         }
 
-        /* Monthly feed management: enable vertical scrolling so every fixed food-name row can be reached. */
-        #monthlyFeed {
-            min-height:0 !important;
-            height:auto !important;
-            max-height:calc(100dvh - 110px) !important;
-            overflow-y:auto !important;
-            overflow-x:hidden !important;
-            -webkit-overflow-scrolling:touch !important;
-            overscroll-behavior-y:contain;
-        }
-        #monthlyFeed > .card {
-            height:auto !important;
-            min-height:0 !important;
-            max-height:none !important;
-            overflow:visible !important;
-        }
-        #monthlyFeed #monthlyFeedEntryView {
-            height:auto !important;
-            min-height:0 !important;
-            overflow:visible !important;
-        }
-        #monthlyFeed #monthlyFeedForm {
-            height:auto !important;
-            max-height:none !important;
-            min-height:0 !important;
-            overflow:visible !important;
-        }
-
         /* Monthly feed on mobile: keep every food item on one horizontal line,
            while allowing vertical and horizontal scrolling inside this section only. */
         @media (max-width:700px) {
@@ -2661,8 +2633,8 @@
             }).join('');
         }
 
-        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার'];
-        const monthlyFeedDefaultRowNames = [...monthlyFeedFoodNames];
+        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','অন্যান্য'];
+        const monthlyFeedDefaultRowNames = monthlyFeedFoodNames.filter(name => name !== 'অন্যান্য');
         function monthlyFeedRowHtml(showLabels = true) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
@@ -2696,7 +2668,10 @@
         function refreshMonthlyFeedFoodOptions(changedInput) {
             const datalist = document.getElementById('feedFoodOptions');
             if (!datalist) return;
-            datalist.innerHTML = monthlyFeedFoodNames.map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>').join('');
+            const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
+            const selectedElsewhere = new Set(rows.map(row => row.querySelector('.feed-food-name').value.trim()).filter(Boolean));
+            const availableNames = monthlyFeedFoodNames.filter(name => name === 'অন্যান্য' || !selectedElsewhere.has(name));
+            datalist.innerHTML = availableNames.map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>').join('');
         }
         function validateMonthlyFeedFoodName(input) {
             if (!input) return;
@@ -2736,12 +2711,12 @@
             }
         }
         function ensureMonthlyFeedRow(input) {
-            const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
+            const rows = document.querySelectorAll('#monthlyFeedRows .monthly-feed-row');
             const last = rows[rows.length - 1];
-            if (!last || input.closest('.monthly-feed-row') !== last || input.value.trim() === '' || !Number.isFinite(Number(input.value)) || Number(input.value) <= 0 || last.dataset.nextRowAdded) return;
-            last.dataset.nextRowAdded = 'true';
-            document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false));
-            refreshMonthlyFeedFoodOptions();
+            if (last && input.closest('.monthly-feed-row') === last && input.value !== '' && !last.dataset.nextRowAdded) {
+                last.dataset.nextRowAdded = 'true';
+                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false));
+            }
         }
         function clearMonthlyFeedInvalid(input) {
             if (input && input.value.trim() !== '') input.classList.remove('feed-invalid');
