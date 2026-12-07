@@ -2025,7 +2025,14 @@
             min-width:0 !important;
             max-width:100% !important;
             box-sizing:border-box !important;
-        }\n</style>
+        }\n        /* Mobile only: hide the extra saved-record Back/Mark/Delete row under Save and Saved Records.
+           Preserve the main Back button above the food purchase form. */
+        @media (max-width:767px) {
+            body:not(.feed-purchase-record-saved-view) #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                display:none !important;
+            }
+        }
+</style>
 </head>
 <body>
     <!-- Auth Container -->
@@ -5588,14 +5595,6 @@
                 display:none !important;
             }
             #monthlyFeed.feed-purchase-record-mode #monthlyFeedSavedView {
-                display:none !important;
-            }
-        }
-
-        /* Mobile only: hide the saved-record Back/Mark/Delete controls while the entry form is open.
-           Keep the main Back button above the form; show saved controls only after opening Saved Records. */
-        @media (max-width:767px) {
-            body:not(.feed-purchase-record-saved-view) #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
                 display:none !important;
             }
         }
