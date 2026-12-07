@@ -1050,19 +1050,18 @@
                 display:block !important;
                 width:100% !important;
                 max-width:100% !important;
-                overflow-x:auto !important;
+                overflow-x:hidden !important;
                 overflow-y:hidden !important;
-                -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior-x:contain;
                 padding-bottom:8px;
+                box-sizing:border-box !important;
             }
             #monthlyFeed #monthlyFeedRows .monthly-feed-row {
                 display:grid !important;
-                grid-template-columns:180px 110px 105px 150px 140px !important;
-                width:685px !important;
-                min-width:685px !important;
-                max-width:none !important;
-                gap:8px !important;
+                grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.65fr) minmax(0,1fr) minmax(0,.95fr) !important;
+                width:100% !important;
+                min-width:0 !important;
+                max-width:100% !important;
+                gap:3px !important;
                 align-items:end !important;
                 box-sizing:border-box !important;
             }
