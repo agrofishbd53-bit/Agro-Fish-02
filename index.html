@@ -2779,7 +2779,7 @@
             const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,items};
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
-                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
+                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:info.date,
                 extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
             const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
