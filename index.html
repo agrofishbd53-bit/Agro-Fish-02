@@ -2027,7 +2027,8 @@
             box-sizing:border-box !important;
         }\n        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
         /* Only the saved feed-purchase records view uses its own Back button. */
-        body.feed-purchase-record-saved-view #sectionBackbar { display:none !important; }
+        body.feed-purchase-record-saved-view #sectionBackbar,
+        body:has(#feedPurchaseRecordSavedView:not([hidden])) #sectionBackbar { display:none !important; }
 </style>
 </head>
 <body>
