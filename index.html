@@ -3353,8 +3353,14 @@
         }
         function showMonthlyFeed() {
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
-            document.body.classList.remove('feed-purchase-record-saved-view');
+            document.body.classList.remove('feed-purchase-record-saved-view', 'feed-purchase-record-mode');
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
+            const recordEntryView = document.getElementById('feedPurchaseRecordEntryView');
+            const recordSavedView = document.getElementById('feedPurchaseRecordSavedView');
+            const monthlySavedView = document.getElementById('monthlyFeedSavedView');
+            if (recordEntryView) { recordEntryView.hidden = false; recordEntryView.style.setProperty('display', 'block', 'important'); }
+            if (recordSavedView) { recordSavedView.hidden = true; recordSavedView.style.setProperty('display', 'none', 'important'); }
+            if (monthlySavedView) { monthlySavedView.hidden = true; monthlySavedView.style.setProperty('display', 'none', 'important'); }
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
@@ -3383,7 +3389,14 @@
         function showFeedPurchaseRecord() {
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
+            document.body.classList.add('feed-purchase-record-mode');
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
+            const recordEntryView = document.getElementById('feedPurchaseRecordEntryView');
+            const recordSavedView = document.getElementById('feedPurchaseRecordSavedView');
+            const monthlySavedView = document.getElementById('monthlyFeedSavedView');
+            if (recordEntryView) { recordEntryView.hidden = false; recordEntryView.style.setProperty('display', 'block', 'important'); }
+            if (recordSavedView) { recordSavedView.hidden = true; recordSavedView.style.setProperty('display', 'none', 'important'); }
+            if (monthlySavedView) { monthlySavedView.hidden = true; monthlySavedView.style.setProperty('display', 'none', 'important'); }
             setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
@@ -3485,14 +3498,15 @@
         }
         async function showSavedFeedPurchaseRecords() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
-            document.body.classList.add('feed-purchase-record-saved-view');
+            document.body.classList.add('feed-purchase-record-saved-view', 'feed-purchase-record-mode');
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
-            document.getElementById('monthlyFeedSavedView').style.display = 'none';
-            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
-            document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
+            const entryView = document.getElementById('feedPurchaseRecordEntryView');
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
-            savedView.hidden = false;
-            savedView.style.setProperty('display', 'block', 'important');
+            const monthlySavedView = document.getElementById('monthlyFeedSavedView');
+            if (entryView) { entryView.hidden = true; entryView.style.setProperty('display', 'none', 'important'); }
+            if (savedView) { savedView.hidden = false; savedView.style.setProperty('display', 'block', 'important'); }
+            if (monthlySavedView) { monthlySavedView.hidden = true; monthlySavedView.style.setProperty('display', 'none', 'important'); }
+            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             await loadSavedFeedPurchaseRecords();
         }
@@ -5580,6 +5594,12 @@
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total {
             background:#f8fafc !important;
         }
+        /* The purchase-record screen uses its own single Back control in the header. */
+        body.feed-purchase-record-mode #sectionBackbar { display:none !important; }
+        #feedPurchaseRecordEntryView[hidden],
+        #feedPurchaseRecordSavedView[hidden],
+        #monthlyFeedSavedView[hidden] { display:none !important; }
+
         @media(max-width:700px) {
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-grid-head,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-item,
