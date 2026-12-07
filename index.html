@@ -2633,7 +2633,7 @@
             }).join('');
         }
 
-        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্য'];
+        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার'];
         const monthlyFeedDefaultRowNames = [...monthlyFeedFoodNames];
         function monthlyFeedRowHtml(showLabels = true) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
@@ -2670,7 +2670,7 @@
             if (!datalist) return;
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const selectedElsewhere = new Set(rows.map(row => row.querySelector('.feed-food-name').value.trim()).filter(Boolean));
-            const availableNames = monthlyFeedFoodNames.filter(name => name === 'অন্য' || !selectedElsewhere.has(name));
+            const availableNames = monthlyFeedFoodNames.filter(name => !selectedElsewhere.has(name));
             datalist.innerHTML = availableNames.map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>').join('');
         }
         function validateMonthlyFeedFoodName(input) {
@@ -2711,12 +2711,12 @@
             }
         }
         function ensureMonthlyFeedRow(input) {
-            const rows = document.querySelectorAll('#monthlyFeedRows .monthly-feed-row');
+            const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const last = rows[rows.length - 1];
-            if (last && input.closest('.monthly-feed-row') === last && input.value !== '' && !last.dataset.nextRowAdded) {
-                last.dataset.nextRowAdded = 'true';
-                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false));
-            }
+            if (!last || input.closest('.monthly-feed-row') !== last || input.value.trim() === '' || !Number.isFinite(Number(input.value)) || Number(input.value) <= 0 || last.dataset.nextRowAdded) return;
+            last.dataset.nextRowAdded = 'true';
+            document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false));
+            refreshMonthlyFeedFoodOptions();
         }
         function clearMonthlyFeedInvalid(input) {
             if (input && input.value.trim() !== '') input.classList.remove('feed-invalid');
