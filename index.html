@@ -2709,7 +2709,7 @@
             const escaped = String(name).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
             const nameControl = '<input type="text" class="feed-record-name" value="' + escaped + '" ' + (editableName ? '' : 'readonly') + ' aria-label="খাবারের নাম">';
             return '<div class="feed-record-item">' + nameControl +
-                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" placeholder="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="this.closest('.feed-record-item').dataset.unitManuallySet='true';calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
+                '<div class="feed-record-quantity"><input type="number" class="feed-record-qty" min="0" step="any" placeholder="পরিমাণ" oninput="autoFeedRecordUnit(this);calculateFeedPurchaseRecordRow(this)"><select class="feed-record-unit" aria-label="পরিমাপ" onchange="this.parentElement.parentElement.dataset.unitManuallySet=1;calculateFeedPurchaseRecordRow(this)"><option value="কেজি">কেজি</option><option value="গ্রাম">গ্রাম</option><option value="প্যাকেট">প্যাকেট</option><option value="পিস">পিস</option></select></div>' +
                 '<input type="number" class="feed-record-price" min="0" step="any" placeholder="দাম" oninput="calculateFeedPurchaseRecordRow(this);ensureFeedPurchaseRecordRow(this)">' +
                 '<input type="number" class="feed-record-total" min="0" step="any" placeholder="মোট" oninput="updateFeedPurchaseRecordGrandTotal()"></div>';
         }
@@ -2732,7 +2732,7 @@
         }
         function autoFeedRecordUnit(input) {
             const row = input.closest('.feed-record-item');
-            if (!row || row.dataset.unitManuallySet === 'true') return;
+            if (!row || row.dataset.unitManuallySet === '1') return;
             const value = input.value.trim();
             const numeric = Number(value);
             row.querySelector('.feed-record-unit').value = value !== '' && Number.isInteger(numeric) && numeric >= 100 ? 'গ্রাম' : 'কেজি';
