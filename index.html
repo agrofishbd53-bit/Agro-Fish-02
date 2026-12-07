@@ -1026,6 +1026,34 @@
             }
         }
 
+        /* Monthly feed management: enable vertical scrolling so every fixed food-name row can be reached. */
+        #monthlyFeed {
+            min-height:0 !important;
+            height:auto !important;
+            max-height:calc(100dvh - 110px) !important;
+            overflow-y:auto !important;
+            overflow-x:hidden !important;
+            -webkit-overflow-scrolling:touch !important;
+            overscroll-behavior-y:contain;
+        }
+        #monthlyFeed > .card {
+            height:auto !important;
+            min-height:0 !important;
+            max-height:none !important;
+            overflow:visible !important;
+        }
+        #monthlyFeed #monthlyFeedEntryView {
+            height:auto !important;
+            min-height:0 !important;
+            overflow:visible !important;
+        }
+        #monthlyFeed #monthlyFeedForm {
+            height:auto !important;
+            max-height:none !important;
+            min-height:0 !important;
+            overflow:visible !important;
+        }
+
         /* Monthly feed on mobile: keep every food item on one horizontal line,
            while allowing vertical and horizontal scrolling inside this section only. */
         @media (max-width:700px) {
