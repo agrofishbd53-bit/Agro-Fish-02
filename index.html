@@ -191,8 +191,10 @@
         .modal-content { background: white; margin: 50px auto; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
         .close-btn { float: right; font-size: 28px; cursor: pointer; color: #999; }
         .close-btn:hover { color: #333; }
-        .document-list-toolbar { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; width:840px; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; }
-        @media (max-width:700px) { .document-list-toolbar { width:100%; } }
+        .document-list-toolbar { display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; width:840px; max-width:100%; margin:0 auto; padding:0; box-sizing:border-box; }
+        .document-list-toolbar > h3 { min-width:0; overflow-wrap:normal; word-break:keep-all; }
+        .document-list-toolbar > div { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin:0; padding:0; }
+        @media (max-width:700px) { .document-list-toolbar { width:100%; align-items:flex-start; } .document-list-toolbar > h3 { flex:1 1 auto; } .document-list-toolbar > div { flex:0 0 auto; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:14px 7px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
         .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) minmax(95px,130px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
@@ -576,36 +578,50 @@
         }
 
 
-        /* Requested mobile fixes: saved document details stay on one horizontal line */
+        /* Saved documents: readable cards on mobile; preserve whole words and allow wrapping at spaces */
         @media (max-width:700px) {
             #documentSavedView { min-height:0; }
-            #documentSavedView .document-list { width:100%; overflow-x:auto; overflow-y:hidden; }
-            #documentSavedView .document-item { display:block; width:max-content; min-width:100%; padding:7px 5px; overflow:visible; }
+            #documentSavedView .document-list { width:100%; overflow:visible; }
+            #documentSavedView .document-item { display:block; width:100%; min-width:0; padding:10px 9px; overflow:visible; }
             #documentSavedView .document-item-grid {
+                position:relative;
+                width:100%;
                 display:grid;
-                grid-template-columns:22px 58px 86px 58px 76px 72px 76px 28px;
-                grid-auto-flow:column;
-                grid-template-rows:auto;
-                gap:4px;
-                width:max-content;
-                min-width:100%;
-                max-width:none;
-                padding:0;
+                grid-template-columns:repeat(2,minmax(0,1fr));
+                gap:9px 12px;
+                padding:27px 0 0;
                 margin:0;
-                font-size:9px;
-                white-space:nowrap;
-                text-align:center;
+                font-size:12px;
+                text-align:left;
+                white-space:normal;
             }
             #documentSavedView .document-item-grid > b { display:none !important; }
-            #documentSavedView .document-item-grid > * { min-width:0; max-width:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
-            #documentSavedView .document-item-grid > input.document-mark { position:static; width:17px !important; height:17px !important; }
+            #documentSavedView .document-item-grid > input.document-mark { position:absolute; top:0; left:0; width:19px !important; height:19px !important; }
             #documentSavedView .document-item-grid > div,
-            #documentSavedView .document-item-grid > button { width:auto; justify-self:stretch; text-align:center; }
-            #documentSavedView .document-item-grid > div::before { display:none !important; content:none !important; }
-            #documentSavedView .document-item-grid > button:nth-child(15),
-            #documentSavedView .document-item-grid > button:nth-child(16) { grid-column:auto; width:auto; justify-self:stretch; }
-            #documentSavedView .document-item-grid button { padding:4px 2px !important; font-size:8px; }
+            #documentSavedView .document-item-grid > button {
+                min-width:0;
+                max-width:100%;
+                width:100%;
+                justify-self:stretch;
+                text-align:left;
+                white-space:normal;
+                overflow:visible;
+                text-overflow:clip;
+                overflow-wrap:normal;
+                word-break:keep-all;
+                hyphens:none;
+            }
+            #documentSavedView .document-item-grid > div::before { display:block; margin-bottom:3px; color:#555; font-size:10px; font-weight:700; white-space:normal; }
+            #documentSavedView .document-item-grid > div:nth-child(11)::before { content:"তারিখ"; }
+            #documentSavedView .document-item-grid > div:nth-child(12)::before { content:"ডকুমেন্টের নাম"; }
+            #documentSavedView .document-item-grid > div:nth-child(13)::before { content:"প্রাণীর আইডি"; }
+            #documentSavedView .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্ট শিরোনাম"; }
+            #documentSavedView .document-item-grid > div:nth-child(15)::before { content:"ডকুমেন্টের ধরন"; }
+            #documentSavedView .document-item-grid > button:nth-child(16) { grid-column:1; }
+            #documentSavedView .document-item-grid > button:nth-child(18) { grid-column:2; width:auto; justify-self:start; }
+            #documentSavedView .document-item-grid button { padding:7px 8px !important; font-size:11px; white-space:normal; }
         }
+
 
         /* Animal entry only: four desktop-style columns, fixed screen and visible actions */
         @media (max-width:700px) {
@@ -4267,10 +4283,21 @@
             return { name: row.title || '-', animalId: '', category: '', type: '', documentDate: '', note: '', fileName: '' };
         }
         async function loadDocuments() {
-            const { data, error } = await supabaseClient.from('documents').select('*').order('created_at', { ascending: false });
-            if (error) { console.error('ডকুমেন্ট লোড সমস্যা:', error); return; }
-            if (data) documents = data;
-            renderDocuments();
+            const list = document.getElementById('documentList');
+            if (list) list.textContent = 'সংরক্ষিত ডকুমেন্ট লোড হচ্ছে...';
+            try {
+                const { data, error } = await supabaseClient.from('documents').select('*').order('created_at', { ascending: false });
+                if (error) {
+                    console.error('ডকুমেন্ট লোড সমস্যা:', error);
+                    if (list) list.textContent = 'ডকুমেন্ট লোড করা যায়নি: ' + error.message;
+                    return;
+                }
+                documents = Array.isArray(data) ? data : [];
+                renderDocuments();
+            } catch (error) {
+                console.error('ডকুমেন্ট লোড সমস্যা:', error);
+                if (list) list.textContent = 'ডকুমেন্ট লোড করা যায়নি: ' + (error && error.message ? error.message : 'সংযোগে সমস্যা হয়েছে');
+            }
         }
         function selectAllDocuments(checked) {
             document.querySelectorAll('#documentList .document-mark').forEach(input => {
