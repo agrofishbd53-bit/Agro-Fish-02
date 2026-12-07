@@ -1427,6 +1427,7 @@
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
+            <button id="monthlyFeedRecordNavButton" class="is-hidden" onclick="showMonthlyFeedRecordPage()">খাবার কেনার রেকর্ড</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
@@ -1483,9 +1484,9 @@
                             <div id="monthlyFeedRows"></div>
                             <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
                             <div class="finance-actions monthly-feed-actions">
-                                <button type="submit" class="btn btn-primary">সেভ</button>
+                                <button type="submit" class="btn btn-success">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
-                                <button type="button" class="btn btn-success">খাবার কেনার রেকর্ড</button>
+                                <button type="button" class="btn btn-success" onclick="showMonthlyFeedRecordPage()">খাবার কেনার রেকর্ড</button>
                             </div>
                         </form>
                     </div>
@@ -1496,6 +1497,7 @@
                     </div>
                 </div>
             </div>
+            <div id="monthlyFeedRecordPage" class="section"></div>
 
             <!-- Add Record Section -->
             <div id="addRecord" class="section">
@@ -2695,6 +2697,10 @@
             if (quantityField) quantityField.value = quantitySummary;
             const field = document.getElementById('feedGrandTotal');
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
+        }
+        function showMonthlyFeedRecordPage() {
+            showSection('monthlyFeedRecordPage', document.getElementById('monthlyFeedRecordNavButton'));
+            setPageBack(function(){ showMonthlyFeed(); }, false);
         }
         async function showSavedMonthlyFeed() {
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
@@ -4183,7 +4189,7 @@
             else if (id === 'salesReceiptNavButton') trail = [button];
             else if (id === 'documentSavedNavButton') trail = [document.getElementById('documentNavButton'), button];
             else if (id === 'monthlyFeedNavButton') trail = [button];
-            else if (id === 'monthlyFeedSavedNavButton') trail = [document.getElementById('monthlyFeedNavButton'), button];
+            else if (id === 'monthlyFeedSavedNavButton' || id === 'monthlyFeedRecordNavButton') trail = [document.getElementById('monthlyFeedNavButton'), button];
             else trail = [button];
             nav.classList.add('finance-flow-nav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
@@ -4211,6 +4217,7 @@
             else if (saved === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else if (saved === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (saved === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
+            else if (saved === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showMonthlyFeedRecordPage(); }
             else goHome();
         }
         function goHome() {
@@ -4230,6 +4237,7 @@
             document.getElementById('financeYearlyNavButton').classList.add('is-hidden');
             document.getElementById('documentSavedNavButton').classList.add('is-hidden');
             document.getElementById('monthlyFeedSavedNavButton').classList.add('is-hidden');
+            document.getElementById('monthlyFeedRecordNavButton').classList.add('is-hidden');
             document.getElementById('homeNavButton').classList.add('active');
             document.getElementById('sectionBackbar').classList.remove('visible');
             document.getElementById('appContainer').classList.add('home-view');
