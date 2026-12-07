@@ -5161,8 +5161,8 @@
             if (!host) return;
             if (!agroFishPageTrail.length) { host.innerHTML = ''; host.classList.remove('visible'); return; }
             const esc = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-            host.innerHTML = '<button type="button" class="breadcrumb-home" onclick="goHome()">হোম</button>' +
-                agroFishPageTrail.map((item,index) => '<span class="breadcrumb-separator">›</span><span class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" aria-current="'+(index===agroFishPageTrail.length-1?'page':'false')+'">'+esc(item.label)+'</span>').join('');
+            // Home is already present once in the lower navigation row; do not repeat it in the header trail.
+            host.innerHTML = agroFishPageTrail.map((item,index) => (index ? '<span class="breadcrumb-separator">›</span>' : '') + '<span class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" aria-current="'+(index===agroFishPageTrail.length-1?'page':'false')+'">'+esc(item.label)+'</span>').join('');
             host.classList.add('visible');
         }
         function setPageBack(action, visible) {
@@ -5212,8 +5212,14 @@
             if (!current || current.id !== id) agroFishPageTrail.push({id, label});
             const nav = document.getElementById('mainNav');
             nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
+            // On an inner page, keep exactly Home and the page currently being viewed in the lower navigation row.
             const home = document.getElementById('homeNavButton');
-            home.classList.remove('is-hidden');
+            if (home) {
+                home.classList.remove('is-hidden');
+                home.classList.remove('active');
+            }
+            button.classList.remove('is-hidden');
+            button.classList.add('active');
             renderAppBreadcrumb();
             setPageBack(null, true);
             if (id && id !== 'csvNavButton') {
