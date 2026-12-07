@@ -1344,6 +1344,27 @@
         }
         #appContainer.home-view.home-search-results-open #dashboardStats { display:none !important; }
         #appContainer.home-view #globalSearchResults .home-search-result { font:inherit; }
+
+        /* Mobile monthly feed: keep all five entry fields in one clear, non-scrolling row. */
+        @media (max-width:700px) {
+            #monthlyFeed #monthlyFeedRows { width:100% !important; max-width:100% !important; overflow-x:hidden !important; box-sizing:border-box !important; }
+            #monthlyFeed #monthlyFeedRows .monthly-feed-row {
+                display:grid !important;
+                grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,1.1fr) minmax(0,1fr) !important;
+                width:100% !important; min-width:0 !important; max-width:100% !important;
+                gap:3px !important; box-sizing:border-box !important; align-items:end !important;
+            }
+            #monthlyFeed #monthlyFeedRows .monthly-feed-row .form-group { min-width:0 !important; margin-bottom:3px !important; }
+            #monthlyFeed #monthlyFeedRows .monthly-feed-row label {
+                display:block !important; font-size:8px !important; line-height:1.15 !important;
+                white-space:nowrap !important; margin-bottom:2px !important;
+            }
+            #monthlyFeed #monthlyFeedRows .monthly-feed-row input {
+                width:100% !important; min-width:0 !important; box-sizing:border-box !important;
+                padding:5px 2px !important; font-size:10px !important;
+            }
+            #monthlyFeed #monthlyFeedRows .monthly-feed-row .feed-unit-input { height:30px !important; }
+        }
 </style>
 </head>
 <body>
@@ -2773,10 +2794,11 @@
             const existingFeed = editId ? financeData.find(item => String(item.id) === String(editId)) : null;
             const previousFeedExtra = existingFeed && existingFeed.extra_data && typeof existingFeed.extra_data === 'object' ? existingFeed.extra_data : {};
             const previousFeedInfo = previousFeedExtra.monthlyFeed || {};
-            const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,items};
+            const savedPurchaseDate = editId ? (previousFeedInfo.date || existingFeed?.transaction_date || date) : date;
+            const info = {date:savedPurchaseDate,shop,items};
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
-                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:date,
+                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:savedPurchaseDate,
                 extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
             const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
