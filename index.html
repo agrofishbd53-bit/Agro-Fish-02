@@ -4065,7 +4065,7 @@
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
                         const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
-                        doc.body.style.transform = 'translateX(' + centeredOffset + 'px) scale(' + scale + ')';
+                        doc.body.style.transform = 'translateX(' + centeredOffset + 'px) translateY(20px) scale(' + scale + ')';
                     };
                     viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
