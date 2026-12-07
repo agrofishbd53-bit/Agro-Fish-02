@@ -5093,6 +5093,28 @@
                 '</tr>').join('');
         }
 
+        // Shared section switcher used by the main menu and page actions.
+        // Keep this global because the navigation buttons call it through inline handlers.
+        function showSection(sectionId, button) {
+            const target = document.getElementById(sectionId);
+            if (!target) {
+                console.error('পেজ পাওয়া যায়নি:', sectionId);
+                return;
+            }
+            document.querySelectorAll('#appContainer .section').forEach(section => {
+                section.classList.toggle('active', section === target);
+            });
+            const history = document.getElementById('transactionHistoryView');
+            if (history) {
+                history.classList.remove('active');
+                history.style.display = 'none';
+            }
+            const app = document.getElementById('appContainer');
+            if (app) app.classList.remove('home-view');
+            if (button) selectNavButton(button);
+            return target;
+        }
+
         // Return to the real Home view without affecting authentication/session state.
         function goHome() {
             const app = document.getElementById('appContainer');
