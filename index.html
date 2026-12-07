@@ -16,11 +16,11 @@
         .header h1 { font-size: 1.5em; display: flex; align-items: center; gap: 10px; } .brand-copy { display:flex; flex-direction:column; gap:3px; } .brand-copy small { font-size:12px; font-weight:400; }
         .header img:not(.brand-logo) { display:none; } .header h1 { min-width:0; }
 
-        .app-breadcrumb { display:none; align-items:center; justify-content:center; gap:6px; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; padding:7px 14px; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.08); }
-        .app-breadcrumb.visible { display:flex; }
+        .app-breadcrumb { display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; padding:7px 14px; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.08); }
         .app-breadcrumb .breadcrumb-home, .app-breadcrumb .breadcrumb-item { display:inline-flex; align-items:center; border:0; border-radius:7px; padding:6px 10px; background:#0f5128; color:#fff; font-size:12px; font-weight:600; white-space:nowrap; }
         .app-breadcrumb .breadcrumb-home { cursor:pointer; }
         .app-breadcrumb .breadcrumb-item.current { background:#fff2b3; color:#14532d; }
+        #monthlyFeedBreadcrumb, #monthlyFeedBreadcrumb.visible { display:none !important; }
         .app-breadcrumb .breadcrumb-separator { color:#64748b; font-size:13px; flex:0 0 auto; }
         @media (max-width:600px) { .app-breadcrumb { justify-content:flex-start; } }
 
@@ -5127,9 +5127,9 @@
             if (history) { history.classList.remove('active'); history.style.display = 'none'; }
             const nav = document.getElementById('mainNav');
             if (nav) {
-                // Home shows only the primary menu. Nested/saved-page buttons stay hidden.
+                nav.style.display = '';
                 const homeMenuIds = new Set([
-                    'homeNavButton', 'monthlyFeedNavButton', 'salesReceiptNavButton',
+                    'monthlyFeedNavButton', 'salesReceiptNavButton',
                     'summaryNavButton', 'csvNavButton', 'addRecordNavButton',
                     'documentNavButton', 'financeNavButton'
                 ]);
@@ -5139,8 +5139,6 @@
                     else button.classList.add('is-hidden');
                 });
             }
-            const home = document.getElementById('homeNavButton');
-            if (home) home.classList.add('active');
             agroFishPageTrail = [];
             renderAppBreadcrumb();
             const backbar = document.getElementById('sectionBackbar');
@@ -5153,28 +5151,34 @@
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
-        // Universal page history and display-only breadcrumbs.
+        // Keep one breadcrumb path in the header; the Home item is the only Home control.
         let pageBackAction = function() { goHome(); };
         let agroFishPageTrail = [];
         function renderAppBreadcrumb() {
             const host = document.getElementById('appBreadcrumb');
             if (!host) return;
-            if (!agroFishPageTrail.length) { host.innerHTML = ''; host.classList.remove('visible'); return; }
             const esc = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-            // Home is already present once in the lower navigation row; do not repeat it in the header trail.
-            host.innerHTML = agroFishPageTrail.map((item,index) => (index ? '<span class="breadcrumb-separator">›</span>' : '') + '<span class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" aria-current="'+(index===agroFishPageTrail.length-1?'page':'false')+'">'+esc(item.label)+'</span>').join('');
+            const homeLabel = (document.getElementById('homeNavButton')?.textContent || 'হোম').trim();
+            const home = '<button type="button" class="breadcrumb-home" onclick="goHome()" aria-label="হোমে যান">'+esc(homeLabel)+'</button>';
+            const path = agroFishPageTrail.map((item,index) =>
+                '<span class="breadcrumb-separator">›</span><span class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" '+(index===agroFishPageTrail.length-1?'aria-current="page"':'')+'>'+esc(item.label)+'</span>'
+            ).join('');
+            host.innerHTML = home + path;
             host.classList.add('visible');
+            // Page-level Back buttons inside cards duplicate the single shared Back control.
+            document.querySelectorAll('#appContainer .section button').forEach(button => {
+                if (/^(←\s*)?Back$/i.test((button.textContent || '').trim())) button.style.display = 'none';
+            });
         }
         function setPageBack(action, visible) {
             pageBackAction = action || function() { goHome(); };
             const bar = document.getElementById('sectionBackbar');
-            if (bar) bar.classList.toggle('visible', !!visible || agroFishPageTrail.length > 0);
+            if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1);
         }
         function goBackPage() {
             if (agroFishPageTrail.length > 1) {
                 agroFishPageTrail.pop();
                 const previous = agroFishPageTrail[agroFishPageTrail.length - 1];
-                renderAppBreadcrumb();
                 openAgroFishPage(previous.id, true);
                 return;
             }
@@ -5205,23 +5209,40 @@
             if (!button) return;
             const searchResults = document.getElementById('globalSearchResults');
             if (searchResults) { searchResults.classList.add('hidden'); searchResults.innerHTML = ''; }
-            document.getElementById('appContainer').classList.remove('home-search-results-open');
+            const app = document.getElementById('appContainer');
+            if (app) app.classList.remove('home-search-results-open');
             const id = button.id;
             const label = (button.textContent || '').trim();
+            const rootIds = new Set([
+                'monthlyFeedNavButton','salesReceiptNavButton','summaryNavButton',
+                'csvNavButton','addRecordNavButton','documentNavButton','financeNavButton'
+            ]);
+            const parents = {
+                'monthlyFeedSavedNavButton':'monthlyFeedNavButton',
+                'monthlyFeedRecordNavButton':'monthlyFeedNavButton',
+                'animalListNavButton':'addRecordNavButton',
+                'financeMonthlyNavButton':'financeNavButton',
+                'financeYearlyNavButton':'financeNavButton',
+                'financeSavedNavButton':'financeNavButton',
+                'receiptSavedNavButton':'salesReceiptNavButton',
+                'documentSavedNavButton':'documentNavButton'
+            };
             const current = agroFishPageTrail[agroFishPageTrail.length - 1];
-            if (!current || current.id !== id) agroFishPageTrail.push({id, label});
-            const nav = document.getElementById('mainNav');
-            nav.querySelectorAll('button').forEach(b => { b.classList.remove('active'); b.classList.add('is-hidden'); });
-            // On an inner page, keep exactly Home and the page currently being viewed in the lower navigation row.
-            const home = document.getElementById('homeNavButton');
-            if (home) {
-                home.classList.remove('is-hidden');
-                home.classList.remove('active');
+            if (rootIds.has(id)) {
+                if (!current || current.id !== id) agroFishPageTrail = [{id,label}];
+            } else {
+                const parentId = parents[id];
+                if (parentId && (!agroFishPageTrail.length || !agroFishPageTrail.some(item => item.id === parentId))) {
+                    const parentButton = document.getElementById(parentId);
+                    agroFishPageTrail = parentButton ? [{id:parentId,label:(parentButton.textContent || '').trim()}] : [];
+                }
+                const last = agroFishPageTrail[agroFishPageTrail.length - 1];
+                if (!last || last.id !== id) agroFishPageTrail.push({id,label});
             }
-            button.classList.remove('is-hidden');
-            button.classList.add('active');
+            const nav = document.getElementById('mainNav');
+            if (nav) nav.style.display = 'none';
             renderAppBreadcrumb();
-            setPageBack(null, true);
+            setPageBack(null, false);
             if (id && id !== 'csvNavButton') {
                 try { localStorage.setItem('agroFish02CurrentView', id); } catch (_) {}
             }
