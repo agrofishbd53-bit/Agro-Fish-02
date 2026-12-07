@@ -3297,7 +3297,7 @@
             if (date && !date.value) date.valueAsDate = new Date();
             const rows = document.getElementById('feedPurchaseRecordRows');
             if (rows && !rows.children.length) {
-                rows.innerHTML = feedPurchaseRecordFoodNames.map((name,index) => feedPurchaseRecordRowHtml(name,index === 14)).join('') + feedPurchaseRecordRowHtml('',true);
+                rows.innerHTML = feedPurchaseRecordFoodNames.map((name,index) => feedPurchaseRecordRowHtml(name,index === 14)).join('');
             }
             updateFeedPurchaseRecordGrandTotal();
         }
@@ -3397,7 +3397,7 @@
             if (error) return alert('রেকর্ড সংরক্ষণ করা যায়নি: '+error.message);
             document.getElementById('feedPurchaseRecordForm').reset();
             document.getElementById('feedRecordDate').valueAsDate = new Date();
-            document.getElementById('feedPurchaseRecordRows').innerHTML = feedPurchaseRecordFoodNames.map((name,index)=>feedPurchaseRecordRowHtml(name,index===14)).join('')+feedPurchaseRecordRowHtml('',true);
+            document.getElementById('feedPurchaseRecordRows').innerHTML = feedPurchaseRecordFoodNames.map((name,index)=>feedPurchaseRecordRowHtml(name,index===14)).join('');
             updateFeedPurchaseRecordGrandTotal();
             alert('খাবার কেনার রেকর্ড সংরক্ষণ হয়েছে');
         }
