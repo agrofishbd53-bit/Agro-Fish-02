@@ -2713,7 +2713,7 @@
         }
         function showMonthlyFeedRecordPage() {
             showSection('monthlyFeedRecordPage', document.getElementById('monthlyFeedRecordNavButton'));
-            setPageBack(function(){ showMonthlyFeed(); }, false);
+            setPageBack(function(){ showMonthlyFeed(); }, true);
         }
         async function showSavedMonthlyFeed() {
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
