@@ -1204,7 +1204,7 @@
 
         /* Mobile saved monthly-feed purchases: keep all table columns in one row and scroll to view them. */
         @media (max-width:700px) {
-            #monthlyFeed #monthlyFeedSavedView {
+            #monthlyFeed #monthlyFeedSavedView[style*="display: block"] {
                 display:flex !important;
                 flex-direction:column !important;
                 height:100% !important;
@@ -1988,7 +1988,7 @@
             flex:0 0 auto;
         }
 \n        /* Keep the saved-view page full-width; only the records list may scroll horizontally. */
-        #monthlyFeed #monthlyFeedSavedView {
+        #monthlyFeed #monthlyFeedSavedView[style*="display: block"] {
             position:relative !important;
             display:flex !important;
             flex-direction:column !important;
