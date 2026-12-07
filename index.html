@@ -3356,6 +3356,8 @@
         function showMonthlyFeed() {
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
+            const sharedBackbar = document.getElementById('sectionBackbar');
+            if (sharedBackbar) sharedBackbar.style.removeProperty('display');
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
@@ -3488,6 +3490,8 @@
         async function showSavedFeedPurchaseRecords() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
             document.body.classList.add('feed-purchase-record-saved-view');
+            const sharedBackbar = document.getElementById('sectionBackbar');
+            if (sharedBackbar) { sharedBackbar.classList.remove('visible'); sharedBackbar.style.setProperty('display', 'none', 'important'); }
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
