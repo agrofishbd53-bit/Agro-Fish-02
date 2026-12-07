@@ -845,6 +845,44 @@
             z-index:5;
             flex-shrink:0;
         }
+
+        /* Monthly feed breadcrumb: only this section's three-level path. */
+        #monthlyFeedBreadcrumb { display:none; align-items:center; gap:5px; flex-wrap:wrap; margin:0 auto 7px; max-width:1200px; padding:0 20px; }
+        #monthlyFeedBreadcrumb.visible { display:flex; }
+        #monthlyFeedBreadcrumb button { border:0; border-radius:6px; padding:6px 10px; background:#0f5128; color:#fff; font-size:12px; font-weight:600; cursor:pointer; }
+        #monthlyFeedBreadcrumb button.current { background:#fff2b3; color:#14532d; }
+        #monthlyFeedBreadcrumb .crumb-sep { color:#64748b; font-size:12px; }
+        #monthlyFeed #feedPurchaseRecordView { width:100%; }
+        #monthlyFeed #feedPurchaseRecordView .card { padding:8px !important; margin:0 !important; }
+        #feedPurchaseRecordView .feed-record-grid-head > div { padding:3px 2px; font-size:10px; line-height:1.1; }
+        #feedPurchaseRecordView .feed-record-item { padding:1px 0; min-height:22px; }
+        #feedPurchaseRecordView .feed-record-item input { height:21px; padding:1px 3px; font-size:10px; border-radius:3px; }
+        #feedPurchaseRecordView .feed-record-quantity { height:21px; }
+        #feedPurchaseRecordView .feed-record-quantity input { height:19px; }
+        #feedPurchaseRecordView .feed-record-quantity select { height:19px; font-size:9px; }
+        #feedPurchaseRecordView .feed-record-date-row .form-group { width:130px; }
+        #feedPurchaseRecordView .feed-record-date-row input { height:23px; padding:2px 4px; }
+        #feedPurchaseRecordView .feed-record-totals { margin-top:3px; }
+        #feedPurchaseRecordView .feed-record-total-box { padding:3px 2px; }
+        #feedPurchaseRecordView .feed-record-total-box strong { font-size:10px; }
+        #feedPurchaseRecordView .feed-record-total-box span { font-size:12px; }
+        #feedPurchaseRecordView .feed-record-actions { margin-top:5px; }
+        #feedPurchaseRecordView .feed-record-actions .btn { min-width:105px; padding:6px 12px; font-size:12px; }
+        @media(max-width:700px) {
+            #monthlyFeedBreadcrumb { padding:0 7px; gap:3px; margin-bottom:4px; }
+            #monthlyFeedBreadcrumb button { padding:5px 5px; font-size:clamp(8px,2vw,10px); }
+            #monthlyFeed #feedPurchaseRecordView .card { padding:5px !important; }
+            #feedPurchaseRecordView .feed-record-item { min-height:19px; }
+            #feedPurchaseRecordView .feed-record-item input { height:18px; padding:0 2px; font-size:clamp(7px,1.75vw,9px); }
+            #feedPurchaseRecordView .feed-record-quantity { height:18px; }
+            #feedPurchaseRecordView .feed-record-quantity input { height:16px; }
+            #feedPurchaseRecordView .feed-record-quantity select { height:16px; font-size:clamp(6px,1.45vw,8px); }
+            #feedPurchaseRecordView .feed-record-grid-head > div { font-size:clamp(7px,1.65vw,9px); padding:2px 1px; }
+            #feedPurchaseRecordView .feed-record-date-row .form-group { width:105px; }
+            #feedPurchaseRecordView .feed-record-date-row input { height:20px; font-size:9px; }
+            #feedPurchaseRecordView .feed-record-actions .btn { padding:5px 3px; font-size:clamp(8px,2vw,10px); }
+        }
+
         /* Purchase-record page styles are deliberately scoped to this new view only. */
         #feedPurchaseRecordView .feed-record-date-row { display:flex; justify-content:flex-end; margin:0 0 5px; }
         #feedPurchaseRecordView .feed-record-date-row .form-group { width:150px; margin:0; }
@@ -1485,6 +1523,7 @@
             </div>
             <!-- Monthly Feed Management -->
             <div id="monthlyFeed" class="section">
+                <div id="monthlyFeedBreadcrumb" aria-label="বর্তমান অবস্থান"></div>
                 <div class="card">
                     <div id="monthlyFeedEntryView">
                         <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
@@ -2697,7 +2736,23 @@
             }
             refreshMonthlyFeedFoodOptions();
         }
+        function setMonthlyFeedBreadcrumb(current) {
+            const bar = document.getElementById('monthlyFeedBreadcrumb');
+            if (!bar) return;
+            if (!current) { bar.classList.remove('visible'); bar.innerHTML=''; return; }
+            const items = [
+                {label:'হোম', current:false, action:'goHome()'},
+                {label:'মাসিক খাবার ব্যবস্থাপনা', current:current==='মাসিক খাবার ব্যবস্থাপনা', action:'showMonthlyFeed()'},
+                {label:current, current:true, action:''}
+            ];
+            bar.innerHTML = items.map((item,index) =>
+                (index ? '<span class="crumb-sep">›</span>' : '') +
+                '<button type="button" class="'+(item.current?'current':'')+'" '+(item.action?'onclick="'+item.action+'"':'aria-current="page"')+'>'+item.label+'</button>'
+            ).join('');
+            bar.classList.add('visible');
+        }
         function showMonthlyFeed() {
+            setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
@@ -2723,6 +2778,7 @@
             updateFeedPurchaseRecordGrandTotal();
         }
         function showFeedPurchaseRecord() {
+            setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             document.getElementById('feedPurchaseRecordView').style.display = 'block';
@@ -2819,6 +2875,7 @@
             alert('খাবার কেনার রেকর্ড সংরক্ষণ হয়েছে');
         }
         async function showSavedFeedPurchaseRecords() {
+            setMonthlyFeedBreadcrumb('খাবার কেনার রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             document.getElementById('feedPurchaseRecordSavedView').style.display = 'block';
             await loadSavedFeedPurchaseRecords();
@@ -2903,6 +2960,7 @@
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
         async function showSavedMonthlyFeed() {
+            setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
             selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
