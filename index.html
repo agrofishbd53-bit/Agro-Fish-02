@@ -3516,6 +3516,9 @@
             savedView.style.setProperty('display', 'block', 'important');
             setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
+            if (agroFishPageTrail[agroFishPageTrail.length - 1]?.id !== 'feedPurchaseRecordSavedView') agroFishPageTrail.push({id:'feedPurchaseRecordSavedView',label:'সংরক্ষিত রেকর্ড'});
+            renderAppBreadcrumb();
+            setPageBack(null, true);
             await loadSavedFeedPurchaseRecords();
         }
         async function loadSavedFeedPurchaseRecords() {
@@ -5089,7 +5092,7 @@
         function setPageBack(action, visible) {
             pageBackAction = action || function() { goHome(); };
             const bar = document.getElementById('sectionBackbar');
-            if (bar) bar.classList.toggle('visible', !!visible);
+            if (bar) bar.classList.toggle('visible', !!visible || agroFishPageTrail.length > 0);
         }
         function goBackPage() {
             if (agroFishPageTrail.length > 1) {
@@ -5116,7 +5119,7 @@
             else if (id === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else if (id === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
-            else if (id === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showFeedPurchaseRecord(); }
+            else if (id === 'monthlyFeedRecordNavButton' || id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showFeedPurchaseRecord(); }
             else if (id === 'summaryNavButton') showSection('summary', byId(id));
             else if (id === 'csvNavButton') exportCSV(byId(id));
             else goHome();
