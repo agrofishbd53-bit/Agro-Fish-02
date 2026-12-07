@@ -1987,7 +1987,7 @@
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView .feed-record-saved-title input {
             flex:0 0 auto;
         }
-\n        /* Keep the monthly-feed saved-view Back button at the upper-right, above the mark/delete row. */\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; flex-wrap:nowrap; position:relative; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header h2 { margin-right:auto; min-width:0; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header .btn { margin-left:auto; flex:0 0 auto; }\n        #monthlyFeed #monthlyFeedSavedView > div:first-child { width:100%; }\n</style>
+\n        /* Place only the monthly-feed saved-view Back button at the far upper-right; preserve the mark/delete row flow. */\n        #monthlyFeed #monthlyFeedSavedView { position:relative !important; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header { display:block !important; position:relative !important; width:100% !important; min-height:42px !important; }\n        #monthlyFeed #monthlyFeedSavedView .monthly-feed-saved-header .btn { position:absolute !important; top:0 !important; right:0 !important; margin:0 !important; z-index:2 !important; }\n        #monthlyFeed #monthlyFeedSavedView > div:first-child { width:100% !important; }\n</style>
 </head>
 <body>
     <!-- Auth Container -->
