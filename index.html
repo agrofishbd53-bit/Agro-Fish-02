@@ -200,6 +200,7 @@
         .badge-inactive { background: #f8d7da; color: #721c24; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; }
         .modal-content { background: white; margin: 50px auto; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        #animalEditModal .animal-edit-upload-field > label { color:#222; font-size:15px; font-weight:700; line-height:1.45; white-space:normal; overflow-wrap:break-word; }
         .close-btn { float: right; font-size: 28px; cursor: pointer; color: #999; }
         .close-btn:hover { color: #333; }
         .document-list-toolbar { position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; width:1015px; max-width:calc(100% - 14px); margin:0 auto; padding:0; box-sizing:border-box; }
@@ -2359,7 +2360,7 @@
                                     <div class="form-group"><label>অতিবাহিত সময়/বয়স (অটো)</label><input type="text" id="animalEditDuration" readonly></div>
                                 </div>
                                 <div class="finance-form-row">
-                                    <div class="form-group"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalEditPhoto" accept="*/*"><small>ছবি, PDF/ডকুমেন্ট অথবা ১০ সেকেন্ড পর্যন্ত ভিডিও আপলোড করুন</small></div>
+                                    <div class="form-group animal-edit-upload-field"><label>ছবি / ডকুমেন্ট / সর্বোচ্চ ১০ সেকেন্ডের ভিডিও</label><input type="file" id="animalEditPhoto" accept="*/*"></div>
                                     <div class="form-group"><label>জাত/নোট</label><textarea id="animalEditDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
                                 </div>
                                 <div class="finance-actions">
