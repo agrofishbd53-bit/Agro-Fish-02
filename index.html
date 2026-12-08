@@ -3591,11 +3591,12 @@
             if(!yearsBox||!monthsBox||!actions||!list) return;
             yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
-            const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000);
-            const minYear=Math.min(2026,...years);
-            const maxYear=Math.max(new Date().getFullYear()+2,...years);
+            const currentYear=new Date().getFullYear();
+            const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000&&y<=currentYear);
+            const minYear=Math.min(currentYear,...years);
+            const toBengaliYear=year=>String(year).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
             const html=[];
-            for(let year=minYear;year<=maxYear;year++) html.push('<button type="button" class="feed-period-button" onclick="selectFeedPurchaseYear('+year+')">'+year.toLocaleString('bn-BD')+' সাল</button>');
+            for(let year=currentYear;year>=minYear;year--) html.push('<button type="button" class="feed-period-button" onclick="selectFeedPurchaseYear('+year+')">'+toBengaliYear(year)+' সাল</button>');
             yearsBox.innerHTML='<h3 class="feed-period-heading">বছর নির্বাচন করুন</h3><div class="feed-period-grid feed-year-grid">'+html.join('')+'</div>';
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
@@ -5813,9 +5814,12 @@
         /* Saved food-purchase records: compact side-by-side cards with four table columns. */
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
             display:grid !important;
-            grid-template-columns:repeat(auto-fit,minmax(285px,1fr)) !important;
+            grid-template-columns:repeat(3,minmax(0,1fr)) !important;
             gap:7px !important;
             align-items:start !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+            grid-column:1 / -1 !important;
         }
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
             min-width:0 !important;
