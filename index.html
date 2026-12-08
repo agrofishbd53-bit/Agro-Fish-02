@@ -3276,7 +3276,12 @@
             const result = editingAnimalId
                 ? await supabaseClient.from('animals').update(record).eq('id', editingAnimalId)
                 : await agroFishSaveOnce('animals', record, () => supabaseClient.from('animals').insert([record]));
-            if (result.duplicate) { alert('এই প্রাণীর তথ্য আগে থেকেই সংরক্ষিত আছে। আইডি নম্বর বা তথ্য যাচাই করুন।'); return; }
+            if (result.duplicate) {
+                alert(result.duplicateKind === 'animal-purchase'
+                    ? 'এই তারিখ ও টাকার প্রাণী ক্রয়ের লেনদেন আয়-ব্যয় হিসাবেও আগে সংরক্ষিত আছে। একই ক্রয়মূল্য আবার যোগ করা হয়নি।'
+                    : 'এই প্রাণীর তথ্য আগে থেকেই সংরক্ষিত আছে। আইডি নম্বর বা তথ্য যাচাই করুন.');
+                return;
+            }
             if (result.error) { alert('সংরক্ষণে ত্রুটি: ' + result.error.message); return; }
             editingAnimalId = null;
             document.getElementById('recordForm').reset();
@@ -4050,7 +4055,9 @@
                 owner_id: currentUser.id
             };
             const saveResult = await agroFishSaveOnce('transactions', entry, () => supabaseClient.from('transactions').insert([entry]));
-            if (saveResult.duplicate) return alert('এই একই লেনদেন আগে থেকেই সংরক্ষিত আছে। ডাবল এন্ট্রি বন্ধ করা হয়েছে।');
+            if (saveResult.duplicate) return alert(saveResult.duplicateKind === 'animal-purchase'
+                ? 'এই প্রাণীর ক্রয়মূল্য প্রাণীর তথ্য থেকেই মোট ব্যয়ে যোগ হয়েছে। তাই একই ক্রয় আবার আলাদা লেনদেন হিসেবে যোগ করা হয়নি।'
+                : 'এই একই লেনদেন আগে থেকেই সংরক্ষিত আছে। ডাবল এন্ট্রি বন্ধ করা হয়েছে।');
             const { error } = saveResult;
             if (error) {
                 console.error(error);
