@@ -5766,38 +5766,41 @@
             font-size:11px !important;
         }
         @media(max-width:700px) {
-            /* Always keep the first, second and third saved records in three mobile columns. */
+            /* Mobile: stack saved records vertically on the same page; desktop remains side by side. */
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
-                grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-                gap:3px !important;
+                display:grid !important;
+                grid-template-columns:minmax(0,1fr) !important;
+                gap:5px !important;
                 width:100% !important;
                 min-width:0 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
                 min-width:0 !important;
-                padding:2px !important;
-                overflow:hidden !important;
+                padding:4px !important;
+                margin:0 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
                 display:flex !important;
-                flex-direction:column !important;
-                align-items:flex-start !important;
-                gap:2px !important;
+                flex-direction:row !important;
+                justify-content:space-between !important;
+                align-items:center !important;
+                flex-wrap:nowrap !important;
+                gap:4px !important;
                 margin-bottom:3px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title label {
-                gap:2px !important;
+                gap:3px !important;
                 min-width:0 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title input {
-                width:11px !important;
-                height:11px !important;
+                width:14px !important;
+                height:14px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title strong,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title span {
-                font-size:clamp(6px,1.8vw,8px) !important;
+                font-size:10px !important;
                 line-height:1.2 !important;
-                overflow-wrap:anywhere !important;
+                white-space:nowrap !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
                 width:100% !important;
@@ -5805,23 +5808,25 @@
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
-                padding:2px 1px !important;
-                font-size:clamp(5px,1.45vw,7px) !important;
+                padding:2px 3px !important;
+                font-size:9px !important;
                 line-height:1.2 !important;
                 overflow-wrap:anywhere !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
-                grid-template-columns:1fr !important;
-                gap:2px !important;
+                display:grid !important;
+                grid-template-columns:1fr 1fr !important;
+                gap:3px !important;
+                margin-top:3px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box {
-                padding:2px 1px !important;
+                padding:2px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box strong {
-                font-size:clamp(5px,1.4vw,7px) !important;
+                font-size:9px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box span {
-                font-size:clamp(6px,1.6vw,8px) !important;
+                font-size:10px !important;
             }
         }
 
