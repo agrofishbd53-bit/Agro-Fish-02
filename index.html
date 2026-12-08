@@ -3589,7 +3589,7 @@
             const list=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             if(!yearsBox||!monthsBox||!actions||!list) return;
-            yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.display='none'; list.style.display='none';
+            yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
             const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000);
             const minYear=Math.min(2026,...years);
@@ -3615,7 +3615,7 @@
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const list=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
-            yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.display='none'; list.style.display='none';
+            yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
             monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('bn-BD')+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+(index+1)+')">'+name+'</button>').join('')+'</div>';
             list.innerHTML='';
@@ -3634,7 +3634,7 @@
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const box=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
-            yearsBox.style.display='none'; monthsBox.style.display='none'; actions.style.display='flex'; box.style.display='block';
+            yearsBox.style.display='none'; monthsBox.style.display='none'; actions.style.removeProperty('display'); box.style.removeProperty('display');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('bn-BD');
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
             const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey);
