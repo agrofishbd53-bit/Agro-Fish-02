@@ -3816,13 +3816,34 @@
         function selectFeedPurchaseMonth(year,month) {
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=Number(month);
-            const id='feedPurchaseMonth-'+feedPurchaseSelectedYear+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
-            // Keep the saved-record overview as the direct Back destination; no separate year page.
-            const savedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseRecordSavedView');
-            if(savedIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,savedIndex+1);
-            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]});
-            renderAppBreadcrumb(); setPageBack(null,true);
-            renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
+            // Render the selected month's records first. Breadcrumb rendering must never
+            // prevent the actual month contents from appearing on mobile.
+            try {
+                renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
+            } catch(error) {
+                const box=document.getElementById('feedPurchaseRecordSavedList');
+                const yearsBox=document.getElementById('feedPurchaseRecordYearPicker');
+                const monthsBox=document.getElementById('feedPurchaseRecordMonthPicker');
+                if(yearsBox) yearsBox.style.setProperty('display','none','important');
+                if(monthsBox) monthsBox.style.setProperty('display','none','important');
+                if(box) {
+                    box.style.setProperty('display','block','important');
+                    box.style.setProperty('visibility','visible','important');
+                    box.textContent='এই মাসের রেকর্ড দেখাতে সমস্যা হয়েছে: '+(error&&error.message?error.message:String(error));
+                }
+                console.error('Feed purchase month view error:',error);
+                return;
+            }
+            try {
+                const id='feedPurchaseMonth-'+feedPurchaseSelectedYear+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+                const savedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseRecordSavedView');
+                if(savedIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,savedIndex+1);
+                if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]});
+                renderAppBreadcrumb();
+                setPageBack(null,true);
+            } catch(error) {
+                console.error('Feed purchase breadcrumb error:',error);
+            }
         }
         function renderFeedPurchaseMonthView(year,month) {
             feedPurchaseSelectedYear=Number(year); feedPurchaseSelectedMonth=Number(month);
