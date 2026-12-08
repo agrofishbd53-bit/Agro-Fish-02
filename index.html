@@ -3800,7 +3800,7 @@
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
-            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+(index+1)+')">'+name+'</button>').join('')+'</div>';
+            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+feedPurchaseSelectedYear+','+(index+1)+')">'+name+'</button>').join('')+'</div>';
             list.innerHTML='';
         }
         function selectFeedPurchaseMonth(year,month) {
