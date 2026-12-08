@@ -7306,6 +7306,40 @@ input[type="reset"].agro-button-selected,
         #appContainer.home-view > * {
             transform: translateY(40px);
         }
+
+        /* Mobile only: make the complete sales receipt form the touch-scroll area. */
+        @media (max-width:700px) {
+            body.receipt-entry-mode #salesReceiptSection > .card,
+            body.receipt-entry-mode #salesReceiptView,
+            body.receipt-entry-mode #salesReceiptEntryView {
+                display:flex !important;
+                flex-direction:column !important;
+                flex:1 1 0 !important;
+                min-height:0 !important;
+                height:100% !important;
+                overflow:hidden !important;
+            }
+            body.receipt-entry-mode #salesReceiptForm {
+                display:flex !important;
+                flex:1 1 0 !important;
+                min-height:0 !important;
+                height:0 !important;
+                max-height:none !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                touch-action:pan-y !important;
+                overscroll-behavior-y:contain !important;
+                -webkit-overflow-scrolling:touch !important;
+                scrollbar-width:none !important;
+                -ms-overflow-style:none !important;
+                justify-content:flex-start !important;
+            }
+            body.receipt-entry-mode #salesReceiptForm::-webkit-scrollbar {
+                display:none !important;
+                width:0 !important;
+                height:0 !important;
+            }
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
