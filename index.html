@@ -3634,6 +3634,8 @@
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
             selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
             setPageBack(function(){ showMonthlyFeed(); }, false);
+            const sharedBackbar = document.getElementById('sectionBackbar');
+            if (sharedBackbar) sharedBackbar.classList.add('visible');
             await loadSavedMonthlyFeed();
         }
         async function loadSavedMonthlyFeed() {
