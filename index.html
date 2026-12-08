@@ -3777,7 +3777,7 @@
                 markup+=archivedYears.length?'<div class="feed-record-years-grid">'+yearCards(archivedYears)+'</div>':'<div class="feed-period-empty">এখনো কোনো পুরোনো বছরের রেকর্ড নেই</div>';
             } else {
                 markup+='<h3 class="feed-period-heading">চলমান চার বছর</h3><div class="feed-record-years-grid">'+yearCards(activeYears)+'</div>';
-                markup+='<div class="feed-record-year-card" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-info" onclick="renderFeedPurchaseYearPicker(true)">পুরোনো বছরের রেকর্ড</button></div>';
+                markup+='<div class="feed-record-year-card" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-info" onclick="openFeedPurchaseArchivedYears()">পুরোনো বছরের রেকর্ড</button></div>';
             }
             yearsBox.innerHTML=markup;
             // Desktop keeps its original button click behavior.
@@ -3789,6 +3789,16 @@
             
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
+        }
+        function openFeedPurchaseArchivedYears() {
+            const id='feedPurchaseArchivedYears';
+            const savedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseRecordSavedView');
+            if(savedIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,savedIndex+1);
+            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:'পুরোনো বছরের রেকর্ড'});
+            renderFeedPurchaseYearPicker(true);
+            renderAppBreadcrumb();
+            setPageBack(null,true);
+            try { localStorage.setItem('agroFish02CurrentView',id); localStorage.setItem('agroFish02CurrentSubView','feedPurchaseRecordSavedView'); } catch (_) {}
         }
         function selectFeedPurchaseYear(year) {
             feedPurchaseSelectedYear=Number(year);
@@ -3840,9 +3850,11 @@
             }
             try {
                 const id='feedPurchaseMonth-'+feedPurchaseSelectedYear+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+                const archivedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseArchivedYears');
                 const savedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseRecordSavedView');
-                if(savedIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,savedIndex+1);
-                if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]});
+                const parentIndex=archivedIndex>=0 ? archivedIndex : savedIndex;
+                if(parentIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,parentIndex+1);
+                if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]+' '+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})});
                 renderAppBreadcrumb();
                 setPageBack(null,true);
             } catch(error) {
@@ -5494,14 +5506,17 @@
             const id = target.id;
             const yearMatch = id.match(/^feedPurchaseYear-(\\d{4})$/);
             const monthMatch = id.match(/^feedPurchaseMonth-(\\d{4})-(\\d{1,2})$/);
+            const archivedMatch = id === 'feedPurchaseArchivedYears';
             try {
-                if (id === 'feedPurchaseRecordSavedView' || yearMatch || monthMatch) {
+                if (id === 'feedPurchaseRecordSavedView' || archivedMatch || yearMatch || monthMatch) {
                     showMonthlyFeed();
                     await showSavedFeedPurchaseRecords();
                     if (monthMatch) {
                         feedPurchaseSelectedYear = Number(monthMatch[1]);
                         feedPurchaseSelectedMonth = Number(monthMatch[2]);
                         renderFeedPurchaseMonthView(feedPurchaseSelectedYear, feedPurchaseSelectedMonth);
+                    } else if (archivedMatch) {
+                        renderFeedPurchaseYearPicker(true);
                     } else if (yearMatch) {
                         feedPurchaseSelectedYear = Number(yearMatch[1]);
                         feedPurchaseSelectedMonth = null;
@@ -5561,11 +5576,9 @@
             const bar = document.getElementById('sectionBackbar');
             if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1);
         }
-        function goBackPage() {
+        async function goBackPage() {
             if (agroFishPageTrail.length > 1) {
-                agroFishPageTrail.pop();
-                const previous = agroFishPageTrail[agroFishPageTrail.length - 1];
-                openAgroFishPage(previous.id, true);
+                await navigateAppBreadcrumb(agroFishPageTrail.length - 2);
                 return;
             }
             if (agroFishPageTrail.length === 1) { goHome(); return; }
@@ -5654,16 +5667,19 @@
             const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
             const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
+            const archivedMatch = targetId === 'feedPurchaseArchivedYears';
 
             // Restore the saved-record parent first. Loading that view resets the period,
             // so restore the saved year/month only after its records have finished loading.
-            if (savedSubView === 'feedPurchaseRecordSavedView' && (yearMatch || monthMatch)) {
+            if (savedSubView === 'feedPurchaseRecordSavedView' && (yearMatch || monthMatch || archivedMatch)) {
                 showMonthlyFeed();
                 await showSavedFeedPurchaseRecords();
                 if (monthMatch) {
                     feedPurchaseSelectedYear = Number(monthMatch[1]);
                     feedPurchaseSelectedMonth = Number(monthMatch[2]);
                     renderFeedPurchaseMonthView(feedPurchaseSelectedYear, feedPurchaseSelectedMonth);
+                } else if (archivedMatch) {
+                    renderFeedPurchaseYearPicker(true);
                 } else {
                     feedPurchaseSelectedYear = Number(yearMatch[1]);
                     feedPurchaseSelectedMonth = null;
