@@ -3193,11 +3193,18 @@
                     /প্রাণী\s*ক্রয়|পশু\s*ক্রয়/.test(String(payload.category || ''))) {
                     const { data: animalRows, error: animalError } = await supabaseClient.from('animals').select('*').eq('owner_id', currentUser.id);
                     if (animalError) return { error: animalError };
+                    const financeExtra = payload.extra_data && typeof payload.extra_data === 'object' ? payload.extra_data : {};
+                    const financeAnimalId = agroFishNormalizeDuplicateText(financeExtra.animalId || '');
+                    const financeDescription = agroFishNormalizeDuplicateText(payload.description || '');
                     const sameAnimalPurchase = (animalRows || []).some(animal => {
                         let meta = {};
                         try { meta = typeof animal.notes === 'string' ? JSON.parse(animal.notes) : (animal.notes || {}); } catch (_) {}
+                        const animalId = agroFishNormalizeDuplicateText(meta.idNumber || '');
+                        const animalName = agroFishNormalizeDuplicateText(animal.name || '');
+                        const identifiesSameAnimal = (financeAnimalId && animalId && financeAnimalId === animalId) ||
+                            (animalName && financeDescription.includes(animalName));
                         const animalDate = String(meta.date || (animal.created_at || '').slice(0,10)).slice(0,10);
-                        return Number(meta.purchasePrice || 0) === Number(payload.amount || 0) &&
+                        return identifiesSameAnimal && Number(meta.purchasePrice || 0) === Number(payload.amount || 0) &&
                             animalDate === String(payload.transaction_date || '').slice(0,10);
                     });
                     if (sameAnimalPurchase) return { duplicate: true, duplicateKind: 'animal-purchase' };
@@ -3207,12 +3214,20 @@
                     try { meta = JSON.parse(payload.notes || '{}'); } catch (_) {}
                     const { data: transactionRows, error: transactionError } = await supabaseClient.from('transactions').select('*').eq('owner_id', currentUser.id);
                     if (transactionError) return { error: transactionError };
-                    const sameManualPurchase = (transactionRows || []).some(transaction =>
-                        String(transaction.transaction_type || transaction.type || '').toLowerCase() === 'expense' &&
-                        /প্রাণী\s*ক্রয়|পশু\s*ক্রয়/.test(String(transaction.category || '')) &&
-                        Number(transaction.amount || 0) === Number(meta.purchasePrice || 0) &&
-                        String(transaction.transaction_date || '').slice(0,10) === String(meta.date || '').slice(0,10)
-                    );
+                    const animalId = agroFishNormalizeDuplicateText(meta.idNumber || '');
+                    const animalName = agroFishNormalizeDuplicateText((payload.name || '').trim());
+                    const sameManualPurchase = (transactionRows || []).some(transaction => {
+                        const extra = transaction.extra_data && typeof transaction.extra_data === 'object' ? transaction.extra_data : {};
+                        const transactionAnimalId = agroFishNormalizeDuplicateText(extra.animalId || '');
+                        const transactionDescription = agroFishNormalizeDuplicateText(transaction.description || '');
+                        const identifiesSameAnimal = (animalId && transactionAnimalId && animalId === transactionAnimalId) ||
+                            (animalName && transactionDescription.includes(animalName));
+                        return identifiesSameAnimal &&
+                            String(transaction.transaction_type || transaction.type || '').toLowerCase() === 'expense' &&
+                            /প্রাণী\s*ক্রয়|পশু\s*ক্রয়/.test(String(transaction.category || '')) &&
+                            Number(transaction.amount || 0) === Number(meta.purchasePrice || 0) &&
+                            String(transaction.transaction_date || '').slice(0,10) === String(meta.date || '').slice(0,10);
+                    });
                     if (sameManualPurchase) return { duplicate: true, duplicateKind: 'animal-purchase' };
                 }
                 return await saveAction();
