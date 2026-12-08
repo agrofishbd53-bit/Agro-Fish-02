@@ -3856,7 +3856,7 @@
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const box=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
-            yearsBox.style.setProperty('display','none','important'); monthsBox.style.setProperty('display','none','important'); actions.style.setProperty('display','flex','important'); box.style.setProperty('display','block','important'); box.style.setProperty('visibility','visible','important'); box.style.setProperty('min-height','40px','important');
+            yearsBox.style.setProperty('display','none','important'); monthsBox.style.setProperty('display','none','important'); actions.style.setProperty('display','flex','important'); box.style.setProperty('display','grid','important'); box.style.setProperty('visibility','visible','important'); box.style.setProperty('min-height','40px','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
             const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>new Date(a.created_at||a.transaction_date||0)-new Date(b.created_at||b.transaction_date||0));
