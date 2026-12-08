@@ -3594,7 +3594,7 @@
             const currentYear=new Date().getFullYear();
             const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000&&y<=currentYear);
             const minYear=Math.min(currentYear,...years);
-            const toBengaliYear=year=>String(year).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+            const toBengaliYear=year=>String(year);
             const html=[];
             for(let year=currentYear;year>=minYear;year--) html.push('<button type="button" class="feed-period-button" onclick="selectFeedPurchaseYear('+year+')">'+toBengaliYear(year)+' সাল</button>');
             yearsBox.innerHTML='<h3 class="feed-period-heading">বছর নির্বাচন করুন</h3><div class="feed-period-grid feed-year-grid">'+html.join('')+'</div>';
@@ -3605,7 +3605,7 @@
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=null;
             const id='feedPurchaseYear-'+feedPurchaseSelectedYear;
-            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseSelectedYear.toLocaleString('bn-BD')+' সাল'});
+            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সাল'});
             renderAppBreadcrumb(); setPageBack(null,true);
             renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
         }
@@ -3618,7 +3618,7 @@
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
-            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('bn-BD')+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+(index+1)+')">'+name+'</button>').join('')+'</div>';
+            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+(index+1)+')">'+name+'</button>').join('')+'</div>';
             list.innerHTML='';
         }
         function selectFeedPurchaseMonth(month) {
@@ -3636,7 +3636,7 @@
             const box=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='none'; actions.style.removeProperty('display'); box.style.removeProperty('display');
-            if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('bn-BD');
+            if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
             const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey);
             const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -3664,7 +3664,7 @@
             const totalKg=monthly.reduce((sum,item)=>sum+item.kg,0);
             const totalAmount=monthly.reduce((sum,item)=>sum+item.amount,0);
             const rows=monthly.map(item=>'<tr><td>'+item.name+'</td><td>'+feedPurchaseFormatNumber(item.kg,3)+' কেজি</td><td>৳'+feedPurchaseFormatNumber(item.amount)+'</td></tr>').join('');
-            return '<section class="feed-annual-summary"><h3>'+Number(year).toLocaleString('bn-BD')+' সালের মাসভিত্তিক ও বার্ষিক মোট হিসাব</h3><table class="feed-annual-table"><thead><tr><th>মাস</th><th>মোট পরিমাণ</th><th>মোট টাকা</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>সারা বছরের সর্বমোট</th><th>'+feedPurchaseFormatNumber(totalKg,3)+' কেজি</th><th>৳'+feedPurchaseFormatNumber(totalAmount)+'</th></tr></tfoot></table><p class="feed-annual-note">কেজির হিসাবে কেজি ও গ্রাম (গ্রামকে কেজিতে রূপান্তর) যোগ করা হয়েছে। প্যাকেট/পিস আলাদা একক হিসেবে রেকর্ড কার্ডে আগের মতোই থাকবে।</p></section>';
+            return '<section class="feed-annual-summary"><h3>'+Number(year).toLocaleString('en-US',{useGrouping:false})+' সালের মাসভিত্তিক ও বার্ষিক মোট হিসাব</h3><table class="feed-annual-table"><thead><tr><th>মাস</th><th>মোট পরিমাণ</th><th>মোট টাকা</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>সারা বছরের সর্বমোট</th><th>'+feedPurchaseFormatNumber(totalKg,3)+' কেজি</th><th>৳'+feedPurchaseFormatNumber(totalAmount)+'</th></tr></tfoot></table><p class="feed-annual-note">কেজির হিসাবে কেজি ও গ্রাম (গ্রামকে কেজিতে রূপান্তর) যোগ করা হয়েছে। প্যাকেট/পিস আলাদা একক হিসেবে রেকর্ড কার্ডে আগের মতোই থাকবে।</p></section>';
         }
         function selectAllFeedPurchaseRecords(checked) {
             document.querySelectorAll('#feedPurchaseRecordSavedList .feed-purchase-record-mark').forEach(input => { input.checked = checked; });
@@ -5819,7 +5819,12 @@
             align-items:start !important;
         }
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
-            grid-column:1 / -1 !important;
+            grid-column:3 !important;
+            grid-row:3 !important;
+            justify-self:end !important;
+            align-self:start !important;
+            width:100% !important;
+            min-width:0 !important;
         }
         #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
             min-width:0 !important;
@@ -5863,6 +5868,12 @@
                 gap:5px !important;
                 width:100% !important;
                 min-width:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+                grid-column:1 !important;
+                grid-row:auto !important;
+                justify-self:stretch !important;
+                width:100% !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
                 min-width:0 !important;
