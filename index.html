@@ -5402,8 +5402,8 @@
             } catch (_) {}
             if (saved === 'homeNavButton' && !savedTrail.length) { goHome(); return; }
             const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
-            const yearMatch = targetId.match(/^feedPurchaseYear-(\\d{4})$/);
-            const monthMatch = targetId.match(/^feedPurchaseMonth-(\\d{4})-(\\d{1,2})$/);
+            const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
+            const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
 
             // Restore the saved-record parent first. Loading that view resets the period,
             // so restore the saved year/month only after its records have finished loading.
