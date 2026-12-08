@@ -2604,7 +2604,7 @@
                     </div>
                     <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown"></div></div>
                     <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown"></div></div>
-                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p><span style="color:#198754">আয়: ৳<span id="monthIncome">0</span></span> | <span style="color:#dc3545">ব্যয়: ৳<span id="monthExpense">0</span></span></p></div>
+                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3></div>
                 </div>
             </div>
 
@@ -5078,10 +5078,6 @@
             balanceElement.textContent = '৳ ' + balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
             balanceElement.style.color = balance < 0 ? '#dc3545' : balance > 0 ? '#198754' : '#1e3c72';
             document.getElementById('dashboardTransactions').textContent = combinedRows.length.toLocaleString('en-US');
-            const monthIncome = document.getElementById('monthIncome');
-            const monthExpense = document.getElementById('monthExpense');
-            if (monthIncome) monthIncome.textContent = income.toFixed(2);
-            if (monthExpense) monthExpense.textContent = expense.toFixed(2);
         }
         function closeTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
