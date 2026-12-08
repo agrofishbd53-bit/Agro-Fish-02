@@ -3766,13 +3766,15 @@
             yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
             const currentYear=new Date().getFullYear();
-            const savedYears=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000);
-            const startYear=Math.min(currentYear,...savedYears);
-            const years=[];
-            for(let offset=0;offset<4;offset++) years.push(startYear+offset);
+            const savedYears=[...new Set(feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000))];
+            const activeYears=Array.from({length:4},(_,offset)=>currentYear+offset);
+            const archivedYears=savedYears.filter(year=>year<currentYear).sort((a,b)=>b-a);
             const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+year+','+(index+1)+')">'+name+'</button>').join('');
-            const yearCards=years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>');
-            yearsBox.innerHTML='<div class="feed-record-years-grid">'+yearCards.join('')+'</div>';
+            const yearCards=years=>years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>').join('');
+            let markup='<h3 class="feed-period-heading">চলমান চার বছর</h3><div class="feed-record-years-grid">'+yearCards(activeYears)+'</div>';
+            markup+='<h3 class="feed-period-heading" style="margin-top:18px">পুরোনো বছরের রেকর্ড</h3>';
+            markup+=archivedYears.length?'<div class="feed-record-years-grid">'+yearCards(archivedYears)+'</div>':'<div class="feed-period-empty">এখনো কোনো পুরোনো বছরের রেকর্ড নেই</div>';
+            yearsBox.innerHTML=markup;
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
