@@ -2527,8 +2527,9 @@
 <div id="salesReceiptView" style="display:none">
                         <div id="salesReceiptEntryView">
                             <h2>বিক্রয় রশিদ পূরণ করুন</h2>
-                            <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)" style="overflow-y:auto !important; overflow-x:hidden !important; scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; justify-content:flex-start !important; gap:1px;">
+                            <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)" style="min-height:0;">
                                 <input type="hidden" id="receiptEditId">
+                                <div id="receiptFormScrollArea">
                                 <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" lang="en" id="receiptDate"></div>
@@ -2579,11 +2580,12 @@
                                     <div class="form-group"><label>পেমেন্টের মাধ্যম</label><input type="text" id="receiptPaymentMethod" list="receiptPaymentMethodOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="receiptPaymentMethodOptions"><option value="ক্যাশ"><option value="বিকাশ"><option value="নগদ (Nagad)"><option value="রকেট"><option value="ব্যাংক"><option value="অন্যান্য"></datalist></div>
                                     <div class="form-group"><label>ডেলিভারি অবস্থা</label><input type="text" id="receiptDeliveryStatus" list="receiptDeliveryStatusOptions" placeholder="নির্বাচন করুন বা লিখুন"><datalist id="receiptDeliveryStatusOptions"><option value="অপেক্ষমাণ"><option value="যাত্রা পথে আছে"><option value="পাঠানো হয়েছে"><option value="পৌঁছে দেওয়া হয়েছে"><option value="সরাসরি নিয়েছেন"></datalist></div>
                                 </div>
-                                <div class="finance-actions receipt-actions">
-                                    <button type="submit" class="btn btn-primary">সেভ</button>
-                                    <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
                                 </div>
                             </form>
+                            <div class="finance-actions receipt-actions">
+                                <button type="submit" form="salesReceiptForm" class="btn btn-primary">সেভ</button>
+                                <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
+                            </div>
                             
                         </div>
                         <div id="salesReceiptSavedView" style="display:none">
@@ -7307,24 +7309,60 @@ input[type="reset"].agro-button-selected,
             transform: translateY(40px);
         }
 
-        /* Mobile only: make the complete sales receipt form the touch-scroll area. */
+        /* Mobile sales receipt: fixed app header/title/actions; only receipt fields scroll. */
         @media (max-width:700px) {
+            body.receipt-entry-mode #appContainer {
+                display:flex !important;
+                flex-direction:column !important;
+                height:100dvh !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            body.receipt-entry-mode #appContainer > .header,
+            body.receipt-entry-mode #appContainer > .nav {
+                flex:0 0 auto !important;
+                position:relative !important;
+            }
+            body.receipt-entry-mode #appContainer > .container {
+                display:flex !important;
+                flex:1 1 0 !important;
+                height:0 !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            body.receipt-entry-mode #salesReceiptSection {
+                display:flex !important;
+                flex:1 1 0 !important;
+                height:0 !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
             body.receipt-entry-mode #salesReceiptSection > .card,
             body.receipt-entry-mode #salesReceiptView,
             body.receipt-entry-mode #salesReceiptEntryView {
                 display:flex !important;
                 flex-direction:column !important;
                 flex:1 1 0 !important;
-                min-height:0 !important;
                 height:100% !important;
+                min-height:0 !important;
                 overflow:hidden !important;
+            }
+            body.receipt-entry-mode #salesReceiptEntryView > h2 {
+                flex:0 0 auto !important;
             }
             body.receipt-entry-mode #salesReceiptForm {
                 display:flex !important;
                 flex:1 1 0 !important;
-                min-height:0 !important;
                 height:0 !important;
+                min-height:0 !important;
                 max-height:none !important;
+                overflow:hidden !important;
+            }
+            body.receipt-entry-mode #receiptFormScrollArea {
+                display:block !important;
+                flex:1 1 0 !important;
+                height:0 !important;
+                min-height:0 !important;
                 overflow-x:hidden !important;
                 overflow-y:auto !important;
                 touch-action:pan-y !important;
@@ -7332,12 +7370,24 @@ input[type="reset"].agro-button-selected,
                 -webkit-overflow-scrolling:touch !important;
                 scrollbar-width:none !important;
                 -ms-overflow-style:none !important;
-                justify-content:flex-start !important;
+                padding-bottom:6px !important;
             }
-            body.receipt-entry-mode #salesReceiptForm::-webkit-scrollbar {
+            body.receipt-entry-mode #receiptFormScrollArea::-webkit-scrollbar {
                 display:none !important;
                 width:0 !important;
                 height:0 !important;
+            }
+            body.receipt-entry-mode #salesReceiptEntryView > .receipt-actions {
+                display:flex !important;
+                flex:0 0 auto !important;
+                position:relative !important;
+                z-index:5 !important;
+                justify-content:center !important;
+                align-items:center !important;
+                margin:3px 0 0 !important;
+                padding:5px 0 max(5px, env(safe-area-inset-bottom, 0px)) !important;
+                background:#fff !important;
+                border-top:1px solid #e5e7eb !important;
             }
         }
 </style>
