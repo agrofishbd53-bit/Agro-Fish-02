@@ -3780,6 +3780,12 @@
                 markup+='<div class="feed-record-year-card" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-info" onclick="renderFeedPurchaseYearPicker(true)">পুরোনো বছরের রেকর্ড</button></div>';
             }
             yearsBox.innerHTML=markup;
+            // Desktop keeps its original button click behavior.
+            if (!window.matchMedia('(max-width:700px)').matches) {
+                yearsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
+                    button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
+                );
+            }
             
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
@@ -3802,6 +3808,12 @@
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
             monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('')+'</div>';
+            // Desktop keeps its original button click behavior.
+            if (!window.matchMedia('(max-width:700px)').matches) {
+                monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
+                    button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
+                );
+            }
             
             list.innerHTML='';
         }
@@ -6874,10 +6886,12 @@ input[type="reset"].agro-button-selected,
 (function () {
     var pressedMonthButton = null;
     document.addEventListener('pointerdown', function (event) {
+        if (!window.matchMedia('(max-width:700px)').matches) return;
         pressedMonthButton = event.target && event.target.closest
             ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
     }, true);
     document.addEventListener('pointerup', function (event) {
+        if (!window.matchMedia('(max-width:700px)').matches) return;
         var released = event.target && event.target.closest
             ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
         if (released && released === pressedMonthButton && event.pointerType !== 'mouse') {
@@ -6887,7 +6901,9 @@ input[type="reset"].agro-button-selected,
         pressedMonthButton = null;
     }, true);
     document.addEventListener('pointercancel', function () { pressedMonthButton = null; }, true);
+    // The delegated click fallback is mobile-only; desktop uses the original per-button click handlers.
     document.addEventListener('click', function (event) {
+        if (!window.matchMedia('(max-width:700px)').matches) return;
         var button = event.target && event.target.closest
             ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
         if (!button) return;
