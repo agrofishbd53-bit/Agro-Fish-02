@@ -2833,6 +2833,15 @@
             return date.toLocaleString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
         }
 
+        function documentLastEditValue(value) {
+            if (!value) return '<span>এডিট করা হয়নি</span>';
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '<span>এডিট করা হয়নি</span>';
+            const dateText = date.toLocaleDateString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit'});
+            const timeText = date.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',hour12:true});
+            return '<span>' + dateText + '</span><span style="white-space:nowrap">' + timeText + '</span>';
+        }
+
         // LOAD DATA from Supabase
         async function loadData() {
             const { data } = await supabaseClient.from('animals').select('*').order('created_at', { ascending: false });
@@ -5246,7 +5255,7 @@
                         '<div>' + documentText(info.type || '-') + '</div>' +
                         '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
                         '<div style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
-                        '<div>' + lastEditValue(info.lastEditedAt) + '</div>' +
+                        '<div class="document-last-edit" style="white-space:normal">' + documentLastEditValue(info.lastEditedAt) + '</div>' +
                         '<button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
                     '</div>' +
                     '</div>';
