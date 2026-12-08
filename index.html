@@ -231,7 +231,14 @@
             .document-item-grid > button:nth-child(19) { grid-column:2; width:auto; justify-self:start; }
             .document-item-grid button { padding:7px 8px !important; font-size:11px; }
         }
-        .summary-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; }
+        /* Summary page: neutral cards so all text remains readable. */
+        #summary .summary-card { background:#fff !important; color:#333 !important; padding:20px; border-radius:10px; margin-bottom:15px; box-shadow:none !important; }
+        #summary .summary-card h3,
+        #summary .summary-card p,
+        #summary .summary-card span,
+        #summary .summary-card strong,
+        #summary #monthIncome,
+        #summary #monthExpense { color:#333 !important; }
         .summary-card h3 { margin-bottom: 10px; }
         .auth-container { max-width: 400px; margin: 50px auto; padding: 30px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         .auth-container h2 { margin-bottom: 20px; color: #1e3c72; text-align: center; } .auth-title-agro { color:#72A84A; } .auth-title-fish { color:#A6533D; } .auth-title-bd { color:#0B4D24; } .auth-title-zero-two { color:#D4AF37; }
