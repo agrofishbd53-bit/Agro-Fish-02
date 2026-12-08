@@ -3790,7 +3790,7 @@
             const savedYears=[...new Set(feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000))];
             const activeYears=Array.from({length:4},(_,offset)=>currentYear+offset);
             const archivedYears=savedYears.filter(year=>year<currentYear).sort((a,b)=>b-a);
-            const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+year+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('');
+            const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>{const key=String(year)+'-'+String(index+1).padStart(2,'0');const selectedClass=key===feedPurchaseLastVisitedMonthKey?' feed-period-selected':'';return '<button type="button" class="feed-period-button'+selectedClass+'" data-feed-year="'+year+'" data-feed-month="'+(index+1)+'">'+name+'</button>';}).join('');
             const yearCards=years=>years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>').join('');
             let markup='';
             if(showArchived) {
