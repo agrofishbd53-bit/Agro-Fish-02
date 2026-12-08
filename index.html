@@ -2102,7 +2102,6 @@
             <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
-            <button id="monthlyFeedRecordNavButton" class="is-hidden" onclick="showFeedPurchaseRecord()">খাবার কেনার রেকর্ড</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
@@ -5250,7 +5249,6 @@
             try {
                 if (id === 'feedPurchaseRecordSavedView' || yearMatch || monthMatch) {
                     showMonthlyFeed();
-                    showFeedPurchaseRecord();
                     await showSavedFeedPurchaseRecords();
                     if (monthMatch) {
                         feedPurchaseSelectedYear = Number(monthMatch[1]);
@@ -5339,8 +5337,7 @@
             else if (id === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else if (id === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
-            else if (id === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showFeedPurchaseRecord(); }
-            else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showFeedPurchaseRecord(); showSavedFeedPurchaseRecords(); }
+            else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showSavedFeedPurchaseRecords(); }
             else if (id.startsWith('feedPurchaseYear-')) renderFeedPurchaseMonthPicker(Number(id.slice('feedPurchaseYear-'.length)));
             else if (id.startsWith('feedPurchaseMonth-')) { const parts=id.split('-'); renderFeedPurchaseMonthView(Number(parts[1]),Number(parts[2])); }
             else if (id === 'summaryNavButton') showSection('summary', byId(id));
@@ -5414,7 +5411,6 @@
             // so restore the saved year/month only after its records have finished loading.
             if (savedSubView === 'feedPurchaseRecordSavedView' && (yearMatch || monthMatch)) {
                 showMonthlyFeed();
-                showFeedPurchaseRecord();
                 await showSavedFeedPurchaseRecords();
                 if (monthMatch) {
                     feedPurchaseSelectedYear = Number(monthMatch[1]);
