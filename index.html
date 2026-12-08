@@ -5245,15 +5245,15 @@
                         '<b>সর্বশেষ এডিট</b>' +
                         '<b>এডিট</b>' +
                         '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
-                        '<div>' + date + '</div>' +
-                        '<div>' + documentText(info.name || '-') + '</div>' +
-                        '<div>' + documentText(info.animalId || '-') + '</div>' +
-                        '<div>' + documentText(info.category || '-') + '</div>' +
-                        '<div>' + documentText(info.type || '-') + '</div>' +
-                        '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
-                        '<div style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
-                        '<div class="document-last-edit" style="white-space:normal">' + documentLastEditValue(info.lastEditedAt) + '</div>' +
-                        '<button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
+                        '<div data-label="তারিখ">' + date + '</div>' +
+                        '<div data-label="ডকুমেন্টের নাম">' + documentText(info.name || '-') + '</div>' +
+                        '<div data-label="প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
+                        '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
+                        '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
+                        '<button type="button" class="btn btn-primary" data-label="ডকুমেন্ট আপলোড" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
+                        '<div data-label="বিবরণ বা নোট" style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
+                        '<div class="document-last-edit" data-label="সর্বশেষ এডিট" style="white-space:normal">' + documentLastEditValue(info.lastEditedAt) + '</div>' +
+                        '<button type="button" class="btn btn-warning" data-label="এডিট" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
                     '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
@@ -7032,6 +7032,55 @@ input[type="reset"].agro-button-selected,
                 white-space:nowrap !important;
                 overflow-wrap:normal !important;
                 word-break:keep-all !important;
+            }
+        }
+        /* Mobile saved documents: show each column title above its value, within the same horizontal row. */
+        @media (max-width:700px) {
+            #appContainer #documentSavedView .document-item-grid {
+                align-items:flex-start !important;
+                min-width:0 !important;
+                width:max-content !important;
+                gap:12px !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div[data-label],
+            #appContainer #documentSavedView .document-item-grid > button[data-label] {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                flex:0 0 auto !important;
+                width:max-content !important;
+                min-width:76px !important;
+                max-width:190px !important;
+                white-space:normal !important;
+                text-align:center !important;
+                overflow:visible !important;
+                overflow-wrap:anywhere !important;
+                word-break:normal !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div[data-label]::before,
+            #appContainer #documentSavedView .document-item-grid > button[data-label]::before {
+                display:block !important;
+                content:attr(data-label) !important;
+                width:100% !important;
+                min-height:28px !important;
+                margin:0 0 5px !important;
+                color:#14532d !important;
+                font-size:11px !important;
+                font-weight:700 !important;
+                line-height:1.35 !important;
+                white-space:normal !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div:not([data-label])::before {
+                display:none !important;
+                content:none !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > button[data-label] {
+                min-width:100px !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div.document-last-edit {
+                min-width:105px !important;
             }
         }
 </style>
