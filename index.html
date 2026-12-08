@@ -3799,9 +3799,10 @@
         function selectFeedPurchaseMonth(year,month) {
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=Number(month);
-            const yearId='feedPurchaseYear-'+feedPurchaseSelectedYear;
-            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==yearId) agroFishPageTrail.push({id:yearId,label:feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সাল'});
             const id='feedPurchaseMonth-'+feedPurchaseSelectedYear+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+            // Keep the saved-record overview as the direct Back destination; no separate year page.
+            const savedIndex=agroFishPageTrail.findIndex(item=>item.id==='feedPurchaseRecordSavedView');
+            if(savedIndex>=0) agroFishPageTrail=agroFishPageTrail.slice(0,savedIndex+1);
             if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]});
             renderAppBreadcrumb(); setPageBack(null,true);
             renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
@@ -6506,8 +6507,8 @@
         .feed-period-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
         .feed-year-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
         .feed-record-years-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px; margin:8px 0 12px; }
-        .feed-record-year-card { min-width:0; }
-        .feed-record-year-title { margin:0 0 7px; text-align:center; font-size:16px; font-weight:700; }
+        .feed-record-year-card { min-width:0; padding:10px; border:1px solid #cbd8cb; border-radius:10px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+        .feed-record-year-title { margin:0 0 9px; padding:6px 4px; text-align:center; font-size:16px; font-weight:700; color:#174b31; background:#e9f2e8; border:1px solid #d5e3d5; border-radius:7px; }
         .feed-record-month-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
         .feed-record-month-grid .feed-period-button { padding:8px 2px; font-size:12px; }
         .feed-period-button { width:100%; min-width:0; padding:10px 5px; border:0; border-radius:8px; background:#0f5128; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
