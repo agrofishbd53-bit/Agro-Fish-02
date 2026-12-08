@@ -3025,6 +3025,10 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
+            // Re-activate the Animal Add section as well as its form card.
+            // On refresh the breadcrumb can restore correctly while the section
+            // itself remains inactive, leaving the Home content visible.
+            showSection('addRecord');
             document.body.classList.add('animal-entry-mode');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('animalEntryCard').classList.remove('hidden');
