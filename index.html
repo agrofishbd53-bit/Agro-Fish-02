@@ -209,7 +209,7 @@
         @media (max-width:700px) { .document-list-toolbar { width:calc(100% - 18px); max-width:none; margin-left:9px; margin-right:9px; } .document-list-toolbar > button { right:-10px; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:14px 7px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
-        .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) minmax(95px,130px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
+        .document-item-grid { display:grid; grid-template-columns:38px 82px minmax(85px,140px) 82px minmax(80px,125px) minmax(80px,125px) minmax(90px,145px) minmax(120px,180px) minmax(95px,130px) 52px; gap:12px; align-items:center; justify-items:center; width:max-content; max-width:100%; min-width:0; margin:0 auto; text-align:center; font-size:clamp(10px,.9vw,15px); }
         .document-item-grid > * { min-width:0; max-width:100%; overflow-wrap:normal; }
         .document-item-grid button { white-space:normal !important; padding:3px 5px !important; font-size:inherit; }
         @media (max-width:700px) {
@@ -220,13 +220,15 @@
             .document-item-grid > input.document-mark { position:absolute; top:0; left:0; width:19px !important; height:19px !important; }
             .document-item-grid > div, .document-item-grid > button { min-width:0; width:100%; justify-self:stretch; text-align:left; overflow-wrap:normal; }
             .document-item-grid > div::before { display:block; margin-bottom:3px; color:#555; font-size:10px; font-weight:700; }
-            .document-item-grid > div:nth-child(10)::before { content:"তারিখ"; }
-            .document-item-grid > div:nth-child(11)::before { content:"ডকুমেন্টের নাম"; }
-            .document-item-grid > div:nth-child(12)::before { content:"প্রাণীর আইডি"; }
-            .document-item-grid > div:nth-child(13)::before { content:"ডকুমেন্ট শিরোনাম"; }
-            .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্টের ধরন"; }
-            .document-item-grid > button:nth-child(15) { grid-column:1; }
-            .document-item-grid > button:nth-child(16) { grid-column:2; width:auto; justify-self:start; }
+            .document-item-grid > div:nth-child(11)::before { content:"তারিখ"; }
+            .document-item-grid > div:nth-child(12)::before { content:"ডকুমেন্টের নাম"; }
+            .document-item-grid > div:nth-child(13)::before { content:"প্রাণীর আইডি"; }
+            .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্ট শিরোনাম"; }
+            .document-item-grid > div:nth-child(15)::before { content:"ডকুমেন্টের ধরন"; }
+            .document-item-grid > div:nth-child(17)::before { content:"বিবরণ বা নোট"; }
+            .document-item-grid > div:nth-child(18)::before { content:"সর্বশেষ এডিট"; }
+            .document-item-grid > button:nth-child(16) { grid-column:1; }
+            .document-item-grid > button:nth-child(19) { grid-column:2; width:auto; justify-self:start; }
             .document-item-grid button { padding:7px 8px !important; font-size:11px; }
         }
         .summary-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; }
@@ -5233,6 +5235,7 @@
                         '<b>ডকুমেন্ট শিরোনাম</b>' +
                         '<b>ডকুমেন্টের ধরন</b>' +
                         '<b>ডকুমেন্ট আপলোড</b>' +
+                        '<b>বিবরণ বা নোট</b>' +
                         '<b>সর্বশেষ এডিট</b>' +
                         '<b>এডিট</b>' +
                         '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
@@ -5242,6 +5245,7 @@
                         '<div>' + documentText(info.category || '-') + '</div>' +
                         '<div>' + documentText(info.type || '-') + '</div>' +
                         '<button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
+                        '<div style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
                         '<div>' + lastEditValue(info.lastEditedAt) + '</div>' +
                         '<button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
                     '</div>' +
