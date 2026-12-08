@@ -3652,7 +3652,7 @@
                 return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody></table><div class="feed-record-saved-summary"><div class="feed-record-total-box"><strong>মোট পরিমাণ</strong><span>'+esc(quantityText)+'</span></div><div class="feed-record-total-box"><strong>সর্বমোট টাকা</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div></div></div>';
             }).join('');
             box.innerHTML=cards||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
-            if(month===12) box.insertAdjacentHTML('beforeend',renderFeedPurchaseAnnualSummary(year));
+            box.insertAdjacentHTML('beforeend',renderFeedPurchaseAnnualSummary(year));
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
         function renderFeedPurchaseAnnualSummary(year) {
@@ -5811,54 +5811,72 @@
         }
     
 
-        /* Saved food-purchase records: compact side-by-side cards with four table columns. */
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
-            display:grid !important;
-            grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-            gap:7px !important;
-            align-items:start !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
-            grid-column:3 !important;
-            grid-row:3 !important;
-            justify-self:end !important;
-            align-self:start !important;
-            width:100% !important;
-            min-width:0 !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
-            min-width:0 !important;
-            margin:0 !important;
-            padding:6px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
-            gap:5px !important;
-            margin-bottom:5px !important;
-            flex-wrap:wrap !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title strong,
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title span {
-            font-size:11px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
-            padding:3px 2px !important;
-            font-size:10px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
-            display:grid !important;
-            grid-template-columns:1fr 1fr !important;
-            gap:4px !important;
-            margin-top:5px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box {
-            padding:4px 2px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box strong {
-            font-size:10px !important;
-        }
-        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box span {
-            font-size:11px !important;
+        /* Desktop: three saved records per row; keep the annual summary fixed in column four. */
+        @media(min-width:701px) {
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                display:grid !important;
+                grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) !important;
+                gap:7px !important;
+                align-items:start !important;
+                grid-auto-flow:row !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+                grid-column:4 !important;
+                grid-row:1 !important;
+                justify-self:stretch !important;
+                align-self:start !important;
+                width:100% !important;
+                min-width:0 !important;
+                margin-top:0 !important;
+                padding:7px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
+                min-width:0 !important;
+                margin:0 !important;
+                padding:5px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
+                gap:4px !important;
+                margin-bottom:4px !important;
+                flex-wrap:wrap !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title strong,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title span {
+                font-size:10px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
+                padding:2px 1px !important;
+                font-size:9px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
+                display:grid !important;
+                grid-template-columns:1fr 1fr !important;
+                gap:3px !important;
+                margin-top:4px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box {
+                padding:3px 1px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box strong {
+                font-size:9px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box span {
+                font-size:10px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary h3 {
+                font-size:12px !important;
+                line-height:1.25 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-table th,
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-table td {
+                padding:3px 2px !important;
+                font-size:10px !important;
+                overflow-wrap:anywhere !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-note {
+                font-size:9px !important;
+            }
         }
         @media(max-width:700px) {
             /* Mobile: stack saved records vertically on the same page; desktop remains side by side. */
