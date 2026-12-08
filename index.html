@@ -5258,6 +5258,13 @@
         function renderAppBreadcrumb() {
             const host = document.getElementById('appBreadcrumb');
             if (!host) return;
+            try {
+                if (agroFishPageTrail.length) {
+                    localStorage.setItem('agroFish02PageTrail', JSON.stringify(agroFishPageTrail));
+                } else {
+                    localStorage.removeItem('agroFish02PageTrail');
+                }
+            } catch (_) {}
             if (!agroFishPageTrail.length) {
                 host.innerHTML = '';
                 host.classList.remove('visible');
@@ -5368,13 +5375,29 @@
         function restoreSavedView() {
             let saved = 'homeNavButton';
             let savedSubView = '';
+            let savedTrail = [];
             try {
                 saved = localStorage.getItem('agroFish02CurrentView') || 'homeNavButton';
                 savedSubView = localStorage.getItem('agroFish02CurrentSubView') || '';
+                const rawTrail = localStorage.getItem('agroFish02PageTrail') || '';
+                if (rawTrail) {
+                    const parsed = JSON.parse(rawTrail);
+                    if (Array.isArray(parsed)) savedTrail = parsed.filter(item =>
+                        item && typeof item.id === 'string' && typeof item.label === 'string'
+                    );
+                }
             } catch (_) {}
-            if (saved === 'homeNavButton') { goHome(); return; }
-            openAgroFishPage(saved, false);
-            if (savedSubView === 'feedPurchaseRecordSavedView') showSavedFeedPurchaseRecords();
+            if (saved === 'homeNavButton' && !savedTrail.length) { goHome(); return; }
+            const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
+            openAgroFishPage(targetId, false);
+            if (savedSubView === 'feedPurchaseRecordSavedView' && targetId !== 'feedPurchaseRecordSavedView') {
+                showSavedFeedPurchaseRecords();
+            }
+            if (savedTrail.length) {
+                agroFishPageTrail = savedTrail;
+                renderAppBreadcrumb();
+                setPageBack(null, true);
+            }
         }
         function goBackToSections() {
             goHome();
