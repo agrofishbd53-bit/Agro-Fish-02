@@ -7288,6 +7288,14 @@ input[type="reset"].agro-button-selected,
         if (!button || !button.matches(selector)) return;
         /* CSV report is a double-click-only action; a single click must do nothing. */
         if (button.id === 'csvNavButton') return;
+        /* On mobile, the saved-document file button contains its own data-label;
+           keep that label and action text free from the global selected-color overlay. */
+        if (button.matches('#documentSavedView .document-item-grid button[data-label="ডকুমেন্ট আপলোড"]') &&
+            window.matchMedia('(max-width:700px), (pointer:coarse)').matches) {
+            button.classList.remove('agro-button-selected');
+            if (selected === button) selected = null;
+            return;
+        }
         /* Month buttons use their own return-state color, never the global press highlight. */
         if (button.matches('button[data-feed-year][data-feed-month]')) {
             document.querySelectorAll('.agro-button-selected').forEach(function (item) { item.classList.remove('agro-button-selected'); });
