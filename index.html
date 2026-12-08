@@ -2729,7 +2729,7 @@
             // These are application errors, not evidence that the user has logged out.
             try {
                 await loadData();
-                restoreSavedView();
+                await restoreSavedView();
             } catch (error) {
                 console.error('Agro Fish page/data restore error:', error);
                 try { goHome(); } catch (_) {}
@@ -2776,7 +2776,7 @@
                         currentUser = data.user;
                         showApp();
                         await loadData();
-                        restoreSavedView();
+                        await restoreSavedView();
                     } else {
                         isSignUp = false;
                         document.getElementById('authToggleLink').textContent = 'নতুন একাউন্ট তৈরি করুন';
@@ -2791,7 +2791,7 @@
                     status.textContent = 'লগইন সফল।';
                     showApp();
                     await loadData();
-                    restoreSavedView();
+                    await restoreSavedView();
                 }
             } catch (error) {
                 status.style.color = '#b00020';
@@ -5554,7 +5554,7 @@
                         renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
                     }
                 } else {
-                    openAgroFishPage(id, false);
+                    await openAgroFishPage(id, false);
                 }
                 agroFishPageTrail = targetTrail;
                 renderAppBreadcrumb();
@@ -5615,31 +5615,32 @@
             if (agroFishPageTrail.length > 1) {
                 agroFishPageTrail.pop();
                 const previous = agroFishPageTrail[agroFishPageTrail.length - 1];
-                openAgroFishPage(previous.id, true);
+                await openAgroFishPage(previous.id, true);
                 return;
             }
             if (agroFishPageTrail.length === 1) { goHome(); return; }
             pageBackAction();
         }
-        function openAgroFishPage(id, fromBack) {
+        async function openAgroFishPage(id, fromBack) {
             const byId = value => document.getElementById(value);
             if (id === 'addRecordNavButton') showAnimalEntry();
-            else if (id === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
+            else if (id === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); await showSavedAnimals(); }
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
             else if (id === 'financeYearlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
-            else if (id === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); showSavedFinance(); }
-            else if (id === 'salesReceiptNavButton') showSalesReceipt();
-            else if (id === 'receiptSavedNavButton') { showSalesReceipt(); showSavedSalesReceipts(); }
+            else if (id === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); await showSavedFinance(); }
+            else if (id === 'salesReceiptNavButton') await showSalesReceipt();
+            else if (id === 'receiptSavedNavButton') { await showSalesReceipt(); await showSavedSalesReceipts(); }
             else if (id === 'documentNavButton') showDocumentUpload();
-            else if (id === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
+            else if (id === 'documentSavedNavButton') { showDocumentUpload(); await showSavedDocuments(); }
             else if (id === 'monthlyFeedNavButton') showMonthlyFeed();
-            else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
-            else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showSavedFeedPurchaseRecords(); }
+            else if (id === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showFeedPurchaseRecord(); }
+            else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); await showSavedMonthlyFeed(); }
+            else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); await showSavedFeedPurchaseRecords(); }
             else if (id.startsWith('feedPurchaseYear-')) renderFeedPurchaseMonthPicker(Number(id.slice('feedPurchaseYear-'.length)));
             else if (id.startsWith('feedPurchaseMonth-')) { const parts=id.split('-'); renderFeedPurchaseMonthView(Number(parts[1]),Number(parts[2])); }
             else if (id === 'summaryNavButton') showSection('summary', byId(id));
-            else if (id === 'csvNavButton') exportCSV(byId(id));
+            else if (id === 'csvNavButton') goHome();
             else goHome();
             if (fromBack) { renderAppBreadcrumb(); setPageBack(null, true); }
         }
@@ -5728,7 +5729,7 @@
                 return;
             }
 
-            openAgroFishPage(targetId, false);
+            await openAgroFishPage(targetId, false);
             if (savedSubView === 'feedPurchaseRecordSavedView' && targetId !== 'feedPurchaseRecordSavedView') {
                 await showSavedFeedPurchaseRecords();
             }
@@ -6038,7 +6039,6 @@
 
         // CSV export: export every saved record from all Agro Fish BD 02 sections
         function exportCSV(button) {
-            if (button) selectNavButton(button);
             const columns = [
                 'তথ্যের ধরন','তারিখ','প্রাণীর নাম','প্রাণীর আইডি নম্বর','প্রাণীর ধরন','জাত / নোট',
                 'সংখ্যা','ওজন / পরিমাণ','ক্রয়ের উৎস','ক্রয় মূল্য','লিঙ্গ','স্বাস্থ্য',
