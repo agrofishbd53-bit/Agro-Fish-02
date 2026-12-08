@@ -7196,8 +7196,26 @@ input[type="reset"].agro-button-selected,
                 display:none !important;
                 content:none !important;
             }
-            #appContainer #documentSavedView .document-item-grid > button[data-label] {
+            #appContainer #documentSavedView .document-item-grid > button[data-label="ডকুমেন্ট আপলোড"] {
+                position:relative !important;
                 min-width:100px !important;
+                margin-top:33px !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > button[data-label="ডকুমেন্ট আপলোড"]::before {
+                position:absolute !important;
+                top:-33px !important;
+                left:0 !important;
+                display:block !important;
+                width:100% !important;
+                min-height:28px !important;
+                margin:0 !important;
+                padding:0 !important;
+                color:#555 !important;
+                background:transparent !important;
+                font-size:11px !important;
+                font-weight:700 !important;
+                line-height:1.35 !important;
+                text-align:center !important;
             }
             #appContainer #documentSavedView .document-item-grid > div.document-last-edit {
                 min-width:105px !important;
