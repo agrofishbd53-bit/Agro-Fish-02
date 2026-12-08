@@ -6554,7 +6554,9 @@
         .feed-record-month-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
         .feed-record-month-grid .feed-period-button { padding:8px 2px; font-size:12px; }
         .feed-period-button { width:100%; min-width:0; padding:10px 5px; border:0; border-radius:8px; background:#0f5128; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
-        .feed-period-button { touch-action:manipulation; pointer-events:auto; position:relative; z-index:2; }
+        @media (max-width:700px) {
+            .feed-period-button { touch-action:manipulation; pointer-events:auto; position:relative; z-index:2; }
+        }
         .feed-period-button:hover { background:#0f5128; color:#fff; }
         .feed-period-empty { padding:12px; text-align:center; color:#555; }
         .feed-annual-summary { margin-top:14px; padding:10px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; }
