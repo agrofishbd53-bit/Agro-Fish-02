@@ -5429,7 +5429,9 @@
 
             ['docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
             button.disabled = false;
-            if (window.matchMedia('(max-width:700px)').matches) {
+            if (window.matchMedia('(max-width:700px), (pointer:coarse)').matches) {
+                document.getElementById('documentSavedView').style.display = 'none';
+                document.getElementById('documentUploadView').style.display = 'block';
                 status.textContent = 'ডকুমেন্ট সংরক্ষণ হয়েছে। সংরক্ষিত ডকুমেন্ট দেখতে “সংরক্ষণ” বাটনে চাপুন।';
             } else {
                 status.textContent = '';
