@@ -5360,7 +5360,7 @@
                         '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
                         '<div data-label="বিবরণ বা নোট" style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
                         '<div class="document-last-edit" data-label="সর্বশেষ এডিট" style="white-space:normal">' + documentLastEditValue(info.lastEditedAt) + '</div>' +
-                        '<button type="button" class="btn btn-warning" data-label="এডিট" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
+                        '<div class="document-edit-action" data-label="এডিট"><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button></div>' +
                     '</div>' +
                     '</div>';
             }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
@@ -7227,6 +7227,40 @@ input[type="reset"].agro-button-selected,
                 width:max-content !important;
                 min-width:100px !important;
                 margin:0 !important;
+                flex:0 0 auto !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > .document-edit-action {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                flex:0 0 auto !important;
+                width:max-content !important;
+                min-width:54px !important;
+                max-width:90px !important;
+                white-space:normal !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > .document-edit-action::before {
+                display:block !important;
+                content:attr(data-label) !important;
+                width:100% !important;
+                min-height:28px !important;
+                margin:0 0 5px !important;
+                color:#555 !important;
+                background:transparent !important;
+                font-size:11px !important;
+                font-weight:700 !important;
+                line-height:1.35 !important;
+                white-space:normal !important;
+                text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > .document-edit-action > button {
+                display:block !important;
+                width:auto !important;
+                min-width:38px !important;
+                margin:0 !important;
+                padding:5px 10px !important;
                 flex:0 0 auto !important;
             }
             #appContainer #documentSavedView .document-item-grid > div.document-last-edit {
