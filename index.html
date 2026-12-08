@@ -5989,6 +5989,31 @@
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
                 margin-top:0 !important;
             }
+            /* Only the saved-record list scrolls vertically on mobile when more records are added. */
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView {
+                display:flex !important;
+                flex-direction:column !important;
+                height:100% !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                display:flex !important;
+                flex:1 1 auto !important;
+                flex-direction:column !important;
+                min-height:0 !important;
+                height:100% !important;
+                overflow:hidden !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                flex:1 1 auto !important;
+                min-height:0 !important;
+                overflow-y:auto !important;
+                overflow-x:hidden !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:contain !important;
+                touch-action:pan-y !important;
+            }
         }
 
         /* Animal form bottom row: concise single-line labels and no helper text below file input. */
