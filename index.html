@@ -2725,18 +2725,25 @@
             }
             currentUser = session.user;
             showApp();
-            // Keep the authenticated app visible if data loading or page restoration fails.
-            // These are application errors, not evidence that the user has logged out.
+            // Load data and restore the saved page independently. A data-loading
+            // failure must never force the user back to Home or skip page restoration.
+            let dataLoadError = null;
             try {
                 await loadData();
+            } catch (error) {
+                dataLoadError = error;
+                console.error('Agro Fish data loading error:', error);
+            }
+            try {
                 await restoreSavedView();
             } catch (error) {
-                console.error('Agro Fish page/data restore error:', error);
-                try { goHome(); } catch (_) {}
+                console.error('Agro Fish page restoration error:', error);
+            }
+            if (dataLoadError) {
                 const appStatus = document.getElementById('authStatus');
                 if (appStatus) {
                     appStatus.style.color = '#b00020';
-                    appStatus.textContent = 'তথ্য লোডে সমস্যা হয়েছে। আপনি লগইন অবস্থায় আছেন; আবার রিফ্রেশ করুন।';
+                    appStatus.textContent = 'কিছু তথ্য লোড হয়নি। আপনার আগের পেজে থাকার চেষ্টা করা হয়েছে; সংযোগ ঠিক হলে আবার রিফ্রেশ করুন।';
                 }
             }
         }
