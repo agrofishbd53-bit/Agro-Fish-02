@@ -3,7 +3,7 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" href="https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1">
     <link rel="apple-touch-icon" href="https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1">
     <title>Agro Fish BD 02</title>
@@ -2059,6 +2059,81 @@
             color:#14532d !important;
             outline:2px solid #d6b84f !important;
             outline-offset:1px !important;
+        }
+
+        /* Targeted repair: food-purchase record totals, mobile document scrolling and bottom system-bar clearance. */
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-totals,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-saved-summary,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
+            display:grid !important;
+            grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+            gap:4px !important;
+            width:100% !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView .feed-record-total-box,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box {
+            box-sizing:border-box !important;
+            min-width:0 !important;
+            border:1px solid #c9dfc9 !important;
+            padding:4px !important;
+            background:#dff0df !important;
+            border-radius:5px !important;
+            text-align:center !important;
+        }
+        @media (max-width:700px) {
+            html:has(#monthlyFeed.feed-purchase-record-mode.active),
+            body:has(#monthlyFeed.feed-purchase-record-mode.active) {
+                width:100% !important;
+                height:auto !important;
+                min-height:100% !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            body:has(#monthlyFeed.feed-purchase-record-mode.active) {
+                min-height:100dvh !important;
+                padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:auto !important;
+            }
+            body:has(#monthlyFeed.feed-purchase-record-mode.active) #appContainer,
+            body:has(#monthlyFeed.feed-purchase-record-mode.active) .container {
+                display:block !important;
+                width:100% !important;
+                height:auto !important;
+                min-height:100dvh !important;
+                overflow:visible !important;
+                padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active,
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active > .card,
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView,
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView,
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                height:auto !important;
+                min-height:0 !important;
+                max-height:none !important;
+                overflow:visible !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active {
+                display:block !important;
+                padding-bottom:0 !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active > .card {
+                display:block !important;
+                padding-bottom:0 !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                display:block !important;
+                padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+                -webkit-overflow-scrolling:touch !important;
+                touch-action:pan-y !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                flex:none !important;
+                padding-bottom:0 !important;
+            }
         }
 </style>
 </head>
