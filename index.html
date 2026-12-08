@@ -7098,6 +7098,41 @@ input[type="reset"].agro-button-selected,
                 min-width:105px !important;
             }
         }
+
+        /* Home page only: enlarge the brand title/logo and move the full layout down 40px. */
+        #appContainer.home-view {
+            padding-top:40px !important;
+            box-sizing:border-box !important;
+        }
+        #appContainer.home-view .header .brand-copy strong {
+            font-size:42px !important;
+            line-height:1.15 !important;
+        }
+        #appContainer.home-view .header .brand-logo {
+            width:76px !important;
+            height:76px !important;
+            min-width:76px !important;
+            min-height:76px !important;
+            max-width:76px !important;
+            max-height:76px !important;
+            flex:0 0 76px !important;
+        }
+        @media (max-width:700px) {
+            #appContainer.home-view .header .brand-copy strong {
+                font-size:clamp(23px,6vw,28px) !important;
+                line-height:1.15 !important;
+            }
+            #appContainer.home-view .header .brand-logo {
+                width:clamp(60px,16vw,68px) !important;
+                height:clamp(60px,16vw,68px) !important;
+                min-width:60px !important;
+                min-height:60px !important;
+                max-width:68px !important;
+                max-height:68px !important;
+                flex:0 0 auto !important;
+            }
+        }
+    
 </style>
 
 <!-- document-view-deploy-retry -->
