@@ -3769,7 +3769,7 @@
             const savedYears=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000);
             const startYear=Math.min(currentYear,...savedYears);
             const years=[];
-            for(let offset=0;offset<6;offset++) years.push(startYear+offset);
+            for(let offset=0;offset<4;offset++) years.push(startYear+offset);
             const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+year+','+(index+1)+')">'+name+'</button>').join('');
             const yearCards=years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>');
             yearsBox.innerHTML='<div class="feed-record-years-grid">'+yearCards.join('')+'</div>';
