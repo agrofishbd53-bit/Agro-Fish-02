@@ -5623,7 +5623,7 @@
         }
         function openAgroFishPage(id, fromBack) {
             const byId = value => document.getElementById(value);
-            if (id === 'addRecordNavButton') showSection('addRecord', byId(id));
+            if (id === 'addRecordNavButton') showAnimalEntry();
             else if (id === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); showSavedAnimals(); }
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
