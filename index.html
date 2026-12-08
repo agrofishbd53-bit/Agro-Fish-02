@@ -2186,12 +2186,14 @@
                                 <h2>সংরক্ষিত রেকর্ড</h2>
                                 <button type="button" class="back-button" onclick="showFeedPurchaseRecord()">← Back</button>
                             </div>
+                            <div id="feedPurchaseRecordYearPicker"></div>
+                            <div id="feedPurchaseRecordMonthPicker" style="display:none"></div>
                             <div class="finance-saved-actions">
                                 <input type="checkbox" id="selectAllFeedPurchaseRecords" aria-label="সব খাবার কেনার রেকর্ড মার্ক করুন" onchange="selectAllFeedPurchaseRecords(this.checked)" style="width:20px;height:20px">
                                 <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
                                 <span id="feedPurchaseRecordMonthLabel" aria-live="polite"></span>
                             </div>
-                            <div id="feedPurchaseRecordSavedList"></div>
+                            <div id="feedPurchaseRecordSavedList" style="display:none"></div>
                         </div>
                     </div>
                     <div id="monthlyFeedSavedView" style="display:none">
@@ -3526,6 +3528,10 @@
             updateFeedPurchaseRecordGrandTotal();
             await showSavedFeedPurchaseRecords();
         }
+        let feedPurchaseSavedRecords = [];
+        let feedPurchaseSelectedYear = null;
+        let feedPurchaseSelectedMonth = null;
+        const feedPurchaseMonthNames = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
         async function showSavedFeedPurchaseRecords() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
             document.body.classList.add('feed-purchase-record-saved-view');
@@ -3533,16 +3539,16 @@
             if (sharedBackbar) { sharedBackbar.style.removeProperty('display'); sharedBackbar.classList.add('visible'); }
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
-            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
             savedView.hidden = false;
             savedView.style.setProperty('display', window.matchMedia('(max-width:700px)').matches ? 'flex' : 'block', 'important');
-            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             if (agroFishPageTrail[agroFishPageTrail.length - 1]?.id !== 'feedPurchaseRecordSavedView') agroFishPageTrail.push({id:'feedPurchaseRecordSavedView',label:'সংরক্ষিত রেকর্ড'});
             renderAppBreadcrumb();
             setPageBack(null, true);
+            feedPurchaseSelectedYear = null;
+            feedPurchaseSelectedMonth = null;
             await loadSavedFeedPurchaseRecords();
         }
         async function loadSavedFeedPurchaseRecords() {
@@ -3550,40 +3556,114 @@
             box.innerHTML = 'লোড হচ্ছে...';
             const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
             if (error) { box.textContent = 'রেকর্ড লোড করা যায়নি: '+error.message; return; }
-            const saved = (data||[]).filter(row=>row.extra_data && row.extra_data.__feedPurchaseRecord===true);
-            if (!saved.length) { box.textContent = 'এখনো কোনো খাবার কেনার রেকর্ড সংরক্ষণ করা হয়নি।'; return; }
-            const groups = new Map();
-            saved.forEach(row=>{
-                const info=row.extra_data.monthlyFeed||{};
-                const date=info.date||row.transaction_date||'';
-                const key=String(date).slice(0,7)||'তারিখ নেই';
-                if(!groups.has(key)) groups.set(key,[]);
-                groups.get(key).push({row,info,date});
-            });
-            const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-            const monthTitle=key=>{
-                if(key==='তারিখ নেই') return key;
-                const d=new Date(key+'-01T00:00:00');
-                return d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
-            };
+            feedPurchaseSavedRecords = (data||[]).filter(row=>row.extra_data && row.extra_data.__feedPurchaseRecord===true);
+            if (feedPurchaseSelectedYear && feedPurchaseSelectedMonth) renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
+            else if (feedPurchaseSelectedYear) renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
+            else renderFeedPurchaseYearPicker();
+        }
+        function feedPurchaseRecordDate(row) {
+            const info=row.extra_data?.monthlyFeed||{};
+            return String(info.date||row.transaction_date||'').slice(0,10);
+        }
+        function feedPurchaseRecordYearMonth(row) {
+            const date=feedPurchaseRecordDate(row);
+            return /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? date.slice(0,7) : '';
+        }
+        function feedPurchaseFormatNumber(value, digits=2) {
+            return Number(value||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+        }
+        function feedPurchaseKgForRow(row) {
+            const items=Array.isArray(row.extra_data?.monthlyFeed?.items)?row.extra_data.monthlyFeed.items:[];
+            return items.reduce((sum,item)=>{
+                const quantity=Number(item.quantity||0);
+                const unit=String(item.unit||'কেজি').trim();
+                if(unit==='কেজি') return sum+quantity;
+                if(unit==='গ্রাম') return sum+(quantity/1000);
+                return sum;
+            },0);
+        }
+        function renderFeedPurchaseYearPicker() {
+            const yearsBox=document.getElementById('feedPurchaseRecordYearPicker');
+            const monthsBox=document.getElementById('feedPurchaseRecordMonthPicker');
+            const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
+            const list=document.getElementById('feedPurchaseRecordSavedList');
+            const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            if(!yearsBox||!monthsBox||!actions||!list) return;
+            yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.display='none'; list.style.display='none';
+            if(label) label.textContent='';
+            const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000);
+            const minYear=Math.min(2026,...years);
+            const maxYear=Math.max(new Date().getFullYear()+2,...years);
             const html=[];
-            const monthLabel=document.getElementById('feedPurchaseRecordMonthLabel');
-            if(monthLabel) monthLabel.textContent=groups.size ? monthTitle(groups.keys().next().value) : '';
-            groups.forEach((records,key)=>{
-                html.push('<h3 class="feed-record-month-heading" style="margin:10px 0 6px;font-size:14px">'+esc(monthTitle(key))+'</h3>');
-                records.forEach((entry,index)=>{
-                    const items=Array.isArray(entry.info.items)?entry.info.items:[];
-                    const body=items.map(item=>'<tr><td>'+esc(item.name||'')+'</td><td>'+esc(item.quantity||'')+' '+esc(item.unit||'কেজি')+'</td><td>৳'+esc(item.price||'0')+'</td><td>৳'+esc(item.total||'0')+'</td></tr>').join('');
-                    const quantityMap=new Map();
-                    items.forEach(item=>quantityMap.set(item.unit||'কেজি',(quantityMap.get(item.unit||'কেজি')||0)+Number(item.quantity||0)));
-                    const quantityText=[...quantityMap.entries()].map(([unit,value])=>value+' '+unit).join(' + ')||'০';
-                    const total=Number(entry.row.amount||0);
-                    html.push('<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.row.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.row.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(entry.date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody></table><div class="feed-record-saved-summary"><div class="feed-record-total-box"><strong>মোট পরিমাণ</strong><span>'+esc(quantityText)+'</span></div><div class="feed-record-total-box"><strong>সর্বমোট টাকা</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div></div></div>');
-                });
+            for(let year=minYear;year<=maxYear;year++) html.push('<button type="button" class="feed-period-button" onclick="selectFeedPurchaseYear('+year+')">'+year.toLocaleString('bn-BD')+' সাল</button>');
+            yearsBox.innerHTML='<h3 class="feed-period-heading">বছর নির্বাচন করুন</h3><div class="feed-period-grid feed-year-grid">'+html.join('')+'</div>';
+            monthsBox.innerHTML=''; list.innerHTML='';
+            const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
+        }
+        function selectFeedPurchaseYear(year) {
+            feedPurchaseSelectedYear=Number(year);
+            feedPurchaseSelectedMonth=null;
+            const id='feedPurchaseYear-'+feedPurchaseSelectedYear;
+            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseSelectedYear.toLocaleString('bn-BD')+' সাল'});
+            renderAppBreadcrumb(); setPageBack(null,true);
+            renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
+        }
+        function renderFeedPurchaseMonthPicker(year) {
+            feedPurchaseSelectedYear=Number(year); feedPurchaseSelectedMonth=null;
+            const yearsBox=document.getElementById('feedPurchaseRecordYearPicker');
+            const monthsBox=document.getElementById('feedPurchaseRecordMonthPicker');
+            const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
+            const list=document.getElementById('feedPurchaseRecordSavedList');
+            const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.display='none'; list.style.display='none';
+            if(label) label.textContent='';
+            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('bn-BD')+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+(index+1)+')">'+name+'</button>').join('')+'</div>';
+            list.innerHTML='';
+        }
+        function selectFeedPurchaseMonth(month) {
+            feedPurchaseSelectedMonth=Number(month);
+            const id='feedPurchaseMonth-'+feedPurchaseSelectedYear+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id!==id) agroFishPageTrail.push({id,label:feedPurchaseMonthNames[feedPurchaseSelectedMonth-1]});
+            renderAppBreadcrumb(); setPageBack(null,true);
+            renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
+        }
+        function renderFeedPurchaseMonthView(year,month) {
+            feedPurchaseSelectedYear=Number(year); feedPurchaseSelectedMonth=Number(month);
+            const yearsBox=document.getElementById('feedPurchaseRecordYearPicker');
+            const monthsBox=document.getElementById('feedPurchaseRecordMonthPicker');
+            const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
+            const box=document.getElementById('feedPurchaseRecordSavedList');
+            const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            yearsBox.style.display='none'; monthsBox.style.display='none'; actions.style.display='flex'; box.style.display='block';
+            if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('bn-BD');
+            const monthKey=String(year)+'-'+String(month).padStart(2,'0');
+            const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey);
+            const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+            const cards=records.map((entry,index)=>{
+                const info=entry.extra_data?.monthlyFeed||{};
+                const items=Array.isArray(info.items)?info.items:[];
+                const body=items.map(item=>'<tr><td>'+esc(item.name||'')+'</td><td>'+esc(item.quantity||'')+' '+esc(item.unit||'কেজি')+'</td><td>৳'+esc(item.price||'0')+'</td><td>৳'+esc(item.total||'0')+'</td></tr>').join('');
+                const quantityMap=new Map();
+                items.forEach(item=>quantityMap.set(item.unit||'কেজি',(quantityMap.get(item.unit||'কেজি')||0)+Number(item.quantity||0)));
+                const quantityText=[...quantityMap.entries()].map(([unit,value])=>value+' '+unit).join(' + ')||'০';
+                const total=Number(entry.amount||0);
+                const date=feedPurchaseRecordDate(entry);
+                return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody></table><div class="feed-record-saved-summary"><div class="feed-record-total-box"><strong>মোট পরিমাণ</strong><span>'+esc(quantityText)+'</span></div><div class="feed-record-total-box"><strong>সর্বমোট টাকা</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div></div></div>';
+            }).join('');
+            box.innerHTML=cards||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
+            if(month===12) box.insertAdjacentHTML('beforeend',renderFeedPurchaseAnnualSummary(year));
+            const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
+        }
+        function renderFeedPurchaseAnnualSummary(year) {
+            const monthly=feedPurchaseMonthNames.map((name,index)=>{
+                const key=String(year)+'-'+String(index+1).padStart(2,'0');
+                const rows=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===key);
+                return {name,kg:rows.reduce((sum,row)=>sum+feedPurchaseKgForRow(row),0),amount:rows.reduce((sum,row)=>sum+Number(row.amount||0),0)};
             });
-            box.innerHTML=html.join('');
-            const selectAll = document.getElementById('selectAllFeedPurchaseRecords');
-            if (selectAll) selectAll.checked = false;
+            const totalKg=monthly.reduce((sum,item)=>sum+item.kg,0);
+            const totalAmount=monthly.reduce((sum,item)=>sum+item.amount,0);
+            const rows=monthly.map(item=>'<tr><td>'+item.name+'</td><td>'+feedPurchaseFormatNumber(item.kg,3)+' কেজি</td><td>৳'+feedPurchaseFormatNumber(item.amount)+'</td></tr>').join('');
+            return '<section class="feed-annual-summary"><h3>'+Number(year).toLocaleString('bn-BD')+' সালের মাসভিত্তিক ও বার্ষিক মোট হিসাব</h3><table class="feed-annual-table"><thead><tr><th>মাস</th><th>মোট পরিমাণ</th><th>মোট টাকা</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>সারা বছরের সর্বমোট</th><th>'+feedPurchaseFormatNumber(totalKg,3)+' কেজি</th><th>৳'+feedPurchaseFormatNumber(totalAmount)+'</th></tr></tfoot></table><p class="feed-annual-note">কেজির হিসাবে কেজি ও গ্রাম (গ্রামকে কেজিতে রূপান্তর) যোগ করা হয়েছে। প্যাকেট/পিস আলাদা একক হিসেবে রেকর্ড কার্ডে আগের মতোই থাকবে।</p></section>';
         }
         function selectAllFeedPurchaseRecords(checked) {
             document.querySelectorAll('#feedPurchaseRecordSavedList .feed-purchase-record-mark').forEach(input => { input.checked = checked; });
@@ -5225,7 +5305,10 @@
             else if (id === 'documentSavedNavButton') { showDocumentUpload(); showSavedDocuments(); }
             else if (id === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); showSavedMonthlyFeed(); }
-            else if (id === 'monthlyFeedRecordNavButton' || id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showFeedPurchaseRecord(); }
+            else if (id === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showFeedPurchaseRecord(); }
+            else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); showFeedPurchaseRecord(); showSavedFeedPurchaseRecords(); }
+            else if (id.startsWith('feedPurchaseYear-')) renderFeedPurchaseMonthPicker(Number(id.slice('feedPurchaseYear-'.length)));
+            else if (id.startsWith('feedPurchaseMonth-')) { const parts=id.split('-'); renderFeedPurchaseMonthView(Number(parts[1]),Number(parts[2])); }
             else if (id === 'summaryNavButton') showSection('summary', byId(id));
             else if (id === 'csvNavButton') exportCSV(byId(id));
             else goHome();
@@ -6099,6 +6182,39 @@
             }
         }
         
+
+        /* Year/month selectors for saved food-purchase records; retain existing record-card styling. */
+        .feed-period-heading { margin:8px 0 10px; font-size:15px; color:#1e3c72; }
+        .feed-period-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
+        .feed-year-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        .feed-period-button { width:100%; min-width:0; padding:10px 5px; border:0; border-radius:8px; background:#0f5128; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+        .feed-period-button:hover { background:#0f5128; color:#fff; }
+        .feed-period-empty { padding:12px; text-align:center; color:#555; }
+        .feed-annual-summary { margin-top:14px; padding:10px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; }
+        .feed-annual-summary h3 { margin:0 0 8px; color:#174b31; font-size:15px; }
+        .feed-annual-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+        .feed-annual-table th,.feed-annual-table td { padding:6px 4px; border:1px solid #dfe7df; text-align:center; font-size:12px; }
+        .feed-annual-table thead th { background:#e9f2e8; color:#174b31; }
+        .feed-annual-table tfoot th { background:#dceccf; color:#174b31; font-weight:800; }
+        .feed-annual-note { margin-top:7px; font-size:11px; color:#555; }
+        /* Every breadcrumb label stays green, including the current page. */
+        #appContainer .app-breadcrumb .breadcrumb-home,
+        #appContainer .app-breadcrumb .breadcrumb-item,
+        #appContainer .app-breadcrumb .breadcrumb-item.current { background:#0f5128 !important; color:#fff !important; }
+        /* Keep the complete breadcrumb path visible on both desktop and mobile. */
+        #appContainer .app-breadcrumb { display:flex !important; flex-wrap:wrap !important; justify-content:center !important; overflow:visible !important; white-space:normal !important; }
+        #appContainer .app-breadcrumb .breadcrumb-home,
+        #appContainer .app-breadcrumb .breadcrumb-item { white-space:normal !important; }
+        @media(max-width:700px) {
+            .feed-period-grid { gap:5px; }
+            .feed-period-button { padding:8px 2px; font-size:clamp(9px,2.6vw,12px); }
+            .feed-year-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .feed-annual-summary { padding:6px 3px; }
+            .feed-annual-table th,.feed-annual-table td { padding:5px 2px; font-size:clamp(8px,2.2vw,10px); overflow-wrap:anywhere; }
+            .feed-annual-summary h3 { font-size:clamp(11px,2.8vw,14px); }
+            .feed-annual-note { font-size:9px; }
+            #appContainer .app-breadcrumb { gap:4px !important; padding:5px 6px !important; }
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
