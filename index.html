@@ -2039,6 +2039,14 @@
         }\n        #feedPurchaseRecordSavedView[hidden] { display:none !important; }
         /* All nested pages use the single shared orange Back control in the top-right. */
         #feedPurchaseRecordView > div:first-child button[onclick="showMonthlyFeed()"] { display:none !important; }
+
+        /* Mobile: move the complete app header down below the phone status/notification area on every page. */
+        @media (max-width:700px) {
+            #appContainer {
+                padding-top:32px !important;
+                box-sizing:border-box !important;
+            }
+        }
 </style>
 </head>
 <body>
