@@ -3594,7 +3594,7 @@
             const currentYear=new Date().getFullYear();
             const years=feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000&&y<=currentYear);
             const minYear=Math.min(currentYear,...years);
-            const toBengaliYear=year=>String(year).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
+            const toBengaliYear=year=>String(year).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[Number(d)]);
             const html=[];
             for(let year=currentYear;year>=minYear;year--) html.push('<button type="button" class="feed-period-button" onclick="selectFeedPurchaseYear('+year+')">'+toBengaliYear(year)+' সাল</button>');
             yearsBox.innerHTML='<h3 class="feed-period-heading">বছর নির্বাচন করুন</h3><div class="feed-period-grid feed-year-grid">'+html.join('')+'</div>';
