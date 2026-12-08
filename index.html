@@ -5577,8 +5577,14 @@
             if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1);
         }
         async function goBackPage() {
-            if (agroFishPageTrail.length > 1) {
+            if (agroFishPageTrail.length > 1 && agroFishPageTrail.some(item => item.id === 'feedPurchaseRecordSavedView')) {
                 await navigateAppBreadcrumb(agroFishPageTrail.length - 2);
+                return;
+            }
+            if (agroFishPageTrail.length > 1) {
+                agroFishPageTrail.pop();
+                const previous = agroFishPageTrail[agroFishPageTrail.length - 1];
+                openAgroFishPage(previous.id, true);
                 return;
             }
             if (agroFishPageTrail.length === 1) { goHome(); return; }
