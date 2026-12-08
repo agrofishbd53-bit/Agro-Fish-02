@@ -6327,24 +6327,79 @@
             .feed-annual-note { font-size:9px; }
             #appContainer .app-breadcrumb { gap:4px !important; padding:5px 6px !important; }
         }
+
+/* Selected button styling is deliberately placed after the app's other styles. */
+button.agro-button-selected,
+input[type="button"].agro-button-selected,
+input[type="submit"].agro-button-selected,
+input[type="reset"].agro-button-selected,
+[role="button"].agro-button-selected {
+    background: #fff2b3 !important;
+    background-color: #fff2b3 !important;
+    background-image: none !important;
+    color: #14532d !important;
+    outline: 2px solid #d6b84f !important;
+    outline-offset: 1px !important;
+}
 </style>
 
 <!-- document-view-deploy-retry -->
 <!-- auth-session-original-config -->
 
 <script>
-/* One consistent pressed-button highlight for static and dynamically created controls. */
+/* Keep the most recently pressed button visibly selected, including after app rerenders. */
 (function () {
-    document.addEventListener('click', function (event) {
-        const button = event.target && event.target.closest
-            ? event.target.closest('button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]')
-            : null;
+    var selectedKey = null;
+    var selectedButton = null;
+    var selector = 'button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]';
+    function buttonKey(button) {
+        if (button.id) return 'id:' + button.id;
+        var parent = button.parentElement;
+        var parentId = '';
+        while (parent && !parentId) {
+            parentId = parent.id || '';
+            parent = parent.parentElement;
+        }
+        var text = (button.innerText || button.value || button.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ');
+        var action = button.getAttribute('onclick') || '';
+        return 'fallback:' + parentId + '|' + text + '|' + action;
+    }
+    function paint(button) {
         if (!button) return;
         document.querySelectorAll('.agro-button-selected').forEach(function (item) {
             item.classList.remove('agro-button-selected');
+            item.style.removeProperty('background');
+            item.style.removeProperty('background-color');
+            item.style.removeProperty('background-image');
+            item.style.removeProperty('color');
+            item.style.removeProperty('outline');
+            item.style.removeProperty('outline-offset');
         });
         button.classList.add('agro-button-selected');
+        button.style.setProperty('background', '#fff2b3', 'important');
+        button.style.setProperty('background-color', '#fff2b3', 'important');
+        button.style.setProperty('background-image', 'none', 'important');
+        button.style.setProperty('color', '#14532d', 'important');
+        button.style.setProperty('outline', '2px solid #d6b84f', 'important');
+        button.style.setProperty('outline-offset', '1px', 'important');
+        selectedButton = button;
+        selectedKey = buttonKey(button);
+    }
+    document.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest ? event.target.closest(selector) : null;
+        if (button) paint(button);
     }, true);
+    var observer = new MutationObserver(function () {
+        if (!selectedKey || (selectedButton && document.contains(selectedButton))) return;
+        var candidates = document.querySelectorAll(selector);
+        for (var i = 0; i < candidates.length; i++) {
+            if (buttonKey(candidates[i]) === selectedKey) {
+                paint(candidates[i]);
+                return;
+            }
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
