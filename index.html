@@ -3127,6 +3127,72 @@
             await loadData();
             renderRecords();
         }
+
+        // Prevent exact duplicate records across every save module.
+        const agroFishPendingSaves = new Set();
+        function agroFishNormalizeDuplicateText(value) {
+            return String(value ?? '').normalize('NFKC').replace(/[০-৯]/g, d => '0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(d)]).trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+        function agroFishDuplicateKey(table, row) {
+            if (table === 'transactions') {
+                const extra = row.extra_data && typeof row.extra_data === 'object' ? row.extra_data : {};
+                const feed = extra.monthlyFeed || {};
+                const items = Array.isArray(feed.items) ? feed.items.map(item => [
+                    agroFishNormalizeDuplicateText(item.name), agroFishNormalizeDuplicateText(item.quantity),
+                    agroFishNormalizeDuplicateText(item.unit), Number(item.price || 0), Number(item.total || 0)
+                ]).sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) : [];
+                const date = agroFishNormalizeDuplicateText(row.transaction_date || feed.date);
+                if (extra.__monthlyFeedPurchase && items.length) return 'feed|' + [date, Number(row.amount || 0), JSON.stringify(items)].join('|');
+                if (extra.__salesReceipt && extra.receipt) return 'receipt|' + agroFishNormalizeDuplicateText(extra.receipt.receiptSerial || '');
+                return 'transaction|' + [
+                    agroFishNormalizeDuplicateText(row.transaction_type || row.type), date,
+                    Number(row.amount || 0), agroFishNormalizeDuplicateText(row.category),
+                    agroFishNormalizeDuplicateText(row.description),
+                    agroFishNormalizeDuplicateText(extra.personName),
+                    agroFishNormalizeDuplicateText(extra.paymentMethod),
+                    agroFishNormalizeDuplicateText(extra.customerPhoneKey),
+                    agroFishNormalizeDuplicateText(extra.paymentDate)
+                ].join('|');
+            }
+            if (table === 'animals') {
+                let meta = {};
+                try { meta = typeof row.notes === 'string' ? JSON.parse(row.notes) : (row.notes || {}); } catch (_) {}
+                const animalId = agroFishNormalizeDuplicateText(meta.idNumber);
+                if (animalId) return 'animal-id|' + animalId;
+                return 'animal|' + [
+                    agroFishNormalizeDuplicateText(row.name), agroFishNormalizeDuplicateText(row.breed),
+                    agroFishNormalizeDuplicateText(meta.date), agroFishNormalizeDuplicateText(meta.type),
+                    Number(meta.count || 0), agroFishNormalizeDuplicateText(meta.weight), Number(meta.purchasePrice || 0)
+                ].join('|');
+            }
+            if (table === 'documents') {
+                let details = {};
+                try { details = typeof row.title === 'string' ? JSON.parse(row.title) : (row.title || {}); } catch (_) {}
+                return 'document|' + [
+                    agroFishNormalizeDuplicateText(details.documentDate), agroFishNormalizeDuplicateText(details.name),
+                    agroFishNormalizeDuplicateText(details.animalId), agroFishNormalizeDuplicateText(details.category),
+                    agroFishNormalizeDuplicateText(details.type), agroFishNormalizeDuplicateText(details.fileName),
+                    agroFishNormalizeDuplicateText(details.note)
+                ].join('|');
+            }
+            return '';
+        }
+        async function agroFishSaveOnce(table, payload, saveAction, excludeId) {
+            const key = agroFishDuplicateKey(table, payload);
+            const pendingKey = table + '|' + key;
+            if (agroFishPendingSaves.has(pendingKey)) return { duplicate: true };
+            agroFishPendingSaves.add(pendingKey);
+            try {
+                const { data, error } = await supabaseClient.from(table).select('*').eq('owner_id', currentUser.id);
+                if (error) return { error };
+                const duplicate = (data || []).some(row => String(row.id) !== String(excludeId || '') && agroFishDuplicateKey(table, row) === key);
+                if (duplicate) return { duplicate: true };
+                return await saveAction();
+            } finally {
+                agroFishPendingSaves.delete(pendingKey);
+            }
+        }
+
         // SAVE ANIMAL RECORD
         async function saveRecord(e) {
             e.preventDefault();
@@ -3181,7 +3247,8 @@
             };
             const result = editingAnimalId
                 ? await supabaseClient.from('animals').update(record).eq('id', editingAnimalId)
-                : await supabaseClient.from('animals').insert([record]);
+                : await agroFishSaveOnce('animals', record, () => supabaseClient.from('animals').insert([record]));
+            if (result.duplicate) { alert('এই প্রাণীর তথ্য আগে থেকেই সংরক্ষিত আছে। আইডি নম্বর বা তথ্য যাচাই করুন।'); return; }
             if (result.error) { alert('সংরক্ষণে ত্রুটি: ' + result.error.message); return; }
             editingAnimalId = null;
             document.getElementById('recordForm').reset();
@@ -3576,7 +3643,9 @@
                 extra_data:{__monthlyFeedPurchase:true,__feedPurchaseRecord:true,monthlyFeed:info},
                 owner_id:currentUser.id
             };
-            const {error} = await supabaseClient.from('transactions').insert([payload]);
+            const saveResult = await agroFishSaveOnce('transactions', payload, () => supabaseClient.from('transactions').insert([payload]));
+            if (saveResult.duplicate) return alert('এই খাবার কেনার একই রেকর্ড আগে থেকেই সংরক্ষিত আছে। তারিখ, পরিমাণ ও খাবারের তালিকা মিলিয়ে দেখুন।');
+            const {error} = saveResult;
             if (error) return alert('রেকর্ড সংরক্ষণ করা যায়নি: '+error.message);
             document.getElementById('feedPurchaseRecordForm').reset();
             document.getElementById('feedRecordDate').valueAsDate = new Date();
@@ -3912,7 +3981,8 @@
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:info.date,
                 extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,__feedPurchaseRecord:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
-            const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
+            const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await agroFishSaveOnce('transactions', payload, () => supabaseClient.from('transactions').insert([payload]));
+            if (result.duplicate) return alert('এই খাবার কেনার একই রেকর্ড আগে থেকেই সংরক্ষিত আছে। তারিখ, পরিমাণ ও খাবারের তালিকা মিলিয়ে দেখুন।');
             if (result.error) return;
             document.getElementById('monthlyFeedEditId').value = '';
             document.getElementById('monthlyFeedForm').reset();
@@ -3951,7 +4021,9 @@
                 extra_data: { __agroFishFinance: true, animalId: details.animalId, paymentMethod: details.paymentMethod, personName: details.personName },
                 owner_id: currentUser.id
             };
-            const { error } = await supabaseClient.from('transactions').insert([entry]);
+            const saveResult = await agroFishSaveOnce('transactions', entry, () => supabaseClient.from('transactions').insert([entry]));
+            if (saveResult.duplicate) return alert('এই একই লেনদেন আগে থেকেই সংরক্ষিত আছে। ডাবল এন্ট্রি বন্ধ করা হয়েছে।');
+            const { error } = saveResult;
             if (error) {
                 console.error(error);
                 alert('সংরক্ষণে ত্রুটি: ' + error.message);
@@ -4292,7 +4364,9 @@
                 extra_data:{__agroFishFinance:true,__customerDuePayment:true,customerMobile:phone,customerPhoneKey:data.key,paymentDate,paymentMethod},
                 owner_id:currentUser.id
             };
-            const { error } = await supabaseClient.from('transactions').insert([entry]);
+            const saveResult = await agroFishSaveOnce('transactions', entry, () => supabaseClient.from('transactions').insert([entry]));
+            if (saveResult.duplicate) return alert('এই বকেয়া জমার লেনদেনটি আগে থেকেই সংরক্ষিত আছে। ডাবল এন্ট্রি বন্ধ করা হয়েছে।');
+            const { error } = saveResult;
             if (error) return alert('বকেয়া টাকা সংরক্ষণ হয়নি: ' + error.message);
             document.getElementById('receiptDuePaymentAmount').value = '';
             await loadFinance();
@@ -4554,7 +4628,8 @@
             };
             const result = editingId
                 ? await supabaseClient.from('transactions').update(entry).eq('id', editingId)
-                : await supabaseClient.from('transactions').insert([entry]);
+                : await agroFishSaveOnce('transactions', entry, () => supabaseClient.from('transactions').insert([entry]));
+            if (result.duplicate) return alert('এই বিক্রয় রশিদের সিরিয়াল নম্বর/লেনদেন আগে থেকেই সংরক্ষিত আছে। নতুন রশিদ তৈরি করুন।');
             if (result.error) return alert((editingId ? 'রশিদ আপডেট' : 'রশিদ সংরক্ষণ') + ' করতে ত্রুটি: ' + result.error.message);
             document.getElementById('receiptEditId').value = '';
             const submitButton = document.querySelector('#salesReceiptForm button[type="submit"]');
@@ -5107,11 +5182,15 @@
             }
 
             const details = { __agroFishDocument: true, documentDate, name, animalId, category, type, note, fileName: file.name };
-            const { error: saveError } = await supabaseClient.from('documents').insert([{
-                title: JSON.stringify(details),
-                file_path: filePath,
-                owner_id: currentUser.id
-            }]);
+            const documentPayload = { title: JSON.stringify(details), file_path: filePath, owner_id: currentUser.id };
+            const documentSaveResult = await agroFishSaveOnce('documents', documentPayload, () => supabaseClient.from('documents').insert([documentPayload]));
+            if (documentSaveResult.duplicate) {
+                await supabaseClient.storage.from('agro-fish-documents').remove([filePath]);
+                status.textContent = 'এই একই ডকুমেন্টের তথ্য আগে থেকেই সংরক্ষিত আছে। ডাবল ডকুমেন্ট যোগ করা হয়নি।';
+                button.disabled = false;
+                return;
+            }
+            const { error: saveError } = documentSaveResult;
 
             if (saveError) {
                 console.error('Document save error:', saveError);
