@@ -2135,6 +2135,51 @@
                 padding-bottom:0 !important;
             }
         }
+
+        /* Mobile saved-record recovery: restore visible page flow and natural vertical scrolling. */
+        @media (max-width:700px) {
+            html:has(body.feed-purchase-record-saved-view),
+            body.feed-purchase-record-saved-view {
+                height:auto !important;
+                min-height:100dvh !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+            }
+            body.feed-purchase-record-saved-view #appContainer {
+                display:block !important;
+                height:auto !important;
+                min-height:100dvh !important;
+                overflow:visible !important;
+            }
+            body.feed-purchase-record-saved-view #appContainer > .container {
+                display:block !important;
+                height:auto !important;
+                min-height:0 !important;
+                overflow:visible !important;
+            }
+            body.feed-purchase-record-saved-view #monthlyFeed.feed-purchase-record-mode.active,
+            body.feed-purchase-record-saved-view #monthlyFeed.feed-purchase-record-mode.active > .card,
+            body.feed-purchase-record-saved-view #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView,
+            body.feed-purchase-record-saved-view #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                display:block !important;
+                flex:none !important;
+                width:100% !important;
+                height:auto !important;
+                min-height:0 !important;
+                max-height:none !important;
+                overflow:visible !important;
+            }
+            body.feed-purchase-record-saved-view #feedPurchaseRecordYearPicker {
+                display:block !important;
+                width:100% !important;
+                height:auto !important;
+                min-height:0 !important;
+                max-height:none !important;
+                overflow:visible !important;
+                padding:0 2px 14px !important;
+                box-sizing:border-box !important;
+            }
+        }
 </style>
 </head>
 <body>
