@@ -5571,6 +5571,7 @@
             try {
                 if (agroFishPageTrail.length) {
                     localStorage.setItem('agroFish02PageTrail', JSON.stringify(agroFishPageTrail));
+                    localStorage.setItem('agroFish02CurrentView', agroFishPageTrail[agroFishPageTrail.length - 1].id);
                 } else {
                     localStorage.removeItem('agroFish02PageTrail');
                 }
@@ -5702,6 +5703,9 @@
                 }
             } catch (_) {}
             if (saved === 'homeNavButton' && !savedTrail.length) { goHome(); return; }
+            // CSV is a download action, not a page. If an older version saved it in the trail,
+            // resume the page that was open immediately before the export button was pressed.
+            if (savedTrail.length && savedTrail[savedTrail.length - 1].id === 'csvNavButton') savedTrail.pop();
             const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
             const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
