@@ -2164,40 +2164,14 @@
                             <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
-                                <button type="button" class="btn btn-info" onclick="showFeedPurchaseRecord()">খাবার কেনার রেকর্ড</button>
+                                <button type="button" class="btn btn-info" onclick="showSavedFeedPurchaseRecords()">সংরক্ষিত রেকর্ড</button>
                             </div>
                         </form>
                     </div>
-                    <div id="feedPurchaseRecordView" style="display:none">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-                            <h2>খাবার কেনার রেকর্ড</h2>
-                            <button type="button" class="btn btn-warning" style="padding:6px 10px" onclick="showMonthlyFeed()">← Back</button>
-                        </div>
-                        <div id="feedPurchaseRecordEntryView">
-                            <form id="feedPurchaseRecordForm" onsubmit="saveFeedPurchaseRecord(event)">
-                                <div class="feed-record-date-row">
-                                    <div class="form-group"><input type="date" id="feedRecordDate" aria-label="তারিখ" required></div>
-                                </div>
-                                <div class="feed-record-grid-head">
-                                    <div>খাবারের নাম</div><div>পরিমাণ</div><div>প্রতি দাম</div><div>মোট টাকা</div>
-                                </div>
-                                <div id="feedPurchaseRecordRows"></div>
-                                <div class="feed-record-totals">
-                                    <div></div>
-                                    <div class="feed-record-total-box"><strong>মোট পরিমাণ</strong><span id="feedRecordGrandQuantity">০</span></div>
-                                    <div></div>
-                                    <div class="feed-record-total-box"><strong>সর্বমোট টাকা</strong><span id="feedRecordGrandTotal">৳০</span></div>
-                                </div>
-                                <div class="feed-record-actions">
-                                    <button type="submit" class="btn btn-primary">সেভ</button>
-                                    <button type="button" class="btn btn-success" onclick="showSavedFeedPurchaseRecords()">সংরক্ষিত রেকর্ড</button>
-                                </div>
-                            </form>
-                        </div>
-                        <div id="feedPurchaseRecordSavedView" hidden style="display:none !important">
+                    <div id="feedPurchaseRecordSavedView" hidden style="display:none !important">
                             <div class="finance-saved-top">
                                 <h2>সংরক্ষিত রেকর্ড</h2>
-                                <button type="button" class="back-button" onclick="showFeedPurchaseRecord()">← Back</button>
+                                <button type="button" class="back-button" onclick="showMonthlyFeed()">← Back</button>
                             </div>
                             <div id="feedPurchaseRecordYearPicker"></div>
                             <div id="feedPurchaseRecordMonthPicker" style="display:none"></div>
@@ -2208,7 +2182,6 @@
                             </div>
                             <div id="feedPurchaseRecordSavedList" style="display:none"></div>
                         </div>
-                    </div>
                     <div id="monthlyFeedSavedView" style="display:none">
                         <div class="monthly-feed-saved-header"><h2>খাবার কেনা সংরক্ষণ</h2><button type="button" class="btn btn-warning" onclick="showMonthlyFeed()">← Back</button></div>
                         <div class="finance-saved-actions"><input type="checkbox" id="selectAllMonthlyFeed" aria-label="সব খাবার কেনা মার্ক করুন" onchange="selectAllMonthlyFeed(this.checked)" style="width:20px;height:20px"><button type="button" onclick="deleteSelectedMonthlyFeed()" class="btn btn-danger">ডিলিট</button></div>
@@ -3393,12 +3366,8 @@
             const items = [{label:'হোম', current:false, action:'goHome()'}];
             if (current === 'মাসিক খাবার ব্যবস্থাপনা') {
                 items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:true, action:''});
-            } else if (current === 'খাবার কেনার রেকর্ড') {
-                items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
-                items.push({label:'খাবার কেনার রেকর্ড', current:true, action:''});
             } else if (current === 'সংরক্ষিত রেকর্ড') {
                 items.push({label:'মাসিক খাবার ব্যবস্থাপনা', current:false, action:'showMonthlyFeed()'});
-                items.push({label:'খাবার কেনার রেকর্ড', current:false, action:'showFeedPurchaseRecord()'});
                 items.push({label:'সংরক্ষিত রেকর্ড', current:true, action:''});
             }
             bar.innerHTML = items.map((item,index) =>
@@ -3417,8 +3386,8 @@
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
-            const recordView = document.getElementById('feedPurchaseRecordView');
-            if (recordView) recordView.style.display = 'none';
+            const recordsView = document.getElementById('feedPurchaseRecordSavedView');
+            if (recordsView) { recordsView.hidden = true; recordsView.style.setProperty('display','none','important'); }
             initMonthlyFeed();
         }
         function feedPurchaseRecordRowHtml(name = '', editableName = true) {
@@ -3551,12 +3520,13 @@
             const sharedBackbar = document.getElementById('sectionBackbar');
             if (sharedBackbar) { sharedBackbar.style.removeProperty('display'); sharedBackbar.classList.add('visible'); }
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
+            document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
-            document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
             savedView.hidden = false;
             savedView.style.setProperty('display', window.matchMedia('(max-width:700px)').matches ? 'flex' : 'block', 'important');
-            selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
+            selectNavButton(document.getElementById('monthlyFeedNavButton'));
+            setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             if (agroFishPageTrail[agroFishPageTrail.length - 1]?.id !== 'feedPurchaseRecordSavedView') agroFishPageTrail.push({id:'feedPurchaseRecordSavedView',label:'সংরক্ষিত রেকর্ড'});
             renderAppBreadcrumb();
             setPageBack(null, true);
@@ -3759,7 +3729,7 @@
             box.innerHTML = 'লোড হচ্ছে...';
             const {data:allData,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
             if (error) { box.textContent = 'তথ্য লোড করা যায়নি: ' + error.message; return; }
-            const data = (allData || []).filter(row => !(row.extra_data && row.extra_data.__feedPurchaseRecord === true));
+            const data = allData || [];
             if (!data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
             const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
             box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
@@ -3869,7 +3839,7 @@
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:info.date,
-                extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
+                extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,__feedPurchaseRecord:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
             const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await supabaseClient.from('transactions').insert([payload]);
             if (result.error) return;
