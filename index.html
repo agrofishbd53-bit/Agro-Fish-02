@@ -6529,6 +6529,116 @@ input[type="reset"].agro-button-selected,
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table .feed-record-total-box {
  background:#dff0df !important;
 }
+
+/* Confirmed mobile saved-feed layout: fixed controls, scroll records only. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td:first-child.feed-record-total-box {
+    background:#dff0df !important;
+}
+@media (max-width:700px) {
+    html:has(#monthlyFeed.feed-purchase-record-mode.active),
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) {
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) {
+        height:100dvh !important;
+        min-height:100dvh !important;
+        padding-bottom:env(safe-area-inset-bottom, 0px) !important;
+    }
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) #appContainer {
+        display:flex !important;
+        flex-direction:column !important;
+        height:100dvh !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) #appContainer > .header,
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) #appContainer > .nav {
+        flex:0 0 auto !important;
+    }
+    body:has(#monthlyFeed.feed-purchase-record-mode.active) #appContainer > .container {
+        display:flex !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        padding:4px 5px 0 !important;
+        margin:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode.active {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:100% !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        margin:0 !important;
+        padding:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode.active > #monthlyFeedBreadcrumb {
+        flex:0 0 auto !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode.active > .card {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+        padding:5px !important;
+        margin:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-top {
+        display:none !important;
+        flex:0 0 auto !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > #feedPurchaseRecordYearPicker,
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > #feedPurchaseRecordMonthPicker {
+        flex:0 0 auto !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-actions {
+        display:flex !important;
+        flex:0 0 auto !important;
+        position:relative !important;
+        z-index:2 !important;
+        margin:0 0 4px !important;
+        padding:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordMonthLabel {
+        white-space:nowrap !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+        display:block !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        padding:0 0 3px !important;
+        margin:0 !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-y:contain !important;
+        touch-action:pan-y !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+        margin-bottom:0 !important;
+    }
+}
 </style>
 
 <!-- document-view-deploy-retry -->
