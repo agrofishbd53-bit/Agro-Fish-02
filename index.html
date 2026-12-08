@@ -3635,10 +3635,7 @@
             });
             const annualSummary=renderFeedPurchaseAnnualSummary(year);
             if (window.matchMedia('(min-width:701px)').matches) {
-                const columns=[[],[],[]];
-                cards.forEach((card,index)=>columns[index%3].push(card));
-                box.innerHTML=columns.map(column=>'<div class="feed-record-column">'+column.join('')+'</div>').join('')+annualSummary;
-                if (!cards.length) box.querySelector('.feed-record-column').innerHTML='<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
+                box.innerHTML=(cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
             } else {
                 box.innerHTML=cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
                 box.insertAdjacentHTML('beforeend',annualSummary);
@@ -6348,11 +6345,31 @@ input[type="reset"].agro-button-selected,
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     width:100% !important;
 }
-@media(max-width:700px) {
-    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card .feed-record-saved-summary {
-        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-        width:100% !important;
+/* Saved feed records: three cards per row; keep the annual summary fixed at the right. */
+@media(min-width:701px) {
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+        grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) !important;
+        column-gap:6px !important;
+        row-gap:0 !important;
+        grid-auto-flow:row !important;
     }
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
+        margin:0 !important;
+    }
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+        grid-column:4 !important;
+        grid-row:1 !important;
+    }
+}
+/* Rounded individual cells in each saved feed-record table. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
+    border-collapse:separate !important;
+    border-spacing:3px !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
+    border:1px solid #dfe5e1 !important;
+    border-radius:8px !important;
 }
 </style>
 
