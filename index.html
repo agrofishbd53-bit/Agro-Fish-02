@@ -6811,6 +6811,27 @@ input[type="reset"].agro-button-selected,
                 overflow-wrap:normal !important;
             }
         }
+
+        /* Mobile: allow the year/month overview itself to scroll vertically. */
+        @media (max-width:700px) {
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                min-height:0 !important;
+                overflow:visible !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordYearPicker {
+                display:block !important;
+                width:100% !important;
+                max-height:calc(100dvh - 190px) !important;
+                min-height:0 !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:contain !important;
+                touch-action:pan-y !important;
+                padding:0 2px 14px !important;
+                box-sizing:border-box !important;
+            }
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
