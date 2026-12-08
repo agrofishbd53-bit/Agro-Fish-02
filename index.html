@@ -2047,6 +2047,19 @@
                 box-sizing:border-box !important;
             }
         }
+
+        /* Highlight the most recently pressed button consistently throughout the app. */
+        button.agro-button-selected,
+        input[type="button"].agro-button-selected,
+        input[type="submit"].agro-button-selected,
+        input[type="reset"].agro-button-selected,
+        [role="button"].agro-button-selected {
+            background:#fff2b3 !important;
+            background-image:none !important;
+            color:#14532d !important;
+            outline:2px solid #d6b84f !important;
+            outline-offset:1px !important;
+        }
 </style>
 </head>
 <body>
@@ -5372,7 +5385,7 @@
                 try { localStorage.setItem('agroFish02CurrentView', id); } catch (_) {}
             }
         }
-        function restoreSavedView() {
+        async function restoreSavedView() {
             let saved = 'homeNavButton';
             let savedSubView = '';
             let savedTrail = [];
@@ -5389,9 +5402,33 @@
             } catch (_) {}
             if (saved === 'homeNavButton' && !savedTrail.length) { goHome(); return; }
             const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
+            const yearMatch = targetId.match(/^feedPurchaseYear-(\\d{4})$/);
+            const monthMatch = targetId.match(/^feedPurchaseMonth-(\\d{4})-(\\d{1,2})$/);
+
+            // Restore the saved-record parent first. Loading that view resets the period,
+            // so restore the saved year/month only after its records have finished loading.
+            if (savedSubView === 'feedPurchaseRecordSavedView' && (yearMatch || monthMatch)) {
+                showMonthlyFeed();
+                showFeedPurchaseRecord();
+                await showSavedFeedPurchaseRecords();
+                if (monthMatch) {
+                    feedPurchaseSelectedYear = Number(monthMatch[1]);
+                    feedPurchaseSelectedMonth = Number(monthMatch[2]);
+                    renderFeedPurchaseMonthView(feedPurchaseSelectedYear, feedPurchaseSelectedMonth);
+                } else {
+                    feedPurchaseSelectedYear = Number(yearMatch[1]);
+                    feedPurchaseSelectedMonth = null;
+                    renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
+                }
+                agroFishPageTrail = savedTrail;
+                renderAppBreadcrumb();
+                setPageBack(null, true);
+                return;
+            }
+
             openAgroFishPage(targetId, false);
             if (savedSubView === 'feedPurchaseRecordSavedView' && targetId !== 'feedPurchaseRecordSavedView') {
-                showSavedFeedPurchaseRecords();
+                await showSavedFeedPurchaseRecords();
             }
             if (savedTrail.length) {
                 agroFishPageTrail = savedTrail;
@@ -6294,6 +6331,22 @@
 
 <!-- document-view-deploy-retry -->
 <!-- auth-session-original-config -->
+
+<script>
+/* One consistent pressed-button highlight for static and dynamically created controls. */
+(function () {
+    document.addEventListener('click', function (event) {
+        const button = event.target && event.target.closest
+            ? event.target.closest('button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]')
+            : null;
+        if (!button) return;
+        document.querySelectorAll('.agro-button-selected').forEach(function (item) {
+            item.classList.remove('agro-button-selected');
+        });
+        button.classList.add('agro-button-selected');
+    }, true);
+})();
+</script>
 </body>
 </html>
 
