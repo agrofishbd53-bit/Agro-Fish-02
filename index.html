@@ -3769,7 +3769,7 @@
             const savedYears=[...new Set(feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000))];
             const activeYears=Array.from({length:4},(_,offset)=>currentYear+offset);
             const archivedYears=savedYears.filter(year=>year<currentYear).sort((a,b)=>b-a);
-            const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+year+','+(index+1)+')">'+name+'</button>').join('');
+            const monthButtons=year=>feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+year+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('');
             const yearCards=years=>years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>').join('');
             let markup='';
             if(showArchived) {
@@ -3780,6 +3780,7 @@
                 markup+='<div class="feed-record-year-card" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-info" onclick="renderFeedPurchaseYearPicker(true)">পুরোনো বছরের রেকর্ড</button></div>';
             }
             yearsBox.innerHTML=markup;
+            yearsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth))));
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
@@ -3800,7 +3801,8 @@
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
-            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" onclick="selectFeedPurchaseMonth('+feedPurchaseSelectedYear+','+(index+1)+')">'+name+'</button>').join('')+'</div>';
+            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('')+'</div>';
+            monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth))));
             list.innerHTML='';
         }
         function selectFeedPurchaseMonth(year,month) {
