@@ -3381,12 +3381,12 @@
             const typeCounts = {};
             records.forEach(r => { const type = getAnimalType(r) || 'অনির্দিষ্ট'; typeCounts[type] = (typeCounts[type] || 0) + 1; });
             document.getElementById('typeBreakdown').innerHTML = Object.entries(typeCounts).map(([type, count]) =>
-                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'type\', \' ' + documentText(type) + '\')">' + documentText(type) + ': ' + count + '</button>').join('');
+                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'type\', ' + JSON.stringify(type).replace(/"/g, '&quot;') + ')">' + documentText(type) + ': ' + count + '</button>').join('');
 
             const healthCounts = {};
             records.forEach(r => { const meta = getAnimalMeta(r); const health = meta.health || r.health || 'অনির্দিষ্ট'; healthCounts[health] = (healthCounts[health] || 0) + 1; });
             document.getElementById('healthBreakdown').innerHTML = Object.entries(healthCounts).map(([health, count]) =>
-                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'health\', \' ' + documentText(health) + '\')">' + documentText(health) + ': ' + count + '</button>').join('');
+                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'health\', ' + JSON.stringify(health).replace(/"/g, '&quot;') + ')">' + documentText(health) + ': ' + count + '</button>').join('');
         }
 
         // LOAD TRANSACTIONS (finance)
