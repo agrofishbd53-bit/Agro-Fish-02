@@ -3537,7 +3537,7 @@
             document.getElementById('feedPurchaseRecordEntryView').style.display = 'none';
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
             savedView.hidden = false;
-            savedView.style.setProperty('display', 'block', 'important');
+            savedView.style.setProperty('display', window.matchMedia('(max-width:700px)').matches ? 'flex' : 'block', 'important');
             setMonthlyFeedBreadcrumb('সংরক্ষিত রেকর্ড');
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             if (agroFishPageTrail[agroFishPageTrail.length - 1]?.id !== 'feedPurchaseRecordSavedView') agroFishPageTrail.push({id:'feedPurchaseRecordSavedView',label:'সংরক্ষিত রেকর্ড'});
