@@ -3650,9 +3650,17 @@
                 const total=Number(entry.amount||0);
                 const date=feedPurchaseRecordDate(entry);
                 return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody></table><div class="feed-record-saved-summary"><div class="feed-record-total-box"><strong>মোট পরিমাণ</strong><span>'+esc(quantityText)+'</span></div><div class="feed-record-total-box"><strong>সর্বমোট টাকা</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></div></div></div>';
-            }).join('');
-            box.innerHTML=cards||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
-            box.insertAdjacentHTML('beforeend',renderFeedPurchaseAnnualSummary(year));
+            });
+            const annualSummary=renderFeedPurchaseAnnualSummary(year);
+            if (window.matchMedia('(min-width:701px)').matches) {
+                const columns=[[],[],[]];
+                cards.forEach((card,index)=>columns[index%3].push(card));
+                box.innerHTML=columns.map(column=>'<div class="feed-record-column">'+column.join('')+'</div>').join('')+annualSummary;
+                if (!cards.length) box.querySelector('.feed-record-column').innerHTML='<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
+            } else {
+                box.innerHTML=cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
+                box.insertAdjacentHTML('beforeend',annualSummary);
+            }
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
         function renderFeedPurchaseAnnualSummary(year) {
@@ -5811,14 +5819,21 @@
         }
     
 
-        /* Desktop: three saved records per row; keep the annual summary fixed in column four. */
+        /* Desktop only: compact vertical record columns; annual summary stays in column four. */
         @media(min-width:701px) {
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
                 display:grid !important;
                 grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) !important;
-                gap:7px !important;
+                gap:8px !important;
                 align-items:start !important;
                 grid-auto-flow:row !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-column {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:stretch !important;
+                gap:7px !important;
+                min-width:0 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
                 grid-column:4 !important;
@@ -5842,12 +5857,14 @@
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title strong,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title span {
-                font-size:10px !important;
+                font-size:12px !important;
+                line-height:1.3 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
-                padding:2px 1px !important;
-                font-size:9px !important;
+                padding:4px 3px !important;
+                font-size:12px !important;
+                line-height:1.3 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
                 display:grid !important;
@@ -5859,23 +5876,25 @@
                 padding:3px 1px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box strong {
-                font-size:9px !important;
+                font-size:11px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box span {
-                font-size:10px !important;
+                font-size:12px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary h3 {
-                font-size:12px !important;
-                line-height:1.25 !important;
+                font-size:14px !important;
+                line-height:1.35 !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-table th,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-table td {
-                padding:3px 2px !important;
-                font-size:10px !important;
+                padding:5px 3px !important;
+                font-size:12px !important;
+                line-height:1.3 !important;
                 overflow-wrap:anywhere !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-note {
-                font-size:9px !important;
+                font-size:11px !important;
+                line-height:1.35 !important;
             }
         }
         @media(max-width:700px) {
