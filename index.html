@@ -2827,19 +2827,16 @@
         }
 
         function lastEditValue(value) {
-            if (!value) return 'এডিট করা হয়নি';
+            if (!value) return '<span style="display:block">এডিট করা হয়নি</span>';
             const date = new Date(value);
-            if (Number.isNaN(date.getTime())) return 'এডিট করা হয়নি';
-            return date.toLocaleString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:true});
-        }
-
-        function documentLastEditValue(value) {
-            if (!value) return '<span>এডিট করা হয়নি</span>';
-            const date = new Date(value);
-            if (Number.isNaN(date.getTime())) return '<span>এডিট করা হয়নি</span>';
+            if (Number.isNaN(date.getTime())) return '<span style="display:block">এডিট করা হয়নি</span>';
             const dateText = date.toLocaleDateString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit'});
             const timeText = date.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',hour12:true});
             return '<span style="display:block;white-space:nowrap">' + dateText + '</span><span style="display:block;white-space:nowrap">' + timeText + '</span>';
+        }
+
+        function documentLastEditValue(value) {
+            return lastEditValue(value);
         }
 
         // LOAD DATA from Supabase
@@ -7003,6 +7000,38 @@ input[type="reset"].agro-button-selected,
             #appContainer #documentSavedView .document-item-grid > div::before {
                 display:none !important;
                 content:none !important;
+            }
+        }
+        /* All saved-record tables: keep cells and Edit actions on one horizontal line on mobile. */
+        @media (max-width:700px) {
+            #appContainer #savedAnimalsCard,
+            #appContainer #financeSavedView,
+            #appContainer #salesReceiptSavedView,
+            #appContainer #monthlyFeed #monthlyFeedSavedView {
+                overflow-x:auto !important;
+                overflow-y:auto !important;
+                -webkit-overflow-scrolling:touch !important;
+                touch-action:pan-x pan-y !important;
+            }
+            #appContainer #savedAnimalsCard .records-table,
+            #appContainer #financeSavedView .records-table,
+            #appContainer #salesReceiptSavedView .records-table,
+            #appContainer #monthlyFeed #monthlyFeedSavedList .records-table {
+                width:max-content !important;
+                max-width:none !important;
+                table-layout:auto !important;
+            }
+            #appContainer #savedAnimalsCard .records-table th,
+            #appContainer #savedAnimalsCard .records-table td,
+            #appContainer #financeSavedView .records-table th,
+            #appContainer #financeSavedView .records-table td,
+            #appContainer #salesReceiptSavedView .records-table th,
+            #appContainer #salesReceiptSavedView .records-table td,
+            #appContainer #monthlyFeed #monthlyFeedSavedList .records-table th,
+            #appContainer #monthlyFeed #monthlyFeedSavedList .records-table td {
+                white-space:nowrap !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
             }
         }
 </style>
