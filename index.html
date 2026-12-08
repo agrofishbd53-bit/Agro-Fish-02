@@ -2839,7 +2839,7 @@
             if (Number.isNaN(date.getTime())) return '<span>এডিট করা হয়নি</span>';
             const dateText = date.toLocaleDateString('en-GB', {year:'numeric',month:'2-digit',day:'2-digit'});
             const timeText = date.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',hour12:true});
-            return '<span>' + dateText + '</span><span style="white-space:nowrap">' + timeText + '</span>';
+            return '<span style="display:block;white-space:nowrap">' + dateText + '</span><span style="display:block;white-space:nowrap">' + timeText + '</span>';
         }
 
         // LOAD DATA from Supabase
@@ -6931,6 +6931,78 @@ input[type="reset"].agro-button-selected,
                 touch-action:pan-y !important;
                 padding:0 2px 14px !important;
                 box-sizing:border-box !important;
+            }
+        }
+
+        /* Final saved-document mobile layout: every value and Edit stay on one horizontal line. */
+        @media (max-width:700px) {
+            #appContainer #documentSavedView {
+                display:block !important;
+                width:100% !important;
+                max-width:100% !important;
+                min-width:0 !important;
+                overflow-x:auto !important;
+                overflow-y:visible !important;
+                -webkit-overflow-scrolling:touch !important;
+                touch-action:pan-x !important;
+            }
+            #appContainer #documentSavedView #documentList {
+                display:block !important;
+                width:max-content !important;
+                min-width:100% !important;
+                max-width:none !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView .document-item {
+                display:block !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                box-sizing:border-box !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView .document-item-grid {
+                display:flex !important;
+                flex-direction:row !important;
+                flex-wrap:nowrap !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                white-space:nowrap !important;
+                overflow:visible !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > * {
+                position:static !important;
+                grid-column:auto !important;
+                grid-row:auto !important;
+                flex:0 0 auto !important;
+                width:max-content !important;
+                min-width:0 !important;
+                max-width:none !important;
+                white-space:nowrap !important;
+                overflow:visible !important;
+                overflow-wrap:normal !important;
+                word-break:keep-all !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > b {
+                display:none !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > input.document-mark {
+                display:block !important;
+                width:20px !important;
+                height:20px !important;
+                flex:0 0 20px !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > button {
+                display:block !important;
+                flex:0 0 auto !important;
+                white-space:nowrap !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > div::before {
+                display:none !important;
+                content:none !important;
             }
         }
 </style>
