@@ -3723,6 +3723,8 @@
         let feedPurchaseSavedRecords = [];
         let feedPurchaseSelectedYear = null;
         let feedPurchaseSelectedMonth = null;
+        // This selection is intentionally memory-only: it clears automatically on refresh.
+        let feedPurchaseLastVisitedMonthKey = null;
         const feedPurchaseMonthNames = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
         async function showSavedFeedPurchaseRecords() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
@@ -3836,7 +3838,7 @@
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
-            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('')+'</div>';
+            monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>{const key=String(feedPurchaseSelectedYear)+'-'+String(index+1).padStart(2,'0');const selectedClass=key===feedPurchaseLastVisitedMonthKey?' feed-period-selected':'';return '<button type="button" class="feed-period-button'+selectedClass+'" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>';}).join('')+'</div>';
             // Desktop keeps its original button click behavior.
             if (!window.matchMedia('(max-width:700px)').matches) {
                 monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
@@ -3849,6 +3851,7 @@
         function selectFeedPurchaseMonth(year,month) {
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=Number(month);
+            feedPurchaseLastVisitedMonthKey=String(feedPurchaseSelectedYear)+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
             // Render the selected month's records first. Breadcrumb rendering must never
             // prevent the actual month contents from appearing on mobile.
             try {
@@ -6626,6 +6629,10 @@
             .feed-period-button { touch-action:manipulation; pointer-events:auto; position:relative; z-index:2; }
         }
         .feed-period-button:hover { background:#0f5128; color:#fff; }
+        /* Only the last visited month stays yellow when returning to its month picker. */
+        .feed-period-button.feed-period-selected,
+        .feed-period-button.feed-period-selected:hover,
+        .feed-period-button.feed-period-selected:active { background:#fff2b3 !important; color:#14532d !important; }
         .feed-period-empty { padding:12px; text-align:center; color:#555; }
         .feed-annual-summary { margin-top:14px; padding:10px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; }
         .feed-annual-summary h3 { margin:0 0 8px; color:#174b31; font-size:15px; }
@@ -7181,6 +7188,12 @@ input[type="reset"].agro-button-selected,
     var selected = null;
     function apply(button) {
         if (!button || !button.matches(selector)) return;
+        /* Month buttons use their own return-state color, never the global press highlight. */
+        if (button.matches('button[data-feed-year][data-feed-month]')) {
+            document.querySelectorAll('.agro-button-selected').forEach(function (item) { item.classList.remove('agro-button-selected'); });
+            selected = null;
+            return;
+        }
         if (selected && selected !== button) selected.classList.remove('agro-button-selected');
         document.querySelectorAll('.agro-button-selected').forEach(function (item) {
             if (item !== button) item.classList.remove('agro-button-selected');
