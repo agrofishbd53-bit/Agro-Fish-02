@@ -6345,7 +6345,7 @@ input[type="reset"].agro-button-selected,
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     width:100% !important;
 }
-/* Saved feed records: preserve the original one-line record layout and right-side annual summary. */
+/* Saved feed records: three records per row, matching the original compact table design. */
 @media(min-width:701px) {
     #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
         grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) !important;
@@ -6361,13 +6361,21 @@ input[type="reset"].agro-button-selected,
         grid-row:1 !important;
     }
 }
-/* Keep the date on the record-title line and all four table columns unbroken. */
+/* Original compact saved-record card and table proportions. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
+    border:1px solid #d9e2dc !important;
+    border-radius:8px !important;
+    padding:9px !important;
+    margin:0 0 10px !important;
+    background:#fff !important;
+}
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
     display:flex !important;
     flex-direction:row !important;
     justify-content:space-between !important;
     align-items:center !important;
     flex-wrap:nowrap !important;
+    gap:8px !important;
     margin-bottom:7px !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title > span {
@@ -6377,22 +6385,28 @@ input[type="reset"].agro-button-selected,
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
     width:100% !important;
+    border-collapse:collapse !important;
     table-layout:fixed !important;
-    border-collapse:separate !important;
-    border-spacing:3px !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
     border:1px solid #dfe5e1 !important;
-    border-radius:5px !important;
+    border-radius:0 !important;
+    padding:4px 2px !important;
+    text-align:center !important;
+    font-size:11px !important;
     white-space:nowrap !important;
     word-break:keep-all !important;
     overflow-wrap:normal !important;
-    padding:4px 2px !important;
-    text-align:center !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th {
     background:#f1f5f2 !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td:first-child,
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td:nth-child(3) {
+    border:0 !important;
+    background:transparent !important;
+    padding:0 !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table .feed-record-total-box {
     background:#f1f5f2 !important;
