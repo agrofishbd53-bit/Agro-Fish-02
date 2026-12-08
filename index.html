@@ -7129,6 +7129,12 @@ input[type="reset"].agro-button-selected,
             }
         }
     
+
+        /* Home page only: move every direct layout block down together by 40px,
+           preserving all internal spacing and alignment. */
+        #appContainer.home-view > * {
+            transform: translateY(40px);
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
