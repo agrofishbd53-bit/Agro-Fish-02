@@ -3780,11 +3780,7 @@
                 markup+='<div class="feed-record-year-card" style="margin-top:16px;text-align:center"><button type="button" class="btn btn-info" onclick="renderFeedPurchaseYearPicker(true)">পুরোনো বছরের রেকর্ড</button></div>';
             }
             yearsBox.innerHTML=markup;
-            yearsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>{
-                const openMonth=()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth));
-                button.addEventListener('click',openMonth);
-                button.addEventListener('touchend',event=>{event.preventDefault();openMonth();},{passive:false});
-            });
+            
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
@@ -3806,11 +3802,7 @@
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             if(label) label.textContent='';
             monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>'<button type="button" class="feed-period-button" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>').join('')+'</div>';
-            monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>{
-                const openMonth=()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth));
-                button.addEventListener('click',openMonth);
-                button.addEventListener('touchend',event=>{event.preventDefault();openMonth();},{passive:false});
-            });
+            
             list.innerHTML='';
         }
         function selectFeedPurchaseMonth(year,month) {
@@ -6877,6 +6869,36 @@ input[type="reset"].agro-button-selected,
 <!-- auth-session-original-config -->
 
 <script>
+/* Mobile month navigation: handle taps at document capture level so a
+   parent/container listener cannot swallow the button's own event. */
+(function () {
+    var pressedMonthButton = null;
+    document.addEventListener('pointerdown', function (event) {
+        pressedMonthButton = event.target && event.target.closest
+            ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
+    }, true);
+    document.addEventListener('pointerup', function (event) {
+        var released = event.target && event.target.closest
+            ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
+        if (released && released === pressedMonthButton && event.pointerType !== 'mouse') {
+            released.dataset.feedMonthHandledOnPointer = '1';
+            selectFeedPurchaseMonth(Number(released.dataset.feedYear), Number(released.dataset.feedMonth));
+        }
+        pressedMonthButton = null;
+    }, true);
+    document.addEventListener('pointercancel', function () { pressedMonthButton = null; }, true);
+    document.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest
+            ? event.target.closest('button[data-feed-year][data-feed-month]') : null;
+        if (!button) return;
+        if (button.dataset.feedMonthHandledOnPointer === '1') {
+            delete button.dataset.feedMonthHandledOnPointer;
+            return;
+        }
+        selectFeedPurchaseMonth(Number(button.dataset.feedYear), Number(button.dataset.feedMonth));
+    }, true);
+})();
+
 /* Track the last button the user presses throughout the app. */
 (function () {
     var selector = 'button, input[type="button"], input[type="submit"], input[type="reset"], [role="button"]';
