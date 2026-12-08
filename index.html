@@ -3773,7 +3773,7 @@
             const yearCards=years=>years.map(year=>'<section class="feed-record-year-card"><h3 class="feed-record-year-title">'+year+' সাল</h3><div class="feed-record-month-grid">'+monthButtons(year)+'</div></section>').join('');
             let markup='';
             if(showArchived) {
-                markup+='<div class="finance-saved-top"><h3 class="feed-period-heading">পুরোনো বছরের রেকর্ড</h3><button type="button" class="back-button" onclick="renderFeedPurchaseYearPicker(false)">← চলমান চার বছরে ফিরুন</button></div>';
+                markup+='<h3 class="feed-period-heading">পুরোনো বছরের রেকর্ড</h3>';
                 markup+=archivedYears.length?'<div class="feed-record-years-grid">'+yearCards(archivedYears)+'</div>':'<div class="feed-period-empty">এখনো কোনো পুরোনো বছরের রেকর্ড নেই</div>';
             } else {
                 markup+='<h3 class="feed-period-heading">চলমান চার বছর</h3><div class="feed-record-years-grid">'+yearCards(activeYears)+'</div>';
