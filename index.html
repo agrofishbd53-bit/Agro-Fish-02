@@ -2193,7 +2193,7 @@
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
             <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
-            <button id="csvNavButton" onclick="exportCSV(this)">CSV রিপোর্ট</button>
+            <button id="csvNavButton" ondblclick="exportCSV(this)">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
             <button id="documentNavButton" onclick="showDocumentUpload()">ডকুমেন্ট আপলোড</button>
@@ -7244,6 +7244,8 @@ input[type="reset"].agro-button-selected,
     var selected = null;
     function apply(button) {
         if (!button || !button.matches(selector)) return;
+        /* CSV report is a double-click-only action; a single click must do nothing. */
+        if (button.id === 'csvNavButton') return;
         /* Month buttons use their own return-state color, never the global press highlight. */
         if (button.matches('button[data-feed-year][data-feed-month]')) {
             document.querySelectorAll('.agro-button-selected').forEach(function (item) { item.classList.remove('agro-button-selected'); });
