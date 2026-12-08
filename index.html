@@ -6052,6 +6052,52 @@
                 line-height:1.2 !important;
             }
         }
+
+        /* Final mobile-only sizing: make the active feed section and its card a bounded flex column. */
+        @media (max-width:700px) {
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode.active > .card {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                height:auto !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordView {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                height:auto !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                height:auto !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                display:block !important;
+                flex:1 1 0 !important;
+                height:0 !important;
+                min-height:0 !important;
+                overflow-y:scroll !important;
+                overflow-x:hidden !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:contain !important;
+                touch-action:pan-y !important;
+            }
+        }
         
 </style>
 
