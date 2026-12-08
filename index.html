@@ -6782,6 +6782,35 @@ input[type="reset"].agro-button-selected,
         margin-bottom:0 !important;
     }
 }
+
+        /* Mobile monthly-feed saved records: show two complete year cards per row,
+           and keep every Bengali month name readable inside its year card. */
+        @media (max-width:700px) {
+            #feedPurchaseRecordYearPicker .feed-record-years-grid {
+                grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+                gap:8px 6px !important;
+            }
+            #feedPurchaseRecordYearPicker .feed-record-year-card {
+                padding:6px 5px !important;
+            }
+            #feedPurchaseRecordYearPicker .feed-record-year-title {
+                font-size:13px !important;
+                margin:0 0 6px !important;
+            }
+            #feedPurchaseRecordYearPicker .feed-record-month-grid {
+                grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+                gap:4px 3px !important;
+            }
+            #feedPurchaseRecordYearPicker .feed-record-month-grid .feed-period-button {
+                min-height:29px !important;
+                padding:5px 1px !important;
+                font-size:clamp(8px,2.35vw,10px) !important;
+                line-height:1.25 !important;
+                white-space:normal !important;
+                word-break:keep-all !important;
+                overflow-wrap:normal !important;
+            }
+        }
 </style>
 
 <!-- document-view-deploy-retry -->
