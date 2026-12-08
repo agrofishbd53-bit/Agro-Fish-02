@@ -233,6 +233,11 @@
         }
         /* Summary page: neutral cards so all text remains readable. */
         #summary .summary-card { background:#fff !important; color:#333 !important; padding:20px; border-radius:10px; margin-bottom:15px; box-shadow:none !important; }
+        #summary .summary-shortcut { cursor:pointer; text-align:left; font:inherit; }
+        #summary .summary-shortcut:focus-visible, #summary .summary-shortcut-row:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+        #summary .summary-shortcut-list { display:flex; flex-wrap:wrap; gap:8px; }
+        #summary .summary-shortcut-row { border:1px solid #d1d5db; background:#fff; color:#333; border-radius:6px; padding:7px 11px; cursor:pointer; font:inherit; }
+        #summary .summary-finance-shortcut { width:100%; display:block; border:1px solid #d1d5db; }
         #summary .summary-card h3,
         #summary .summary-card p,
         #summary .summary-card span,
@@ -2313,6 +2318,7 @@
                         <h2 style="margin:0">প্রাণী তালিকা</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
                     </div>
+                    <div id="summaryAnimalFilterNotice" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span id="summaryAnimalFilterText"></span><button type="button" class="btn btn-warning" onclick="clearSummaryAnimalFilter()">সব রেকর্ড দেখুন</button></div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
                     <table class="records-table animal-records-table">
                         <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
@@ -2598,13 +2604,13 @@
                 <div class="card">
                     <h2>সারসংক্ষেপ</h2>
                     <div class="stats-grid">
-                        <div class="stat-card"><h3 id="summaryTotalRecords">0</h3><p>মোট রেকর্ড</p></div>
-                        <div class="stat-card"><h3 id="summaryActive">0</h3><p>সক্রিয় রেকর্ড</p></div>
-                        <div class="stat-card"><h3 id="summaryInactive">0</h3><p>নিষ্ক্রিয় রেকর্ড</p></div>
+                        <button type="button" class="stat-card summary-shortcut" onclick="openSummaryAnimalFilter('all','')"><h3 id="summaryTotalRecords">0</h3><p>মোট রেকর্ড</p></button>
+                        <button type="button" class="stat-card summary-shortcut" onclick="openSummaryAnimalFilter('status','Active')"><h3 id="summaryActive">0</h3><p>সক্রিয় রেকর্ড</p></button>
+                        <button type="button" class="stat-card summary-shortcut" onclick="openSummaryAnimalFilter('status','Inactive')"><h3 id="summaryInactive">0</h3><p>নিষ্ক্রিয় রেকর্ড</p></button>
                     </div>
-                    <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown"></div></div>
-                    <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown"></div></div>
-                    <div class="summary-card"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3></div>
+                    <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown" class="summary-shortcut-list"></div></div>
+                    <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown" class="summary-shortcut-list"></div></div>
+                    <button type="button" class="summary-card summary-shortcut summary-finance-shortcut" onclick="openSummaryFinanceFilter()"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p>হিসাব দেখতে চাপ দিন</p></button>
                 </div>
             </div>
 
@@ -2706,6 +2712,8 @@
         let isSignUp = false;
         let receiptCustomerAutoLoaded = false;
         let activeReceiptCustomerPhoneKey = '';
+        let summaryAnimalFilter = null;
+        let financeSummaryLast30Only = false;
 
         // Authentication Functions
         async function checkSession() {
@@ -2910,6 +2918,22 @@
         // RENDER ANIMAL RECORDS
         function renderRecords(displayRecords = records) {
             const tbody = document.getElementById('recordsBody');
+            const filter = summaryAnimalFilter;
+            if (filter) {
+                displayRecords = displayRecords.filter(r => {
+                    const meta = getAnimalMeta(r);
+                    if (filter.kind === 'status') return String(r.status || '') === filter.value;
+                    if (filter.kind === 'type') return String(getAnimalType(r) || '') === filter.value;
+                    if (filter.kind === 'health') return String(meta.health || r.health || '') === filter.value;
+                    return true;
+                });
+            }
+            const notice = document.getElementById('summaryAnimalFilterNotice');
+            const noticeText = document.getElementById('summaryAnimalFilterText');
+            if (notice && noticeText) {
+                notice.style.display = filter ? 'flex' : 'none';
+                noticeText.textContent = filter ? (filter.label || 'নির্বাচিত রেকর্ড') + ' — ' + displayRecords.length + 'টি' : '';
+            }
             tbody.innerHTML = displayRecords.map(r =>
                 '<tr data-animal-id="' + String(r.id) + '">' +
                     '<td><input type="checkbox" class="saved-animal-select" aria-label="প্রাণী নির্বাচন" value="' + r.id + '"></td>' +
@@ -3042,13 +3066,25 @@
             document.getElementById('savedAnimalsCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
-        async function showSavedAnimals() {
+        async function showSavedAnimals(filter = null) {
+            summaryAnimalFilter = filter;
             document.body.classList.remove('animal-entry-mode');
             setPageBack(function() { showAnimalEntry(); }, false);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
             selectNavButton(document.getElementById('animalListNavButton'));
             renderRecords();
+        }
+        function openSummaryAnimalFilter(kind, value) {
+            const labels = { all: 'সব প্রাণীর রেকর্ড', status: value === 'Active' ? 'সক্রিয় রেকর্ড' : 'নিষ্ক্রিয় রেকর্ড', type: value + ' — প্রাণীর রেকর্ড', health: value + ' — স্বাস্থ্য রেকর্ড' };
+            showSavedAnimals({kind, value, label: labels[kind] || 'নির্বাচিত রেকর্ড'});
+        }
+        function clearSummaryAnimalFilter() {
+            summaryAnimalFilter = null;
+            renderRecords();
+        }
+        function openSummaryFinanceFilter() {
+            showSavedFinance(true);
         }
         function toggleAllSavedAnimals(checked) {
             document.querySelectorAll('.saved-animal-select').forEach(box => { box.checked = checked; });
@@ -3343,14 +3379,14 @@
             document.getElementById('summaryInactive').textContent = records.filter(r => r.status === 'Inactive').length;
 
             const typeCounts = {};
-            records.forEach(r => { const type = getAnimalType(r); typeCounts[type] = (typeCounts[type] || 0) + 1; });
+            records.forEach(r => { const type = getAnimalType(r) || 'অনির্দিষ্ট'; typeCounts[type] = (typeCounts[type] || 0) + 1; });
             document.getElementById('typeBreakdown').innerHTML = Object.entries(typeCounts).map(([type, count]) =>
-                '<div>' + type + ': ' + count + '</div>').join('');
+                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'type\', \' ' + documentText(type) + '\')">' + documentText(type) + ': ' + count + '</button>').join('');
 
             const healthCounts = {};
-            records.forEach(r => { healthCounts[r.health] = (healthCounts[r.health] || 0) + 1; });
+            records.forEach(r => { const meta = getAnimalMeta(r); const health = meta.health || r.health || 'অনির্দিষ্ট'; healthCounts[health] = (healthCounts[health] || 0) + 1; });
             document.getElementById('healthBreakdown').innerHTML = Object.entries(healthCounts).map(([health, count]) =>
-                '<div>' + health + ': ' + count + '</div>').join('');
+                '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'health\', \' ' + documentText(health) + '\')">' + documentText(health) + ': ' + count + '</button>').join('');
         }
 
         // LOAD TRANSACTIONS (finance)
@@ -3458,7 +3494,10 @@
                 content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
             }
         }
-        async function showSavedFinance() {
+        async function showSavedFinance(last30Only = false) {
+            financeSummaryLast30Only = last30Only;
+            const savedTitle = document.querySelector("#financeSavedView .finance-saved-top h3");
+            if (savedTitle) savedTitle.textContent = last30Only ? 'পূর্ববর্তী ৩০ দিনের আয়-ব্যয়ের হিসাব' : 'লেনদেনের সংরক্ষণ';
             setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeReportView').style.display = 'none';
@@ -3497,7 +3536,21 @@
                 String(row && row.category || '') === 'মাসিক খাবার ব্যবস্থাপনা';
         }
         function getFinanceModuleRows() {
-            return financeData.filter(row => !isOtherModuleTransaction(row));
+            let rows = financeData.filter(row => !isOtherModuleTransaction(row));
+            if (financeSummaryLast30Only) {
+                const today = new Date();
+                const end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const start = new Date(end);
+                start.setDate(start.getDate() - 29);
+                const toKey = date => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+                const startKey = toKey(start), endKey = toKey(end);
+                rows = rows.filter(row => {
+                    const info = getFinanceDetails(row);
+                    const date = String(row.transaction_date || info.transactionDate || row.created_at || '').slice(0,10);
+                    return date && date >= startKey && date <= endKey;
+                });
+            }
+            return rows;
         }
 
         // RENDER TRANSACTIONS
