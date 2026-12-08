@@ -2527,7 +2527,7 @@
 <div id="salesReceiptView" style="display:none">
                         <div id="salesReceiptEntryView">
                             <h2>বিক্রয় রশিদ পূরণ করুন</h2>
-                            <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)">
+                            <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)" style="overflow-y:auto; overflow-x:hidden; scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch;">
                                 <input type="hidden" id="receiptEditId">
                                 <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
