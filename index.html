@@ -2526,10 +2526,10 @@
                 <div class="card">
 <div id="salesReceiptView" style="display:none">
                         <div id="salesReceiptEntryView">
-                            <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                             <form id="salesReceiptForm" onsubmit="saveSalesReceipt(event)" style="min-height:0;">
                                 <input type="hidden" id="receiptEditId">
                                 <div id="receiptFormScrollArea">
+                                <h2>বিক্রয় রশিদ পূরণ করুন</h2>
                                 <div class="finance-form-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>সিরিয়াল নাম্বার</label><input type="text" id="receiptSerial" readonly></div>
                                     <div class="form-group"><label>বিক্রয়ের তারিখ</label><input type="date" lang="en" id="receiptDate"></div>
@@ -7309,7 +7309,7 @@ input[type="reset"].agro-button-selected,
             transform: translateY(40px);
         }
 
-        /* Mobile sales receipt: three fixed layout rows; the middle form area alone scrolls. */
+        /* Mobile: scroll the receipt heading and every field together; keep only the two action buttons fixed. */
         @media (max-width:700px) {
             body.receipt-entry-mode #appContainer {
                 display:flex !important;
@@ -7320,9 +7320,7 @@ input[type="reset"].agro-button-selected,
             }
             body.receipt-entry-mode #appContainer > .header,
             body.receipt-entry-mode #appContainer > #mainNav,
-            body.receipt-entry-mode #appBreadcrumb {
-                flex:0 0 auto !important;
-            }
+            body.receipt-entry-mode #appBreadcrumb { flex:0 0 auto !important; }
             body.receipt-entry-mode #appContainer > .container {
                 display:flex !important;
                 flex:1 1 0 !important;
@@ -7349,23 +7347,15 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #salesReceiptEntryView {
                 display:grid !important;
                 flex:1 1 0 !important;
-                grid-template-rows:26px minmax(0,1fr) 44px !important;
+                grid-template-rows:minmax(0,1fr) 44px !important;
                 grid-template-columns:minmax(0,1fr) !important;
                 height:100% !important;
                 min-height:0 !important;
                 overflow:hidden !important;
             }
-            body.receipt-entry-mode #salesReceiptEntryView > h2 {
-                grid-row:1 !important;
-                min-height:0 !important;
-                height:26px !important;
-                margin:0 !important;
-                padding:2px 0 !important;
-                line-height:22px !important;
-            }
             body.receipt-entry-mode #salesReceiptForm {
                 display:block !important;
-                grid-row:2 !important;
+                grid-row:1 !important;
                 position:relative !important;
                 width:100% !important;
                 height:100% !important;
@@ -7378,29 +7368,28 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #receiptFormScrollArea {
                 display:block !important;
                 position:absolute !important;
-                top:0 !important;
-                right:0 !important;
-                bottom:0 !important;
-                left:0 !important;
+                inset:0 !important;
                 width:100% !important;
                 height:auto !important;
                 max-height:none !important;
                 min-height:0 !important;
                 overflow-x:hidden !important;
-                overflow-y:auto !important;
+                overflow-y:scroll !important;
                 -webkit-overflow-scrolling:touch !important;
                 overscroll-behavior-y:contain !important;
                 touch-action:pan-y !important;
                 scrollbar-width:auto !important;
                 padding:0 0 10px !important;
             }
+            body.receipt-entry-mode #receiptFormScrollArea > h2 {
+                display:block !important;
+                margin:0 0 12px !important;
+                padding:2px 0 !important;
+            }
             body.receipt-entry-mode #salesReceiptEntryView > .receipt-actions {
                 display:flex !important;
-                grid-row:3 !important;
+                grid-row:2 !important;
                 position:relative !important;
-                right:auto !important;
-                bottom:auto !important;
-                left:auto !important;
                 width:100% !important;
                 height:44px !important;
                 min-height:44px !important;
@@ -7412,9 +7401,7 @@ input[type="reset"].agro-button-selected,
                 background:#fff !important;
                 border-top:1px solid #e5e7eb !important;
             }
-            body.receipt-entry-mode .receipt-actions .btn {
-                height:34px !important;
-            }
+            body.receipt-entry-mode .receipt-actions .btn { height:34px !important; }
         }
 </style>
 
