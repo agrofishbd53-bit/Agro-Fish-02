@@ -5339,48 +5339,69 @@
             document.getElementById('documentEditModal').style.display = 'none';
         }
         async function saveDocumentEdit(event) {
-            event.preventDefault();
-            const id = document.getElementById('documentEditId').value;
-            const row = documents.find(item => String(item.id) === String(id));
-            if (!row) return alert('ডকুমেন্ট পাওয়া যায়নি');
-            const category = document.getElementById('documentEditCategory').value.trim();
-            if (!category) return alert('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
-            const fileInput = document.getElementById('documentEditFile');
-            const newFile = fileInput.files && fileInput.files[0];
-            let newFilePath = row.file_path || '';
-            if (newFile) {
-                if (!isAllowedUploadFile(newFile)) return;
-                const safeName = newFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                newFilePath = currentUser.id + '/document_' + Date.now() + '_' + safeName;
-                const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newFilePath, newFile);
-                if (uploadError) return alert('নতুন ডকুমেন্ট আপলোড করা যায়নি: ' + uploadError.message);
+            if (event) event.preventDefault();
+            const form = document.getElementById('documentEditForm');
+            const saveButton = form ? form.querySelector('button[type="submit"]') : null;
+            if (saveButton) { saveButton.disabled = true; saveButton.textContent = 'সেভ হচ্ছে...'; }
+            let newFilePath = '';
+            let uploadedNewFile = false;
+            try {
+                const id = document.getElementById('documentEditId').value;
+                const row = documents.find(item => String(item.id) === String(id));
+                if (!row) throw new Error('ডকুমেন্ট পাওয়া যায়নি');
+                const info = getDocumentDetails(row);
+                const category = document.getElementById('documentEditCategory').value.trim();
+                if (!category) throw new Error('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
+
+                const fileInput = document.getElementById('documentEditFile');
+                const newFile = fileInput.files && fileInput.files[0];
+                const oldFilePath = row.file_path || '';
+                newFilePath = oldFilePath;
+
+                if (newFile) {
+                    if (!isAllowedUploadFile(newFile)) return;
+                    const safeName = newFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    newFilePath = currentUser.id + '/document_' + Date.now() + '_' + safeName;
+                    const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newFilePath, newFile);
+                    if (uploadError) throw new Error('নতুন ডকুমেন্ট আপলোড করা যায়নি: ' + uploadError.message);
+                    uploadedNewFile = true;
+                }
+
+                const dateValue = document.getElementById('documentEditDate').value;
+                const updated = {
+                    ...info,
+                    __agroFishDocument: true,
+                    lastEditedAt: new Date().toISOString(),
+                    documentDate: dateValue || info.documentDate || (row.created_at ? String(row.created_at).slice(0,10) : ''),
+                    name: document.getElementById('documentEditName').value.trim(),
+                    animalId: document.getElementById('documentEditAnimalId').value.trim(),
+                    category,
+                    type: document.getElementById('documentEditType').value.trim(),
+                    note: document.getElementById('documentEditNote').value.trim(),
+                    fileName: newFile ? newFile.name : (infoFileName(row) || '')
+                };
+                const changes = { title: JSON.stringify(updated) };
+                if (newFile) changes.file_path = newFilePath;
+
+                const { data, error } = await supabaseClient.from('documents').update(changes).eq('id', id).select('id');
+                if (error) throw new Error('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
+                if (!data || !data.length) throw new Error('ডকুমেন্ট আপডেট হয়েছে কি না নিশ্চিত হওয়া যায়নি। ডেটাবেসের অনুমতি পরীক্ষা করতে হবে।');
+
+                if (newFile && oldFilePath) {
+                    const { error: removeError } = await supabaseClient.storage.from('agro-fish-documents').remove([oldFilePath]);
+                    if (removeError) console.error('পুরোনো ডকুমেন্ট সরানো যায়নি:', removeError);
+                }
+                closeDocumentEdit();
+                await loadDocuments();
+            } catch (error) {
+                if (uploadedNewFile && newFilePath) {
+                    const { error: cleanupError } = await supabaseClient.storage.from('agro-fish-documents').remove([newFilePath]);
+                    if (cleanupError) console.error('নতুন ফাইল পরিষ্কারে সমস্যা:', cleanupError);
+                }
+                alert(error && error.message ? error.message : 'ডকুমেন্ট এডিট সংরক্ষণ করা যায়নি');
+            } finally {
+                if (saveButton) { saveButton.disabled = false; saveButton.textContent = 'সেভ'; }
             }
-            const oldFilePath = row.file_path || '';
-            const updated = {
-                ...info,
-                __agroFishDocument: true,
-                lastEditedAt: new Date().toISOString(),
-                documentDate: info.documentDate || (row.created_at ? String(row.created_at).slice(0,10) : ''),
-                name: document.getElementById('documentEditName').value.trim(),
-                animalId: document.getElementById('documentEditAnimalId').value.trim(),
-                category,
-                type: document.getElementById('documentEditType').value.trim(),
-                note: document.getElementById('documentEditNote').value.trim(),
-                fileName: newFile ? newFile.name : (infoFileName(row) || '')
-            };
-            const changes = { title: JSON.stringify(updated) };
-            if (newFile) changes.file_path = newFilePath;
-            const { error } = await supabaseClient.from('documents').update(changes).eq('id', id);
-            if (error) {
-                if (newFile) await supabaseClient.storage.from('agro-fish-documents').remove([newFilePath]);
-                return alert('এডিট সংরক্ষণ করা যায়নি: ' + error.message);
-            }
-            if (newFile && oldFilePath) {
-                const { error: removeError } = await supabaseClient.storage.from('agro-fish-documents').remove([oldFilePath]);
-                if (removeError) console.error('পুরোনো ডকুমেন্ট সরানো যায়নি:', removeError);
-            }
-            closeDocumentEdit();
-            await loadDocuments();
         }
         function infoFileName(row) {
             return getDocumentDetails(row).fileName || '';
