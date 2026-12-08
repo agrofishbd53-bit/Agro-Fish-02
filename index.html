@@ -6376,6 +6376,18 @@ input[type="reset"].agro-button-selected,
     outline: 2px solid #d6b84f !important;
     outline-offset: 1px !important;
 }
+
+/* Align saved-record totals exactly with the four saved-table columns only. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card .feed-record-saved-summary {
+    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    width:100% !important;
+}
+@media(max-width:700px) {
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card .feed-record-saved-summary {
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+        width:100% !important;
+    }
+}
 </style>
 
 <!-- document-view-deploy-retry -->
