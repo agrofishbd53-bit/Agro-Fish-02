@@ -2291,7 +2291,7 @@
                             <div class="form-group"><label>প্রাণীর ধরন *</label><input type="text" id="animalType" list="animalTypeOptions" required placeholder="প্রাণীর ধরন লিখুন"><datalist id="animalTypeOptions"><option value="কবুতর"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="গরু"><option value="ছাগল"><option value="কোয়েল পাখি"><option value="অন্যান্য"></datalist></div>
                         </div>
                         <div class="animal-form-row-4">
-                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: 6 কেজি, 600 গ্রাম অথবা 6 পিস"></div>
+                            <div class="form-group"><label>ওজন / পরিমাণ (কেজি / গ্রাম / পিস)</label><input type="text" id="animalWeight" placeholder="যেমন: 6 কেজি, 600 গ্রাম অথবা 6 পিস" onblur="autoFormatAnimalWeight(this)"></div>
                             <div class="form-group"><label>সংখ্যা *</label><input type="number" id="animalCount" min="1" step="1" required placeholder="সংখ্যা"></div>
                             <div class="form-group"><label>ক্রয়ের উৎস</label><input type="text" id="animalSource" placeholder="কোথা থেকে কেনা হয়েছে"></div>
                             <div class="form-group"><label>ক্রয় মূল্য</label><input type="number" id="animalPurchasePrice" min="0" step="any" placeholder="টাকা"></div>
@@ -3300,6 +3300,28 @@
         }
 
         // SAVE ANIMAL RECORD
+        function autoFormatAnimalWeight(input) {
+            if (!input) return;
+            const raw = input.value.trim();
+            if (!raw) return;
+            const normalized = raw.replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit)).replace(/,/g, '');
+            if (!/^\\d+(?:\\.\\d+)?$/.test(normalized)) return;
+            const number = Number(normalized);
+            if (!Number.isFinite(number) || number < 0) return;
+            let totalGrams;
+            if (normalized.includes('.')) {
+                totalGrams = Math.round(number * 1000);
+            } else if (number <= 99) {
+                totalGrams = Math.round(number * 1000);
+            } else {
+                totalGrams = Math.round(number);
+            }
+            if (totalGrams === 0) { input.value = '0 গ্রাম'; return; }
+            const kg = Math.floor(totalGrams / 1000);
+            const grams = totalGrams % 1000;
+            input.value = [kg ? kg + ' কেজি' : '', grams ? grams + ' গ্রাম' : ''].filter(Boolean).join(' ');
+        }
+
         async function saveRecord(e) {
             e.preventDefault();
             const photoFile = document.getElementById('animalPhoto').files[0];
