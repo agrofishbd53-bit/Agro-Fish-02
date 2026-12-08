@@ -5268,6 +5268,39 @@
         // Keep one breadcrumb path in the header; the Home item is the only Home control.
         let pageBackAction = function() { goHome(); };
         let agroFishPageTrail = [];
+        async function navigateAppBreadcrumb(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= agroFishPageTrail.length) return;
+            const targetTrail = agroFishPageTrail.slice(0, index + 1);
+            const target = targetTrail[targetTrail.length - 1];
+            const id = target.id;
+            const yearMatch = id.match(/^feedPurchaseYear-(\\d{4})$/);
+            const monthMatch = id.match(/^feedPurchaseMonth-(\\d{4})-(\\d{1,2})$/);
+            try {
+                if (id === 'feedPurchaseRecordSavedView' || yearMatch || monthMatch) {
+                    showMonthlyFeed();
+                    showFeedPurchaseRecord();
+                    await showSavedFeedPurchaseRecords();
+                    if (monthMatch) {
+                        feedPurchaseSelectedYear = Number(monthMatch[1]);
+                        feedPurchaseSelectedMonth = Number(monthMatch[2]);
+                        renderFeedPurchaseMonthView(feedPurchaseSelectedYear, feedPurchaseSelectedMonth);
+                    } else if (yearMatch) {
+                        feedPurchaseSelectedYear = Number(yearMatch[1]);
+                        feedPurchaseSelectedMonth = null;
+                        renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
+                    }
+                } else {
+                    openAgroFishPage(id, false);
+                }
+                agroFishPageTrail = targetTrail;
+                renderAppBreadcrumb();
+                setPageBack(null, true);
+                try { localStorage.setItem('agroFish02CurrentView', id); } catch (_) {}
+            } catch (error) {
+                console.error('Breadcrumb navigation failed:', error);
+            }
+        }
+
         function renderAppBreadcrumb() {
             const host = document.getElementById('appBreadcrumb');
             if (!host) return;
@@ -5287,7 +5320,7 @@
             const homeLabel = (document.getElementById('homeNavButton')?.textContent || 'হোম').trim();
             const home = '<button type="button" class="breadcrumb-home" onclick="goHome()" aria-label="হোমে যান">'+esc(homeLabel)+'</button>';
             const path = agroFishPageTrail.map((item,index) =>
-                '<span class="breadcrumb-separator">›</span><span class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" '+(index===agroFishPageTrail.length-1?'aria-current="page"':'')+'>'+esc(item.label)+'</span>'
+                '<span class="breadcrumb-separator">›</span><button type="button" class="breadcrumb-item '+(index===agroFishPageTrail.length-1?'current':'')+'" '+(index===agroFishPageTrail.length-1?'aria-current="page"':'')+' onclick="navigateAppBreadcrumb('+index+')" aria-label="'+esc(item.label)+' পৃষ্ঠায় যান">'+esc(item.label)+'</button>'
             ).join('');
             host.innerHTML = home + path;
             host.classList.add('visible');
