@@ -3679,13 +3679,15 @@
         function renderFeedPurchaseAnnualSummary(year) {
             const monthly=feedPurchaseMonthNames.map((name,index)=>{
                 const key=String(year)+'-'+String(index+1).padStart(2,'0');
-                const rows=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===key);
-                return {name,kg:rows.reduce((sum,row)=>sum+feedPurchaseKgForRow(row),0),amount:rows.reduce((sum,row)=>sum+Number(row.amount||0),0)};
-            });
-            const totalKg=monthly.reduce((sum,item)=>sum+item.kg,0);
-            const totalAmount=monthly.reduce((sum,item)=>sum+item.amount,0);
+                const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===key);
+                if (!records.length) return null;
+                return {name,kg:records.reduce((sum,row)=>sum+feedPurchaseKgForRow(row),0),amount:records.reduce((sum,row)=>sum+Number(row.amount||0),0)};
+            }).filter(Boolean);
+            const yearRecords=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordDate(row).slice(0,4)===String(year));
+            const totalKg=yearRecords.reduce((sum,row)=>sum+feedPurchaseKgForRow(row),0);
+            const totalAmount=yearRecords.reduce((sum,row)=>sum+Number(row.amount||0),0);
             const rows=monthly.map(item=>'<tr><td>'+item.name+'</td><td>'+feedPurchaseFormatNumber(item.kg,3)+' কেজি</td><td>৳'+feedPurchaseFormatNumber(item.amount)+'</td></tr>').join('');
-            return '<section class="feed-annual-summary"><h3>'+Number(year).toLocaleString('en-US',{useGrouping:false})+' সালের মাসভিত্তিক ও বার্ষিক মোট হিসাব</h3><table class="feed-annual-table"><thead><tr><th>মাস</th><th>মোট পরিমাণ</th><th>মোট টাকা</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>সারা বছরের সর্বমোট</th><th>'+feedPurchaseFormatNumber(totalKg,3)+' কেজি</th><th>৳'+feedPurchaseFormatNumber(totalAmount)+'</th></tr></tfoot></table><p class="feed-annual-note">কেজির হিসাবে কেজি ও গ্রাম (গ্রামকে কেজিতে রূপান্তর) যোগ করা হয়েছে। প্যাকেট/পিস আলাদা একক হিসেবে রেকর্ড কার্ডে আগের মতোই থাকবে।</p></section>';
+            return '<section class="feed-annual-summary"><h3>'+Number(year).toLocaleString('en-US',{useGrouping:false})+' সালের মাসভিত্তিক ও বার্ষিক মোট হিসাব</h3><table class="feed-annual-table"><thead><tr><th>মাস</th><th>মোট পরিমাণ</th><th>মোট টাকা</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><th>সারা বছরের সর্বমোট</th><th>'+feedPurchaseFormatNumber(totalKg,3)+' কেজি</th><th>৳'+feedPurchaseFormatNumber(totalAmount)+'</th></tr></tfoot></table></section>';
         }
         function selectAllFeedPurchaseRecords(checked) {
             document.querySelectorAll('#feedPurchaseRecordSavedList .feed-purchase-record-mark').forEach(input => { input.checked = checked; });
