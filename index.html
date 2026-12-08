@@ -5357,7 +5357,7 @@
                         '<div data-label="প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
                         '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
                         '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
-                        '<button type="button" class="btn btn-primary" data-label="ডকুমেন্ট আপলোড" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button>' +
+                        '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
                         '<div data-label="বিবরণ বা নোট" style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
                         '<div class="document-last-edit" data-label="সর্বশেষ এডিট" style="white-space:normal">' + documentLastEditValue(info.lastEditedAt) + '</div>' +
                         '<button type="button" class="btn btn-warning" data-label="এডিট" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button>' +
@@ -7196,26 +7196,38 @@ input[type="reset"].agro-button-selected,
                 display:none !important;
                 content:none !important;
             }
-            #appContainer #documentSavedView .document-item-grid > button[data-label="ডকুমেন্ট আপলোড"] {
-                position:relative !important;
+            #appContainer #documentSavedView .document-item-grid > .document-file-action {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                flex:0 0 auto !important;
+                width:max-content !important;
                 min-width:100px !important;
-                margin-top:33px !important;
+                max-width:190px !important;
+                white-space:normal !important;
+                text-align:center !important;
             }
-            #appContainer #documentSavedView .document-item-grid > button[data-label="ডকুমেন্ট আপলোড"]::before {
-                position:absolute !important;
-                top:-33px !important;
-                left:0 !important;
+            #appContainer #documentSavedView .document-item-grid > .document-file-action::before {
                 display:block !important;
+                content:attr(data-label) !important;
                 width:100% !important;
                 min-height:28px !important;
-                margin:0 !important;
-                padding:0 !important;
+                margin:0 0 5px !important;
                 color:#555 !important;
                 background:transparent !important;
                 font-size:11px !important;
                 font-weight:700 !important;
                 line-height:1.35 !important;
+                white-space:normal !important;
                 text-align:center !important;
+            }
+            #appContainer #documentSavedView .document-item-grid > .document-file-action > button {
+                display:block !important;
+                width:max-content !important;
+                min-width:100px !important;
+                margin:0 !important;
+                flex:0 0 auto !important;
             }
             #appContainer #documentSavedView .document-item-grid > div.document-last-edit {
                 min-width:105px !important;
@@ -7306,14 +7318,6 @@ input[type="reset"].agro-button-selected,
         if (!button || !button.matches(selector)) return;
         /* CSV report is a double-click-only action; a single click must do nothing. */
         if (button.id === 'csvNavButton') return;
-        /* On mobile, the saved-document file button contains its own data-label;
-           keep that label and action text free from the global selected-color overlay. */
-        if (button.matches('#documentSavedView .document-item-grid button[data-label="ডকুমেন্ট আপলোড"]') &&
-            window.matchMedia('(max-width:700px), (pointer:coarse)').matches) {
-            button.classList.remove('agro-button-selected');
-            if (selected === button) selected = null;
-            return;
-        }
         /* Month buttons use their own return-state color, never the global press highlight. */
         if (button.matches('button[data-feed-year][data-feed-month]')) {
             document.querySelectorAll('.agro-button-selected').forEach(function (item) { item.classList.remove('agro-button-selected'); });
