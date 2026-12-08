@@ -5766,24 +5766,62 @@
             font-size:11px !important;
         }
         @media(max-width:700px) {
+            /* Always keep the first, second and third saved records in three mobile columns. */
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
-                grid-template-columns:repeat(auto-fit,minmax(245px,1fr)) !important;
-                gap:5px !important;
+                grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+                gap:3px !important;
+                width:100% !important;
+                min-width:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-card {
+                min-width:0 !important;
+                padding:2px !important;
+                overflow:hidden !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
+                display:flex !important;
+                flex-direction:column !important;
+                align-items:flex-start !important;
+                gap:2px !important;
+                margin-bottom:3px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title label {
+                gap:2px !important;
+                min-width:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title input {
+                width:11px !important;
+                height:11px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title strong,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title span {
-                font-size:9px !important;
+                font-size:clamp(6px,1.8vw,8px) !important;
+                line-height:1.2 !important;
+                overflow-wrap:anywhere !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
+                width:100% !important;
+                table-layout:fixed !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
                 padding:2px 1px !important;
-                font-size:8px !important;
+                font-size:clamp(5px,1.45vw,7px) !important;
+                line-height:1.2 !important;
+                overflow-wrap:anywhere !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-summary {
+                grid-template-columns:1fr !important;
+                gap:2px !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box {
+                padding:2px 1px !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box strong {
-                font-size:8px !important;
+                font-size:clamp(5px,1.4vw,7px) !important;
             }
             #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-total-box span {
-                font-size:9px !important;
+                font-size:clamp(6px,1.6vw,8px) !important;
             }
         }
 
