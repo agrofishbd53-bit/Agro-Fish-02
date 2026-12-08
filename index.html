@@ -2189,6 +2189,7 @@
                             <div class="finance-saved-actions">
                                 <input type="checkbox" id="selectAllFeedPurchaseRecords" aria-label="সব খাবার কেনার রেকর্ড মার্ক করুন" onchange="selectAllFeedPurchaseRecords(this.checked)" style="width:20px;height:20px">
                                 <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
+                                <span id="feedPurchaseRecordMonthLabel" aria-live="polite"></span>
                             </div>
                             <div id="feedPurchaseRecordSavedList"></div>
                         </div>
@@ -3566,8 +3567,10 @@
                 return d.toLocaleDateString('bn-BD',{month:'long',year:'numeric'});
             };
             const html=[];
+            const monthLabel=document.getElementById('feedPurchaseRecordMonthLabel');
+            if(monthLabel) monthLabel.textContent=groups.size ? monthTitle(groups.keys().next().value) : '';
             groups.forEach((records,key)=>{
-                html.push('<h3 style="margin:10px 0 6px;font-size:14px">'+esc(monthTitle(key))+'</h3>');
+                html.push('<h3 class="feed-record-month-heading" style="margin:10px 0 6px;font-size:14px">'+esc(monthTitle(key))+'</h3>');
                 records.forEach((entry,index)=>{
                     const items=Array.isArray(entry.info.items)?entry.info.items:[];
                     const body=items.map(item=>'<tr><td>'+esc(item.name||'')+'</td><td>'+esc(item.quantity||'')+' '+esc(item.unit||'কেজি')+'</td><td>৳'+esc(item.price||'0')+'</td><td>৳'+esc(item.total||'0')+'</td></tr>').join('');
@@ -5938,6 +5941,53 @@
             body.animal-entry-mode #recordForm > .animal-form-row-4 input[type="file"] {
                 font-size:clamp(5px,1.45vw,8px) !important;
                 padding:1px !important;
+            }
+        }
+
+
+        /* Mobile saved food-purchase records: reclaim the header space and keep month beside Delete. */
+        @media (max-width:700px) {
+            #appContainer:has(#feedPurchaseRecordSavedView[style*="display: block"]) {
+                padding-top:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-top {
+                display:none !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-actions {
+                display:flex !important;
+                align-items:center !important;
+                justify-content:flex-start !important;
+                flex-wrap:nowrap !important;
+                gap:6px !important;
+                margin:0 0 4px !important;
+                padding:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-actions #selectAllFeedPurchaseRecords {
+                width:16px !important;
+                height:16px !important;
+                flex:0 0 16px !important;
+                margin:0 !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-actions .btn {
+                margin:0 !important;
+                padding:4px 9px !important;
+                font-size:11px !important;
+                line-height:1.2 !important;
+                flex:0 0 auto !important;
+            }
+            #feedPurchaseRecordMonthLabel {
+                display:inline-block !important;
+                margin-left:2px !important;
+                font-size:11px !important;
+                line-height:1.2 !important;
+                font-weight:700 !important;
+                white-space:nowrap !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList > .feed-record-month-heading:first-child {
+                display:none !important;
+            }
+            #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+                margin-top:0 !important;
             }
         }
 
