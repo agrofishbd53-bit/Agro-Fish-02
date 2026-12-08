@@ -3187,6 +3187,34 @@
                 if (error) return { error };
                 const duplicate = (data || []).some(row => String(row.id) !== String(excludeId || '') && agroFishDuplicateKey(table, row) === key);
                 if (duplicate) return { duplicate: true };
+                // Animal purchase prices are also included automatically in Home totals.
+                // Block the same purchase being entered again as a separate finance expense.
+                if (table === 'transactions' && String(payload.transaction_type || payload.type || '').toLowerCase() === 'expense' &&
+                    /প্রাণী\s*ক্রয়|পশু\s*ক্রয়/.test(String(payload.category || ''))) {
+                    const { data: animalRows, error: animalError } = await supabaseClient.from('animals').select('*').eq('owner_id', currentUser.id);
+                    if (animalError) return { error: animalError };
+                    const sameAnimalPurchase = (animalRows || []).some(animal => {
+                        let meta = {};
+                        try { meta = typeof animal.notes === 'string' ? JSON.parse(animal.notes) : (animal.notes || {}); } catch (_) {}
+                        const animalDate = String(meta.date || (animal.created_at || '').slice(0,10)).slice(0,10);
+                        return Number(meta.purchasePrice || 0) === Number(payload.amount || 0) &&
+                            animalDate === String(payload.transaction_date || '').slice(0,10);
+                    });
+                    if (sameAnimalPurchase) return { duplicate: true, duplicateKind: 'animal-purchase' };
+                }
+                if (table === 'animals' && Number((() => { try { return JSON.parse(payload.notes || '{}').purchasePrice || 0; } catch (_) { return 0; } })()) > 0) {
+                    let meta = {};
+                    try { meta = JSON.parse(payload.notes || '{}'); } catch (_) {}
+                    const { data: transactionRows, error: transactionError } = await supabaseClient.from('transactions').select('*').eq('owner_id', currentUser.id);
+                    if (transactionError) return { error: transactionError };
+                    const sameManualPurchase = (transactionRows || []).some(transaction =>
+                        String(transaction.transaction_type || transaction.type || '').toLowerCase() === 'expense' &&
+                        /প্রাণী\s*ক্রয়|পশু\s*ক্রয়/.test(String(transaction.category || '')) &&
+                        Number(transaction.amount || 0) === Number(meta.purchasePrice || 0) &&
+                        String(transaction.transaction_date || '').slice(0,10) === String(meta.date || '').slice(0,10)
+                    );
+                    if (sameManualPurchase) return { duplicate: true, duplicateKind: 'animal-purchase' };
+                }
                 return await saveAction();
             } finally {
                 agroFishPendingSaves.delete(pendingKey);
