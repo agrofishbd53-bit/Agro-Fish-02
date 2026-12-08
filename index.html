@@ -3304,26 +3304,35 @@
             if (!input) return;
             const raw = input.value.trim();
             if (!raw) return;
+
+            // If the user supplies a unit such as পিস or প্যাকেট, keep it as entered.
             const normalized = raw.replace(/[০-৯]/g, digit => '০১২৩৪৫৬৭৮৯'.indexOf(digit)).replace(/,/g, '');
-            if (!/^\\d+(?:\\.\\d+)?$/.test(normalized)) return;
+            if (!/^[0-9]+(?:\.[0-9]+)?$/.test(normalized)) return;
+
             const number = Number(normalized);
             if (!Number.isFinite(number) || number < 0) return;
+
             let totalGrams;
             if (normalized.includes('.')) {
                 totalGrams = Math.round(number * 1000);
-            } else if (number <= 99) {
-                totalGrams = Math.round(number * 1000);
+            } else if (number >= 1 && number <= 99) {
+                totalGrams = number * 1000;
             } else {
-                totalGrams = Math.round(number);
+                totalGrams = number;
             }
-            if (totalGrams === 0) { input.value = '0 গ্রাম'; return; }
+
+            if (totalGrams === 0) {
+                input.value = '0 গ্রাম';
+                return;
+            }
             const kg = Math.floor(totalGrams / 1000);
-            const grams = totalGrams % 1000;
+            const grams = Math.round(totalGrams % 1000);
             input.value = [kg ? kg + ' কেজি' : '', grams ? grams + ' গ্রাম' : ''].filter(Boolean).join(' ');
         }
 
         async function saveRecord(e) {
             e.preventDefault();
+            autoFormatAnimalWeight(document.getElementById('animalWeight'));
             const photoFile = document.getElementById('animalPhoto').files[0];
             let photoPath = '';
             if (editingAnimalId) photoPath = getAnimalMeta(records.find(r => String(r.id) === String(editingAnimalId))).photoPath || '';
