@@ -207,6 +207,11 @@
         .document-list-toolbar > h3 { min-width:0; margin:0 0 6px !important; padding-right:92px; overflow-wrap:normal; word-break:keep-all; }
         .document-list-toolbar > div { display:flex; align-items:center; justify-content:flex-start; gap:10px; margin:0; padding:0; }
         .document-list-toolbar > button { position:absolute; top:0; right:-20px; }
+        /* Desktop only: place Select All + Delete above the first (Mark) column. */
+        @media (min-width:701px) {
+            #documents .document-list-toolbar > h3 { margin-bottom:36px !important; }
+            #documents .document-list-toolbar > div { position:absolute; top:34px; left:-30px; }
+        }
         @media (max-width:700px) { .document-list-toolbar { width:calc(100% - 18px); max-width:none; margin-left:9px; margin-right:9px; } .document-list-toolbar > button { right:-10px; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
         .document-item { display:flex; justify-content:center; width:100%; min-width:0; padding:14px 7px; background:#f8f9fa; border-radius:8px; margin:0 0 6px; }
@@ -5423,9 +5428,13 @@
             }
 
             ['docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
-            status.textContent = '';
             button.disabled = false;
-            await showSavedDocuments();
+            if (window.matchMedia('(max-width:700px)').matches) {
+                status.textContent = 'ডকুমেন্ট সংরক্ষণ হয়েছে। সংরক্ষিত ডকুমেন্ট দেখতে “সংরক্ষণ” বাটনে চাপুন।';
+            } else {
+                status.textContent = '';
+                await showSavedDocuments();
+            }
         }
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
