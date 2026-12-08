@@ -6345,7 +6345,7 @@ input[type="reset"].agro-button-selected,
     grid-template-columns:repeat(4,minmax(0,1fr)) !important;
     width:100% !important;
 }
-/* Saved feed records: three cards per row; keep the annual summary fixed at the right. */
+/* Saved feed records: preserve the original one-line record layout and right-side annual summary. */
 @media(min-width:701px) {
     #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
         grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) !important;
@@ -6361,15 +6361,41 @@ input[type="reset"].agro-button-selected,
         grid-row:1 !important;
     }
 }
-/* Rounded individual cells in each saved feed-record table. */
+/* Keep the date on the record-title line and all four table columns unbroken. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title {
+    display:flex !important;
+    flex-direction:row !important;
+    justify-content:space-between !important;
+    align-items:center !important;
+    flex-wrap:nowrap !important;
+    margin-bottom:7px !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-title > span {
+    white-space:nowrap !important;
+    text-align:right !important;
+    margin-left:auto !important;
+}
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
+    width:100% !important;
+    table-layout:fixed !important;
     border-collapse:separate !important;
     border-spacing:3px !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th,
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td {
     border:1px solid #dfe5e1 !important;
-    border-radius:8px !important;
+    border-radius:5px !important;
+    white-space:nowrap !important;
+    word-break:keep-all !important;
+    overflow-wrap:normal !important;
+    padding:4px 2px !important;
+    text-align:center !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th {
+    background:#f1f5f2 !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table .feed-record-total-box {
+    background:#f1f5f2 !important;
 }
 </style>
 
