@@ -4375,15 +4375,25 @@
             document.getElementById('feedShopName').value = info.shop || '';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
-            container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + (savedItems.length ? savedItems.map((item,index) => monthlyFeedRowHtml(index === 0)).join('') : monthlyFeedRowHtml(true));
-            savedItems.forEach((item,index) => {
-                const row = container.querySelectorAll('.monthly-feed-row')[index];
-                row.querySelector('.feed-food-name').value = item.name || '';
+            container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedFoodNames.map(name => monthlyFeedRowHtml(true, name, name === 'অন্যান্য')).join('');
+            savedItems.forEach(item => {
+                let row = [...container.querySelectorAll('.monthly-feed-row')].find(candidate => candidate.querySelector('.feed-food-name').value.trim() === item.name);
+                if (!row) {
+                    row = [...container.querySelectorAll('.monthly-feed-row')].find(candidate => candidate.querySelector('.feed-food-name').value.trim() === 'অন্যান্য' && !candidate.querySelector('.feed-quantity').value && !candidate.querySelector('.feed-price').value);
+                    if (!row) {
+                        container.insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, 'অন্যান্য', true));
+                        row = container.querySelectorAll('.monthly-feed-row')[container.querySelectorAll('.monthly-feed-row').length - 1];
+                    }
+                    row.querySelector('.feed-food-name').value = item.name || '';
+                }
                 row.querySelector('.feed-quantity').value = item.quantity || '';
                 row.querySelector('.feed-unit').value = item.unit || 'কেজি';
                 row.dataset.unitManuallySet = 'true';
                 row.querySelector('.feed-price').value = item.price || '';
             });
+            const lastEditRow = container.querySelectorAll('.monthly-feed-row');
+            const lastEditFood = lastEditRow[lastEditRow.length - 1].querySelector('.feed-food-name').value.trim();
+            if (lastEditFood !== 'অন্যান্য') container.insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, 'অন্যান্য', true));
             calculateMonthlyFeedTotal();
             const submitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
             if (submitButton) submitButton.textContent = 'আপডেট';
