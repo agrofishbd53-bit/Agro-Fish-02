@@ -2262,6 +2262,14 @@
         }
 
 
+        /* Desktop only: keep the entry form and its action buttons hidden on monthly-feed subpages. */
+        @media (min-width:701px) {
+            #appContainer #monthlyFeed #monthlyFeedEntryView[style*="display: none"],
+            #appContainer #monthlyFeed #monthlyFeedEntryView[style*="display:none"] {
+                display:none !important;
+            }
+        }
+
         /* Desktop only: constrain the monthly-feed page/card/form chain so only food rows scroll. */
         @media (min-width:701px) {
             #appContainer #monthlyFeed.section.active {
