@@ -3798,14 +3798,15 @@
 
         const feedPurchaseRecordFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
         const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','চিকন রেজা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
-        function monthlyFeedRowHtml(showLabels = true, foodName = '', isOther = false) {
+        function monthlyFeedRowHtml(showLabels = true, foodName = '', isOther = false, blankRow = false) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             const fixedName = foodName && !isOther ? ' readonly' : '';
             const nameValue = foodName ? ' value="' + foodName + '"' : '';
+            const unitValue = blankRow ? '' : ' value="কেজি"';
             return '<div class="monthly-feed-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"' + nameValue + fixedName + ' oninput="refreshMonthlyFeedFoodOptions(this)" onblur="validateMonthlyFeedFoodName(this)"></div>' +
                 '<div class="form-group">' + label('পরিমাণ *') + '<input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);autoMonthlyFeedUnit(this);calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions" value="কেজি" placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions"' + unitValue + ' placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group">' + label('প্রতি এককের দাম *') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group">' + label('মোট টাকা') + '<input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
@@ -4278,8 +4279,12 @@
             const price = last.querySelector('.feed-price').value.trim();
             if (price !== '') {
                 last.dataset.nextRowAdded = 'true';
-                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, 'অন্যান্য', true));
+                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, '', false, true));
                 refreshMonthlyFeedFoodOptions();
+                const newRow = document.querySelector('#monthlyFeedRows .monthly-feed-row:last-child');
+                if (newRow) {
+                    requestAnimationFrame(() => newRow.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'}));
+                }
             }
         }
         function clearMonthlyFeedInvalid(input) {
