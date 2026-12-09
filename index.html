@@ -4275,10 +4275,8 @@
             const rows = document.querySelectorAll('#monthlyFeedRows .monthly-feed-row');
             const last = rows[rows.length - 1];
             if (!last || input.closest('.monthly-feed-row') !== last || last.dataset.nextRowAdded) return;
-            const name = last.querySelector('.feed-food-name').value.trim();
-            const quantity = last.querySelector('.feed-quantity').value.trim();
             const price = last.querySelector('.feed-price').value.trim();
-            if (name && name !== 'অন্যান্য' && quantity && price) {
+            if (price !== '') {
                 last.dataset.nextRowAdded = 'true';
                 document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, 'অন্যান্য', true));
                 refreshMonthlyFeedFoodOptions();
