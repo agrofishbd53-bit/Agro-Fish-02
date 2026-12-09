@@ -2201,114 +2201,6 @@
             }
         }
 
-
-        /* Monthly feed mobile entry only: fixed app chrome and action buttons;
-           only the form fields scroll, with keyboard-aware viewport sizing. */
-        @media (max-width:700px) {
-            html:has(body.monthly-feed-mobile-entry-mode),
-            body.monthly-feed-mobile-entry-mode {
-                height:100% !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-                overscroll-behavior:none !important;
-            }
-            body.monthly-feed-mobile-entry-mode #appContainer {
-                display:flex !important;
-                flex-direction:column !important;
-                height:var(--monthly-feed-viewport-height, 100dvh) !important;
-                max-height:var(--monthly-feed-viewport-height, 100dvh) !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-                padding-bottom:0 !important;
-            }
-            body.monthly-feed-mobile-entry-mode #appContainer > .header,
-            body.monthly-feed-mobile-entry-mode #appContainer > #mainNav,
-            body.monthly-feed-mobile-entry-mode #appContainer > #appBreadcrumb {
-                flex:0 0 auto !important;
-                transform:none !important;
-            }
-            body.monthly-feed-mobile-entry-mode #appContainer > .container {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                width:100% !important;
-                height:0 !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeed.section.active {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                height:0 !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeed.section.active > .card {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                height:100% !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-                padding-bottom:0 !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeedEntryView {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                height:100% !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeedEntryView > h2 {
-                display:block !important;
-                flex:0 0 auto !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeedForm {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                width:100% !important;
-                height:0 !important;
-                max-height:none !important;
-                min-height:0 !important;
-                margin:0 !important;
-                overflow:hidden !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeedFormScrollArea {
-                display:block !important;
-                position:relative !important;
-                flex:1 1 0 !important;
-                width:100% !important;
-                height:0 !important;
-                max-height:none !important;
-                min-height:0 !important;
-                overflow-x:hidden !important;
-                overflow-y:auto !important;
-                -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior-y:contain !important;
-                touch-action:pan-y !important;
-                padding:0 0 12px !important;
-                box-sizing:border-box !important;
-            }
-            body.monthly-feed-mobile-entry-mode #monthlyFeedForm > .monthly-feed-actions {
-                display:flex !important;
-                flex:0 0 auto !important;
-                position:relative !important;
-                width:100% !important;
-                min-height:44px !important;
-                margin:0 !important;
-                padding:3px 0 !important;
-                justify-content:center !important;
-                align-items:center !important;
-                z-index:4 !important;
-                background:#fff !important;
-                border-top:1px solid #e5e7eb !important;
-                transform:translateY(-40px) !important;
-            }
-        }
-
 </style>
 </head>
 <body>
@@ -2400,7 +2292,6 @@
                     <div id="monthlyFeedEntryView">
                         <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
                         <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
-                            <div id="monthlyFeedFormScrollArea">
                             <input type="hidden" id="monthlyFeedEditId">
                             <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
@@ -2410,7 +2301,6 @@
                             </div>
                             <div id="monthlyFeedRows"></div>
                             <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
-                            </div>
                             <div class="finance-actions monthly-feed-actions">
                                 <button type="submit" class="btn btn-primary">সেভ</button>
                                 <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -3843,9 +3733,6 @@
             bar.classList.add('visible');
         }
         function showMonthlyFeed() {
-            document.body.classList.toggle('monthly-feed-mobile-entry-mode', window.matchMedia('(max-width:700px)').matches);
-            const monthlyApp = document.getElementById('appContainer');
-            if (monthlyApp) monthlyApp.style.removeProperty('--monthly-feed-viewport-height');
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
@@ -3988,9 +3875,6 @@
         let feedPurchaseLastVisitedMonthKey = null;
         const feedPurchaseMonthNames = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
         async function showSavedFeedPurchaseRecords() {
-            document.body.classList.remove('monthly-feed-mobile-entry-mode');
-            const monthlyApp = document.getElementById('appContainer');
-            if (monthlyApp) monthlyApp.style.removeProperty('--monthly-feed-viewport-height');
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
             document.body.classList.add('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
@@ -4246,9 +4130,6 @@
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
         async function showSavedMonthlyFeed() {
-            document.body.classList.remove('monthly-feed-mobile-entry-mode');
-            const monthlyApp = document.getElementById('appContainer');
-            if (monthlyApp) monthlyApp.style.removeProperty('--monthly-feed-viewport-height');
             setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
@@ -5777,9 +5658,7 @@
 
         // Return to the real Home view without affecting authentication/session state.
         function goHome() {
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'monthly-feed-mobile-entry-mode');
-            const monthlyApp = document.getElementById('appContainer');
-            if (monthlyApp) monthlyApp.style.removeProperty('--monthly-feed-viewport-height');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
             document.querySelectorAll('#appContainer .section').forEach(section => {
@@ -7770,58 +7649,6 @@ input[type="reset"].agro-button-selected,
         if (event.target && event.target.closest && event.target.closest('#homeNavButton, .breadcrumb-home')) {
             var app = document.getElementById('appContainer');
             if (app) app.style.removeProperty('--receipt-viewport-height');
-        }
-    }, true);
-    syncHeight();
-})();
-
-
-/* Mobile monthly-feed form: track the visible viewport and keep the focused
-   field above the on-screen keyboard. This mode is enabled only on that page. */
-(function () {
-    function active() {
-        return !!(window.matchMedia && window.matchMedia('(max-width:700px)').matches &&
-            document.body.classList.contains('monthly-feed-mobile-entry-mode'));
-    }
-    function syncHeight() {
-        var app = document.getElementById('appContainer');
-        if (!app) return;
-        if (!active()) {
-            app.style.removeProperty('--monthly-feed-viewport-height');
-            return;
-        }
-        var height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        if (height > 0) app.style.setProperty('--monthly-feed-viewport-height', Math.round(height) + 'px');
-    }
-    function reveal(field) {
-        if (!field || !active()) return;
-        var area = document.getElementById('monthlyFeedFormScrollArea');
-        if (!area || !area.contains(field)) return;
-        var f = field.getBoundingClientRect();
-        var a = area.getBoundingClientRect();
-        if (f.bottom > a.bottom) area.scrollTop += f.bottom - a.bottom + 16;
-        else if (f.top < a.top) area.scrollTop -= a.top - f.top + 16;
-    }
-    window.addEventListener('resize', syncHeight, {passive:true});
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', syncHeight, {passive:true});
-        window.visualViewport.addEventListener('scroll', syncHeight, {passive:true});
-    }
-    document.addEventListener('focusin', function (event) {
-        var field = event.target;
-        if (!field || !field.matches || !field.matches('#monthlyFeedForm input, #monthlyFeedForm select, #monthlyFeedForm textarea')) return;
-        syncHeight();
-        window.requestAnimationFrame(function () { reveal(field); });
-        window.setTimeout(function () { syncHeight(); reveal(field); }, 250);
-        window.setTimeout(function () { syncHeight(); reveal(field); }, 500);
-    }, true);
-    document.addEventListener('click', function (event) {
-        if (event.target && event.target.closest && event.target.closest('#monthlyFeedNavButton')) {
-            window.setTimeout(syncHeight, 60);
-        }
-        if (event.target && event.target.closest && event.target.closest('#homeNavButton, .breadcrumb-home')) {
-            var app = document.getElementById('appContainer');
-            if (app) app.style.removeProperty('--monthly-feed-viewport-height');
         }
     }, true);
     syncHeight();
