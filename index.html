@@ -4317,7 +4317,7 @@
             document.getElementById('salesReceiptEntryView').style.display = 'block';
         }
         async function showSavedSalesReceipts() {
-            document.body.classList.remove('receipt-actions-lifted');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
