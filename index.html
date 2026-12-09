@@ -3957,6 +3957,38 @@
             selectNavButton(document.getElementById('monthlyFeedRecordNavButton'));
             initFeedPurchaseRecord();
         }
+        /* Reveal every automatically appended form row on desktop and mobile. */
+        function revealAutoCreatedRow(row) {
+            if (!row) return;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                let node = row.parentElement;
+                let scrolled = false;
+                while (node && node !== document.body && node !== document.documentElement) {
+                    const style = window.getComputedStyle(node);
+                    const canScroll = /(auto|scroll|overlay)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1;
+                    if (canScroll) {
+                        const rowRect = row.getBoundingClientRect();
+                        const areaRect = node.getBoundingClientRect();
+                        if (rowRect.bottom > areaRect.bottom) {
+                            node.scrollTo({top: node.scrollTop + rowRect.bottom - areaRect.bottom + 18, behavior:'smooth'});
+                            scrolled = true;
+                            break;
+                        }
+                        if (rowRect.top < areaRect.top) {
+                            node.scrollTo({top: Math.max(0, node.scrollTop - (areaRect.top - rowRect.top) - 18), behavior:'smooth'});
+                            scrolled = true;
+                            break;
+                        }
+                    }
+                    node = node.parentElement;
+                }
+                if (!scrolled) {
+                    const rect = row.getBoundingClientRect();
+                    if (rect.bottom > window.innerHeight) window.scrollBy({top: rect.bottom - window.innerHeight + 18, behavior:'smooth'});
+                    else if (rect.top < 0) window.scrollBy({top: rect.top - 18, behavior:'smooth'});
+                }
+            }));
+        }
         function autoFeedRecordUnit(input) {
             const row = input.closest('.feed-record-item');
             if (!row || row.dataset.unitManuallySet === '1') return;
@@ -3984,9 +4016,7 @@
                 last.dataset.nextRowAdded = 'true';
                 document.getElementById('feedPurchaseRecordRows').insertAdjacentHTML('beforeend',feedPurchaseRecordRowHtml('',true));
                 const newRow = document.querySelector('#feedPurchaseRecordRows .feed-record-item:last-child');
-                if (newRow) {
-                    requestAnimationFrame(() => newRow.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'}));
-                }
+                revealAutoCreatedRow(newRow);
             }
         }
         function updateFeedPurchaseRecordGrandTotal() {
@@ -4286,9 +4316,7 @@
                 document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, '', false, true));
                 refreshMonthlyFeedFoodOptions();
                 const newRow = document.querySelector('#monthlyFeedRows .monthly-feed-row:last-child');
-                if (newRow) {
-                    requestAnimationFrame(() => newRow.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'}));
-                }
+                revealAutoCreatedRow(newRow);
             }
         }
         function clearMonthlyFeedInvalid(input) {
@@ -4590,30 +4618,13 @@
             container.appendChild(row);
             return row;
         }
-        function scrollReceiptProductRowIntoView(row) {
-            if (!row) return;
-            const mobile = window.matchMedia && window.matchMedia('(max-width:700px)').matches;
-            const scrollArea = mobile
-                ? document.getElementById('receiptFormScrollArea')
-                : document.getElementById('salesReceiptForm');
-            if (!scrollArea || !scrollArea.contains(row)) return;
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                const rowRect = row.getBoundingClientRect();
-                const areaRect = scrollArea.getBoundingClientRect();
-                if (rowRect.bottom > areaRect.bottom) {
-                    scrollArea.scrollTo({top: scrollArea.scrollTop + rowRect.bottom - areaRect.bottom + 18, behavior:'smooth'});
-                } else if (rowRect.top < areaRect.top) {
-                    scrollArea.scrollTo({top: Math.max(0, scrollArea.scrollTop - (areaRect.top - rowRect.top) - 18), behavior:'smooth'});
-                }
-            }));
-        }
         function handleReceiptProductRateCommit(field) {
             if (!field || !String(field.value || '').trim()) return;
             const row = field.closest('.receipt-product-row');
             const rows = receiptProductRows();
             if (!row || row !== rows[rows.length - 1]) return;
             const newRow = addReceiptProductRow();
-            if (newRow) scrollReceiptProductRowIntoView(newRow);
+            revealAutoCreatedRow(newRow);
         }
         function validateReceiptAnimalIds(showMessage) {
             const seen = new Set();
