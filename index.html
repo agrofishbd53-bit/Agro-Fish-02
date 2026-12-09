@@ -2261,6 +2261,22 @@
             }
         }
 
+
+        /* Desktop only: scroll inside dynamically growing row lists; leave surrounding form and buttons unchanged. */
+        @media (min-width:701px) {
+            #monthlyFeed #monthlyFeedRows,
+            #monthlyFeed #feedPurchaseRecordRows,
+            #salesReceiptSection #receiptProductRows {
+                max-height:340px !important;
+                min-height:0 !important;
+                overflow-y:auto !important;
+                overflow-x:hidden !important;
+                overscroll-behavior-y:contain !important;
+                scrollbar-gutter:stable;
+                padding-right:6px !important;
+            }
+        }
+
 </style>
 </head>
 <body>
