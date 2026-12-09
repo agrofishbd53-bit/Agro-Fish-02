@@ -2201,6 +2201,64 @@
             }
         }
 
+
+        /* Monthly-feed mobile mode only: fixed app chrome, scrollable form, keyboard-safe fields. */
+        @media (max-width:700px) {
+            #appContainer.monthly-feed-mobile-mode {
+                height:var(--monthly-feed-viewport-height, 100dvh) !important;
+                min-height:0 !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeed.section.active {
+                display:flex !important;
+                flex:1 1 auto !important;
+                flex-direction:column !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeed > .card {
+                display:flex !important;
+                flex:1 1 auto !important;
+                flex-direction:column !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+                margin-bottom:0 !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedEntryView {
+                display:flex !important;
+                flex:1 1 auto !important;
+                flex-direction:column !important;
+                min-height:0 !important;
+                height:100% !important;
+                overflow:hidden !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedEntryView > h2 {
+                flex:0 0 auto !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
+                display:flex !important;
+                flex:1 1 auto !important;
+                flex-direction:column !important;
+                width:100% !important;
+                height:100% !important;
+                max-height:none !important;
+                min-height:0 !important;
+                overflow-y:auto !important;
+                overflow-x:hidden !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior:contain !important;
+                padding-bottom:8px !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-actions {
+                position:sticky !important;
+                bottom:0 !important;
+                z-index:5 !important;
+                flex:0 0 auto !important;
+                margin-top:auto !important;
+                padding:7px 0 max(7px, env(safe-area-inset-bottom)) !important;
+                background:#fff !important;
+            }
+        }
+
 </style>
 </head>
 <body>
@@ -3732,7 +3790,54 @@
             ).join('');
             bar.classList.add('visible');
         }
+        function updateMonthlyFeedMobileViewport() {
+            const app = document.getElementById('appContainer');
+            if (!app || !app.classList.contains('monthly-feed-mobile-mode')) return;
+            const viewport = window.visualViewport;
+            const height = viewport ? Math.round(viewport.height + viewport.offsetTop) : window.innerHeight;
+            app.style.setProperty('--monthly-feed-viewport-height', Math.max(240, height) + 'px');
+        }
+        function revealMonthlyFeedFocusedField() {
+            const app = document.getElementById('appContainer');
+            const form = document.getElementById('monthlyFeedForm');
+            const field = document.activeElement;
+            if (!app || !app.classList.contains('monthly-feed-mobile-mode') || !form || !field || !form.contains(field)) return;
+            const formRect = form.getBoundingClientRect();
+            const fieldRect = field.getBoundingClientRect();
+            const margin = 14;
+            if (fieldRect.bottom > formRect.bottom - margin) form.scrollTop += fieldRect.bottom - formRect.bottom + margin;
+            else if (fieldRect.top < formRect.top + margin) form.scrollTop -= formRect.top + margin - fieldRect.top;
+        }
+        (function bindMonthlyFeedMobileViewport() {
+            if (window.__agroMonthlyFeedMobileViewportBound) return;
+            window.__agroMonthlyFeedMobileViewportBound = true;
+            const refresh = function() {
+                updateMonthlyFeedMobileViewport();
+                requestAnimationFrame(revealMonthlyFeedFocusedField);
+            };
+            window.addEventListener('resize', refresh, {passive:true});
+            window.addEventListener('orientationchange', refresh, {passive:true});
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', refresh, {passive:true});
+                window.visualViewport.addEventListener('scroll', refresh, {passive:true});
+            }
+            document.addEventListener('focusin', function(event) {
+                const app = document.getElementById('appContainer');
+                if (!app || !app.classList.contains('monthly-feed-mobile-mode')) return;
+                updateMonthlyFeedMobileViewport();
+                requestAnimationFrame(function() {
+                    const form = document.getElementById('monthlyFeedForm');
+                    if (form && form.contains(event.target)) revealMonthlyFeedFocusedField();
+                });
+            });
+        })();
+
         function showMonthlyFeed() {
+            const monthlyFeedApp = document.getElementById('appContainer');
+            if (monthlyFeedApp && window.matchMedia('(max-width:700px)').matches) {
+                monthlyFeedApp.classList.add('monthly-feed-mobile-mode');
+                updateMonthlyFeedMobileViewport();
+            }
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
@@ -5658,6 +5763,11 @@
 
         // Return to the real Home view without affecting authentication/session state.
         function goHome() {
+            const monthlyFeedApp = document.getElementById('appContainer');
+            if (monthlyFeedApp) {
+                monthlyFeedApp.classList.remove('monthly-feed-mobile-mode');
+                monthlyFeedApp.style.removeProperty('--monthly-feed-viewport-height');
+            }
             document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
