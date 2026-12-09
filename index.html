@@ -2156,130 +2156,6 @@
             }
         }
 
-        /* Monthly feed mobile: match the working sales-receipt flex scroll structure. */
-        @media (max-width:700px) {
-            html:has(body.monthly-feed-entry-mode), body.monthly-feed-entry-mode {
-                height:100%; min-height:0; overflow:hidden !important; overscroll-behavior:none;
-            }
-            body.monthly-feed-entry-mode #appContainer {
-                display:flex !important; flex-direction:column !important; width:100% !important;
-                height:var(--receipt-viewport-height, 100dvh) !important;
-                max-height:var(--receipt-viewport-height, 100dvh) !important;
-                min-height:0 !important; overflow:hidden !important; padding-bottom:0 !important;
-            }
-            body.monthly-feed-entry-mode #appContainer > .header,
-            body.monthly-feed-entry-mode #appContainer > #mainNav,
-            body.monthly-feed-entry-mode #appContainer > #appBreadcrumb { flex:0 0 auto !important; transform:none !important; }
-            body.monthly-feed-entry-mode #appContainer > .container {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:0 !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeed {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:0 !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeed > .card {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedEntryView {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedForm {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                position:relative !important; width:100% !important; height:0 !important;
-                min-height:0 !important; margin:0 !important; padding:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedFormScrollArea {
-                display:block !important; position:relative !important; inset:auto !important;
-                flex:1 1 0 !important; width:100% !important; height:0 !important;
-                max-height:none !important; min-height:0 !important;
-                overflow-x:hidden !important; overflow-y:auto !important;
-                -webkit-overflow-scrolling:touch !important; overscroll-behavior-y:contain !important;
-                touch-action:pan-y !important; scrollbar-width:auto !important; padding:0 0 14px !important;
-                box-sizing:border-box !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedFormScrollArea > h2 {
-                display:block !important; margin:0 0 12px !important; padding:2px 0 !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedEntryView > .monthly-feed-actions {
-                display:flex !important; flex:0 0 44px !important; position:relative !important;
-                width:100% !important; height:44px !important; min-height:44px !important;
-                margin:0 !important; padding:3px 0 !important; justify-content:center !important;
-                align-items:center !important; z-index:3 !important; background:#fff !important;
-                border-top:1px solid #e5e7eb !important;
-            }
-            body.monthly-feed-entry-mode .monthly-feed-actions .btn { height:34px !important; }
-        }
-
-        /* Keep monthly-feed action buttons 40px above the mobile navigation bar, like sales receipt. */
-        @media (max-width:700px) {
-            body.monthly-feed-entry-mode.monthly-feed-actions-lifted #monthlyFeedEntryView > .monthly-feed-actions {
-                transform:translateY(-40px) !important;
-            }
-        }
-
-
-        /* Monthly feed mobile entry: mirror the working sales-receipt view hierarchy. */
-        @media (max-width:700px) {
-            html:has(body.monthly-feed-entry-mode), body.monthly-feed-entry-mode {
-                height:100%; min-height:0; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #appContainer {
-                display:flex !important; flex-direction:column !important;
-                height:var(--receipt-viewport-height, 100dvh) !important;
-                max-height:var(--receipt-viewport-height, 100dvh) !important;
-                min-height:0 !important; overflow:hidden !important; padding-bottom:0 !important;
-            }
-            body.monthly-feed-entry-mode #appContainer > .header,
-            body.monthly-feed-entry-mode #appContainer > #mainNav,
-            body.monthly-feed-entry-mode #appContainer > #appBreadcrumb { flex:0 0 auto !important; }
-            body.monthly-feed-entry-mode #appContainer > .container {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeed {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeed > .card {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedView {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedEntryView {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:100% !important; min-height:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedForm {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                width:100% !important; height:0 !important; min-height:0 !important;
-                margin:0 !important; padding:0 !important; overflow:hidden !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedFormScrollArea {
-                display:block !important; position:relative !important; flex:1 1 0 !important;
-                width:100% !important; height:0 !important; min-height:0 !important;
-                overflow-x:hidden !important; overflow-y:auto !important;
-                -webkit-overflow-scrolling:touch !important; overscroll-behavior-y:contain !important;
-                touch-action:pan-y !important; padding:0 0 14px !important; box-sizing:border-box !important;
-            }
-            body.monthly-feed-entry-mode #monthlyFeedEntryView > .monthly-feed-actions {
-                display:flex !important; flex:0 0 44px !important; position:relative !important;
-                width:100% !important; height:44px !important; min-height:44px !important;
-                margin:0 !important; padding:3px 0 !important; justify-content:center !important;
-                align-items:center !important; z-index:3 !important; background:#fff !important;
-                border-top:1px solid #e5e7eb !important;
-            }
-            body.monthly-feed-entry-mode .monthly-feed-actions .btn { height:34px !important; }
-            body.monthly-feed-entry-mode.monthly-feed-actions-lifted #monthlyFeedEntryView > .monthly-feed-actions {
-                transform:translateY(-40px) !important;
-            }
-        }
-
 </style>
 </head>
 <body>
@@ -2368,11 +2244,9 @@
             <div id="monthlyFeed" class="section">
                 <div id="monthlyFeedBreadcrumb" aria-label="বর্তমান অবস্থান"></div>
                 <div class="card">
-                    <div id="monthlyFeedView" style="display:block">
                     <div id="monthlyFeedEntryView">
-                        <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)" style="min-height:0;">
-                            <div id="monthlyFeedFormScrollArea">
-                            <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
+                        <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
+                        <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
                             <input type="hidden" id="monthlyFeedEditId">
                             <div class="monthly-feed-meta-row">
                                 <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
@@ -2382,14 +2256,12 @@
                             </div>
                             <div id="monthlyFeedRows"></div>
                             <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
+                            <div class="finance-actions monthly-feed-actions">
+                                <button type="submit" class="btn btn-primary">সেভ</button>
+                                <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
+                                <button type="button" class="btn btn-info" onclick="showSavedFeedPurchaseRecords()">সংরক্ষিত রেকর্ড</button>
                             </div>
                         </form>
-                        <div class="finance-actions monthly-feed-actions">
-                            <button type="submit" form="monthlyFeedForm" class="btn btn-primary">সেভ</button>
-                            <button type="button" class="btn btn-success" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
-                            <button type="button" class="btn btn-info" onclick="showSavedFeedPurchaseRecords()">সংরক্ষিত রেকর্ড</button>
-                        </div>
-                    </div>
                     </div>
                     <div id="feedPurchaseRecordSavedView" hidden style="display:none !important">
                             <div class="finance-saved-top">
@@ -3816,17 +3688,14 @@
             bar.classList.add('visible');
         }
         function showMonthlyFeed() {
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
             if (sharedBackbar) sharedBackbar.style.removeProperty('display');
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
-            document.body.classList.add('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
-            document.getElementById('monthlyFeedView').style.display = 'block';
-            document.getElementById('monthlyFeedEntryView').style.display = 'flex';
+            document.getElementById('monthlyFeedEntryView').style.display = 'block';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             const recordsView = document.getElementById('feedPurchaseRecordSavedView');
             if (recordsView) { recordsView.hidden = true; recordsView.style.setProperty('display','none','important'); }
@@ -3850,7 +3719,6 @@
             updateFeedPurchaseRecordGrandTotal();
         }
         function showFeedPurchaseRecord() {
-            document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
@@ -3962,13 +3830,11 @@
         let feedPurchaseLastVisitedMonthKey = null;
         const feedPurchaseMonthNames = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
         async function showSavedFeedPurchaseRecords() {
-            document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             try { localStorage.setItem('agroFish02CurrentSubView', 'feedPurchaseRecordSavedView'); } catch (_) {}
             document.body.classList.add('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
             if (sharedBackbar) { sharedBackbar.style.removeProperty('display'); sharedBackbar.classList.add('visible'); }
             document.getElementById('monthlyFeed').classList.add('feed-purchase-record-mode');
-            document.getElementById('monthlyFeedView').style.display = 'none';
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             const savedView = document.getElementById('feedPurchaseRecordSavedView');
@@ -4219,9 +4085,7 @@
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
         async function showSavedMonthlyFeed() {
-            document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
-            document.getElementById('monthlyFeedView').style.display = 'none';
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
             selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
@@ -4446,7 +4310,6 @@
             showSection('finance', button || document.getElementById('financeNavButton'));
         }
         function showSalesReceiptEntry() {
-            document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
             document.body.classList.add('receipt-entry-mode', 'receipt-actions-lifted');
             setPageBack(function() { goHome(); }, false);
@@ -5729,7 +5592,6 @@
         // Shared section switcher used by the main menu and page actions.
         // Keep this global because the navigation buttons call it through inline handlers.
         function showSection(sectionId, button) {
-            if (sectionId !== 'monthlyFeed') document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             const target = document.getElementById(sectionId);
             if (!target) {
                 console.error('পেজ পাওয়া যায়নি:', sectionId);
