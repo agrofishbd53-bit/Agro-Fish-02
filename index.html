@@ -3983,6 +3983,10 @@
             if (last && input.closest('.feed-record-item') === last && input.value.trim() !== '' && !last.dataset.nextRowAdded) {
                 last.dataset.nextRowAdded = 'true';
                 document.getElementById('feedPurchaseRecordRows').insertAdjacentHTML('beforeend',feedPurchaseRecordRowHtml('',true));
+                const newRow = document.querySelector('#feedPurchaseRecordRows .feed-record-item:last-child');
+                if (newRow) {
+                    requestAnimationFrame(() => newRow.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'}));
+                }
             }
         }
         function updateFeedPurchaseRecordGrandTotal() {
