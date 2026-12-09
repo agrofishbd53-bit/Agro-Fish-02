@@ -5608,6 +5608,7 @@
 
         // Return to the real Home view without affecting authentication/session state.
         function goHome() {
+            document.body.classList.remove('receipt-entry-mode');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
             document.querySelectorAll('#appContainer .section').forEach(section => {
