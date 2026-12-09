@@ -2739,7 +2739,7 @@
                                         <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>
                                         <div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>
-                                        <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>
+                                        <div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)" onchange="handleReceiptProductRateCommit(this)"></div>
                                         <div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>
                                     </div>
                                 </div>
@@ -4585,20 +4585,35 @@
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>ওজন</label><input type="text" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>' +
-                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)" onchange="handleReceiptProductRateCommit(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
             container.appendChild(row);
+            return row;
+        }
+        function scrollReceiptProductRowIntoView(row) {
+            if (!row) return;
+            const mobile = window.matchMedia && window.matchMedia('(max-width:700px)').matches;
+            const scrollArea = mobile
+                ? document.getElementById('receiptFormScrollArea')
+                : document.getElementById('salesReceiptForm');
+            if (!scrollArea || !scrollArea.contains(row)) return;
             requestAnimationFrame(() => requestAnimationFrame(() => {
-                let parent = row.parentElement;
-                while (parent && parent !== document.body) {
-                    const style = window.getComputedStyle(parent);
-                    if (/(auto|scroll)/.test(style.overflowY) && parent.scrollHeight > parent.clientHeight) {
-                        parent.scrollTo({top: parent.scrollHeight, behavior:'smooth'});
-                    }
-                    parent = parent.parentElement;
+                const rowRect = row.getBoundingClientRect();
+                const areaRect = scrollArea.getBoundingClientRect();
+                if (rowRect.bottom > areaRect.bottom) {
+                    scrollArea.scrollTo({top: scrollArea.scrollTop + rowRect.bottom - areaRect.bottom + 18, behavior:'smooth'});
+                } else if (rowRect.top < areaRect.top) {
+                    scrollArea.scrollTo({top: Math.max(0, scrollArea.scrollTop - (areaRect.top - rowRect.top) - 18), behavior:'smooth'});
                 }
-                row.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'});
             }));
+        }
+        function handleReceiptProductRateCommit(field) {
+            if (!field || !String(field.value || '').trim()) return;
+            const row = field.closest('.receipt-product-row');
+            const rows = receiptProductRows();
+            if (!row || row !== rows[rows.length - 1]) return;
+            const newRow = addReceiptProductRow();
+            if (newRow) scrollReceiptProductRowIntoView(newRow);
         }
         function validateReceiptAnimalIds(showMessage) {
             const seen = new Set();
@@ -4681,7 +4696,7 @@
                 '<div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="receiptAnimalName" class="receipt-animal-name" placeholder="প্রাণীর নাম" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>পরিমাণ</label><input type="number" id="receiptQuantity" class="receipt-quantity" min="0.01" step="any" placeholder="পরিমাণ" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>ওজন</label><input type="text" id="receiptWeight" class="receipt-weight" placeholder="ওজন" onfocus="prepareReceiptWeightInput(this)" onblur="applyReceiptWeightUnit(this)"></div>' +
-                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
+                '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" id="receiptRate" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)" onchange="handleReceiptProductRateCommit(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" id="receiptItemAmount" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div></div>';
         }
         function formatReceiptMoney(value) {
