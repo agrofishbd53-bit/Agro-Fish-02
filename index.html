@@ -4581,8 +4581,8 @@
         }
         function showSalesReceiptEntry() {
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
-            document.body.classList.remove('receipt-price-entered');
-            document.body.classList.add('receipt-entry-mode', 'receipt-actions-lifted');
+            document.body.classList.remove('receipt-price-entered', 'receipt-product-active');
+            document.body.classList.add('receipt-entry-mode');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
@@ -4590,7 +4590,7 @@
             document.getElementById('salesReceiptActionBar').hidden = false;
         }
         async function showSavedSalesReceipts() {
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
@@ -4678,9 +4678,6 @@
             amountField.value = quantity !== null && rate !== null && Number.isFinite(quantity) && Number.isFinite(rate)
                 ? (quantity * rate).toFixed(2) : '';
             const rows = receiptProductRows();
-            if (field.classList.contains('receipt-rate') && rateField.value.trim() !== '' && window.matchMedia('(max-width:700px)').matches) {
-                document.body.classList.add('receipt-price-entered');
-            }
             if (field.classList.contains('receipt-rate') && rateField.value.trim() !== '' && row === rows[rows.length - 1] && !row.dataset.nextRowAdded) {
                 row.dataset.nextRowAdded = 'true';
                 const newRow = addReceiptProductRow();
@@ -5897,7 +5894,7 @@
                 monthlyFeedApp.classList.remove('monthly-feed-mobile-mode');
                 monthlyFeedApp.style.removeProperty('--monthly-feed-viewport-height');
             }
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
             document.querySelectorAll('#appContainer .section').forEach(section => {
@@ -7753,17 +7750,10 @@ input[type="reset"].agro-button-selected,
             }
         }
 
-/* On mobile, lift only the sales-receipt action buttons by 40px while the entry form is first opened. */
+/* Mobile only: after tapping any product-row field, move the separate bottom action bar down by 20px. */
         @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-actions-lifted #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
-                transform:translateY(-40px) !important;
-            }
-        }
-
-        /* After entering a sale price, move only the bottom receipt action buttons 20px lower on mobile. */
-        @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-actions-lifted.receipt-price-entered #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
-                transform:translateY(-20px) !important;
+            body.receipt-entry-mode.receipt-product-active #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
+                transform:translateY(20px) !important;
             }
         }
 
@@ -7881,8 +7871,20 @@ input[type="reset"].agro-button-selected,
         window.visualViewport.addEventListener('resize', syncHeight, {passive:true});
         window.visualViewport.addEventListener('scroll', syncHeight, {passive:true});
     }
+    function markProductFieldTapped(event) {
+        if (!receiptMobile()) return;
+        var field = event.target;
+        if (field && field.closest && field.closest('#receiptProductRows .receipt-product-row input, #receiptProductRows .receipt-product-row select, #receiptProductRows .receipt-product-row textarea')) {
+            document.body.classList.add('receipt-product-active');
+        }
+    }
+    document.addEventListener('pointerdown', markProductFieldTapped, true);
+    document.addEventListener('touchstart', markProductFieldTapped, {capture:true, passive:true});
     document.addEventListener('focusin', function (event) {
         var field = event.target;
+        if (field && field.closest && field.closest('#receiptProductRows .receipt-product-row input, #receiptProductRows .receipt-product-row select, #receiptProductRows .receipt-product-row textarea') && receiptMobile()) {
+            document.body.classList.add('receipt-product-active');
+        }
         if (!field || !field.matches || !field.matches('#salesReceiptForm input, #salesReceiptForm select, #salesReceiptForm textarea')) return;
         syncHeight();
         window.requestAnimationFrame(function () { reveal(field); });
