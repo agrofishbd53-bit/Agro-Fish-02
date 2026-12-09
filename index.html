@@ -4582,6 +4582,7 @@
         }
         function showSalesReceiptEntry() {
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
+            document.body.classList.remove('receipt-price-entered');
             document.body.classList.add('receipt-entry-mode', 'receipt-actions-lifted');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
@@ -5895,7 +5896,7 @@
                 monthlyFeedApp.classList.remove('monthly-feed-mobile-mode');
                 monthlyFeedApp.style.removeProperty('--monthly-feed-viewport-height');
             }
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
             document.querySelectorAll('#appContainer .section').forEach(section => {
