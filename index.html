@@ -2217,8 +2217,9 @@
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeed > .card {
                 display:flex !important;
-                flex:1 1 auto !important;
+                flex:1 1 0 !important;
                 flex-direction:column !important;
+                height:auto !important;
                 min-height:0 !important;
                 overflow:hidden !important;
                 margin-bottom:0 !important;
@@ -2232,6 +2233,9 @@
                 overflow:hidden !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedEntryView > h2 {
+                flex:0 0 auto !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > :not(.monthly-feed-actions) {
                 flex:0 0 auto !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
