@@ -4307,13 +4307,14 @@
         }
         function showSalesReceiptEntry() {
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
-            document.body.classList.add('receipt-entry-mode');
+            document.body.classList.add('receipt-entry-mode', 'receipt-actions-lifted');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
         }
         async function showSavedSalesReceipts() {
+            document.body.classList.remove('receipt-actions-lifted');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
@@ -5608,7 +5609,7 @@
 
         // Return to the real Home view without affecting authentication/session state.
         function goHome() {
-            document.body.classList.remove('receipt-entry-mode');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             const app = document.getElementById('appContainer');
             if (app) app.classList.add('home-view');
             document.querySelectorAll('#appContainer .section').forEach(section => {
@@ -7460,6 +7461,13 @@ input[type="reset"].agro-button-selected,
                 margin:0 !important; padding:3px 0 !important; justify-content:center !important;
                 align-items:center !important; z-index:3 !important; background:#fff !important;
                 border-top:1px solid #e5e7eb !important;
+            }
+        }
+
+/* On mobile, lift only the sales-receipt action buttons by 40px while the entry form is first opened. */
+        @media (max-width:700px) {
+            body.receipt-entry-mode.receipt-actions-lifted #salesReceiptEntryView > .receipt-actions {
+                transform:translateY(-40px) !important;
             }
         }
 
