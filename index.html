@@ -2757,10 +2757,10 @@
                                 </div>
                                 </div>
                             </form>
-                        </div>
-                        <div id="salesReceiptActionBar" class="finance-actions receipt-actions" hidden>
-                            <button type="submit" form="salesReceiptForm" class="btn btn-primary">সেভ</button>
-                            <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
+                            <div id="salesReceiptActionBar" class="finance-actions receipt-actions" hidden>
+                                <button type="submit" form="salesReceiptForm" class="btn btn-primary">সেভ</button>
+                                <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
+                            </div>
                         </div>
                         <div id="salesReceiptSavedView" style="display:none">
                             <div class="finance-saved-top">
@@ -7721,13 +7721,16 @@ input[type="reset"].agro-button-selected,
                 height:100% !important; min-height:0 !important; overflow:hidden !important;
             }
             body.receipt-entry-mode #salesReceiptEntryView {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
+                display:grid !important; flex:1 1 0 !important;
+                grid-template-columns:minmax(0,1fr) !important;
+                grid-template-rows:minmax(0,1fr) 44px !important;
                 height:100% !important; min-height:0 !important; overflow:hidden !important;
             }
             body.receipt-entry-mode #salesReceiptForm {
-                display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
-                position:relative !important; width:100% !important; height:0 !important;
-                min-height:0 !important; margin:0 !important; padding:0 !important; overflow:hidden !important;
+                display:flex !important; grid-row:1 !important; grid-column:1 !important;
+                flex-direction:column !important; position:relative !important;
+                width:100% !important; height:100% !important; min-height:0 !important;
+                margin:0 !important; padding:0 !important; overflow:hidden !important;
             }
             body.receipt-entry-mode #receiptFormScrollArea {
                 display:block !important; position:relative !important; inset:auto !important;
@@ -7740,14 +7743,14 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #receiptFormScrollArea > h2 {
                 display:block !important; margin:0 0 12px !important; padding:2px 0 !important;
             }
-            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar[hidden] { display:none !important; }
-            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
-                display:flex !important; flex:0 0 44px !important; position:relative !important;
+            body.receipt-entry-mode #salesReceiptActionBar[hidden] { display:none !important; }
+            body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
+                display:flex !important; grid-row:2 !important; grid-column:1 !important;
                 width:100% !important; height:44px !important; min-height:44px !important;
-                margin:0 !important; padding:3px 0 !important; justify-content:center !important;
-                align-items:center !important; z-index:3 !important; background:#fff !important;
-                border-top:1px solid #e5e7eb !important;
-                transform:none !important;
+                margin:0 !important; padding:3px 0 max(4px, env(safe-area-inset-bottom, 0px)) !important;
+                justify-content:center !important; align-items:center !important;
+                z-index:3 !important; background:#fff !important;
+                border-top:1px solid #e5e7eb !important; box-sizing:border-box !important;
             }
         }
 
