@@ -2262,39 +2262,60 @@
         }
 
 
-        /* Desktop only: monthly feed entry rows scroll; its bottom action buttons stay visible. */
+        /* Desktop only: constrain the monthly-feed page/card/form chain so only food rows scroll. */
         @media (min-width:701px) {
-            #monthlyFeed #monthlyFeedEntryView {
+            #appContainer #monthlyFeed.section.active {
                 display:flex !important;
+                flex:1 1 0 !important;
                 flex-direction:column !important;
-                height:calc(100vh - 230px) !important;
-                min-height:300px !important;
+                min-height:0 !important;
+                height:auto !important;
                 overflow:hidden !important;
             }
-            #monthlyFeed #monthlyFeedEntryView > h2 {
-                flex:0 0 auto !important;
-            }
-            #monthlyFeed #monthlyFeedForm {
+            #appContainer #monthlyFeed.section.active > .card {
                 display:flex !important;
-                flex:1 1 auto !important;
+                flex:1 1 0 !important;
                 flex-direction:column !important;
+                width:100% !important;
+                height:auto !important;
                 min-height:0 !important;
                 overflow:hidden !important;
             }
-            #monthlyFeed #monthlyFeedForm > :not(#monthlyFeedRows) {
+            #appContainer #monthlyFeed #monthlyFeedEntryView {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                width:100% !important;
+                height:auto !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed #monthlyFeedForm {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                width:100% !important;
+                height:0 !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+            }
+            #appContainer #monthlyFeed #monthlyFeedForm > :not(#monthlyFeedRows) {
                 flex:0 0 auto !important;
             }
-            #monthlyFeed #monthlyFeedRows {
-                flex:1 1 auto !important;
+            #appContainer #monthlyFeed #monthlyFeedRows {
+                display:block !important;
+                flex:1 1 0 !important;
+                width:100% !important;
                 min-height:0 !important;
                 max-height:none !important;
                 overflow-y:auto !important;
                 overflow-x:hidden !important;
                 overscroll-behavior-y:contain !important;
                 scrollbar-gutter:stable;
-                padding-right:6px !important;
+                padding:0 6px 8px 0 !important;
             }
-            #monthlyFeed #monthlyFeedForm .monthly-feed-actions {
+            #appContainer #monthlyFeed #monthlyFeedForm .monthly-feed-actions {
+                display:flex !important;
                 flex:0 0 auto !important;
                 position:relative !important;
                 margin-top:6px !important;
