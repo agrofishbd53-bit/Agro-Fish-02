@@ -7747,15 +7747,11 @@ input[type="reset"].agro-button-selected,
                 margin:0 !important; padding:3px 0 !important; justify-content:center !important;
                 align-items:center !important; z-index:3 !important; background:#fff !important;
                 border-top:1px solid #e5e7eb !important;
+                transform:translateY(-20px) !important;
             }
         }
 
-/* Mobile only: after tapping any product-row field, move the separate bottom action bar down by 20px. */
-        @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-product-active #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
-                transform:translateY(20px) !important;
-            }
-        }
+
 
 </style>
 
