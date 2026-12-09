@@ -2239,17 +2239,15 @@
                 flex:0 0 auto !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
+                display:block !important;
                 width:100% !important;
-                height:0 !important;
-                max-height:none !important;
+                height:auto !important;
+                max-height:calc(var(--monthly-feed-viewport-height, 100dvh) - 250px) !important;
                 min-height:0 !important;
-                overflow-y:auto !important;
+                overflow-y:scroll !important;
                 overflow-x:hidden !important;
                 -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior:contain !important;
+                overscroll-behavior-y:contain !important;
                 padding-bottom:8px !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-actions {
