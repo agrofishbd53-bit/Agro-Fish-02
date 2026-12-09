@@ -7856,6 +7856,18 @@ input[type="reset"].agro-button-selected,
         window.setTimeout(function () { syncHeight(); reveal(field); }, 250);
         window.setTimeout(function () { syncHeight(); reveal(field); }, 500);
     }, true);
+    document.addEventListener('change', function (event) {
+        var field = event.target;
+        if (!receiptMobile() || !field || !field.matches || !field.matches('#receiptProductRows .receipt-product-row input:not([readonly])')) return;
+        if (!String(field.value || '').trim()) return;
+        var fields = Array.from(document.querySelectorAll('#receiptProductRows .receipt-product-row input:not([readonly]):not([disabled])'));
+        var nextField = fields[fields.indexOf(field) + 1];
+        if (!nextField) return;
+        window.setTimeout(function () {
+            syncHeight();
+            reveal(nextField);
+        }, 80);
+    }, true);
     document.addEventListener('click', function (event) {
         if (event.target && event.target.closest && event.target.closest('#salesReceiptNavButton')) {
             window.setTimeout(syncHeight, 50);
