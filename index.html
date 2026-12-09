@@ -2866,7 +2866,7 @@
             const minuteText = (timeParts.find(part => part.type === 'minute') || {}).value || '';
             const periodText = (timeParts.find(part => part.type === 'dayPeriod') || {}).value || '';
             const timeText = hourText + ':' + minuteText + ' ' + periodText;
-            return '<span style="display:block;white-space:nowrap">' + dateText + '</span><span style="display:block;white-space:nowrap">' + timeText + '</span>';
+            return '<span style="display:block;white-space:nowrap">' + dateText + '</span><span style="display:block;white-space:nowrap !important;direction:ltr !important;unicode-bidi:isolate !important;text-align:center;min-width:max-content">' + timeText + '</span>';
         }
 
         function documentLastEditValue(value) {
