@@ -2758,7 +2758,7 @@
                                 </div>
                             </form>
                         </div>
-                        <div id="salesReceiptActionBar" class="finance-actions receipt-actions">
+                        <div id="salesReceiptActionBar" class="finance-actions receipt-actions" hidden>
                             <button type="submit" form="salesReceiptForm" class="btn btn-primary">সেভ</button>
                             <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
                         </div>
@@ -4587,7 +4587,7 @@
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
-            document.getElementById('salesReceiptActionBar').style.display = 'flex';
+            document.getElementById('salesReceiptActionBar').hidden = false;
         }
         async function showSavedSalesReceipts() {
             document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered');
@@ -4595,7 +4595,7 @@
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
             document.getElementById('salesReceiptEntryView').style.display = 'none';
-            document.getElementById('salesReceiptActionBar').style.display = 'none';
+            document.getElementById('salesReceiptActionBar').hidden = true;
             document.getElementById('salesReceiptSavedView').style.display = 'block';
             await loadFinance();
             renderSalesReceipts();
@@ -7676,7 +7676,7 @@ input[type="reset"].agro-button-selected,
                 margin:0 0 12px !important;
                 padding:2px 0 !important;
             }
-            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar {
+            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
                 display:flex !important;
                 grid-row:2 !important;
                 position:relative !important;
@@ -7743,7 +7743,8 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #receiptFormScrollArea > h2 {
                 display:block !important; margin:0 0 12px !important; padding:2px 0 !important;
             }
-            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar {
+            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar[hidden] { display:none !important; }
+            body.receipt-entry-mode #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
                 display:flex !important; flex:0 0 44px !important; position:relative !important;
                 width:100% !important; height:44px !important; min-height:44px !important;
                 margin:0 !important; padding:3px 0 !important; justify-content:center !important;
@@ -7754,14 +7755,14 @@ input[type="reset"].agro-button-selected,
 
 /* On mobile, lift only the sales-receipt action buttons by 40px while the entry form is first opened. */
         @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-actions-lifted #salesReceiptView > #salesReceiptActionBar {
+            body.receipt-entry-mode.receipt-actions-lifted #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
                 transform:translateY(-40px) !important;
             }
         }
 
         /* After entering a sale price, move only the bottom receipt action buttons 20px lower on mobile. */
         @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-actions-lifted.receipt-price-entered #salesReceiptView > #salesReceiptActionBar {
+            body.receipt-entry-mode.receipt-actions-lifted.receipt-price-entered #salesReceiptView > #salesReceiptActionBar:not([hidden]) {
                 transform:translateY(-20px) !important;
             }
         }
