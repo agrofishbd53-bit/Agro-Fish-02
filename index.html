@@ -4589,7 +4589,7 @@
             document.getElementById('salesReceiptEntryView').style.display = 'block';
         }
         async function showSavedSalesReceipts() {
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
@@ -4676,6 +4676,9 @@
             amountField.value = quantity !== null && rate !== null && Number.isFinite(quantity) && Number.isFinite(rate)
                 ? (quantity * rate).toFixed(2) : '';
             const rows = receiptProductRows();
+            if (field.classList.contains('receipt-rate') && rateField.value.trim() !== '' && window.matchMedia('(max-width:700px)').matches) {
+                document.body.classList.add('receipt-price-entered');
+            }
             if (field.classList.contains('receipt-rate') && rateField.value.trim() !== '' && row === rows[rows.length - 1] && !row.dataset.nextRowAdded) {
                 row.dataset.nextRowAdded = 'true';
                 const newRow = addReceiptProductRow();
@@ -7751,6 +7754,13 @@ input[type="reset"].agro-button-selected,
         @media (max-width:700px) {
             body.receipt-entry-mode.receipt-actions-lifted #salesReceiptEntryView > .receipt-actions {
                 transform:translateY(-40px) !important;
+            }
+        }
+
+        /* After entering a sale price, move only the bottom receipt action buttons 20px lower on mobile. */
+        @media (max-width:700px) {
+            body.receipt-entry-mode.receipt-actions-lifted.receipt-price-entered #salesReceiptEntryView > .receipt-actions {
+                transform:translateY(-20px) !important;
             }
         }
 
