@@ -3754,6 +3754,7 @@
             bar.classList.add('visible');
         }
         function showMonthlyFeed() {
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted');
             try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             document.body.classList.remove('feed-purchase-record-saved-view');
             const sharedBackbar = document.getElementById('sectionBackbar');
@@ -4380,6 +4381,7 @@
             showSection('finance', button || document.getElementById('financeNavButton'));
         }
         function showSalesReceiptEntry() {
+            document.body.classList.remove('monthly-feed-entry-mode', 'monthly-feed-actions-lifted');
             showSection('salesReceiptSection', document.getElementById('salesReceiptNavButton'));
             document.body.classList.add('receipt-entry-mode', 'receipt-actions-lifted');
             setPageBack(function() { goHome(); }, false);
