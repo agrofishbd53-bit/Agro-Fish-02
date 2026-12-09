@@ -4588,6 +4588,7 @@
                 '<div class="form-group"><label>বিক্রয় মূল্য</label><input type="number" class="receipt-rate" min="0" step="any" placeholder="বিক্রয় মূল্য" oninput="handleReceiptProductInput(this)"></div>' +
                 '<div class="form-group"><label>টাকা</label><input type="number" class="receipt-item-amount" min="0" step="any" placeholder="অটো হিসাব" readonly></div>';
             container.appendChild(row);
+            requestAnimationFrame(() => row.scrollIntoView({behavior:'smooth', block:'end', inline:'nearest'}));
         }
         function validateReceiptAnimalIds(showMessage) {
             const seen = new Set();
