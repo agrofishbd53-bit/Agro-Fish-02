@@ -4254,7 +4254,7 @@
                 const quantityText=[...quantityMap.entries()].map(([unit,value])=>value+' '+unit).join(' + ')||'০';
                 const total=Number(entry.amount||0);
                 const date=feedPurchaseRecordDate(entry);
-                return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td class="feed-record-total-box" colspan="2"><strong>মোট পরিমাণ</strong><span>'+esc(quantityText)+'</span></td><td class="feed-record-total-box" colspan="2"><strong>সর্বমোট টাকা</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></td></tr></tfoot></table></div>';
+                return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>খাবারের নাম</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td class="feed-record-total-box" colspan="2"><strong>মোট পরিমাণ :</strong><span>'+esc(quantityText)+'</span></td><td class="feed-record-total-box" colspan="2"><strong>সর্বমোট টাকা :</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></td></tr></tfoot></table></div>';
             });
             const annualSummary=renderFeedPurchaseAnnualSummary(year);
             if (window.matchMedia('(min-width:701px)').matches) {
@@ -8590,6 +8590,23 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 
 
 <style>
+/* Saved monthly feed totals: clearer labels and spacing on every device. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box strong {
+  display:block !important;
+  margin:0 0 7px !important;
+  color:#14532d !important;
+  font-size:16px !important;
+  font-weight:800 !important;
+  line-height:1.35 !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box span {
+  display:block !important;
+  margin-top:0 !important;
+  color:#14532d !important;
+  font-size:15px !important;
+  font-weight:800 !important;
+  line-height:1.35 !important;
+}
 /* Desktop only: remove the duplicate upper "সংরক্ষিত রেকর্ড" title; keep the lower month heading. */
 @media (min-width:701px) {
   #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-top > h2 {
