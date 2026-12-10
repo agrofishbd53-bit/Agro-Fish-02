@@ -2323,7 +2323,11 @@
 
 <style>
 @media(min-width:701px){
-  #animalEntryActionButtons,#animalStatusInlineSection{position:relative!important;top:-3px!important}
+  #animalEntryActionButtons,#animalStatusInlineSection{transform:translateY(-3px)!important}
+}
+@media(max-width:700px){
+  #animalEntryActionButtons{transform:none!important}
+  #animalStatusInlineSection{transform:none!important}
 }
 @media(max-width:700px){
   #animalAddCard .animal-entry-actions{margin-bottom:0!important;gap:3px!important}
