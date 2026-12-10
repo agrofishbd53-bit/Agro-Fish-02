@@ -7928,6 +7928,18 @@ input[type="reset"].agro-button-selected,
 })();
 
 </script>
+    <style>
+        /* Mobile saved-record screen: show only saved feed records, never the entry form or its action buttons. */
+        @media (max-width:700px) {
+            #appContainer #monthlyFeed.feed-purchase-record-mode #monthlyFeedEntryView,
+            #appContainer #monthlyFeed.feed-purchase-record-mode #monthlyFeedSavedView {
+                display:none !important;
+            }
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView:not([hidden]) {
+                display:flex !important;
+            }
+        }
+    </style>
 </body>
 </html>
 
