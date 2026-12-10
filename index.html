@@ -2559,7 +2559,7 @@
                     <form id="animalStatusForm" onsubmit="saveAnimalStatus(event)">
                         <div class="animal-status-form-grid">
                             <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:6px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;flex:1"><button type="button" class="btn btn-success" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
-                            <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="জন্তু নিয়ে গেছে"><option value="নিজেরা খেয়েছি"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="এখন আছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="জন্তু নিয়ে গেছে"><option value="নিজেরা খেয়েছে"><option value="অন্যকে দিয়েছি"><option value="অন্যান্য"></datalist></div>
                             <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required></div>
                             <div class="form-group"><label>বিবরণ / কারণ</label><textarea id="animalStatusNote" rows="2" placeholder="কী কারণে, কোথায় বা কী হয়েছে সংক্ষেপে লিখুন"></textarea></div>
                         </div>
@@ -3135,7 +3135,7 @@
         }
         function renderAnimalStatusCell(record) {
             const meta = getAnimalMeta(record);
-            const status = meta.status || 'আছে';
+            const status = meta.status || 'এখন আছে';
             const id = String(record.id || '').replace(/'/g, "\\'");
             return '<button type="button" class="animal-status-view-link" style="border:0;background:transparent;color:#14532d;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;padding:3px 5px" onclick="openAnimalStatusDetails(\'' + id + '\')">' + escapeAnimalStatusHtml(status) + '</button>';
         }
@@ -3143,7 +3143,7 @@
             const record = records.find(item => String(item.id) === String(recordId));
             if (!record) return;
             const meta = getAnimalMeta(record);
-            const status = meta.status || 'আছে';
+            const status = meta.status || 'এখন আছে';
             const events = Array.isArray(meta.statusEvents) ? meta.statusEvents : [];
             const sales = Array.isArray(meta.saleEvents) ? meta.saleEvents : [];
             const latestStatus = events.slice().sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
@@ -3380,13 +3380,13 @@
             }
             document.getElementById('animalStatusRecord').value = String(record.id);
             const meta = getAnimalMeta(record);
-            label.textContent = 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'আছে');
+            label.textContent = 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'এখন আছে');
         }
         function updateAnimalStatusCurrent() {
             const id = document.getElementById('animalStatusRecord').value;
             const record = records.find(item => String(item.id) === String(id));
             const meta = record ? getAnimalMeta(record) : null;
-            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'আছে') : '';
+            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'এখন আছে') : '';
         }
         function renderAnimalStatusRecords() {
             const body = document.getElementById('animalStatusRecordsBody');
