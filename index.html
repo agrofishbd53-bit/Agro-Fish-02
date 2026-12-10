@@ -2304,15 +2304,18 @@
 
 </style>
 <style>
-.animal-status-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.animal-status-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#animalStatusInlineSection .animal-status-form-grid .form-group{min-width:0}
+#animalStatusInlineSection .animal-status-form-grid input,#animalStatusInlineSection .animal-status-form-grid textarea{box-sizing:border-box;width:100%;min-width:0}
 #animalStatusCard .animal-records-scroll{width:100%;overflow:auto}
 #animalStatusCard .records-table{min-width:760px}
 @media(max-width:700px){
  .animal-entry-actions{gap:6px!important}
  .animal-entry-actions .btn{min-width:0;padding:9px 5px;font-size:clamp(10px,2.8vw,13px)}
- .animal-status-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- #animalStatusCard .form-group label{font-size:12px}
- #animalStatusCard .form-group input,#animalStatusCard .form-group select{padding:8px 5px;font-size:12px}
+ #animalStatusInlineSection .animal-status-form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #animalStatusInlineSection .form-group label{font-size:11px;line-height:1.25}
+ #animalStatusInlineSection .form-group input,#animalStatusInlineSection .form-group textarea{padding:7px 4px;font-size:11px}
+ #animalStatusInlineSection .animal-status-form-grid .btn{font-size:10px;padding:7px 4px}
  #animalStatusCard .records-table th,#animalStatusCard .records-table td{padding:6px 4px;font-size:10px}
 }
 </style>
@@ -2487,7 +2490,7 @@
                         <h2 style="text-align:center;margin:0 0 14px">প্রাণীর অবস্থা</h2>
                         <form id="animalStatusForm" onsubmit="saveAnimalStatus(event)">
                             <div class="animal-status-form-grid">
-                                <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:6px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;flex:1"><button type="button" class="btn btn-success" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
+                                <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:4px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;width:0;flex:1" oninput="document.getElementById('animalStatusRecord').value='';document.getElementById('animalStatusCurrentLabel').textContent=''"><button type="button" class="btn btn-success" style="padding:8px 9px;white-space:nowrap" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
                                 <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="এখন আছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="জন্তু নিয়ে গেছে"><option value="নিজেরা খেয়েছে"><option value="অন্যকে দিয়েছি"><option value="অন্যান্য"></datalist></div>
                                 <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required></div>
                                 <div class="form-group"><label>বিবরণ / কারণ</label><textarea id="animalStatusNote" rows="2" placeholder="কী কারণে, কোথায় বা কী হয়েছে সংক্ষেপে লিখুন"></textarea></div>
