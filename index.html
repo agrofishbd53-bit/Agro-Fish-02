@@ -1193,8 +1193,6 @@
                 display:block !important;
                 width:100% !important;
                 max-width:100% !important;
-                overflow-x:hidden !important;
-                overflow-y:hidden !important;
                 padding-bottom:6px;
                 box-sizing:border-box !important;
             }
@@ -2157,51 +2155,6 @@
         }
 
 
-        /* Monthly feed only: restore a visible, scrollable mobile form area. */
-        @media (max-width:700px) {
-            #appContainer #monthlyFeed.section.active {
-                display:flex !important;
-                flex-direction:column !important;
-                flex:1 1 0 !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            #appContainer #monthlyFeed.section.active > .card {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                width:100% !important;
-                height:auto !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            #appContainer #monthlyFeed #monthlyFeedEntryView {
-                display:flex !important;
-                flex:1 1 0 !important;
-                flex-direction:column !important;
-                height:auto !important;
-                min-height:0 !important;
-                overflow:hidden !important;
-            }
-            #appContainer #monthlyFeed #monthlyFeedEntryView > h2 {
-                display:block !important;
-                flex:0 0 auto !important;
-            }
-            #appContainer #monthlyFeed #monthlyFeedForm {
-                display:block !important;
-                flex:1 1 0 !important;
-                width:100% !important;
-                height:0 !important;
-                max-height:none !important;
-                min-height:0 !important;
-                overflow-x:hidden !important;
-                overflow-y:auto !important;
-                -webkit-overflow-scrolling:touch !important;
-                padding-bottom:12px !important;
-            }
-        }
-
-
         /* Monthly-feed mobile mode: fixed date/shop and totals; only food rows scroll. */
         @media (max-width:700px) {
             #appContainer.monthly-feed-mobile-mode {
@@ -2257,12 +2210,14 @@
                 display:block !important;
                 flex:1 1 0 !important;
                 width:100% !important;
+                height:0 !important;
                 min-height:0 !important;
                 max-height:none !important;
-                overflow-y:auto !important;
+                overflow-y:scroll !important;
                 overflow-x:hidden !important;
                 -webkit-overflow-scrolling:touch !important;
                 overscroll-behavior-y:contain !important;
+                touch-action:pan-y !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-grand-total {
                 display:flex !important;
