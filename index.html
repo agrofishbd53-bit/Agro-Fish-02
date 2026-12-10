@@ -2475,10 +2475,12 @@
                     </div>
                     <div id="summaryAnimalFilterNotice" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span id="summaryAnimalFilterText"></span><button type="button" class="btn btn-warning" onclick="clearSummaryAnimalFilter()">সব রেকর্ড দেখুন</button></div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
-                    <table class="records-table animal-records-table">
-                        <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
-                        <tbody id="recordsBody"></tbody>
-                    </table>
+                    <div class="animal-records-scroll">
+                        <table class="records-table animal-records-table">
+                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>আইডি নম্বর</th><th>পরিচিতি</th><th>ধরন</th><th>জাত / নোট</th><th>সংখ্যা</th><th>ওজন (কেজি)</th><th>ক্রয় মূল্য</th><th>স্বাস্থ্য</th><th>সময়কাল</th><th>বর্তমান অবস্থা</th><th>ছবি / ফাইল</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
+                            <tbody id="recordsBody"></tbody>
+                        </table>
+                    </div>
                     <div id="animalEditModal" class="modal">
                         <div class="modal-content">
                             <span class="close-btn" onclick="closeAnimalEdit()">&times;</span>
@@ -3219,6 +3221,7 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
+            document.body.classList.remove('animal-list-mode');
             // Re-activate the Animal Add section as well as its form card.
             // On refresh the breadcrumb can restore correctly while the section
             // itself remains inactive, leaving the Home content visible.
@@ -3232,6 +3235,7 @@
         async function showSavedAnimals(filter = null) {
             summaryAnimalFilter = filter;
             document.body.classList.remove('animal-entry-mode');
+            document.body.classList.add('animal-list-mode');
             setPageBack(function() { showAnimalEntry(); }, false);
             document.getElementById('animalEntryCard').classList.add('hidden');
             document.getElementById('savedAnimalsCard').classList.remove('hidden');
@@ -4600,7 +4604,7 @@
         }
         window.addEventListener('resize', updateSavedReceiptStickyOffset);
         async function showSavedSalesReceipts() {
-            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial');
+            document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial', 'animal-list-mode');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
@@ -5881,6 +5885,7 @@
         // Keep this global because the navigation buttons call it through inline handlers.
         function showSection(sectionId, button) {
             if (sectionId !== "salesReceiptSection") document.body.classList.remove("receipt-saved-mode");
+            if (sectionId !== "addRecord") document.body.classList.remove("animal-list-mode");
             const target = document.getElementById(sectionId);
             if (!target) {
                 console.error('পেজ পাওয়া যায়নি:', sectionId);
@@ -8212,6 +8217,71 @@ input[type="reset"].agro-button-selected,
         position:sticky !important;
         top:0 !important;
         z-index:3 !important;
+        background:#f8f9fa !important;
+    }
+</style>
+
+
+
+<style>
+    /* Saved animal list only: keep title/actions and all column headings fixed.
+       The records viewport is the only scrollable area on desktop and mobile. */
+    body.animal-list-mode #appContainer > .container {
+        display:flex !important;
+        flex:1 1 0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body.animal-list-mode #appContainer #addRecord {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard:not(.hidden) {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:0 !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        margin:0 !important;
+        overflow:hidden !important;
+        box-sizing:border-box !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard > .animal-records-scroll {
+        position:relative !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        overflow:auto !important;
+        overscroll-behavior:contain !important;
+        -webkit-overflow-scrolling:touch !important;
+        touch-action:pan-x pan-y !important;
+        isolation:isolate !important;
+        contain:paint !important;
+        scrollbar-width:auto !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard > .animal-records-scroll > .animal-records-table {
+        display:table !important;
+        width:max-content !important;
+        min-width:1200px !important;
+        max-width:none !important;
+        table-layout:auto !important;
+        border-collapse:collapse !important;
+        margin:0 !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard .animal-records-table thead th {
+        position:sticky !important;
+        top:0 !important;
+        z-index:5 !important;
         background:#f8f9fa !important;
     }
 </style>
