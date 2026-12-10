@@ -2488,7 +2488,7 @@
                 <div class="card hidden agro-scroll-region" id="savedAnimalsCard">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
                         <h2 style="margin:0">প্রাণী তালিকা</h2>
-                        <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
+                        <button type="button" class="animal-status-back-btn" onclick="backFromAnimalStatus()" style="background:#f28c28;border:1px solid #f28c28;color:#fff;padding:8px 18px;border-radius:6px;font-weight:600;cursor:pointer">← Back</button>
                     </div>
                     <div id="summaryAnimalFilterNotice" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span id="summaryAnimalFilterText"></span><button type="button" class="btn btn-warning" onclick="clearSummaryAnimalFilter()">সব রেকর্ড দেখুন</button></div>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><input type="checkbox" id="selectAllSavedAnimals" aria-label="সব প্রাণী নির্বাচন" title="সব নির্বাচন" style="width:22px;height:22px;cursor:pointer" onchange="toggleAllSavedAnimals(this.checked)"><button type="button" class="btn btn-danger" style="background:#dc2626;color:#fff" onclick="deleteSelectedAnimals()">ডিলিট</button></div>
@@ -3281,6 +3281,9 @@
             document.getElementById('animalStatusCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
+        function backFromAnimalStatus() {
+            showAnimalEntry();
+        }
         async function showSavedAnimals(filter = null) {
             summaryAnimalFilter = filter;
             document.body.classList.remove('animal-entry-mode');
@@ -3302,6 +3305,12 @@
             document.getElementById('savedAnimalsCard').classList.add('hidden');
             document.getElementById('animalStatusCard').classList.remove('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
+            const animalRootIndex = agroFishPageTrail.findIndex(item => item.id === 'addRecordNavButton');
+            if (animalRootIndex >= 0) agroFishPageTrail = agroFishPageTrail.slice(0, animalRootIndex + 1);
+            agroFishPageTrail.push({id:'animalStatusView',label:'প্রাণীর অবস্থা'});
+            renderAppBreadcrumb();
+            setPageBack(null, true);
+            try { localStorage.setItem('agroFish02CurrentView', 'animalStatusView'); } catch (_) {}
             const select = document.getElementById('animalStatusRecord');
             select.innerHTML = '<option value="">প্রাণী নির্বাচন করুন</option>' + records.map(record => {
                 const meta = getAnimalMeta(record);
@@ -6187,7 +6196,7 @@
             }
             // Page-level Back buttons inside cards duplicate the single shared Back control.
             document.querySelectorAll('#appContainer .section button').forEach(button => {
-                if (/^(←\s*)?Back$/i.test((button.textContent || '').trim())) button.style.display = 'none';
+                if (/^(←\s*)?Back$/i.test((button.textContent || '').trim()) && !button.classList.contains('animal-status-back-btn')) button.style.display = 'none';
             });
         }
         function setPageBack(action, visible) {
@@ -6213,6 +6222,7 @@
             const byId = value => document.getElementById(value);
             if (id === 'addRecordNavButton') showAnimalEntry();
             else if (id === 'animalListNavButton') { showSection('addRecord', byId('addRecordNavButton')); await showSavedAnimals(); }
+            else if (id === 'animalStatusView') await showAnimalStatus();
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
             else if (id === 'financeYearlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
