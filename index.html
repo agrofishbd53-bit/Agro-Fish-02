@@ -8399,4 +8399,16 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList>.r
 </html>
 
 
+<style>
+/* The saved-food view must never show the monthly management entry form or its Save/action buttons. */
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView #monthlyFeedForm,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView .monthly-feed-actions {
+    display:none !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
+    display:flex !important;
+}
+</style>
+
 <!-- pages-deploy-retry-refresh-and-button-highlight -->
