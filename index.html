@@ -2423,12 +2423,12 @@
                                 <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
                                 <span id="feedPurchaseRecordMonthLabel" aria-live="polite"></span>
                             </div>
-                            <div id="feedPurchaseRecordSavedList" style="display:none"></div>
+                            <div id="feedPurchaseRecordSavedList" class="agro-scroll-region" style="display:none"></div>
                         </div>
-                    <div id="monthlyFeedSavedView" style="display:none">
+                    <div id="monthlyFeedSavedView" class="agro-scroll-region" style="display:none">
                         <div class="monthly-feed-saved-header"><h2>খাবার কেনা সংরক্ষণ</h2><button type="button" class="btn btn-warning" onclick="showMonthlyFeed()">← Back</button></div>
                         <div class="finance-saved-actions"><input type="checkbox" id="selectAllMonthlyFeed" aria-label="সব খাবার কেনা মার্ক করুন" onchange="selectAllMonthlyFeed(this.checked)" style="width:20px;height:20px"><button type="button" onclick="deleteSelectedMonthlyFeed()" class="btn btn-danger">ডিলিট</button></div>
-                        <div id="monthlyFeedSavedList"></div>
+                        <div id="monthlyFeedSavedList" class="agro-scroll-region"></div>
                     </div>
                 </div>
             </div>
@@ -2468,7 +2468,7 @@
                         </div>
                     </form>
                 </div>
-                <div class="card hidden" id="savedAnimalsCard">
+                <div class="card hidden agro-scroll-region" id="savedAnimalsCard">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
                         <h2 style="margin:0">প্রাণী তালিকা</h2>
                         <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
@@ -2547,7 +2547,7 @@
                         </div>
                         <div id="documentUploadStatus" aria-live="polite"></div>
                     </div>
-                    <div id="documentSavedView" style="display:none">
+                    <div id="documentSavedView" class="agro-scroll-region" style="display:none">
                         <div class="document-list-toolbar">
                             <h3 style="margin:0 0 6px">সংরক্ষিত ডকুমেন্ট</h3>
                             <div style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
@@ -2626,7 +2626,7 @@
                         <div id="financeReportContent"></div>
                     </div>
                     
-                    <div id="financeSavedView" style="display:none">
+                    <div id="financeSavedView" class="agro-scroll-region" style="display:none">
                         <div class="finance-saved-top">
                             <h3>লেনদেনের সংরক্ষণ</h3>
                             <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
@@ -2736,7 +2736,7 @@
                                 <button type="button" class="btn btn-primary" onclick="showSavedSalesReceipts()">রশিদ সংরক্ষণ</button>
                             </div>
                         </div>
-                        <div id="salesReceiptSavedView" style="display:none">
+                        <div id="salesReceiptSavedView" class="agro-scroll-region" style="display:none">
                             <div class="finance-saved-top">
                                 <h3>রশিদ সংরক্ষণ তৈরি</h3>
                                 <button type="button" onclick="showSalesReceiptEntry()" class="btn btn-warning">Back</button>
@@ -7937,6 +7937,71 @@ input[type="reset"].agro-button-selected,
             width:19.33% !important;
         }
     </style>
+
+    <style>
+        /* Targeted scroll behavior: keep existing page design; scroll the active page content vertically. */
+        @media (min-width:701px) {
+            #appContainer .section.active > .card {
+                min-height:0 !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                overscroll-behavior-y:contain !important;
+            }
+            #appContainer .agro-scroll-region {
+                min-height:0 !important;
+                max-height:calc(100dvh - 190px) !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                overscroll-behavior-y:contain !important;
+                scrollbar-width:auto !important;
+            }
+        }
+        @media (max-width:700px) {
+            #appContainer .section.active > .card {
+                min-height:0 !important;
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:contain !important;
+            }
+            #appContainer .agro-scroll-region {
+                min-height:0 !important;
+                max-height:calc(100dvh - 190px) !important;
+                overflow-x:auto !important;
+                overflow-y:auto !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior:contain !important;
+                scrollbar-width:auto !important;
+                touch-action:pan-x pan-y !important;
+            }
+            /* Documents keep vertical scrolling on the list panel; each saved row scrolls sideways. */
+            #appContainer #documentSavedView {
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+            }
+            #appContainer #documentSavedView #documentList {
+                max-height:none !important;
+                overflow-x:auto !important;
+                overflow-y:visible !important;
+                -webkit-overflow-scrolling:touch !important;
+                touch-action:pan-x !important;
+            }
+        }
+        /* Keep table column headings visible while their saved rows scroll. */
+        #appContainer .agro-scroll-region .records-table thead th,
+        #appContainer .section.active > .card .records-table thead th {
+            position:sticky !important;
+            top:0 !important;
+            z-index:6 !important;
+        }
+        #appContainer #documentSavedView .document-list-toolbar {
+            position:sticky !important;
+            top:0 !important;
+            z-index:6 !important;
+            background:#fff !important;
+        }
+    </style>
+
 </body>
 </html>
 
