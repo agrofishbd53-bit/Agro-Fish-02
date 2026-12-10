@@ -8590,42 +8590,6 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 
 
 <style>
-/* Saved monthly feed totals: keep label and value on one single line. */
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box {
-  white-space:nowrap !important;
-  overflow:visible !important;
-  padding:3px 1px !important;
-}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box strong,
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box span {
-  display:inline !important;
-  margin:0 3px 0 0 !important;
-  padding:0 !important;
-  color:#14532d !important;
-  font-size:clamp(7px,1.55vw,12px) !important;
-  font-weight:800 !important;
-  line-height:1.2 !important;
-  white-space:nowrap !important;
-  overflow-wrap:normal !important;
-  word-break:normal !important;
-}
-/* Saved monthly feed totals: clearer labels and spacing on every device. */
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box strong {
-  display:block !important;
-  margin:0 0 7px !important;
-  color:#14532d !important;
-  font-size:16px !important;
-  font-weight:800 !important;
-  line-height:1.35 !important;
-}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot .feed-record-total-box span {
-  display:block !important;
-  margin-top:0 !important;
-  color:#14532d !important;
-  font-size:15px !important;
-  font-weight:800 !important;
-  line-height:1.35 !important;
-}
 /* Desktop only: remove the duplicate upper "সংরক্ষিত রেকর্ড" title; keep the lower month heading. */
 @media (min-width:701px) {
   #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-top > h2 {
@@ -8736,6 +8700,32 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
         overscroll-behavior-y:contain !important;
         touch-action:pan-y !important;
     }
+}
+
+/* Final saved-month totals rule: label, colon, amount and unit stay on one line. */
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot,
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot tr,
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box {
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box {
+  padding:3px 1px !important;
+  text-align:center !important;
+}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box strong,
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tfoot td.feed-record-total-box span {
+  display:inline !important;
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  margin:0 2px 0 0 !important;
+  padding:0 !important;
+  color:#14532d !important;
+  font-size:clamp(7px,1.55vw,13px) !important;
+  font-weight:800 !important;
+  line-height:1.2 !important;
 }
 </style>
 
