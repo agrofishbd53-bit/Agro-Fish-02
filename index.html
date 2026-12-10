@@ -8590,6 +8590,12 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 
 
 <style>
+/* Desktop only: remove the duplicate upper "সংরক্ষিত রেকর্ড" title; keep the lower month heading. */
+@media (min-width:701px) {
+  #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView > .finance-saved-top > h2 {
+    display:none !important;
+  }
+}
 /* Saved food-purchase month: keep both header rows fixed while only records scroll. */
 #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView #feedPurchaseRecordStickyHeader {
     display:block !important;
