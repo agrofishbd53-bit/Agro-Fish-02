@@ -2250,12 +2250,41 @@
                 overscroll-behavior-y:contain !important;
                 padding-bottom:8px !important;
             }
+            /* Keep only the food rows scrollable; totals stay visible above the fixed actions. */
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
+                display:flex !important;
+                flex:1 1 0 !important;
+                flex-direction:column !important;
+                width:100% !important;
+                height:0 !important;
+                max-height:none !important;
+                min-height:0 !important;
+                overflow:hidden !important;
+                padding-bottom:0 !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > :not(#monthlyFeedRows) {
+                flex:0 0 auto !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedRows {
+                display:block !important;
+                flex:1 1 0 !important;
+                width:100% !important;
+                min-height:0 !important;
+                max-height:none !important;
+                overflow-y:auto !important;
+                overflow-x:hidden !important;
+                -webkit-overflow-scrolling:touch !important;
+                overscroll-behavior-y:contain !important;
+            }
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-grand-total {
+                flex:0 0 auto !important;
+            }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-actions {
-                position:sticky !important;
-                bottom:0 !important;
+                position:relative !important;
+                bottom:auto !important;
                 z-index:5 !important;
                 flex:0 0 auto !important;
-                margin-top:auto !important;
+                margin-top:6px !important;
                 padding:7px 0 max(7px, env(safe-area-inset-bottom)) !important;
                 background:#fff !important;
             }
