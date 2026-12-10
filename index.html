@@ -3138,7 +3138,7 @@
             const meta = getAnimalMeta(record);
             const status = meta.status || 'আছে';
             const id = String(record.id || '').replace(/'/g, "\\'");
-            return '<button type="button" class="animal-status-view-link" style="border:0;background:transparent;color:#14532d;text-decoration:underline;cursor:pointer;font:inherit;font-weight:600;padding:3px 5px" onclick="openAnimalStatusDetails(\'' + id + '\')">' + escapeAnimalStatusHtml(status) + '</button>';
+            return '<button type="button" class="animal-status-view-link" style="border:0;background:transparent;color:#14532d;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;padding:3px 5px" onclick="openAnimalStatusDetails(\'' + id + '\')">' + escapeAnimalStatusHtml(status) + '</button>';
         }
         function openAnimalStatusDetails(recordId) {
             const record = records.find(item => String(item.id) === String(recordId));
