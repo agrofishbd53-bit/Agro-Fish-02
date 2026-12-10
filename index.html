@@ -3135,7 +3135,7 @@
         }
         function renderAnimalStatusCell(record) {
             const meta = getAnimalMeta(record);
-            const status = meta.status || 'এখন আছে';
+            const status = meta.status || 'আছে';
             const id = String(record.id || '').replace(/'/g, "\\'");
             return '<button type="button" class="animal-status-view-link" style="border:0;background:transparent;color:#14532d;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;padding:3px 5px" onclick="openAnimalStatusDetails(\'' + id + '\')">' + escapeAnimalStatusHtml(status) + '</button>';
         }
@@ -3143,32 +3143,47 @@
             const record = records.find(item => String(item.id) === String(recordId));
             if (!record) return;
             const meta = getAnimalMeta(record);
-            const status = meta.status || 'এখন আছে';
-            const events = Array.isArray(meta.statusEvents) ? meta.statusEvents : [];
+            const status = meta.status || 'আছে';
+            const events = Array.isArray(meta.statusEvents) ? meta.statusEvents.slice() : [];
             const sales = Array.isArray(meta.saleEvents) ? meta.saleEvents : [];
-            const latestStatus = events.slice().sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
-            const latestSale = sales.slice().sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
-            const isSale = status === 'বিক্রি হয়েছে' || status === 'বিক্রয় হয়ে গেছে';
-            const detail = isSale && latestSale
-                ? {date:latestSale.date || '', note:'বিক্রয় রশিদ: ' + (latestSale.receiptSerial || ''), amount:latestSale.amount, quantity:latestSale.quantity}
-                : latestStatus && latestStatus.status === status
-                    ? {date:latestStatus.date || '', note:latestStatus.note || ''}
-                    : (latestStatus ? {date:latestStatus.date || '', note:latestStatus.note || ''} : {});
+            // Show the original "আছে" entry for older records that predate status history.
+            if (!events.some(item => item.isInitial === true)) {
+                const initialDate = meta.date || (record.created_at ? String(record.created_at).slice(0,10) : '');
+                if (initialDate) events.push({status:'আছে',date:initialDate,note:'প্রাণী যোগ করার সময় প্রাথমিক অবস্থা',createdAt:record.created_at || initialDate,isInitial:true});
+            }
+            sales.forEach(item => events.push({status:'বিক্রয় হয়ে গেছে',date:item.date || '',note:'বিক্রয় রশিদ: ' + (item.receiptSerial || ''),amount:item.amount,quantity:item.quantity,createdAt:item.createdAt || '',isSale:true}));
+            events.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
             const content = document.getElementById('animalStatusDetailContent');
-            document.getElementById('animalStatusDetailTitle').textContent = (record.name || getAnimalType(record) || 'প্রাণী') + ' — ' + status;
+            document.getElementById('animalStatusDetailTitle').textContent = (record.name || getAnimalType(record) || 'প্রাণী') + ' — অবস্থার সম্পূর্ণ ইতিহাস';
             content.innerHTML = '';
-            const addLine = (label,value) => {
-                const p=document.createElement('p'); p.style.margin='8px 0';
+            content.style.maxHeight = '55vh';
+            content.style.overflowY = 'auto';
+            content.style.paddingRight = '8px';
+            const addLine = (parent,label,value) => {
+                const p=document.createElement('p'); p.style.margin='6px 0';
                 const strong=document.createElement('strong'); strong.textContent=label + ': ';
-                p.appendChild(strong); p.appendChild(document.createTextNode(String(value || '-'))); content.appendChild(p);
+                p.appendChild(strong); p.appendChild(document.createTextNode(String(value || '-'))); parent.appendChild(p);
             };
-            addLine('আইডি নম্বর',meta.idNumber || '-');
-            addLine(isSale ? 'বিক্রয়ের তারিখ' : 'ঘটনার তারিখ',detail.date || '-');
-            if (isSale) {
-                addLine('বিক্রয় মূল্য','৳' + (detail.amount || 0));
-                addLine('বিক্রিত সংখ্যা',detail.quantity || '-');
-                addLine('বিবরণ',detail.note || 'বিক্রয় রশিদ থেকে স্বয়ংক্রিয়ভাবে এসেছে');
-            } else addLine('বিবরণ',detail.note || 'কোনো বিবরণ দেওয়া হয়নি');
+            addLine(content,'আইডি নম্বর',meta.idNumber || '-');
+            if (!events.length) {
+                addLine(content,'রেকর্ড','এখনো কোনো অবস্থার রেকর্ড নেই');
+            } else {
+                events.forEach((item,index) => {
+                    const section=document.createElement('div');
+                    section.style.cssText='padding:10px 0;border-bottom:1px solid #ddd;';
+                    const heading=document.createElement('strong');
+                    heading.textContent=(item.status || '-') + (item.isInitial ? ' (প্রাথমিক অবস্থা)' : '');
+                    heading.style.display='block';
+                    section.appendChild(heading);
+                    addLine(section,'তারিখ',item.date || '-');
+                    if (item.isSale) {
+                        addLine(section,'বিক্রয় মূল্য','৳' + (item.amount || 0));
+                        addLine(section,'বিক্রিত সংখ্যা',item.quantity || '-');
+                    }
+                    addLine(section,'বিবরণ',item.note || 'কোনো বিবরণ দেওয়া হয়নি');
+                    content.appendChild(section);
+                });
+            }
             document.getElementById('animalStatusDetailModal').style.display='block';
         }
         function closeAnimalStatusDetails() {
@@ -3380,13 +3395,13 @@
             }
             document.getElementById('animalStatusRecord').value = String(record.id);
             const meta = getAnimalMeta(record);
-            label.textContent = 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'এখন আছে');
+            label.textContent = 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'আছে');
         }
         function updateAnimalStatusCurrent() {
             const id = document.getElementById('animalStatusRecord').value;
             const record = records.find(item => String(item.id) === String(id));
             const meta = record ? getAnimalMeta(record) : null;
-            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'এখন আছে') : '';
+            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'প্রাণী: ' + (record.name || getAnimalType(record) || '-') + ' | বর্তমান অবস্থা: ' + (meta.status || 'আছে') : '';
         }
         function renderAnimalStatusRecords() {
             const body = document.getElementById('animalStatusRecordsBody');
@@ -3411,6 +3426,11 @@
             const note = String(document.getElementById('animalStatusNote').value || '').trim();
             if (!status || !date) return alert('অবস্থা ও ঘটনার তারিখ লিখুন');
             if (!Array.isArray(meta.statusEvents)) meta.statusEvents = [];
+            // Preserve the original default state as the first history entry.
+            if (!meta.statusEvents.some(item => item.isInitial === true)) {
+                const initialDate = meta.date || (record.created_at ? String(record.created_at).slice(0,10) : '');
+                if (initialDate) meta.statusEvents.push({status:'আছে',date:initialDate,note:'প্রাণী যোগ করার সময় প্রাথমিক অবস্থা',createdAt:record.created_at || initialDate,isInitial:true});
+            }
             meta.status = status;
             meta.statusEvents.push({status,date,note,createdAt:new Date().toISOString()});
             const { error } = await supabaseClient.from('animals').update({notes:JSON.stringify(meta)}).eq('id',record.id);
