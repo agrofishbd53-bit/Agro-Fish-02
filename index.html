@@ -7962,34 +7962,40 @@ input[type="reset"].agro-button-selected,
             }
         }
         @media (max-width:700px) {
+            /* Mobile page content uses the existing document/body scroll; inner regions must not add a second vertical scroll. */
             #appContainer .section.active > .card {
                 min-height:0 !important;
-                overflow-x:hidden !important;
-                overflow-y:auto !important;
-                -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior-y:contain !important;
+                overflow-x:visible !important;
+                overflow-y:visible !important;
             }
             #appContainer .agro-scroll-region {
                 min-height:0 !important;
-                max-height:calc(100dvh - 190px) !important;
-                overflow-x:auto !important;
-                overflow-y:auto !important;
+                max-height:none !important;
+                overflow-y:visible !important;
                 -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior:contain !important;
                 scrollbar-width:auto !important;
-                touch-action:pan-x pan-y !important;
             }
-            /* Documents keep vertical scrolling on the list panel; each saved row scrolls sideways. */
+            /* Keep the document list's existing horizontal swipe without constraining its vertical height. */
             #appContainer #documentSavedView {
-                overflow-x:hidden !important;
-                overflow-y:auto !important;
+                max-height:none !important;
+                overflow-y:visible !important;
             }
             #appContainer #documentSavedView #documentList {
                 max-height:none !important;
-                overflow-x:auto !important;
                 overflow-y:visible !important;
                 -webkit-overflow-scrolling:touch !important;
                 touch-action:pan-x !important;
+            }
+            /* Feed saved records and year picker flow with the page instead of creating nested vertical scrollbars. */
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList,
+            #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordYearPicker {
+                height:auto !important;
+                max-height:none !important;
+                min-height:0 !important;
+                overflow-x:visible !important;
+                overflow-y:visible !important;
+                flex:none !important;
+                touch-action:auto !important;
             }
         }
         /* Keep table column headings visible while their saved rows scroll. */
