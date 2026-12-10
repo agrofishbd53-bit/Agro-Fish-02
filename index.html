@@ -2322,11 +2322,11 @@
 
 
 <style>
-/* Animal entry: move the desktop group slightly; remove mobile flex-created blank space. */
+/* Desktop only: remove the unused flex space after the animal fields so the full
+   status form and its Save button remain visible above the bottom system bar. */
 @media (min-width:701px) {
-  #animalEntryActionButtons,
-  #animalStatusInlineSection {
-    transform:translateY(-3px) !important;
+  body.animal-entry-mode #recordForm {
+    flex:0 0 auto !important;
   }
 }
 @media (max-width:700px) {
