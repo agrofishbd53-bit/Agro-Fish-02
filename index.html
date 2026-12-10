@@ -8012,6 +8012,25 @@ input[type="reset"].agro-button-selected,
             background:#fff !important;
         }
 
+        /* Scroll only the saved food-purchase records; leave 20px after the final record. */
+        #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
+            display:block !important;
+            box-sizing:border-box !important;
+            max-height:calc(100dvh - 160px) !important;
+            min-height:0 !important;
+            overflow-x:auto !important;
+            overflow-y:auto !important;
+            padding-bottom:20px !important;
+            overscroll-behavior-y:contain !important;
+            -webkit-overflow-scrolling:touch !important;
+            touch-action:pan-x pan-y !important;
+        }
+        @media (max-width:700px) {
+            #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
+                max-height:calc(100dvh - 140px) !important;
+            }
+        }
+
     </style>
 
 </body>
