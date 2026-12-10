@@ -7686,6 +7686,7 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #appContainer > .container {
                 display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
                 width:100% !important; height:0 !important; min-height:0 !important; overflow:hidden !important;
+                transform:none !important;
             }
             body.receipt-entry-mode #salesReceiptSection {
                 display:flex !important; flex:1 1 0 !important; flex-direction:column !important;
@@ -7734,15 +7735,6 @@ input[type="reset"].agro-button-selected,
 
 
 
-        /* Keep the buttons raised on entry; lower them after the sales-price field is focused. */
-        @media (max-width:700px) {
-            body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
-                transform:translateY(-60px) !important;
-            }
-            body.receipt-entry-mode.receipt-price-entered #salesReceiptActionBar:not([hidden]) {
-                transform:none !important;
-            }
-        }
 </style>
 
 <!-- document-view-deploy-retry -->
