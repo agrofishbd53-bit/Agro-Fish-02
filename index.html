@@ -2481,9 +2481,21 @@
                         <div class="animal-entry-actions" style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
                             <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
-                            <button type="button" class="btn btn-info" style="flex:1" onclick="showAnimalStatus()">প্রাণীর অবস্থা</button>
                         </div>
                     </form>
+                    <div id="animalStatusInlineSection" style="margin-top:18px;padding-top:14px;border-top:1px solid #ddd">
+                        <h2 style="text-align:center;margin:0 0 14px">প্রাণীর অবস্থা</h2>
+                        <form id="animalStatusForm" onsubmit="saveAnimalStatus(event)">
+                            <div class="animal-status-form-grid">
+                                <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:6px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;flex:1"><button type="button" class="btn btn-success" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
+                                <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="এখন আছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="জন্তু নিয়ে গেছে"><option value="নিজেরা খেয়েছে"><option value="অন্যকে দিয়েছি"><option value="অন্যান্য"></datalist></div>
+                                <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required></div>
+                                <div class="form-group"><label>বিবরণ / কারণ</label><textarea id="animalStatusNote" rows="2" placeholder="কী কারণে, কোথায় বা কী হয়েছে সংক্ষেপে লিখুন"></textarea></div>
+                            </div>
+                            <div id="animalStatusCurrentLabel" style="margin:0 0 10px;color:#555;font-size:13px"></div>
+                            <div style="display:flex;justify-content:center"><button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button></div>
+                        </form>
+                    </div>
                 </div>
                 <div class="card hidden agro-scroll-region" id="savedAnimalsCard">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
@@ -2550,22 +2562,6 @@
                             </form>
                         </div>
                     </div>
-                </div>
-                <div class="card hidden agro-scroll-region" id="animalStatusCard">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
-                        <h2 style="margin:0">প্রাণীর অবস্থা</h2>
-                        <button type="button" class="btn btn-warning" onclick="showAnimalEntry()">Back</button>
-                    </div>
-                    <form id="animalStatusForm" onsubmit="saveAnimalStatus(event)">
-                        <div class="animal-status-form-grid">
-                            <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:6px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;flex:1"><button type="button" class="btn btn-success" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
-                            <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="এখন আছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="জন্তু নিয়ে গেছে"><option value="নিজেরা খেয়েছে"><option value="অন্যকে দিয়েছি"><option value="অন্যান্য"></datalist></div>
-                            <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required></div>
-                            <div class="form-group"><label>বিবরণ / কারণ</label><textarea id="animalStatusNote" rows="2" placeholder="কী কারণে, কোথায় বা কী হয়েছে সংক্ষেপে লিখুন"></textarea></div>
-                        </div>
-                        <div id="animalStatusCurrentLabel" style="margin:0 0 10px;color:#555;font-size:13px"></div>
-                        <div style="display:flex;justify-content:center"><button type="submit" class="btn btn-primary">সংরক্ষণ করুন</button></div>
-                    </form>
                 </div>
             </div>
 
@@ -3341,7 +3337,6 @@
             setPageBack(function() { goHome(); }, false);
             document.getElementById('animalEntryCard').classList.remove('hidden');
             document.getElementById('savedAnimalsCard').classList.add('hidden');
-            document.getElementById('animalStatusCard').classList.add('hidden');
             selectNavButton(document.getElementById('addRecordNavButton'));
         }
         function backFromAnimalStatus() {
@@ -3360,20 +3355,9 @@
         }
 
         async function showAnimalStatus() {
-            document.body.classList.remove('animal-list-mode');
-            document.body.classList.add('animal-entry-mode');
-            showSection('addRecord');
-            setPageBack(function() { showAnimalEntry(); }, false);
-            document.getElementById('animalEntryCard').classList.add('hidden');
-            document.getElementById('savedAnimalsCard').classList.add('hidden');
-            document.getElementById('animalStatusCard').classList.remove('hidden');
-            selectNavButton(document.getElementById('addRecordNavButton'));
-            const animalRootIndex = agroFishPageTrail.findIndex(item => item.id === 'addRecordNavButton');
-            if (animalRootIndex >= 0) agroFishPageTrail = agroFishPageTrail.slice(0, animalRootIndex + 1);
-            agroFishPageTrail.push({id:'animalStatusView',label:'প্রাণীর অবস্থা'});
-            renderAppBreadcrumb();
-            setPageBack(null, true);
-            try { localStorage.setItem('agroFish02CurrentView', 'animalStatusView'); } catch (_) {}
+            showAnimalEntry();
+            const section = document.getElementById('animalStatusInlineSection');
+            if (section) section.scrollIntoView({behavior:'smooth',block:'start'});
             document.getElementById('animalStatusRecord').value = '';
             document.getElementById('animalStatusIdSearch').value = '';
             document.getElementById('animalStatusDate').value = localDateValue();
