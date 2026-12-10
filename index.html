@@ -8011,6 +8011,22 @@ input[type="reset"].agro-button-selected,
             z-index:6 !important;
             background:#fff !important;
         }
+
+        /* Only the Home > Monthly Feed > Food Purchase Saved page gets this vertical scroll area. */
+        #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
+            max-height:calc(100dvh - 300px) !important;
+            min-height:0 !important;
+            overflow-x:auto !important;
+            overflow-y:auto !important;
+            overscroll-behavior-y:contain !important;
+            -webkit-overflow-scrolling:touch !important;
+            touch-action:pan-x pan-y !important;
+        }
+        @media (max-width:700px) {
+            #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
+                max-height:calc(100dvh - 250px) !important;
+            }
+        }
     </style>
 
 </body>
