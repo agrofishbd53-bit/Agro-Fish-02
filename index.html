@@ -3382,6 +3382,8 @@
             return record && record.type || meta.type || '';
         }
         function showAnimalEntry() {
+            const statusDateField = document.getElementById('animalStatusDate');
+            if (statusDateField && !statusDateField.value) statusDateField.value = localDateValue();
             document.body.classList.remove('animal-list-mode');
             // Re-activate the Animal Add section as well as its form card.
             // On refresh the breadcrumb can restore correctly while the section
