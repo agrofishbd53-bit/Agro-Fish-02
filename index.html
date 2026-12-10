@@ -2302,6 +2302,28 @@
             }
         }
 
+        /* Mobile receipt actions: reserve the phone's bottom notification/navigation area on entry.
+           When the sales-price field is focused, return the action bar to the lower edge of the
+           keyboard-visible viewport so it moves down from its initial safe position. */
+        @media (max-width:700px) {
+            body.receipt-entry-mode #salesReceiptEntryView {
+                grid-template-rows:minmax(0,1fr) calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
+            }
+            body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
+                height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
+                min-height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
+                padding:3px 0 max(24px, env(safe-area-inset-bottom, 0px)) !important;
+            }
+            body.receipt-entry-mode.receipt-price-entered #salesReceiptEntryView {
+                grid-template-rows:minmax(0,1fr) 44px !important;
+            }
+            body.receipt-entry-mode.receipt-price-entered #salesReceiptActionBar:not([hidden]) {
+                height:44px !important;
+                min-height:44px !important;
+                padding:3px 0 4px !important;
+            }
+        }
+
 </style>
 </head>
 <body>
