@@ -2638,17 +2638,20 @@
                     
                     <div id="financeSavedView" class="agro-scroll-region" style="display:none">
                         <div class="finance-saved-top">
-                            <h3>লেনদেনের সংরক্ষণ</h3>
+                            <h3>লেনদেনের সংরক্ষণ তৈরি</h3>
                             <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
                         </div>
                         <div class="finance-saved-actions">
                             <input type="checkbox" id="selectAllFinance" aria-label="সব লেনদেন মার্ক করুন" onchange="selectAllFinance(this.checked)" style="width:20px;height:20px">
                             <button type="button" onclick="deleteSelectedFinance()" class="btn btn-danger">ডিলিট</button>
                         </div>
-                        <table class="records-table">
-                            <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রাতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
-                            <tbody id="financeBody"></tbody>
-                        </table>
+                        <div id="financeSavedTableScroll">
+                            <table class="records-table">
+                                <thead><tr><th>মার্ক</th><th>তারিখ</th><th>লেনদেনের ধরন</th><th>বিভাগ</th><th>প্রাণীর আইডি</th><th>টাকার পরিমাণ</th><th>পেমেন্ট পদ্ধতি</th><th>প্রাতিষ্ঠানিক নাম</th><th>বিবরণ</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead>
+                                <tbody id="financeBody"></tbody>
+                            </table>
+                            <div aria-hidden="true" style="height:40px;min-height:40px;width:1px"></div>
+                        </div>
                         <div id="financeEditModal" class="modal">
                             <div class="modal-content">
                                 <span class="close-btn" onclick="closeFinanceEdit()">&times;</span>
@@ -3703,7 +3706,7 @@
         async function showSavedFinance(last30Only = false) {
             financeSummaryLast30Only = last30Only;
             const savedTitle = document.querySelector("#financeSavedView .finance-saved-top h3");
-            if (savedTitle) savedTitle.textContent = last30Only ? 'পূর্ববর্তী ৩০ দিনের আয়-ব্যয়ের হিসাব' : 'লেনদেনের সংরক্ষণ';
+            if (savedTitle) savedTitle.textContent = last30Only ? 'পূর্ববর্তী ৩০ দিনের আয়-ব্যয়ের হিসাব' : 'লেনদেনের সংরক্ষণ তৈরি';
             setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeReportView').style.display = 'none';
@@ -8766,6 +8769,120 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
   font-size:clamp(7px,1.55vw,13px) !important;
   font-weight:400 !important;
   line-height:1.2 !important;
+}
+</style>
+
+
+
+
+<style>
+/* Finance saved transactions page only: fixed controls and two-axis record scrolling. */
+#appContainer #financeSavedView {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    overflow:hidden !important;
+}
+#appContainer #financeSavedView > .finance-saved-top,
+#appContainer #financeSavedView > .finance-saved-actions {
+    position:sticky !important;
+    flex:0 0 auto !important;
+    z-index:30 !important;
+    background:#fff !important;
+}
+#appContainer #financeSavedView > .finance-saved-top {
+    top:0 !important;
+    margin:0 0 8px !important;
+}
+#appContainer #financeSavedView > .finance-saved-actions {
+    top:0 !important;
+    margin:0 0 8px !important;
+}
+#appContainer #financeSavedView #financeSavedTableScroll {
+    display:block !important;
+    flex:1 1 auto !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-height:calc(100vh - 235px) !important;
+    overflow:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+}
+#appContainer #financeSavedView #financeSavedTableScroll > .records-table {
+    width:max-content !important;
+    min-width:1100px !important;
+    margin:0 !important;
+    table-layout:auto !important;
+}
+#appContainer #financeSavedView #financeSavedTableScroll > .records-table thead th {
+    position:sticky !important;
+    top:0 !important;
+    z-index:10 !important;
+    white-space:nowrap !important;
+    background:#f8f9fa !important;
+}
+#appContainer #financeSavedView #financeSavedTableScroll > .records-table th,
+#appContainer #financeSavedView #financeSavedTableScroll > .records-table td {
+    text-align:center !important;
+    vertical-align:middle !important;
+}
+@media (min-width:701px) {
+    #appContainer #financeSavedView > .finance-saved-top h3 {
+        font-size:22px !important;
+        line-height:1.3 !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions {
+        gap:10px !important;
+        font-size:16px !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions input[type="checkbox"] {
+        width:24px !important;
+        height:24px !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions .btn {
+        font-size:16px !important;
+        padding:7px 12px !important;
+    }
+    #appContainer #financeSavedView #financeSavedTableScroll > .records-table th {
+        font-size:14px !important;
+        line-height:1.3 !important;
+    }
+    #appContainer #financeSavedView #financeSavedTableScroll > .records-table td {
+        font-size:13px !important;
+    }
+}
+@media (max-width:700px) {
+    #appContainer #financeSavedView #financeSavedTableScroll {
+        max-height:calc(100vh - 205px) !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-top h3 {
+        font-size:15px !important;
+        line-height:1.25 !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions {
+        gap:6px !important;
+        font-size:11px !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions input[type="checkbox"] {
+        width:16px !important;
+        height:16px !important;
+    }
+    #appContainer #financeSavedView > .finance-saved-actions .btn {
+        font-size:11px !important;
+        padding:4px 9px !important;
+    }
+    #appContainer #financeSavedView #financeSavedTableScroll > .records-table {
+        min-width:1100px !important;
+    }
+    #appContainer #financeSavedView #financeSavedTableScroll > .records-table th,
+    #appContainer #financeSavedView #financeSavedTableScroll > .records-table td {
+        font-size:9px !important;
+        padding:3px 2px !important;
+    }
 }
 </style>
 
