@@ -2202,7 +2202,7 @@
         }
 
 
-        /* Monthly-feed mobile mode only: fixed app chrome, scrollable form, keyboard-safe fields. */
+        /* Monthly-feed mobile mode: fixed date/shop and totals; only food rows scroll. */
         @media (max-width:700px) {
             #appContainer.monthly-feed-mobile-mode {
                 height:var(--monthly-feed-viewport-height, 100dvh) !important;
@@ -2235,22 +2235,6 @@
             #appContainer.monthly-feed-mobile-mode #monthlyFeedEntryView > h2 {
                 flex:0 0 auto !important;
             }
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > :not(.monthly-feed-actions) {
-                flex:0 0 auto !important;
-            }
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
-                display:block !important;
-                width:100% !important;
-                height:auto !important;
-                max-height:calc(var(--monthly-feed-viewport-height, 100dvh) - 250px) !important;
-                min-height:0 !important;
-                overflow-y:scroll !important;
-                overflow-x:hidden !important;
-                -webkit-overflow-scrolling:touch !important;
-                overscroll-behavior-y:contain !important;
-                padding-bottom:8px !important;
-            }
-            /* Keep only the food rows scrollable; totals stay visible above the fixed actions. */
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm {
                 display:flex !important;
                 flex:1 1 0 !important;
@@ -2262,14 +2246,12 @@
                 overflow:hidden !important;
                 padding-bottom:0 !important;
             }
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > .monthly-feed-meta-row,
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > .monthly-feed-grand-total,
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > .monthly-feed-actions {
+            #appContainer.monthly-feed-mobile-mode #monthlyFeedFixedTop {
+                display:flex !important;
                 flex:0 0 auto !important;
-                position:relative !important;
-            }
-            #appContainer.monthly-feed-mobile-mode #monthlyFeedForm > :not(#monthlyFeedRows) {
-                flex:0 0 auto !important;
+                flex-direction:column !important;
+                width:100% !important;
+                min-height:0 !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedRows {
                 display:block !important;
@@ -2283,6 +2265,7 @@
                 overscroll-behavior-y:contain !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-grand-total {
+                display:flex !important;
                 flex:0 0 auto !important;
             }
             #appContainer.monthly-feed-mobile-mode #monthlyFeedForm .monthly-feed-actions {
@@ -2295,7 +2278,6 @@
                 background:#fff !important;
             }
         }
-
 
         /* Desktop only: keep the entry form and its action buttons hidden on monthly-feed subpages. */
         @media (min-width:701px) {
@@ -2456,12 +2438,14 @@
                     <div id="monthlyFeedEntryView">
                         <h2>মাসিক খাবার ব্যবস্থাপনা</h2>
                         <form id="monthlyFeedForm" onsubmit="saveMonthlyFeedPurchase(event)">
-                            <input type="hidden" id="monthlyFeedEditId">
-                            <div class="monthly-feed-meta-row">
-                                <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
-                            </div>
-                            <div class="monthly-feed-meta-row">
-                                <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
+                            <div id="monthlyFeedFixedTop">
+                                <input type="hidden" id="monthlyFeedEditId">
+                                <div class="monthly-feed-meta-row">
+                                    <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
+                                </div>
+                                <div class="monthly-feed-meta-row">
+                                    <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন"></div>
+                                </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
                             <div class="monthly-feed-grand-total"><div class="form-group"><label>সর্বমোট পরিমাণ</label><input type="text" id="feedGrandQuantity" readonly placeholder="একক অনুযায়ী মোট পরিমাণ"></div><div class="form-group"><label>সর্বমোট টাকা</label><input type="text" id="feedGrandTotal" readonly value="৳ 0.00"></div></div>
@@ -3910,11 +3894,13 @@
             const form = document.getElementById('monthlyFeedForm');
             const field = document.activeElement;
             if (!app || !app.classList.contains('monthly-feed-mobile-mode') || !form || !field || !form.contains(field)) return;
-            const formRect = form.getBoundingClientRect();
+            const rows = document.getElementById('monthlyFeedRows');
+            const scrollArea = rows && rows.contains(field) ? rows : form;
+            const areaRect = scrollArea.getBoundingClientRect();
             const fieldRect = field.getBoundingClientRect();
             const margin = 14;
-            if (fieldRect.bottom > formRect.bottom - margin) form.scrollTop += fieldRect.bottom - formRect.bottom + margin;
-            else if (fieldRect.top < formRect.top + margin) form.scrollTop -= formRect.top + margin - fieldRect.top;
+            if (fieldRect.bottom > areaRect.bottom - margin) scrollArea.scrollTop += fieldRect.bottom - areaRect.bottom + margin;
+            else if (fieldRect.top < areaRect.top + margin) scrollArea.scrollTop -= areaRect.top + margin - fieldRect.top;
         }
         (function bindMonthlyFeedMobileViewport() {
             if (window.__agroMonthlyFeedMobileViewportBound) return;
