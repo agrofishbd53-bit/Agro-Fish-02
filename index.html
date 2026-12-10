@@ -2319,6 +2319,37 @@
  #animalStatusCard .records-table th,#animalStatusCard .records-table td{padding:6px 4px;font-size:10px}
 }
 </style>
+<style>
+
+/* Animal entry: keep the complete add-animal and status form on one screen */
+html:has(body.animal-entry-mode),body.animal-entry-mode{height:100%;min-height:0;overflow:hidden!important}
+body.animal-entry-mode #appContainer{height:100dvh;min-height:0;overflow:hidden!important;display:flex;flex-direction:column}
+body.animal-entry-mode #appContainer>.container{flex:1 1 0;min-height:0;height:auto;overflow:hidden!important}
+body.animal-entry-mode #addRecord.section.active{display:flex;flex:1 1 0;min-height:0;overflow:hidden!important}
+body.animal-entry-mode #animalEntryCard{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:100%;overflow:hidden!important}
+body.animal-entry-mode #recordForm{display:flex;flex:0 0 auto!important;min-height:0;overflow:visible!important}
+body.animal-entry-mode #animalStatusInlineSection{flex:0 0 auto;min-height:0;margin-top:6px!important;padding-top:6px!important;overflow:hidden}
+body.animal-entry-mode #animalStatusInlineSection h2{font-size:clamp(13px,1.5vw,18px);margin:0 0 6px!important}
+body.animal-entry-mode #animalStatusInlineSection .animal-status-form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.animal-entry-mode #animalStatusInlineSection .form-group{min-width:0;margin:0}
+body.animal-entry-mode #animalStatusInlineSection .form-group label{display:block;margin:0 0 3px;font-size:clamp(10px,1vw,13px);line-height:1.2}
+body.animal-entry-mode #animalStatusInlineSection input,body.animal-entry-mode #animalStatusInlineSection textarea{box-sizing:border-box;width:100%;min-width:0;min-height:30px;padding:5px;font-size:clamp(10px,1vw,13px)}
+body.animal-entry-mode #animalStatusInlineSection textarea{height:34px;min-height:34px;resize:none}
+body.animal-entry-mode #animalStatusInlineSection #animalStatusCurrentLabel{font-size:11px!important;margin:3px 0 5px!important}
+body.animal-entry-mode #animalStatusInlineSection form>div:last-child .btn{min-height:30px;padding:5px 16px;font-size:12px}
+@media(max-width:700px){
+ body.animal-entry-mode #recordForm{flex:0 0 auto!important;gap:clamp(2px,.5vw,4px)!important}
+ body.animal-entry-mode #animalStatusInlineSection{margin-top:4px!important;padding-top:4px!important}
+ body.animal-entry-mode #animalStatusInlineSection h2{font-size:12px;margin:0 0 4px!important}
+ body.animal-entry-mode #animalStatusInlineSection .animal-status-form-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ body.animal-entry-mode #animalStatusInlineSection .form-group label{font-size:clamp(6px,1.55vw,9px);line-height:1.1;margin-bottom:2px}
+ body.animal-entry-mode #animalStatusInlineSection input,body.animal-entry-mode #animalStatusInlineSection textarea{height:clamp(23px,6vw,29px);min-height:clamp(23px,6vw,29px);padding:2px;font-size:clamp(6px,1.7vw,10px)}
+ body.animal-entry-mode #animalStatusInlineSection textarea{height:clamp(23px,6vw,29px);min-height:clamp(23px,6vw,29px)}
+ body.animal-entry-mode #animalStatusInlineSection #animalStatusCurrentLabel{font-size:9px!important;margin:2px 0 3px!important}
+ body.animal-entry-mode #animalStatusInlineSection form>div:last-child .btn{min-height:26px;padding:3px 12px;font-size:10px}
+}
+
+</style>
 </head>
 <body>
     <!-- Auth Container -->
