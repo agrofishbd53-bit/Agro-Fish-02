@@ -4347,10 +4347,22 @@
         }
         async function showSavedMonthlyFeed() {
             try { localStorage.setItem('agroFish02CurrentSubView', 'monthlyFeedSavedView'); } catch (_) {}
+            document.body.classList.remove('feed-purchase-record-saved-view');
             document.body.classList.add('monthly-feed-saved-mode');
+            const monthlyFeed = document.getElementById('monthlyFeed');
+            if (monthlyFeed) monthlyFeed.classList.remove('feed-purchase-record-mode');
+            const entryView = document.getElementById('monthlyFeedEntryView');
+            if (entryView) entryView.style.setProperty('display', 'none', 'important');
+            const purchaseRecordView = document.getElementById('feedPurchaseRecordView');
+            if (purchaseRecordView) purchaseRecordView.style.setProperty('display', 'none', 'important');
+            const purchaseRecordSavedView = document.getElementById('feedPurchaseRecordSavedView');
+            if (purchaseRecordSavedView) {
+                purchaseRecordSavedView.hidden = true;
+                purchaseRecordSavedView.style.setProperty('display', 'none', 'important');
+            }
             setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
-            document.getElementById('monthlyFeedEntryView').style.display = 'none';
-            document.getElementById('monthlyFeedSavedView').style.display = 'block';
+            const savedView = document.getElementById('monthlyFeedSavedView');
+            if (savedView) savedView.style.setProperty('display', 'flex', 'important');
             selectNavButton(document.getElementById('monthlyFeedSavedNavButton'));
             setPageBack(function(){ showMonthlyFeed(); }, false);
             const sharedBackbar = document.getElementById('sectionBackbar');
@@ -8415,6 +8427,18 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
+
+<style>
+/* খাবার কেনা সংরক্ষণ ভিউতে এন্ট্রি ফর্ম ও অন্য রেকর্ড ভিউ সম্পূর্ণ লুকানো থাকবে। */
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #feedPurchaseRecordView,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #feedPurchaseRecordSavedView {
+    display:none !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
+    display:flex !important;
+}
+</style>
 </body>
 </html>
 
