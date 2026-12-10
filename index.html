@@ -2322,17 +2322,30 @@
 
 
 <style>
+/* Only the animal-entry action buttons and status section are repositioned. */
 @media(min-width:701px){
-  #animalEntryActionButtons,#animalStatusInlineSection{transform:translateY(-3px)!important}
+  #animalEntryActionButtons,
+  #animalStatusInlineSection{
+    transform:translateY(-3px)!important;
+  }
 }
 @media(max-width:700px){
-  #animalEntryActionButtons{position:static!important;top:auto!important;transform:none!important;margin-bottom:0!important}
-  #animalStatusInlineSection{position:relative!important;top:-120px!important;transform:none!important;margin-bottom:-120px!important;margin-top:3px!important;padding-top:4px!important}
-}
-@media(max-width:700px){
-  #animalAddCard .animal-entry-actions{margin-bottom:0!important;gap:3px!important}
-  #animalStatusInlineSection{margin-top:3px!important;padding-top:4px!important}
-  #animalStatusInlineSection{position:relative!important;top:-120px!important;margin-bottom:-120px!important}
+  /* Keep the two action buttons in their original mobile position. */
+  #animalEntryActionButtons{
+    position:static!important;
+    top:auto!important;
+    transform:none!important;
+    margin-bottom:0!important;
+  }
+  /* Inline margin is 18px; -102px moves this whole section up exactly 120px. */
+  #animalStatusInlineSection{
+    position:static!important;
+    top:auto!important;
+    transform:none!important;
+    margin-top:-102px!important;
+    margin-bottom:0!important;
+    padding-top:4px!important;
+  }
   #animalStatusInlineSection h2{margin:0 0 5px!important}
   #animalStatusInlineSection .animal-status-form-grid{
     display:grid!important;
