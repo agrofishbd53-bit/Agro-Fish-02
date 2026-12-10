@@ -4581,6 +4581,7 @@
             document.body.classList.add('receipt-entry-mode', 'receipt-entry-initial');
             setPageBack(function() { goHome(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
+            document.body.classList.remove('receipt-saved-mode');
             document.getElementById('salesReceiptSavedView').style.display = 'none';
             document.getElementById('salesReceiptEntryView').style.display = 'block';
             document.getElementById('salesReceiptActionBar').hidden = false;
@@ -4590,6 +4591,7 @@
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
             setPageBack(function() { showSalesReceiptEntry(); }, false);
             document.getElementById('salesReceiptView').style.display = 'block';
+            document.body.classList.add('receipt-saved-mode');
             document.getElementById('salesReceiptEntryView').style.display = 'none';
             document.getElementById('salesReceiptActionBar').hidden = true;
             document.getElementById('salesReceiptSavedView').style.display = 'block';
@@ -8125,6 +8127,43 @@ input[type="reset"].agro-button-selected,
         position:sticky !important;
         top:0 !important;
         z-index:20 !important;
+        background:#f8f9fa !important;
+    }
+</style>
+
+<style>
+    /* Saved sales receipts: make the same outer page card that holds the animal list
+       the single real scroll container. The nested view must not trap scrolling. */
+    body.receipt-saved-mode #appContainer #salesReceiptSection > .card {
+        display:block !important;
+        height:100% !important;
+        min-height:0 !important;
+        max-height:100% !important;
+        overflow-x:auto !important;
+        overflow-y:auto !important;
+        padding-bottom:40px !important;
+        box-sizing:border-box !important;
+        overscroll-behavior:contain !important;
+        -webkit-overflow-scrolling:touch !important;
+        touch-action:pan-x pan-y !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView[style*="display: block"] {
+        display:contents !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow:visible !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table {
+        width:max-content !important;
+        min-width:1800px !important;
+        max-width:none !important;
+        table-layout:auto !important;
+        border-collapse:collapse !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table thead th {
+        position:sticky !important;
+        top:0 !important;
+        z-index:30 !important;
         background:#f8f9fa !important;
     }
 </style>
