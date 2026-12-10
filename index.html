@@ -7940,6 +7940,23 @@ input[type="reset"].agro-button-selected,
             }
         }
     </style>
+    <style>
+        /* Saved monthly-feed records: keep complete food names visible on mobile and desktop. */
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table {
+            table-layout:fixed !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th:first-child,
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table td:first-child {
+            width:42% !important;
+            white-space:normal !important;
+            overflow-wrap:anywhere !important;
+            word-break:normal !important;
+        }
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table th:not(:first-child),
+        #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-record-saved-table tbody td:not(:first-child) {
+            width:19.33% !important;
+        }
+    </style>
 </body>
 </html>
 
