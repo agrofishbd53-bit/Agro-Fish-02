@@ -2747,10 +2747,12 @@
                                     <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
                                 </div>
                             </div>
-                            <table class="records-table">
-                                <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>সর্বশেষ এডিট</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
-                                <tbody id="salesReceiptBody"></tbody>
-                            </table>
+                            <div class="receipt-saved-table-scroll">
+                                <table class="records-table">
+                                    <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>সর্বশেষ এডিট</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
+                                    <tbody id="salesReceiptBody"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -8124,85 +8126,69 @@ input[type="reset"].agro-button-selected,
 
 
 <style>
-    /* Sales Receipt Saved List: match the Animal List scrolling and 40px bottom space. */
-    #appContainer #salesReceiptSavedView {
-        min-height:0 !important;
-        overflow-x:auto !important;
-        overflow-y:auto !important;
-        padding-bottom:40px !important;
-        box-sizing:border-box !important;
-        overscroll-behavior:contain !important;
-        -webkit-overflow-scrolling:touch !important;
-        touch-action:pan-x pan-y !important;
-    }
-    /* Keep every saved-receipt column heading fixed while its records scroll. */
-    #appContainer #salesReceiptSavedView .records-table thead th {
-        position:sticky !important;
-        top:0 !important;
-        z-index:20 !important;
-        background:#f8f9fa !important;
-    }
-</style>
-
-<style>
-    /* Saved sales receipts: make the same outer page card that holds the animal list
-       the single real scroll container. The nested view must not trap scrolling. */
+    /* Saved sales receipts: controls stay outside the one scrolling records viewport. */
     body.receipt-saved-mode #appContainer #salesReceiptSection > .card {
-        display:block !important;
+        display:flex !important;
+        flex-direction:column !important;
         height:100% !important;
         min-height:0 !important;
         max-height:100% !important;
-        overflow-x:auto !important;
-        overflow-y:auto !important;
-        padding-bottom:40px !important;
+        overflow:hidden !important;
         box-sizing:border-box !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptView {
+        display:flex !important;
+        flex:1 1 auto !important;
+        flex-direction:column !important;
+        width:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView {
+        display:flex !important;
+        flex:1 1 auto !important;
+        flex-direction:column !important;
+        width:100% !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow:hidden !important;
+        padding:0 0 40px !important;
+        box-sizing:border-box !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-sticky-controls {
+        position:relative !important;
+        flex:0 0 auto !important;
+        display:block !important;
+        width:100% !important;
+        z-index:2 !important;
+        background:#fff !important;
+        box-sizing:border-box !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-table-scroll {
+        flex:1 1 auto !important;
+        min-width:0 !important;
+        min-height:0 !important;
+        width:100% !important;
+        overflow:auto !important;
         overscroll-behavior:contain !important;
         -webkit-overflow-scrolling:touch !important;
         touch-action:pan-x pan-y !important;
+        scrollbar-width:auto !important;
     }
-    /* Remove the intermediate view wrapper so sticky controls attach to the actual scrolling card. */
-    body.receipt-saved-mode #appContainer #salesReceiptView {
-        display:contents !important;
-        overflow:visible !important;
-    }
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView[style*="display: block"] {
-        display:contents !important;
-        min-height:0 !important;
-        max-height:none !important;
-        overflow:visible !important;
-    }
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table {
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-table-scroll .records-table {
         width:max-content !important;
         min-width:1800px !important;
         max-width:none !important;
         table-layout:auto !important;
         border-collapse:collapse !important;
+        margin-top:0 !important;
     }
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-sticky-controls {
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-table-scroll .records-table thead th {
         position:sticky !important;
         top:0 !important;
-        z-index:1000 !important;
-        display:block !important;
-        width:100% !important;
-        background:#fff !important;
-        isolation:isolate !important;
-        box-sizing:border-box !important;
-    }
-    /* Keep receipt rows and their Edit/Print controls below the fixed header area. */
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table {
-        position:relative !important;
-        z-index:1 !important;
-    }
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table tbody,
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table tbody tr,
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table tbody td {
-        position:static !important;
-        z-index:auto !important;
-    }
-    body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table thead th {
-        position:sticky !important;
-        top:var(--receipt-saved-controls-height, 0px) !important;
-        z-index:999 !important;
+        z-index:3 !important;
         background:#f8f9fa !important;
     }
 </style>
