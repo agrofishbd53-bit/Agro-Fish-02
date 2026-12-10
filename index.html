@@ -8864,3 +8864,23 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 </style>
+
+<style>
+/* Mobile saved month/year overview: keep the existing month grid unchanged and scroll its full contents. */
+@media (max-width:700px) {
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView #feedPurchaseRecordYearPicker {
+        display:block !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-y:contain !important;
+        touch-action:pan-y !important;
+        box-sizing:border-box !important;
+    }
+}
+</style>
