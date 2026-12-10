@@ -3369,8 +3369,9 @@
             renderAnimalStatusRecords();
         }
         function searchAnimalStatusRecord() {
-            const typedId = String(document.getElementById('animalStatusIdSearch').value || '').trim();
-            const record = records.find(item => String(getAnimalMeta(item).idNumber || '').trim() === typedId);
+            const normalizeId = value => String(value || '').trim().replace(/[০-৯]/g, digit => '0123456789'['০১২৩৪৫৬৭৮৯'.indexOf(digit)]);
+            const typedId = normalizeId(document.getElementById('animalStatusIdSearch').value);
+            const record = records.find(item => normalizeId(getAnimalMeta(item).idNumber) === typedId);
             const label = document.getElementById('animalStatusCurrentLabel');
             if (!typedId) { label.textContent = 'প্রাণীর আইডি নম্বর লিখুন।'; return; }
             if (!record) {
