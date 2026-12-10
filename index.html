@@ -8287,160 +8287,135 @@ input[type="reset"].agro-button-selected,
 </style>
 
 <style>
-    /* Saved monthly-feed purchases only: keep the breadcrumb, title, Back, mark/delete,
-       and every table heading fixed. The record rows are the only scrollable area. */
-    body.monthly-feed-saved-mode #appContainer > .container {
-        display:flex !important;
-        flex:1 1 0 !important;
-        height:0 !important;
-        min-height:0 !important;
-        overflow:hidden !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed {
-        display:flex !important;
-        flex:1 1 0 !important;
-        flex-direction:column !important;
-        height:0 !important;
-        min-height:0 !important;
-        overflow:hidden !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed > .card {
-        display:flex !important;
-        flex:1 1 0 !important;
-        flex-direction:column !important;
-        width:100% !important;
-        height:0 !important;
-        min-width:0 !important;
-        min-height:0 !important;
-        max-height:none !important;
-        margin:0 !important;
-        overflow:hidden !important;
-        box-sizing:border-box !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
-        display:flex !important;
-        flex:1 1 0 !important;
-        flex-direction:column !important;
-        width:100% !important;
-        height:0 !important;
-        min-width:0 !important;
-        min-height:0 !important;
-        max-height:none !important;
-        overflow:hidden !important;
-        box-sizing:border-box !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-header,
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .finance-saved-actions {
-        position:relative !important;
-        z-index:10 !important;
-        flex:0 0 auto !important;
-        background:#fff !important;
-        isolation:isolate !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
-        position:relative !important;
-        z-index:1 !important;
-        isolation:isolate !important;
-        contain:paint !important;
-        flex:1 1 0 !important;
-        width:100% !important;
-        height:0 !important;
-        min-width:0 !important;
-        min-height:0 !important;
-        overflow:auto !important;
-        overscroll-behavior:contain !important;
-        -webkit-overflow-scrolling:touch !important;
-        touch-action:pan-x pan-y !important;
-        scrollbar-width:auto !important;
-        padding-bottom:40px !important;
-        box-sizing:border-box !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList {
-        display:block !important;
-        width:100% !important;
-        height:auto !important;
-        min-width:0 !important;
-        min-height:0 !important;
-        max-height:none !important;
-        overflow:visible !important;
-        box-sizing:border-box !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table {
-        display:table !important;
-        width:max-content !important;
-        min-width:1400px !important;
-        max-width:none !important;
-        table-layout:auto !important;
-        border-collapse:collapse !important;
-        margin-top:0 !important;
-    }
-    body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table thead th {
-        position:sticky !important;
-        top:0 !important;
-        z-index:5 !important;
-        background:#f8f9fa !important;
-    }
-</style>
-
-
-<style>
-/* Only the actual খাবার কেনা সংরক্ষণ view: fixed title/actions, scrolling records. */
-body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active{display:flex!important;flex:1 1 0!important;flex-direction:column!important;height:0!important;min-height:0!important;overflow:hidden!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active>.card{display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;margin:0!important;overflow:hidden!important;box-sizing:border-box!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView:not([style*="display: none"]){display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView>.monthly-feed-saved-header,body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView>.finance-saved-actions{position:relative!important;z-index:20!important;flex:0 0 auto!important;background:#fff!important;isolation:isolate!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView>.monthly-feed-saved-records-scroll{position:relative!important;z-index:1!important;display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-width:0!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y!important;isolation:isolate!important;contain:paint!important;box-sizing:border-box!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList{display:block!important;width:max-content!important;min-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList>.records-table{display:table!important;width:max-content!important;min-width:1400px!important;max-width:none!important;table-layout:auto!important;margin-top:0!important;border-collapse:collapse!important}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList>.records-table thead th{position:sticky!important;top:0!important;z-index:10!important;background:#f8f9fa!important}
+/* খাবার কেনা সংরক্ষণ: keep the complete page frame and controls fixed; scroll only saved rows. */
+body.monthly-feed-saved-mode #appContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:100vh !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+}
+body.monthly-feed-saved-mode #appContainer > .header,
+body.monthly-feed-saved-mode #appContainer > .nav,
+body.monthly-feed-saved-mode #appContainer > .app-breadcrumb {
+    flex:0 0 auto !important;
+}
+body.monthly-feed-saved-mode #appContainer > .container {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+body.monthly-feed-saved-mode #appContainer > .container > .section-backbar {
+    flex:0 0 auto !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed > .card {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    margin:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-header,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .finance-saved-actions {
+    position:relative !important;
+    z-index:20 !important;
+    flex:0 0 auto !important;
+    background:#fff !important;
+    isolation:isolate !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
+    position:relative !important;
+    z-index:1 !important;
+    isolation:isolate !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList {
+    display:block !important;
+    width:max-content !important;
+    min-width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+    box-sizing:border-box !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table {
+    display:table !important;
+    width:max-content !important;
+    min-width:1400px !important;
+    max-width:none !important;
+    table-layout:auto !important;
+    border-collapse:separate !important;
+    border-spacing:0 !important;
+    margin:0 !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table thead {
+    position:relative !important;
+    z-index:5 !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table thead th {
+    position:sticky !important;
+    top:0 !important;
+    z-index:6 !important;
+    background:#f8f9fa !important;
+    isolation:isolate !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table tbody,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table tbody tr,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table tbody td {
+    position:relative !important;
+    z-index:0 !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table tbody button,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table tbody input {
+    position:relative !important;
+    z-index:0 !important;
+}
 </style>
 
 </body>
 </html>
 
 
-<style>
-/* Correct viewport and vertical scrolling only on খাবার কেনা সংরক্ষণ. */
-body.monthly-feed-saved-mode #appContainer {
-    display:flex !important;
-    flex-direction:column !important;
-    height:100dvh !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-}
-body.monthly-feed-saved-mode #appContainer > .container {
-    display:flex !important;
-    flex:1 1 0 !important;
-    flex-direction:column !important;
-    height:0 !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active,
-body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active > .card,
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
-    display:flex !important;
-    flex:1 1 0 !important;
-    flex-direction:column !important;
-    height:0 !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-header,
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .finance-saved-actions {
-    flex:0 0 auto !important;
-}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
-    display:block !important;
-    flex:1 1 0 !important;
-    height:0 !important;
-    min-height:0 !important;
-    overflow-x:auto !important;
-    overflow-y:auto !important;
-    -webkit-overflow-scrolling:touch !important;
-    overscroll-behavior:contain !important;
-    box-sizing:border-box !important;
-}
-</style>
-
-<!-- pages-deploy-retry-refresh-and-button-highlight -->
