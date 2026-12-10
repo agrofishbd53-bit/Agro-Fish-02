@@ -8439,6 +8439,34 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
     display:flex !important;
 }
 </style>
+
+<style>
+/* খাবার কেনা সংরক্ষণ: allow vertical finger scrolling and show an exact 40px tail gap. */
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
+    touch-action:pan-x pan-y !important;
+    overflow-x:hidden !important;
+    overflow-y:hidden !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
+    overflow-x:auto !important;
+    overflow-y:scroll !important;
+    touch-action:pan-x pan-y !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-x:contain !important;
+    overscroll-behavior-y:contain !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList {
+    padding-bottom:0 !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll::after {
+    content:"";
+    display:block;
+    width:1px;
+    height:40px;
+    min-height:40px;
+    flex:0 0 40px;
+}
+</style>
 </body>
 </html>
 
