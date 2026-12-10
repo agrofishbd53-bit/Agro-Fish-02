@@ -9037,3 +9037,30 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 </style>
+
+
+<style>
+/* Saved documents desktop only: compact Mark/Delete controls and clearer column headings. */
+@media (min-width:701px) {
+    #appContainer #documentSavedView .document-list-toolbar > div {
+        gap:7px !important;
+        font-size:10px !important;
+        line-height:1.1 !important;
+    }
+    #appContainer #documentSavedView .document-list-toolbar > div > span {
+        font-size:10px !important;
+        line-height:1.1 !important;
+    }
+    #appContainer #documentSavedView .document-list-toolbar > div > button {
+        font-size:10px !important;
+        line-height:1.1 !important;
+        padding:4px 8px !important;
+        min-height:0 !important;
+    }
+    #appContainer #documentSavedView .document-list-header > b {
+        font-size:12px !important;
+        line-height:1.25 !important;
+        font-weight:700 !important;
+    }
+}
+</style>
