@@ -2554,14 +2554,16 @@
                     </div>
                     <div id="documentSavedView" class="agro-scroll-region" style="display:none">
                         <div class="document-list-toolbar">
-                            <h3 style="margin:0 0 6px">সংরক্ষিত ডকুমেন্ট</h3>
+                            <h3 style="margin:0 0 6px">সংরক্ষিত ডকুমেন্ট তৈরি</h3>
                             <div style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
+                                <span>মার্ক</span>
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                             </div>
-                            <button type="button" onclick="showDocumentUpload()" class="btn" style="background:#f59e0b;color:#fff;border:1px solid #f59e0b">← Back</button>
                         </div>
-                        <div id="documentList" class="document-list" style="margin-top:0"></div>
+                        <div id="documentListScroll">
+                            <div id="documentList" class="document-list" style="margin-top:0"></div>
+                        </div>
                         <div id="documentEditModal" class="modal">
                             <div class="modal-content">
                                 <span class="close-btn" onclick="closeDocumentEdit()">&times;</span>
@@ -8881,6 +8883,44 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
         overscroll-behavior-y:contain !important;
         touch-action:pan-y !important;
         box-sizing:border-box !important;
+    }
+}
+</style>
+
+
+<style>
+/* Saved documents page only: allow two-axis scrolling on desktop and mobile. */
+#appContainer #documentSavedView[style*="display: block"] #documentListScroll {
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    max-height:calc(100vh - 220px) !important;
+    overflow:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView[style*="display: block"] #documentList {
+    display:block !important;
+    width:max-content !important;
+    min-width:100% !important;
+    max-width:none !important;
+    overflow:visible !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView[style*="display: block"] #documentList::after {
+    content:"";
+    display:block;
+    width:1px;
+    height:40px;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView[style*="display: block"] #documentListScroll {
+        max-height:calc(100vh - 190px) !important;
+        overflow:auto !important;
+        touch-action:pan-x pan-y !important;
     }
 }
 </style>
