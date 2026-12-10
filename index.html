@@ -2418,6 +2418,7 @@
                             </div>
                             <div id="feedPurchaseRecordYearPicker"></div>
                             <div id="feedPurchaseRecordMonthPicker" style="display:none"></div>
+                            <h2 id="feedPurchaseRecordSavedHeading" style="display:none;margin:0 0 8px">সংরক্ষিত রেকর্ড তৈরি</h2>
                             <div class="finance-saved-actions">
                                 <input type="checkbox" id="selectAllFeedPurchaseRecords" aria-label="সব খাবার কেনার রেকর্ড মার্ক করুন" onchange="selectAllFeedPurchaseRecords(this.checked)" style="width:20px;height:20px">
                                 <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
@@ -4129,6 +4130,7 @@
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             if(!yearsBox||!monthsBox||!actions||!list) return;
             yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
+            const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','none','important');
             if(label) label.textContent='';
             const currentYear=new Date().getFullYear();
             const savedYears=[...new Set(feedPurchaseSavedRecords.map(row=>Number(feedPurchaseRecordDate(row).slice(0,4))).filter(y=>Number.isInteger(y)&&y>=1000))];
@@ -4181,6 +4183,7 @@
             const list=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
+            const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','none','important');
             if(label) label.textContent='';
             monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>{const key=String(feedPurchaseSelectedYear)+'-'+String(index+1).padStart(2,'0');const selectedClass=key===feedPurchaseLastVisitedMonthKey?' feed-period-selected':'';return '<button type="button" class="feed-period-button'+selectedClass+'" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>';}).join('')+'</div>';
             // Desktop keeps its original button click behavior.
@@ -4235,6 +4238,7 @@
             const box=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
             yearsBox.style.setProperty('display','none','important'); monthsBox.style.setProperty('display','none','important'); actions.style.setProperty('display','flex','important'); box.style.setProperty('display','grid','important'); box.style.setProperty('visibility','visible','important'); box.style.setProperty('min-height','40px','important');
+            const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','block','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
             const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>new Date(a.created_at||a.transaction_date||0)-new Date(b.created_at||b.transaction_date||0));
