@@ -8478,6 +8478,26 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     max-width:none !important;
 }
 </style>
+
+<style>
+/* Animal list on desktop: keep its existing layout, but use readable table text
+   and keep the shared Back control anchored and visible on this page only. */
+@media (min-width:701px) {
+    body.animal-list-mode #appContainer #savedAnimalsCard .animal-records-table th,
+    body.animal-list-mode #appContainer #savedAnimalsCard .animal-records-table td {
+        font-size:14px !important;
+        padding:8px 7px !important;
+        line-height:1.25 !important;
+    }
+}
+body.animal-list-mode #appContainer > .container > #sectionBackbar {
+    display:flex !important;
+    flex:0 0 auto !important;
+    justify-content:flex-end !important;
+    visibility:visible !important;
+}
+</style>
+
 </body>
 </html>
 
