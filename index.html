@@ -8107,6 +8107,27 @@ input[type="reset"].agro-button-selected,
         }
     </style>
 
+
+<style>
+    /* Sales Receipt Saved List: match the Animal List scrolling and 40px bottom space. */
+    #appContainer #salesReceiptSavedView {
+        min-height:0 !important;
+        overflow-x:auto !important;
+        overflow-y:auto !important;
+        padding-bottom:40px !important;
+        box-sizing:border-box !important;
+        overscroll-behavior:contain !important;
+        -webkit-overflow-scrolling:touch !important;
+        touch-action:pan-x pan-y !important;
+    }
+    /* Keep every saved-receipt column heading fixed while its records scroll. */
+    #appContainer #salesReceiptSavedView .records-table thead th {
+        position:sticky !important;
+        top:0 !important;
+        z-index:20 !important;
+        background:#f8f9fa !important;
+    }
+</style>
 </body>
 </html>
 
