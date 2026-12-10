@@ -8994,3 +8994,46 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 </style>
+
+
+<style>
+/* Saved documents page only: mobile title sizing and clearly visible record checkboxes/headings. */
+#appContainer #documentSavedView #documentList .document-item-grid > input.document-mark {
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    appearance:auto !important;
+    -webkit-appearance:checkbox !important;
+    position:relative !important;
+    z-index:5 !important;
+    box-sizing:border-box !important;
+    width:20px !important;
+    min-width:20px !important;
+    max-width:20px !important;
+    height:20px !important;
+    min-height:20px !important;
+    margin:0 !important;
+    padding:0 !important;
+    accent-color:#166534 !important;
+    cursor:pointer !important;
+}
+#appContainer #documentSavedView .document-list-header > b {
+    font-size:10px !important;
+    line-height:1.2 !important;
+    font-weight:700 !important;
+    text-align:center !important;
+    overflow-wrap:normal !important;
+    word-break:keep-all !important;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView .document-list-toolbar > h3 {
+        font-size:15px !important;
+        line-height:1.25 !important;
+        margin-bottom:6px !important;
+    }
+    #appContainer #documentSavedView .document-list-header > b {
+        font-size:9px !important;
+        line-height:1.2 !important;
+    }
+}
+</style>
