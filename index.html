@@ -9040,26 +9040,30 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 
 <style>
-/* Saved documents desktop only: compact Mark/Delete controls and clearer column headings. */
+/* Saved documents desktop only: larger Mark/Delete controls and readable column headings. */
 @media (min-width:701px) {
     #appContainer #documentSavedView .document-list-toolbar > div {
-        gap:7px !important;
-        font-size:10px !important;
-        line-height:1.1 !important;
+        gap:10px !important;
+        font-size:14px !important;
+        line-height:1.25 !important;
+    }
+    #appContainer #documentSavedView .document-list-toolbar > div > input[type="checkbox"] {
+        width:24px !important;
+        height:24px !important;
     }
     #appContainer #documentSavedView .document-list-toolbar > div > span {
-        font-size:10px !important;
-        line-height:1.1 !important;
+        font-size:14px !important;
+        line-height:1.25 !important;
     }
     #appContainer #documentSavedView .document-list-toolbar > div > button {
-        font-size:10px !important;
-        line-height:1.1 !important;
-        padding:4px 8px !important;
+        font-size:14px !important;
+        line-height:1.25 !important;
+        padding:7px 12px !important;
         min-height:0 !important;
     }
     #appContainer #documentSavedView .document-list-header > b {
-        font-size:12px !important;
-        line-height:1.25 !important;
+        font-size:14px !important;
+        line-height:1.3 !important;
         font-weight:700 !important;
     }
 }
