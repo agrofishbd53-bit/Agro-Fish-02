@@ -8081,6 +8081,21 @@ input[type="reset"].agro-button-selected,
 
     </style>
 
+
+    <style>
+        /* Animal List only: match the saved monthly-feed list scrolling and 40px bottom space. */
+        #appContainer #addRecord #savedAnimalsCard:not(.hidden) {
+            min-height:0 !important;
+            overflow-x:auto !important;
+            overflow-y:auto !important;
+            padding-bottom:40px !important;
+            box-sizing:border-box !important;
+            overscroll-behavior:contain !important;
+            -webkit-overflow-scrolling:touch !important;
+            touch-action:pan-x pan-y !important;
+        }
+    </style>
+
 </body>
 </html>
 
