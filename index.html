@@ -8096,6 +8096,17 @@ input[type="reset"].agro-button-selected,
         }
     </style>
 
+
+    <style>
+        /* Animal List: keep every column heading fixed while the records scroll. */
+        #appContainer #addRecord #savedAnimalsCard:not(.hidden) .animal-records-table thead th {
+            position:sticky !important;
+            top:0 !important;
+            z-index:20 !important;
+            background:#f8f9fa !important;
+        }
+    </style>
+
 </body>
 </html>
 
