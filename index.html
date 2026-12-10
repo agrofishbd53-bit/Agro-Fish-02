@@ -8411,4 +8411,19 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
 }
 </style>
 
+<style>
+/* Restore the bottom reach of the records scroller on this saved-food page only. */
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
+    min-height:0 !important;
+    flex:1 1 0 !important;
+    height:0 !important;
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+    padding-bottom:40px !important;
+    box-sizing:border-box !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior:contain !important;
+}
+</style>
+
 <!-- pages-deploy-retry-refresh-and-button-highlight -->
