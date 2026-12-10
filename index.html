@@ -3417,7 +3417,6 @@
             if (error) return alert('অবস্থা সংরক্ষণে সমস্যা: ' + error.message);
             await loadData();
             await showAnimalStatus();
-            alert('প্রাণীর বর্তমান অবস্থা সংরক্ষণ হয়েছে।');
         }
         async function syncNewReceiptAnimalStatus(receipt) {
             const items = Array.isArray(receipt.receiptItems) ? receipt.receiptItems : [];
