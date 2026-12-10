@@ -2302,28 +2302,6 @@
             }
         }
 
-        /* Mobile receipt actions: reserve the phone's bottom notification/navigation area on entry.
-           When the sales-price field is focused, return the action bar to the lower edge of the
-           keyboard-visible viewport so it moves down from its initial safe position. */
-        @media (max-width:700px) {
-            body.receipt-entry-mode #salesReceiptEntryView {
-                grid-template-rows:minmax(0,1fr) calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
-            }
-            body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
-                height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
-                min-height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
-                padding:3px 0 max(24px, env(safe-area-inset-bottom, 0px)) !important;
-            }
-            body.receipt-entry-mode.receipt-price-entered #salesReceiptEntryView {
-                grid-template-rows:minmax(0,1fr) 44px !important;
-            }
-            body.receipt-entry-mode.receipt-price-entered #salesReceiptActionBar:not([hidden]) {
-                height:44px !important;
-                min-height:44px !important;
-                padding:3px 0 4px !important;
-            }
-        }
-
 </style>
 </head>
 <body>
@@ -7699,6 +7677,7 @@ input[type="reset"].agro-button-selected,
                 height:var(--receipt-viewport-height, 100dvh) !important;
                 max-height:var(--receipt-viewport-height, 100dvh) !important;
                 min-height:0 !important; overflow:hidden !important; padding-bottom:0 !important;
+                transform:translateY(var(--receipt-viewport-offset-top, 0px)) !important;
             }
             body.receipt-entry-mode #appContainer > .header,
             body.receipt-entry-mode #appContainer > #mainNav,
@@ -7722,8 +7701,11 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #salesReceiptEntryView {
                 display:grid !important; flex:1 1 0 !important;
                 grid-template-columns:minmax(0,1fr) !important;
-                grid-template-rows:minmax(0,1fr) 44px !important;
+                grid-template-rows:minmax(0,1fr) calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
                 height:100% !important; min-height:0 !important; overflow:hidden !important;
+            }
+            body.receipt-entry-mode.receipt-price-entered #salesReceiptEntryView {
+                grid-template-rows:minmax(0,1fr) 44px !important;
             }
             body.receipt-entry-mode #salesReceiptForm {
                 display:flex !important; grid-row:1 !important; grid-column:1 !important;
@@ -7745,8 +7727,9 @@ input[type="reset"].agro-button-selected,
             body.receipt-entry-mode #salesReceiptActionBar[hidden] { display:none !important; }
             body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
                 display:flex !important; grid-row:2 !important; grid-column:1 !important;
-                width:100% !important; height:44px !important; min-height:44px !important;
-                margin:0 !important; padding:3px 0 max(4px, env(safe-area-inset-bottom, 0px)) !important;
+                width:100% !important; height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
+                min-height:calc(44px + max(24px, env(safe-area-inset-bottom, 0px))) !important;
+                margin:0 !important; padding:3px 0 max(24px, env(safe-area-inset-bottom, 0px)) !important;
                 justify-content:center !important; align-items:center !important;
                 z-index:3 !important; background:#fff !important;
                 border-top:1px solid #e5e7eb !important; box-sizing:border-box !important;
@@ -7854,9 +7837,16 @@ input[type="reset"].agro-button-selected,
     function syncHeight() {
         var app = document.getElementById('appContainer');
         if (!app) return;
-        if (!receiptMobile()) { app.style.removeProperty('--receipt-viewport-height'); return; }
-        var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        if (!receiptMobile()) {
+            app.style.removeProperty('--receipt-viewport-height');
+            app.style.removeProperty('--receipt-viewport-offset-top');
+            return;
+        }
+        var viewport = window.visualViewport;
+        var h = viewport ? viewport.height : window.innerHeight;
+        var offsetTop = viewport ? viewport.offsetTop : 0;
         if (h > 0) app.style.setProperty('--receipt-viewport-height', Math.round(h) + 'px');
+        app.style.setProperty('--receipt-viewport-offset-top', Math.round(offsetTop) + 'px');
     }
     function reveal(field) {
         if (!field || !receiptMobile()) return;
