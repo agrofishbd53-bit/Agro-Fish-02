@@ -7947,13 +7947,18 @@ input[type="reset"].agro-button-selected,
                 overflow-y:auto !important;
                 overscroll-behavior-y:contain !important;
             }
-            /* Desktop: the page card is the single vertical scroller; inner regions do not create a second scrollbar. */
+            /* Desktop: nested regions use the page card; a saved-list card that is itself the page card keeps its one vertical scroll. */
             #appContainer .agro-scroll-region {
                 min-height:0 !important;
                 max-height:none !important;
                 overflow:visible !important;
                 overscroll-behavior:initial !important;
                 scrollbar-width:auto !important;
+            }
+            #appContainer .section.active > .card.agro-scroll-region {
+                overflow-x:hidden !important;
+                overflow-y:auto !important;
+                overscroll-behavior-y:contain !important;
             }
         }
         @media (max-width:700px) {
