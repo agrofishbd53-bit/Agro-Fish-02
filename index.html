@@ -8150,6 +8150,11 @@ input[type="reset"].agro-button-selected,
         -webkit-overflow-scrolling:touch !important;
         touch-action:pan-x pan-y !important;
     }
+    /* Remove the intermediate view wrapper so sticky controls attach to the actual scrolling card. */
+    body.receipt-saved-mode #appContainer #salesReceiptView {
+        display:contents !important;
+        overflow:visible !important;
+    }
     body.receipt-saved-mode #appContainer #salesReceiptSavedView[style*="display: block"] {
         display:contents !important;
         min-height:0 !important;
