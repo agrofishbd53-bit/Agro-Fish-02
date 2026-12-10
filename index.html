@@ -8777,11 +8777,14 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 
 <style>
 /* Finance saved transactions page only: fixed controls and two-axis record scrolling. */
-#appContainer #financeSavedView {
-    display:flex;
-    flex-direction:column;
-    min-width:0;
-    min-height:0;
+#appContainer #financeSavedView[style*="display: block"] {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:calc(100dvh - 220px) !important;
+    max-height:calc(100dvh - 220px) !important;
+    min-width:0 !important;
+    min-height:0 !important;
     overflow:hidden !important;
 }
 #appContainer #financeSavedView > .finance-saved-top,
@@ -8856,8 +8859,12 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
     }
 }
 @media (max-width:700px) {
+    #appContainer #financeSavedView[style*="display: block"] {
+        height:calc(100dvh - 245px) !important;
+        max-height:calc(100dvh - 245px) !important;
+    }
     #appContainer #financeSavedView #financeSavedTableScroll {
-        max-height:calc(100vh - 205px) !important;
+        max-height:none !important;
     }
     #appContainer #financeSavedView > .finance-saved-top h3 {
         font-size:15px !important;
