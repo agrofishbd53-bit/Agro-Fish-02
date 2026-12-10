@@ -8400,29 +8400,46 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList>.r
 
 
 <style>
-/* The saved-food view must never show the monthly management entry form or its Save/action buttons. */
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView,
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView #monthlyFeedForm,
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedEntryView .monthly-feed-actions {
-    display:none !important;
+/* Correct viewport and vertical scrolling only on খাবার কেনা সংরক্ষণ. */
+body.monthly-feed-saved-mode #appContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
 }
+body.monthly-feed-saved-mode #appContainer > .container {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed.section.active > .card,
 body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
     display:flex !important;
-}
-</style>
-
-<style>
-/* Restore the bottom reach of the records scroller on this saved-food page only. */
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
     min-height:0 !important;
+    overflow:hidden !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-header,
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .finance-saved-actions {
+    flex:0 0 auto !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
+    display:block !important;
     flex:1 1 0 !important;
     height:0 !important;
+    min-height:0 !important;
     overflow-x:auto !important;
     overflow-y:auto !important;
-    padding-bottom:40px !important;
-    box-sizing:border-box !important;
     -webkit-overflow-scrolling:touch !important;
     overscroll-behavior:contain !important;
+    box-sizing:border-box !important;
 }
 </style>
 
