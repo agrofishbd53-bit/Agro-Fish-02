@@ -2418,11 +2418,13 @@
                             </div>
                             <div id="feedPurchaseRecordYearPicker"></div>
                             <div id="feedPurchaseRecordMonthPicker" style="display:none"></div>
-                            <h2 id="feedPurchaseRecordSavedHeading" style="display:none;margin:0 0 8px">সংরক্ষিত রেকর্ড তৈরি</h2>
-                            <div class="finance-saved-actions">
-                                <input type="checkbox" id="selectAllFeedPurchaseRecords" aria-label="সব খাবার কেনার রেকর্ড মার্ক করুন" onchange="selectAllFeedPurchaseRecords(this.checked)" style="width:20px;height:20px">
-                                <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
-                                <span id="feedPurchaseRecordMonthLabel" aria-live="polite"></span>
+                            <div id="feedPurchaseRecordStickyHeader">
+                                <h2 id="feedPurchaseRecordSavedHeading" style="display:none;margin:0 0 8px">সংরক্ষিত রেকর্ড তৈরি</h2>
+                                <div class="finance-saved-actions">
+                                    <input type="checkbox" id="selectAllFeedPurchaseRecords" aria-label="সব খাবার কেনার রেকর্ড মার্ক করুন" onchange="selectAllFeedPurchaseRecords(this.checked)" style="width:20px;height:20px">
+                                    <button type="button" onclick="deleteSelectedFeedPurchaseRecords()" class="btn btn-danger">ডিলিট</button>
+                                    <span id="feedPurchaseRecordMonthLabel" aria-live="polite"></span>
+                                </div>
                             </div>
                             <div id="feedPurchaseRecordSavedList" class="agro-scroll-region" style="display:none"></div>
                         </div>
@@ -8582,6 +8584,115 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
         width:100% !important;
         margin:10px 0 0 !important;
         box-sizing:border-box !important;
+    }
+}
+</style>
+
+
+<style>
+/* Saved food-purchase month: keep both header rows fixed while only records scroll. */
+#appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView #feedPurchaseRecordStickyHeader {
+    display:block !important;
+    flex:0 0 auto !important;
+    position:sticky !important;
+    top:0 !important;
+    z-index:20 !important;
+    width:100% !important;
+    background:#fff !important;
+    padding:4px 0 6px !important;
+    box-sizing:border-box !important;
+}
+#appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedHeading {
+    display:block !important;
+    margin:0 0 8px !important;
+    padding:0 !important;
+    line-height:1.35 !important;
+}
+#appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader > .finance-saved-actions {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+    gap:10px !important;
+    margin:0 !important;
+    padding:0 !important;
+    min-height:30px !important;
+}
+#appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader #feedPurchaseRecordMonthLabel {
+    display:inline-block !important;
+    margin-left:2px !important;
+    white-space:nowrap !important;
+    font-weight:700 !important;
+}
+@media (min-width:701px) {
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+        display:flex !important;
+        flex-direction:column !important;
+        min-height:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+        display:grid !important;
+        max-height:calc(100vh - 270px) !important;
+        min-height:180px !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        align-content:start !important;
+        -webkit-overflow-scrolling:touch !important;
+    }
+}
+@media (max-width:700px) {
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader {
+        position:relative !important;
+        top:auto !important;
+        padding:2px 0 5px !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedHeading {
+        font-size:16px !important;
+        margin:0 0 6px !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader > .finance-saved-actions {
+        gap:6px !important;
+        min-height:26px !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader #selectAllFeedPurchaseRecords {
+        width:18px !important;
+        height:18px !important;
+        flex:0 0 18px !important;
+        margin:0 !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .btn {
+        margin:0 !important;
+        padding:4px 9px !important;
+        font-size:11px !important;
+        line-height:1.2 !important;
+        flex:0 0 auto !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader #feedPurchaseRecordMonthLabel {
+        font-size:12px !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+        display:block !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        padding:0 0 calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+        margin:0 !important;
+        box-sizing:border-box !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-y:contain !important;
+        touch-action:pan-y !important;
     }
 }
 </style>
