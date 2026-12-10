@@ -4256,6 +4256,9 @@
             } else {
                 box.innerHTML=cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
                 box.insertAdjacentHTML('beforeend',annualSummary);
+                /* On mobile, make the month records and annual totals one vertical scroll list. */
+                box.style.setProperty('display','block','important');
+                box.style.setProperty('min-height','0','important');
             }
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
@@ -8531,6 +8534,50 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
         height:20px;
         min-height:20px;
         flex:0 0 20px;
+    }
+}
+</style>
+
+<style>
+/* Mobile month detail: scroll every saved record through the annual totals. */
+@media (max-width:700px) {
+    #appContainer #monthlyFeed.feed-purchase-record-mode.active > .card {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedView {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList {
+        display:block !important;
+        flex:1 1 0 !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        padding:0 0 calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+        margin:0 !important;
+        box-sizing:border-box !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-y:contain !important;
+        touch-action:pan-y !important;
+    }
+    #appContainer #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordSavedList .feed-annual-summary {
+        display:block !important;
+        width:100% !important;
+        margin:10px 0 0 !important;
+        box-sizing:border-box !important;
     }
 }
 </style>
