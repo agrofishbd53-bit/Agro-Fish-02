@@ -8126,19 +8126,37 @@ input[type="reset"].agro-button-selected,
 
 
 <style>
-    /* Saved sales receipts: controls stay outside the one scrolling records viewport. */
+    /* Saved sales receipts: constrain this page to the app viewport on desktop and mobile.
+       Only .receipt-saved-table-scroll may scroll; the controls and table headings stay outside it. */
+    body.receipt-saved-mode #appContainer > .container {
+        display:flex !important;
+        flex:1 1 0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSection {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        height:0 !important;
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
     body.receipt-saved-mode #appContainer #salesReceiptSection > .card {
         display:flex !important;
         flex-direction:column !important;
-        height:100% !important;
+        flex:1 1 0 !important;
+        height:0 !important;
         min-height:0 !important;
-        max-height:100% !important;
+        max-height:none !important;
         overflow:hidden !important;
         box-sizing:border-box !important;
     }
     body.receipt-saved-mode #appContainer #salesReceiptView {
         display:flex !important;
-        flex:1 1 auto !important;
+        flex:1 1 0 !important;
+        height:0 !important;
         flex-direction:column !important;
         width:100% !important;
         min-width:0 !important;
