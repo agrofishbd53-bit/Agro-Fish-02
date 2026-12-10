@@ -4340,6 +4340,7 @@
             }, {passive:true});
         }
         async function showSavedMonthlyFeed() {
+            try { localStorage.setItem('agroFish02CurrentSubView', 'monthlyFeedSavedView'); } catch (_) {}
             setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
             document.getElementById('monthlyFeedSavedView').style.display = 'block';
@@ -6107,6 +6108,18 @@
             const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
             const archivedMatch = targetId === 'feedPurchaseArchivedYears';
+
+            // Restore the monthly-feed saved-purchases page itself after refresh.
+            if (savedSubView === 'monthlyFeedSavedView') {
+                showMonthlyFeed();
+                await showSavedMonthlyFeed();
+                if (savedTrail.length) {
+                    agroFishPageTrail = savedTrail;
+                    renderAppBreadcrumb();
+                    setPageBack(null, true);
+                }
+                return;
+            }
 
             // Restore the saved-record parent first. Loading that view resets the period,
             // so restore the saved year/month only after its records have finished loading.
@@ -8031,8 +8044,8 @@ input[type="reset"].agro-button-selected,
             background:#fff !important;
         }
 
-        /* Only the saved monthly-feed records scroll; the entry form and other pages are untouched. */
-        #appContainer #monthlyFeed #monthlyFeedSavedView {
+        /* Only show the monthly-feed saved-purchases page when it is the active view. */
+        #appContainer #monthlyFeed #monthlyFeedSavedView[style*="display: block"] {
             display:flex !important;
             flex-direction:column !important;
             width:100% !important;
