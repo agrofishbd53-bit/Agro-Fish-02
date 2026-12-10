@@ -8012,23 +8012,26 @@ input[type="reset"].agro-button-selected,
             background:#fff !important;
         }
 
-        /* Scroll only the saved food-purchase records; leave 20px after the final record. */
+        /* Keep every saved food-purchase row fully visible; the page scrolls, with 20px after the final row. */
+        #appContainer #monthlyFeed #monthlyFeedSavedView {
+            height:auto !important;
+            max-height:none !important;
+            min-height:0 !important;
+            overflow:visible !important;
+            flex:none !important;
+        }
         #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
             display:block !important;
-            box-sizing:border-box !important;
-            max-height:calc(100dvh - 160px) !important;
+            height:auto !important;
+            max-height:none !important;
             min-height:0 !important;
             overflow-x:auto !important;
-            overflow-y:auto !important;
+            overflow-y:visible !important;
             padding-bottom:20px !important;
-            overscroll-behavior-y:contain !important;
+            box-sizing:border-box !important;
+            flex:none !important;
             -webkit-overflow-scrolling:touch !important;
-            touch-action:pan-x pan-y !important;
-        }
-        @media (max-width:700px) {
-            #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
-                max-height:calc(100dvh - 140px) !important;
-            }
+            touch-action:pan-x !important;
         }
 
     </style>
