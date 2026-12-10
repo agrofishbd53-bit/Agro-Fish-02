@@ -4322,6 +4322,23 @@
             const field = document.getElementById('feedGrandTotal');
             if (field) field.value = '৳ ' + grand.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2});
         }
+        function fitMonthlyFeedSavedList() {
+            const view = document.getElementById('monthlyFeedSavedView');
+            const list = document.getElementById('monthlyFeedSavedList');
+            if (!view || !list || view.style.display === 'none') return;
+            const top = list.getBoundingClientRect().top;
+            const available = Math.floor(window.innerHeight - top - 10);
+            list.style.height = Math.max(80, available) + 'px';
+        }
+        if (!window.__monthlyFeedSavedListResizeBound) {
+            window.__monthlyFeedSavedListResizeBound = true;
+            window.addEventListener('resize', function() {
+                requestAnimationFrame(fitMonthlyFeedSavedList);
+            }, {passive:true});
+            window.addEventListener('orientationchange', function() {
+                requestAnimationFrame(fitMonthlyFeedSavedList);
+            }, {passive:true});
+        }
         async function showSavedMonthlyFeed() {
             setMonthlyFeedBreadcrumb('খাবার কেনা সংরক্ষণ');
             document.getElementById('monthlyFeedEntryView').style.display = 'none';
@@ -4330,6 +4347,7 @@
             setPageBack(function(){ showMonthlyFeed(); }, false);
             const sharedBackbar = document.getElementById('sectionBackbar');
             if (sharedBackbar) sharedBackbar.classList.add('visible');
+            requestAnimationFrame(fitMonthlyFeedSavedList);
             await loadSavedMonthlyFeed();
         }
         async function loadSavedMonthlyFeed() {
@@ -4362,6 +4380,7 @@
                     '<td>' + lastEditValue(row.extra_data && row.extra_data.__lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editMonthlyFeedPurchase(this.dataset.id)" data-id="' + safe(row.id) + '">✏️</button></td></tr>';
             }).join('') + '</tbody></table>';
+            requestAnimationFrame(fitMonthlyFeedSavedList);
         }
         function selectAllMonthlyFeed(checked) {
             document.querySelectorAll('#monthlyFeedSavedList .monthly-feed-mark').forEach(input => input.checked = checked);
@@ -8012,26 +8031,39 @@ input[type="reset"].agro-button-selected,
             background:#fff !important;
         }
 
-        /* Keep every saved food-purchase row fully visible; the page scrolls, with 20px after the final row. */
+        /* Only the saved monthly-feed records scroll; the entry form and other pages are untouched. */
         #appContainer #monthlyFeed #monthlyFeedSavedView {
-            height:auto !important;
-            max-height:none !important;
+            display:flex !important;
+            flex-direction:column !important;
+            width:100% !important;
+            min-width:0 !important;
             min-height:0 !important;
-            overflow:visible !important;
-            flex:none !important;
+            box-sizing:border-box !important;
+            overflow:hidden !important;
+        }
+        #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-header,
+        #appContainer #monthlyFeed #monthlyFeedSavedView > .finance-saved-actions {
+            flex:0 0 auto !important;
         }
         #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList {
             display:block !important;
-            height:auto !important;
-            max-height:none !important;
+            flex:0 0 auto !important;
+            width:100% !important;
+            min-width:0 !important;
             min-height:0 !important;
+            max-height:none !important;
             overflow-x:auto !important;
-            overflow-y:visible !important;
+            overflow-y:auto !important;
             padding-bottom:20px !important;
             box-sizing:border-box !important;
-            flex:none !important;
+            overscroll-behavior:contain !important;
             -webkit-overflow-scrolling:touch !important;
-            touch-action:pan-x !important;
+            touch-action:pan-x pan-y !important;
+        }
+        #appContainer #monthlyFeed #monthlyFeedSavedView #monthlyFeedSavedList table.records-table {
+            width:max-content !important;
+            min-width:100% !important;
+            max-width:none !important;
         }
 
     </style>
