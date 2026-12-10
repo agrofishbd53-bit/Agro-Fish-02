@@ -8498,6 +8498,30 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+
+<style>
+/* Desktop Animal List: expand the table across the full available screen width. */
+@media (min-width:701px) {
+    body.animal-list-mode #appContainer #savedAnimalsCard > .animal-records-scroll {
+        width:100% !important;
+        min-width:0 !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard > .animal-records-scroll > .animal-records-table {
+        width:100% !important;
+        min-width:100% !important;
+        max-width:none !important;
+        table-layout:fixed !important;
+    }
+    body.animal-list-mode #appContainer #savedAnimalsCard .animal-records-table th,
+    body.animal-list-mode #appContainer #savedAnimalsCard .animal-records-table td {
+        font-size:16px !important;
+        padding:10px 6px !important;
+        line-height:1.3 !important;
+        overflow-wrap:anywhere !important;
+    }
+}
+</style>
+
 </body>
 </html>
 
