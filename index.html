@@ -4588,6 +4588,15 @@
             document.getElementById('salesReceiptEntryView').style.display = 'block';
             document.getElementById('salesReceiptActionBar').hidden = false;
         }
+        function updateSavedReceiptStickyOffset() {
+            if (!document.body.classList.contains('receipt-saved-mode')) return;
+            const controls = document.querySelector('#salesReceiptSavedView .receipt-saved-sticky-controls');
+            const savedView = document.getElementById('salesReceiptSavedView');
+            if (!controls || !savedView) return;
+            const controlsHeight = Math.ceil(controls.getBoundingClientRect().height);
+            savedView.style.setProperty('--receipt-saved-controls-height', controlsHeight + 'px');
+        }
+        window.addEventListener('resize', updateSavedReceiptStickyOffset);
         async function showSavedSalesReceipts() {
             document.body.classList.remove('receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial');
             showSection('salesReceiptSection', document.getElementById('receiptSavedNavButton'));
@@ -4599,6 +4608,7 @@
             document.getElementById('salesReceiptSavedView').style.display = 'block';
             await loadFinance();
             renderSalesReceipts();
+            requestAnimationFrame(updateSavedReceiptStickyOffset);
         }
         function receiptProductRows() {
             return [...document.querySelectorAll('#receiptProductRows .receipt-product-row')];
@@ -8179,8 +8189,8 @@ input[type="reset"].agro-button-selected,
     }
     body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table thead th {
         position:sticky !important;
-        top:0 !important;
-        z-index:30 !important;
+        top:var(--receipt-saved-controls-height, 0px) !important;
+        z-index:40 !important;
         background:#f8f9fa !important;
     }
 </style>
