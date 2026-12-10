@@ -7734,13 +7734,10 @@ input[type="reset"].agro-button-selected,
 
 
 
-        /* Lift actions 40px only on initial mobile entry; restore on product-field interaction. */
+        /* Keep the receipt action buttons raised above the mobile system navigation area. */
         @media (max-width:700px) {
-            body.receipt-entry-mode.receipt-entry-initial #salesReceiptActionBar:not([hidden]) {
-                transform:translateY(-40px) !important;
-            }
-            body.receipt-entry-mode:not(.receipt-entry-initial) #salesReceiptActionBar:not([hidden]) {
-                transform:none !important;
+            body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
+                transform:translateY(-60px) !important;
             }
         }
 </style>
