@@ -2323,7 +2323,7 @@
 
 <style>
 @media(min-width:701px){
-  #animalStatusInlineSection{position:relative!important;top:-3px!important;margin-bottom:-3px!important}
+  #animalEntryActionButtons,#animalStatusInlineSection{position:relative!important;top:-3px!important}
 }
 @media(max-width:700px){
   #animalAddCard .animal-entry-actions{margin-bottom:0!important;gap:3px!important}
@@ -2514,7 +2514,7 @@
                             <div class="form-group"><label>ছবি / ডকুমেন্ট / ১০ সেকেন্ড ভিডিও</label><input type="file" id="animalPhoto" accept="*/*"></div>
                             <div class="form-group"><label>জাত/নোট</label><textarea id="animalDetails" rows="2" placeholder="জাত/নোট লিখুন"></textarea></div>
                         </div>
-                        <div class="animal-entry-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+                        <div id="animalEntryActionButtons" class="animal-entry-actions" style="display:flex;gap:10px;flex-wrap:wrap">
                             <button type="submit" class="btn btn-primary" style="flex:1">সেভ</button>
                             <button type="button" class="btn btn-success" style="flex:1" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
                         </div>
