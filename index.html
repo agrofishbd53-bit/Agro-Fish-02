@@ -8522,6 +8522,16 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+/* Add 20px of clear space after the last animal record while scrolling. */
+@media (min-width:701px) {
+    body.animal-list-mode #appContainer #savedAnimalsCard > .animal-records-scroll::after {
+        content:"";
+        display:block;
+        height:20px;
+        min-height:20px;
+    }
+}
+
 </body>
 </html>
 
