@@ -2562,6 +2562,9 @@
                             </div>
                         </div>
                         <div id="documentListScroll">
+                            <div class="document-list-header" aria-hidden="true">
+                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
+                            </div>
                             <div id="documentList" class="document-list" style="margin-top:0"></div>
                         </div>
                         <div id="documentEditModal" class="modal">
@@ -8921,6 +8924,73 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
         max-height:calc(100vh - 190px) !important;
         overflow:auto !important;
         touch-action:pan-x pan-y !important;
+    }
+}
+</style>
+
+
+<style>
+/* Saved documents only: keep the title/actions and column labels visible while records scroll. */
+#appContainer #documentSavedView .document-list-toolbar {
+    position:sticky !important;
+    top:0 !important;
+    z-index:30 !important;
+    width:100% !important;
+    max-width:100% !important;
+    background:#fff !important;
+}
+#appContainer #documentSavedView #documentListScroll {
+    position:relative !important;
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    max-height:calc(100vh - 220px) !important;
+    overflow:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView .document-list-header {
+    position:sticky !important;
+    top:0 !important;
+    z-index:20 !important;
+    display:grid !important;
+    grid-template-columns:38px 82px 140px 82px 125px 125px 145px 130px 52px 52px !important;
+    gap:12px !important;
+    align-items:center !important;
+    justify-items:center !important;
+    width:max-content !important;
+    min-width:919px !important;
+    padding:8px 7px !important;
+    box-sizing:border-box !important;
+    background:#f8f9fa !important;
+    border-radius:8px !important;
+    white-space:nowrap !important;
+}
+#appContainer #documentSavedView .document-list-header > b {
+    display:block !important;
+    white-space:nowrap !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > b {
+    display:none !important;
+}
+#appContainer #documentSavedView #documentList::after {
+    content:"";
+    display:block;
+    width:1px;
+    height:40px;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView #documentListScroll {
+        max-height:calc(100vh - 190px) !important;
+        overflow:auto !important;
+        touch-action:pan-x pan-y !important;
+    }
+    #appContainer #documentSavedView .document-list-header {
+        grid-template-columns:38px 82px 140px 82px 125px 125px 145px 130px 52px 52px !important;
+        min-width:919px !important;
     }
 }
 </style>
