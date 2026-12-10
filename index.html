@@ -2322,51 +2322,52 @@
 
 
 <style>
-/* Only the animal-entry action buttons and status section are repositioned. */
-@media(min-width:701px){
+/* Animal entry: move the desktop group slightly; remove mobile flex-created blank space. */
+@media (min-width:701px) {
   #animalEntryActionButtons,
-  #animalStatusInlineSection{
-    transform:translateY(-3px)!important;
+  #animalStatusInlineSection {
+    transform:translateY(-3px) !important;
   }
 }
-@media(max-width:700px){
-  /* Keep the two action buttons in their original mobile position. */
-  #animalEntryActionButtons{
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
-    margin-bottom:0!important;
+@media (max-width:700px) {
+  /* The flex:1 rule was stretching the form to fill the card and pushing the status section down. */
+  body.animal-entry-mode #recordForm {
+    flex:0 0 auto !important;
   }
-  /* Inline margin is 18px; -102px moves this whole section up exactly 120px. */
-  #animalStatusInlineSection{
-    position:static!important;
-    top:auto!important;
-    transform:none!important;
-    margin-top:-102px!important;
-    margin-bottom:0!important;
-    padding-top:4px!important;
+  /* Keep the Save and Animal List buttons in their original position. */
+  #animalEntryActionButtons {
+    transform:none !important;
+    margin-bottom:0 !important;
   }
-  #animalStatusInlineSection h2{margin:0 0 5px!important}
-  #animalStatusInlineSection .animal-status-form-grid{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  /* Place the status section directly below the buttons, without the large blank gap. */
+  #animalStatusInlineSection {
+    position:static !important;
+    transform:none !important;
+    margin-top:8px !important;
+    margin-bottom:0 !important;
+    padding-top:4px !important;
+  }
+  #animalStatusInlineSection h2 { margin:0 0 5px !important; }
+  #animalStatusInlineSection .animal-status-form-grid {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
     grid-template-areas:"animal-id animal-state" "animal-date animal-note";
-    gap:4px!important;
-    align-items:start!important;
+    gap:4px !important;
+    align-items:start !important;
   }
-  #animalStatusInlineSection .animal-status-form-grid>.form-group:nth-child(1){grid-area:animal-id}
-  #animalStatusInlineSection .animal-status-form-grid>.form-group:nth-child(2){grid-area:animal-state}
-  #animalStatusInlineSection .animal-status-form-grid>.form-group:nth-child(3){grid-area:animal-date}
-  #animalStatusInlineSection .animal-status-form-grid>.form-group:nth-child(4){grid-area:animal-note}
-  #animalStatusInlineSection .animal-status-form-grid .form-group{margin:0!important;min-width:0!important}
-  #animalStatusInlineSection .form-group label{display:block;margin-bottom:2px!important}
+  #animalStatusInlineSection .animal-status-form-grid > .form-group:nth-child(1) { grid-area:animal-id; }
+  #animalStatusInlineSection .animal-status-form-grid > .form-group:nth-child(2) { grid-area:animal-state; }
+  #animalStatusInlineSection .animal-status-form-grid > .form-group:nth-child(3) { grid-area:animal-date; }
+  #animalStatusInlineSection .animal-status-form-grid > .form-group:nth-child(4) { grid-area:animal-note; }
+  #animalStatusInlineSection .animal-status-form-grid .form-group { margin:0 !important; min-width:0 !important; }
+  #animalStatusInlineSection .form-group label { display:block; margin-bottom:2px !important; }
   #animalStatusInlineSection .form-group input,
-  #animalStatusInlineSection .form-group textarea{margin:0!important;min-height:32px!important}
-  #animalStatusInlineSection .animal-status-form-grid .form-group>div{gap:3px!important}
-  #animalStatusInlineSection #animalStatusIdSearch{min-width:0!important;width:0!important;flex:1 1 auto!important}
-  #animalStatusInlineSection #animalStatusCurrentLabel{margin:2px 0!important;font-size:10px!important}
-  #animalStatusInlineSection #animalStatusForm>div:last-child{margin-top:3px!important}
-  #animalStatusInlineSection #animalStatusForm>div:last-child .btn{padding:7px 14px!important}
+  #animalStatusInlineSection .form-group textarea { margin:0 !important; min-height:32px !important; }
+  #animalStatusInlineSection .animal-status-form-grid .form-group > div { gap:3px !important; }
+  #animalStatusInlineSection #animalStatusIdSearch { min-width:0 !important; width:0 !important; flex:1 1 auto !important; }
+  #animalStatusInlineSection #animalStatusCurrentLabel { margin:2px 0 !important; font-size:10px !important; }
+  #animalStatusInlineSection #animalStatusForm > div:last-child { margin-top:3px !important; }
+  #animalStatusInlineSection #animalStatusForm > div:last-child .btn { padding:7px 14px !important; }
 }
 </style>
 </head>
