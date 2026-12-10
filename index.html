@@ -8441,30 +8441,41 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
 </style>
 
 <style>
-/* খাবার কেনা সংরক্ষণ: allow vertical finger scrolling and show an exact 40px tail gap. */
+/* খাবার কেনা সংরক্ষণ: use the list itself as the single two-axis scroll container. */
 body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView {
-    touch-action:pan-x pan-y !important;
-    overflow-x:hidden !important;
-    overflow-y:hidden !important;
+    touch-action:auto !important;
+    overflow:hidden !important;
 }
 body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll {
-    overflow-x:auto !important;
-    overflow-y:scroll !important;
-    touch-action:pan-x pan-y !important;
+    display:flex !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    touch-action:auto !important;
+}
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll > #monthlyFeedSavedList {
+    display:block !important;
+    flex:1 1 auto !important;
+    width:100% !important;
+    height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:auto !important;
+    padding:0 0 40px 0 !important;
+    box-sizing:border-box !important;
+    overscroll-behavior:contain !important;
     -webkit-overflow-scrolling:touch !important;
-    overscroll-behavior-x:contain !important;
-    overscroll-behavior-y:contain !important;
+    touch-action:auto !important;
+    scrollbar-width:auto !important;
 }
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList {
-    padding-bottom:0 !important;
-}
-body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedView > .monthly-feed-saved-records-scroll::after {
-    content:"";
-    display:block;
-    width:1px;
-    height:40px;
-    min-height:40px;
-    flex:0 0 40px;
+body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > .records-table {
+    width:max-content !important;
+    min-width:1400px !important;
+    max-width:none !important;
 }
 </style>
 </body>
