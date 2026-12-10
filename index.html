@@ -2737,13 +2737,15 @@
                             </div>
                         </div>
                         <div id="salesReceiptSavedView" class="agro-scroll-region" style="display:none">
-                            <div class="finance-saved-top">
-                                <h3>রশিদ সংরক্ষণ তৈরি</h3>
-                                <button type="button" onclick="showSalesReceiptEntry()" class="btn btn-warning">Back</button>
-                            </div>
-                            <div class="finance-saved-actions">
-                                <input type="checkbox" id="selectAllSalesReceipts" aria-label="সব রশিদ মার্ক করুন" onchange="selectAllSalesReceipts(this.checked)" style="width:20px;height:20px">
-                                <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
+                            <div class="receipt-saved-sticky-controls">
+                                <div class="finance-saved-top">
+                                    <h3>রশিদ সংরক্ষণ তৈরি</h3>
+                                    <button type="button" onclick="showSalesReceiptEntry()" class="btn btn-warning">Back</button>
+                                </div>
+                                <div class="finance-saved-actions">
+                                    <input type="checkbox" id="selectAllSalesReceipts" aria-label="সব রশিদ মার্ক করুন" onchange="selectAllSalesReceipts(this.checked)" style="width:20px;height:20px">
+                                    <button type="button" onclick="deleteSelectedSalesReceipts()" class="btn btn-danger">ডিলিট</button>
+                                </div>
                             </div>
                             <table class="records-table">
                                 <thead><tr><th>মার্ক</th><th>সিরিয়াল নাম্বার</th><th>বিক্রয়ের তারিখ</th><th>প্রাণীর আইডি</th><th>প্রাণীর নাম</th><th>প্রাণীর স্বাস্থ্য / অবস্থা</th><th>পরিমাণ</th><th>ওজন</th><th>বিক্রয় মূল্য</th><th>টাকা</th><th>ডেলিভারি চার্জ</th><th>মোট টাকা (ডেলিভারি চার্জসহ)</th><th>প্রদেয় টাকা</th><th>অগ্রিম / বকেয়া</th><th>পেমেন্টের মাধ্যম</th><th>ডেলিভারির অবস্থা</th><th>ক্রেতার নাম</th><th>মোবাইল নাম্বার</th><th>ঠিকানা</th><th>NID নাম্বার</th><th>সর্বশেষ এডিট</th><th>এডিট</th><th>প্রিন্ট</th></tr></thead>
@@ -5866,6 +5868,7 @@
         // Shared section switcher used by the main menu and page actions.
         // Keep this global because the navigation buttons call it through inline handlers.
         function showSection(sectionId, button) {
+            if (sectionId !== "salesReceiptSection") document.body.classList.remove("receipt-saved-mode");
             const target = document.getElementById(sectionId);
             if (!target) {
                 console.error('পেজ পাওয়া যায়নি:', sectionId);
@@ -8159,6 +8162,15 @@ input[type="reset"].agro-button-selected,
         max-width:none !important;
         table-layout:auto !important;
         border-collapse:collapse !important;
+    }
+    body.receipt-saved-mode #appContainer #salesReceiptSavedView .receipt-saved-sticky-controls {
+        position:sticky !important;
+        top:0 !important;
+        z-index:50 !important;
+        display:block !important;
+        width:100% !important;
+        background:#fff !important;
+        box-sizing:border-box !important;
     }
     body.receipt-saved-mode #appContainer #salesReceiptSavedView .records-table thead th {
         position:sticky !important;
