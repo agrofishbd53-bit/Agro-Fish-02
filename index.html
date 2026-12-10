@@ -7734,10 +7734,13 @@ input[type="reset"].agro-button-selected,
 
 
 
-        /* Keep the receipt action buttons raised above the mobile system navigation area. */
+        /* Keep the buttons raised on entry; lower them after the sales-price field is focused. */
         @media (max-width:700px) {
             body.receipt-entry-mode #salesReceiptActionBar:not([hidden]) {
                 transform:translateY(-60px) !important;
+            }
+            body.receipt-entry-mode.receipt-price-entered #salesReceiptActionBar:not([hidden]) {
+                transform:none !important;
             }
         }
 </style>
@@ -7869,6 +7872,9 @@ input[type="reset"].agro-button-selected,
         if (field && field.closest && field.closest('#receiptProductRows .receipt-product-row input, #receiptProductRows .receipt-product-row select, #receiptProductRows .receipt-product-row textarea') && receiptMobile()) {
             document.body.classList.add('receipt-product-active');
             document.body.classList.remove('receipt-entry-initial');
+        }
+        if (receiptMobile() && field && field.matches && field.matches('#receiptProductRows .receipt-product-row .receipt-rate')) {
+            document.body.classList.add('receipt-price-entered');
         }
         if (!field || !field.matches || !field.matches('#salesReceiptForm input, #salesReceiptForm select, #salesReceiptForm textarea')) return;
         syncHeight();
