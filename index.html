@@ -2555,6 +2555,7 @@
                             <div class="form-group"><label>অবস্থা *</label><select id="animalStatusChoice" required>
                                 <option value="">অবস্থা নির্বাচন করুন</option><option value="মারা গেছে">মারা গেছে</option><option value="হারিয়ে গেছে">হারিয়ে গেছে</option><option value="চুরি হয়ে গেছে">চুরি হয়ে গেছে</option><option value="জন্তু নিয়ে গেছে">জন্তু নিয়ে গেছে</option><option value="নিজেরা খেয়েছি">নিজেরা খেয়েছি</option><option value="অন্যান্য">অন্যান্য</option><option value="বিক্রি হয়ে গেছে" disabled>বিক্রি হয়ে গেছে — বিক্রয় রশিদ থেকে অটো</option>
                             </select></div>
+                            <div class="form-group"><label>যতটি প্রাণীর অবস্থা পরিবর্তন হয়েছে *</label><input type="number" id="animalStatusCount" min="1" step="1" inputmode="numeric" required placeholder="সংখ্যা লিখুন"></div>
                             <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required></div>
                             <div class="form-group"><label>বিবরণ / কারণ</label><input type="text" id="animalStatusNote" placeholder="প্রয়োজন হলে কারণ লিখুন"></div>
                         </div>
@@ -3310,6 +3311,7 @@
             }).join('');
             document.getElementById('animalStatusDate').value = localDateValue();
             document.getElementById('animalStatusChoice').value = '';
+            document.getElementById('animalStatusCount').value = '';
             document.getElementById('animalStatusNote').value = '';
             updateAnimalStatusCurrent();
             renderAnimalStatusRecords();
@@ -3318,7 +3320,12 @@
             const id = document.getElementById('animalStatusRecord').value;
             const record = records.find(item => String(item.id) === String(id));
             const meta = record ? getAnimalMeta(record) : null;
-            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'বর্তমান অবস্থা: ' + (meta.status || 'আছে') + ' | বর্তমান সংখ্যা: ' + Number(meta.count || 0) : '';
+            const currentCount = record ? Math.max(0, Math.floor(Number(meta.count || 0))) : 0;
+            const countInput = document.getElementById('animalStatusCount');
+            countInput.max = String(currentCount);
+            countInput.disabled = !record || currentCount < 1;
+            if (record && currentCount > 0 && (!countInput.value || Number(countInput.value) > currentCount)) countInput.value = '1';
+            document.getElementById('animalStatusCurrentLabel').textContent = record ? 'বর্তমান অবস্থা: ' + (meta.status || 'আছে') + ' | বর্তমান সংখ্যা: ' + currentCount : '';
         }
         function renderAnimalStatusRecords() {
             const body = document.getElementById('animalStatusRecordsBody');
@@ -3339,16 +3346,22 @@
             if (!record) return alert('প্রাণী নির্বাচন করুন');
             const status = document.getElementById('animalStatusChoice').value;
             const date = document.getElementById('animalStatusDate').value;
-            if (!status || !date) return alert('অবস্থা ও ঘটনার তারিখ নির্বাচন করুন');
             const meta = getAnimalMeta(record);
+            const currentCount = Math.max(0, Math.floor(Number(meta.count || 0)));
+            const affectedCount = Math.floor(Number(document.getElementById('animalStatusCount').value));
+            if (!status || !date) return alert('অবস্থা ও ঘটনার তারিখ নির্বাচন করুন');
+            if (!Number.isInteger(affectedCount) || affectedCount < 1) return alert('কতটি প্রাণীর অবস্থা পরিবর্তন হয়েছে, সেই সংখ্যা লিখুন');
+            if (affectedCount > currentCount) return alert('বর্তমান সংখ্যা ' + currentCount + 'টির বেশি দেওয়া যাবে না');
+            const remainingCount = currentCount - affectedCount;
             if (!Array.isArray(meta.statusEvents)) meta.statusEvents = [];
-            meta.status = status;
-            meta.statusEvents.push({status,date,note:document.getElementById('animalStatusNote').value.trim(),count:Number(meta.count || 0),createdAt:new Date().toISOString()});
+            meta.status = remainingCount === 0 ? status : 'আছে';
+            meta.count = remainingCount;
+            meta.statusEvents.push({status,date,note:document.getElementById('animalStatusNote').value.trim(),count:affectedCount,previousCount:currentCount,remainingCount,createdAt:new Date().toISOString()});
             const { error } = await supabaseClient.from('animals').update({notes:JSON.stringify(meta)}).eq('id',record.id);
             if (error) return alert('অবস্থা সংরক্ষণে সমস্যা: ' + error.message);
             await loadData();
             await showAnimalStatus();
-            alert('প্রাণীর অবস্থা সংরক্ষণ হয়েছে');
+            alert('প্রাণীর অবস্থা সংরক্ষণ হয়েছে। বাদ গেছে ' + affectedCount + 'টি, বর্তমানে আছে ' + remainingCount + 'টি।');
         }
         async function syncNewReceiptAnimalStatus(receipt) {
             const items = Array.isArray(receipt.receiptItems) ? receipt.receiptItems : [];
