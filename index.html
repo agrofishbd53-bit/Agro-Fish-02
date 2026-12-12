@@ -4070,10 +4070,10 @@
             const savedExtraNames = savedItems.map(item => String(item.name || '').trim()).filter(name => name && !fixedNames.some(fixed => fixed.toLocaleLowerCase() === name.toLocaleLowerCase()) && name !== 'অন্যান্য');
             const rowNames = [...fixedNames, ...new Set(savedExtraNames), 'অন্যান্য'];
             list.innerHTML = dataLists + rowNames.map(name => monthlyFeedRowHtml(false, name, name === 'অন্যান্য' || !fixedNames.includes(name))).join('') + monthlyFeedRowHtml(false, '', true, true);
-            const savedByName = new Map(savedItems.map(item => [String(item.name || '').toLocaleLowerCase().replace(/\\s+/g,' ').trim(), item]));
+            const savedByName = new Map(savedItems.map(item => [String(item.name || '').toLocaleLowerCase().replace(/\s+/g,' ').trim(), item]));
             list.querySelectorAll('.monthly-feed-row').forEach(row => {
                 const name = row.querySelector('.feed-food-name').value.trim();
-                const item = savedByName.get(name.toLocaleLowerCase().replace(/\\s+/g,' ').trim());
+                const item = savedByName.get(name.toLocaleLowerCase().replace(/\s+/g,' ').trim());
                 if (!item) return;
                 row.querySelector('.feed-quantity').value = item.quantity == null ? '' : item.quantity;
                 row.querySelector('.feed-unit').value = item.unit || 'কেজি';
