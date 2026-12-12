@@ -4054,6 +4054,19 @@
                 '<div class="form-group">' + label('প্রতি এককের দাম *') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group">' + label('মোট টাকা') + '<input type="text" class="feed-line-total" readonly placeholder="অটো হিসাব"></div></div>';
         }
+        function isMonthlyFeedPigeon() {
+            const field = document.getElementById('feedAnimalType');
+            return !field || field.value.trim() === 'কবুতর';
+        }
+        function monthlyFeedOtherAnimalRowHtml(showLabels = true, item = null) {
+            const label = text => showLabels ? '<label>' + text + '</label>' : '';
+            const name = item && item.name ? ' value="' + String(item.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"' : '';
+            const price = item && item.price != null && item.price !== '' ? ' value="' + item.price + '"' : '';
+            return '<div class="monthly-feed-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:10px 0">' +
+                '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"' + name + ' oninput="refreshMonthlyFeedFoodOptions(this)"></div>' +
+                '<div class="form-group">' + label('দাম') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন"' + price + ' oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
+                '<input type="hidden" class="feed-line-total" value="' + (item && item.price ? item.price : '') + '"></div>';
+        }
         function initMonthlyFeed() {
             const date = document.getElementById('feedPurchaseDate');
             if (date && !date.value) date.valueAsDate = new Date();
@@ -4067,6 +4080,12 @@
             if (!list) return;
             const dataLists = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
             const savedItems = Array.isArray(items) ? items : [];
+            if (!isMonthlyFeedPigeon()) {
+                list.innerHTML = dataLists + monthlyFeedOtherAnimalRowHtml(false);
+                refreshMonthlyFeedFoodOptions();
+                calculateMonthlyFeedTotal();
+                return;
+            }
             const fixedNames = monthlyFeedFoodNames.filter(name => name !== 'অন্যান্য');
             const savedExtraNames = savedItems.map(item => String(item.name || '').trim()).filter(name => name && !fixedNames.some(fixed => fixed.toLocaleLowerCase() === name.toLocaleLowerCase()) && name !== 'অন্যান্য');
             const rowNames = [...fixedNames, ...new Set(savedExtraNames), 'অন্যান্য'];
@@ -4628,7 +4647,7 @@
             const price = last.querySelector('.feed-price').value.trim();
             if (price !== '') {
                 last.dataset.nextRowAdded = 'true';
-                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', monthlyFeedRowHtml(false, '', false, true));
+                document.getElementById('monthlyFeedRows').insertAdjacentHTML('beforeend', isMonthlyFeedPigeon() ? monthlyFeedRowHtml(false, '', false, true) : monthlyFeedOtherAnimalRowHtml(false));
                 refreshMonthlyFeedFoodOptions();
                 const newRow = document.querySelector('#monthlyFeedRows .monthly-feed-row:last-child');
                 revealAutoCreatedRow(newRow);
@@ -4644,8 +4663,14 @@
                 const quantityField = row.querySelector('.feed-quantity');
                 const unitField = row.querySelector('.feed-unit');
                 const priceField = row.querySelector('.feed-price');
-                const quantity = Number(quantityField.value || 0);
                 const price = Number(priceField.value || 0);
+                if (!quantityField || !unitField) {
+                    const total = price;
+                    row.querySelector('.feed-line-total').value = total ? total.toFixed(2) : '';
+                    grand += total;
+                    return;
+                }
+                const quantity = Number(quantityField.value || 0);
                 const unit = unitField.value.trim() || 'কেজি';
                 // Gram quantities are converted to kilograms before multiplying by the per-kilogram price.
                 const billableQuantity = unit === 'গ্রাম' ? quantity / 1000 : quantity;
@@ -4757,7 +4782,16 @@
             document.getElementById('feedAnimalType').value = info.animalType || 'কবুতর';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
-            container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedFoodNames.map((name, index) => monthlyFeedRowHtml(index === 0, name, name === 'অন্যান্য')).join('');
+            const dataLists = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
+            if (!isMonthlyFeedPigeon()) {
+                container.innerHTML = dataLists + (savedItems.length ? savedItems.map(item => monthlyFeedOtherAnimalRowHtml(false, item)).join('') : monthlyFeedOtherAnimalRowHtml(false));
+                container.insertAdjacentHTML('beforeend', monthlyFeedOtherAnimalRowHtml(false));
+                calculateMonthlyFeedTotal();
+                const otherSubmitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
+                if (otherSubmitButton) otherSubmitButton.textContent = 'আপডেট';
+                return;
+            }
+            container.innerHTML = dataLists + monthlyFeedFoodNames.map((name, index) => monthlyFeedRowHtml(index === 0, name, name === 'অন্যান্য')).join('');
             savedItems.forEach(item => {
                 let row = [...container.querySelectorAll('.monthly-feed-row')].find(candidate => candidate.querySelector('.feed-food-name').value.trim() === item.name);
                 if (!row) {
@@ -4782,13 +4816,19 @@
         }
         async function saveMonthlyFeedPurchase(event) {
             event.preventDefault();
-            const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => ({
-                name: row.querySelector('.feed-food-name').value.trim(),
-                quantity: row.querySelector('.feed-quantity').value,
-                unit: row.querySelector('.feed-unit').value.trim() || 'কেজি',
-                price: row.querySelector('.feed-price').value,
-                total: row.querySelector('.feed-line-total').value
-            })).filter(item => item.name && item.quantity.trim() !== '' && item.price.trim() !== '');
+            const pigeon = isMonthlyFeedPigeon();
+            const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => {
+                const quantityField = row.querySelector('.feed-quantity');
+                const unitField = row.querySelector('.feed-unit');
+                const priceField = row.querySelector('.feed-price');
+                return {
+                    name: row.querySelector('.feed-food-name').value.trim(),
+                    quantity: quantityField ? quantityField.value : '',
+                    unit: unitField ? (unitField.value.trim() || 'কেজি') : '',
+                    price: priceField.value,
+                    total: row.querySelector('.feed-line-total').value
+                };
+            }).filter(item => item.name && item.price.trim() !== '' && (!pigeon || item.quantity.trim() !== ''));
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const seenFoodNames = new Set();
             const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => {
@@ -4806,16 +4846,20 @@
             const total = items.reduce((sum, item) => sum + Number(item.total || 0), 0);
             rows.forEach(row => row.querySelectorAll('.feed-quantity,.feed-price').forEach(field => field.classList.remove('feed-invalid')));
             const usedRows = rows.filter(row => {
-                const quantity = row.querySelector('.feed-quantity').value.trim();
+                const quantityField = row.querySelector('.feed-quantity');
+                const quantity = quantityField ? quantityField.value.trim() : '';
                 const price = row.querySelector('.feed-price').value.trim();
-                return Boolean(quantity || price);
+                const name = row.querySelector('.feed-food-name').value.trim();
+                return Boolean(name || quantity || price);
             });
             const rowsToCheck = usedRows.length ? usedRows : [rows[0]];
             let invalid = false;
             rowsToCheck.forEach(row => {
                 const quantityField = row.querySelector('.feed-quantity');
+                const nameField = row.querySelector('.feed-food-name');
                 const priceField = row.querySelector('.feed-price');
-                if (!quantityField.value.trim()) { quantityField.classList.add('feed-invalid'); invalid = true; }
+                if (!nameField.value.trim()) { nameField.classList.add('feed-invalid'); invalid = true; }
+                if (pigeon && quantityField && !quantityField.value.trim()) { quantityField.classList.add('feed-invalid'); invalid = true; }
                 if (!priceField.value.trim()) { priceField.classList.add('feed-invalid'); invalid = true; }
             });
             if (invalid || !items.length || total <= 0) return;
@@ -4829,7 +4873,7 @@
             const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,animalType,items};
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
-                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:info.date,
+                description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => pigeon ? item.name + ': ' + item.quantity + ' ' + item.unit : item.name + ': ৳ ' + item.price).join(', '), transaction_date:info.date,
                 extra_data:{...previousFeedExtra,__monthlyFeedPurchase:true,__feedPurchaseRecord:true,...(editId ? {__lastEditedAt:new Date().toISOString()} : {}), monthlyFeed:info}, owner_id:currentUser.id
             };
             const result = editId ? await supabaseClient.from('transactions').update(payload).eq('id',editId) : await agroFishSaveOnce('transactions', payload, () => supabaseClient.from('transactions').insert([payload]));
