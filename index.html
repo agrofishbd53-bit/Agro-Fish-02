@@ -4846,7 +4846,7 @@
                 const date = info.date || row.transaction_date || '';
                 const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
                 return '<tr data-monthly-feed-id="' + safe(row.id) + '"><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td><td>' + safe(info.animalType || 'কবুতর') + '</td>' +
+                    '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td><td><strong style="color:#B8860B;font-weight:800">' + safe(info.animalType || 'কবুতর') + '</strong></td>' +
                     '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.quantity || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(info.isMedicine === true ? (item.unit || '-') : (item.unit || 'কেজি')))) + '</td>' +
