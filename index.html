@@ -4066,12 +4066,15 @@
             if (!list) return;
             const dataLists = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
             const savedItems = Array.isArray(items) ? items : [];
-            list.innerHTML = dataLists + (savedItems.length
-                ? savedItems.map(item => monthlyFeedRowHtml(false, item.name || '', true)).join('')
-                : '') + monthlyFeedRowHtml(false, '', true, true);
-            savedItems.forEach((item, index) => {
-                const row = list.querySelectorAll('.monthly-feed-row')[index];
-                if (!row) return;
+            const fixedNames = monthlyFeedFoodNames.filter(name => name !== 'অন্যান্য');
+            const savedExtraNames = savedItems.map(item => String(item.name || '').trim()).filter(name => name && !fixedNames.some(fixed => fixed.toLocaleLowerCase() === name.toLocaleLowerCase()) && name !== 'অন্যান্য');
+            const rowNames = [...fixedNames, ...new Set(savedExtraNames), 'অন্যান্য'];
+            list.innerHTML = dataLists + rowNames.map(name => monthlyFeedRowHtml(false, name, name === 'অন্যান্য' || !fixedNames.includes(name))).join('') + monthlyFeedRowHtml(false, '', true, true);
+            const savedByName = new Map(savedItems.map(item => [String(item.name || '').toLocaleLowerCase().replace(/\\s+/g,' ').trim(), item]));
+            list.querySelectorAll('.monthly-feed-row').forEach(row => {
+                const name = row.querySelector('.feed-food-name').value.trim();
+                const item = savedByName.get(name.toLocaleLowerCase().replace(/\\s+/g,' ').trim());
+                if (!item) return;
                 row.querySelector('.feed-quantity').value = item.quantity == null ? '' : item.quantity;
                 row.querySelector('.feed-unit').value = item.unit || 'কেজি';
                 row.dataset.unitManuallySet = 'true';
@@ -4082,7 +4085,12 @@
         }
         function clearMonthlyFeedShopTemplateOnNameEdit() {
             if (document.getElementById('monthlyFeedEditId')?.value) return;
-            setMonthlyFeedRowsFromShopItems([]);
+            document.querySelectorAll('#monthlyFeedRows .monthly-feed-row').forEach(row => {
+                row.querySelector('.feed-quantity').value = '';
+                row.querySelector('.feed-price').value = '';
+                row.querySelector('.feed-line-total').value = '';
+            });
+            calculateMonthlyFeedTotal();
         }
         async function loadMonthlyFeedShopTemplate() {
             const shopField = document.getElementById('feedShopName');
