@@ -4097,8 +4097,7 @@
             const shopField = document.getElementById('feedShopName');
             const shop = shopField ? shopField.value.trim() : '';
             const animalField = document.getElementById('feedAnimalType');
-            const customAnimalField = document.getElementById('feedAnimalTypeCustom');
-            const animalType = customAnimalField && customAnimalField.value.trim() ? customAnimalField.value.trim() : (animalField ? animalField.value : 'কবুতর');
+            const animalType = animalField ? animalField.value.trim() : 'কবুতর';
             if (document.getElementById('monthlyFeedEditId')?.value) return;
             if (!shop || !animalType) {
                 setMonthlyFeedRowsFromShopItems([]);
