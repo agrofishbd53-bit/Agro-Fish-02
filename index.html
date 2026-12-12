@@ -4934,22 +4934,10 @@
             event.preventDefault();
             const medicineMode = document.getElementById('feedMedicineMode')?.checked === true;
             const pigeon = isMonthlyFeedPigeon();
-            const items = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].map(row => {
-                const quantityField = row.querySelector('.feed-quantity');
-                const unitField = row.querySelector('.feed-unit');
-                const priceField = row.querySelector('.feed-price');
-                return {
-                    name: row.querySelector('.feed-food-name').value.trim(),
-                    quantity: quantityField ? quantityField.value : '',
-                    unit: unitField ? (unitField.value.trim() || (medicineMode ? 'প্যাকেট' : 'কেজি')) : '',
-                    price: priceField.value,
-                    total: row.querySelector('.feed-line-total').value
-                };
-            }).filter(item => item.name && item.price.trim() !== '' && item.quantity.trim() !== '');
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const seenFoodNames = new Set();
-            const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => {
-                const name = row.querySelector('.feed-food-name').value.trim().replace(/\s+/g,' ').toLocaleLowerCase();
+            const duplicateRow = rows.find(row => {
+                const name = row.querySelector('.feed-food-name').value.trim().replace(/\\s+/g,' ').toLocaleLowerCase();
                 if (!name) return false;
                 if (seenFoodNames.has(name)) return true;
                 seenFoodNames.add(name);
@@ -4959,26 +4947,28 @@
                 refreshMonthlyFeedFoodOptions();
                 return;
             }
-            const total = items.reduce((sum, item) => sum + Number(item.total || 0), 0);
             rows.forEach(row => row.querySelectorAll('.feed-quantity,.feed-price').forEach(field => field.classList.remove('feed-invalid')));
-            const usedRows = rows.filter(row => {
-                const quantityField = row.querySelector('.feed-quantity');
-                const quantity = quantityField ? quantityField.value.trim() : '';
-                const price = row.querySelector('.feed-price').value.trim();
-                const name = row.querySelector('.feed-food-name').value.trim();
-                return Boolean(name || quantity || price);
-            });
-            const rowsToCheck = usedRows.length ? usedRows : [rows[0]];
-            let invalid = false;
-            rowsToCheck.forEach(row => {
-                const quantityField = row.querySelector('.feed-quantity');
+            const items = rows.map(row => {
                 const nameField = row.querySelector('.feed-food-name');
+                const quantityField = row.querySelector('.feed-quantity');
+                const unitField = row.querySelector('.feed-unit');
                 const priceField = row.querySelector('.feed-price');
-                if (!nameField.value.trim()) { nameField.classList.add('feed-invalid'); invalid = true; }
-                if (quantityField && !quantityField.value.trim()) { quantityField.classList.add('feed-invalid'); invalid = true; }
-                if (!priceField.value.trim()) { priceField.classList.add('feed-invalid'); invalid = true; }
-            });
-            if (invalid || !items.length || total <= 0) return;
+                const name = nameField ? nameField.value.trim() : '';
+                const quantity = quantityField ? quantityField.value.trim() : '';
+                const price = priceField ? priceField.value.trim() : '';
+                const unit = unitField ? (unitField.value.trim() || (medicineMode ? 'প্যাকেট' : 'কেজি')) : '';
+                // Fixed pigeon food labels exist even on unused rows; only actual entered values make a row savable.
+                const hasEnteredValue = medicineMode
+                    ? Boolean(name && quantity && price)
+                    : Boolean(quantity || price || (!pigeon && name));
+                if (!hasEnteredValue) return null;
+                const calculated = row.querySelector('.feed-line-total')?.value || '';
+                const total = calculated !== '' ? Number(calculated) : (price !== '' && quantity === '' ? Number(price) : 0);
+                return {name,quantity,unit,price,total:String(Number.isFinite(total) ? total : 0)};
+            }).filter(Boolean);
+            if (!items.length) return;
+            const total = items.reduce((sum,item) => sum + Number(item.total || 0),0);
+            if (medicineMode && (items.some(item => !item.name || !item.quantity || !item.price) || total <= 0)) return;
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
             const animalType = document.getElementById('feedAnimalType').value.trim() || 'কবুতর';
