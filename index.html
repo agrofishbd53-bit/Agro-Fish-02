@@ -4228,11 +4228,11 @@
                 console.error('দোকানের সর্বশেষ খাবারের তালিকা লোড করা যায়নি:', error);
                 return;
             }
-            const normalizedShop = shop.toLocaleLowerCase().replace(/\\s+/g,' ').trim();
+            const normalizedShop = shop.toLocaleLowerCase().replace(/\s+/g,' ').trim();
             const matching = (data || []).filter(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
                 return info.isMedicine !== true
-                    && String(info.shop || '').toLocaleLowerCase().replace(/\\s+/g,' ').trim() === normalizedShop
+                    && String(info.shop || '').toLocaleLowerCase().replace(/\s+/g,' ').trim() === normalizedShop
                     && String(info.animalType || '').trim() === animalType
                     && Array.isArray(info.items) && info.items.length;
             });
