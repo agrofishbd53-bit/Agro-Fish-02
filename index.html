@@ -2466,10 +2466,9 @@
                                 <div class="monthly-feed-meta-row">
                                     <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
                                 </div>
-                                <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                                <div class="monthly-feed-meta-row" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
-                                    <div class="form-group"><label style="display:flex;align-items:center;justify-content:flex-end;gap:0"> <input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)">মেডিসিন</label></div>
+                                    <div class="form-group" style="display:flex;align-items:flex-end;gap:0"><div style="flex:1;min-width:0"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div><label style="display:flex;align-items:center;gap:0;white-space:nowrap;margin:0 0 8px 0"><input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)">মেডিসিন</label></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4085,9 +4084,24 @@
                 }
             } catch (_) {}
         }
+        function renderMonthlyFeedMedicineNames(input, filter) {
+            const menu = input.parentElement.querySelector('.medicine-name-scroll');
+            if (!menu) return;
+            const names = getMonthlyFeedMedicineNames().filter(name => !filter || name.toLowerCase().includes(filter.toLowerCase()));
+            menu.innerHTML = names.map(name => '<div style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #eee" onmousedown="event.preventDefault();chooseMonthlyFeedMedicineName(this, &quot;' + name.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '&quot;)">' + name.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</div>').join('');
+            menu.hidden = false;
+        }
+        function showMonthlyFeedMedicineNames(input) { renderMonthlyFeedMedicineNames(input, ''); }
+        function filterMonthlyFeedMedicineNames(input) { renderMonthlyFeedMedicineNames(input, input.value.trim()); }
+        function chooseMonthlyFeedMedicineName(item, name) {
+            const input = item.closest('.medicine-name-wrap').querySelector('.feed-food-name');
+            input.value = name;
+            item.parentElement.hidden = true;
+            rememberMonthlyFeedMedicineName(input);
+        }
         function monthlyFeedMedicineRowHtml() {
             return '<div class="monthly-feed-row monthly-feed-medicine-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
-                '<div class="form-group"><input type="text" class="feed-food-name" list="feedMedicineNameOptions" placeholder="মেডিসিনের নাম" oninput="rememberMonthlyFeedMedicineName(this)"></div>' +
+                '<div class="form-group medicine-name-wrap" style="position:relative"><input type="text" class="feed-food-name" autocomplete="off" placeholder="মেডিসিনের নাম" onfocus="showMonthlyFeedMedicineNames(this)" oninput="filterMonthlyFeedMedicineNames(this);rememberMonthlyFeedMedicineName(this)"><div class="medicine-name-scroll" hidden style="position:absolute;left:0;right:0;top:100%;z-index:50;max-height:150px;overflow-y:auto;background:#fff;border:1px solid #aaa;border-radius:4px"></div></div>' +
                 '<div class="form-group"><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" list="feedMedicineUnitOptions" value="প্যাকেট" placeholder="পরিমাপ" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group"><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
