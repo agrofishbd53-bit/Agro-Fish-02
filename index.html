@@ -2468,7 +2468,7 @@
                                 </div>
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" value="কবুতর" placeholder="প্রাণীর নাম লিখুন" oninput="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
+                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4057,7 +4057,7 @@
         }
         function isMonthlyFeedPigeon() {
             const field = document.getElementById('feedAnimalType');
-            return !field || field.value.trim() === 'কবুতর';
+            return !field || !field.value.trim() || field.value.trim() === 'কবুতর';
         }
         function monthlyFeedOtherAnimalRowHtml(showLabels = true, item = null) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
@@ -4744,7 +4744,7 @@
             const data = allData || [];
             if (!data.length) { box.textContent = 'এখনো কোনো খাবার কেনা সংরক্ষণ করা হয়নি।'; return; }
             const safe = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-            box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
+            box.innerHTML = '<table class="records-table"><thead><tr><th>মার্ক</th><th>কেনার তারিখ</th><th>দোকানের নাম</th><th>প্রাণীর নাম</th><th>খাবারের নাম</th><th>পরিমাণ</th><th>পরিমাপ</th><th>প্রতি এককের দাম</th><th>মোট টাকা</th><th>সর্বমোট পরিমাণ</th><th>সর্বমোট টাকা</th><th>সর্বশেষ এডিট</th><th>এডিট</th></tr></thead><tbody>' + data.map(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
                 const items = Array.isArray(info.items) ? info.items : [];
                 const lines = values => values.length ? values.map(value => '<div style="padding:3px 0;border-bottom:1px solid #eee">' + value + '</div>').join('') : '-';
@@ -4754,7 +4754,7 @@
                 const date = info.date || row.transaction_date || '';
                 const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
                 return '<tr data-monthly-feed-id="' + safe(row.id) + '"><td><input type="checkbox" class="monthly-feed-mark" value="' + safe(row.id) + '" aria-label="খাবার কেনা মার্ক করুন" style="width:20px;height:20px"></td>' +
-                    '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td>' +
+                    '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td><td>' + safe(info.animalType || 'কবুতর') + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.quantity || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.unit || 'কেজি'))) + '</td>' +
@@ -4888,7 +4888,7 @@
             if (result.error) return;
             document.getElementById('monthlyFeedEditId').value = '';
             document.getElementById('monthlyFeedForm').reset();
-            document.getElementById('feedAnimalType').value = 'কবুতর';
+            document.getElementById('feedAnimalType').value = '';
             const submitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
             if (submitButton) submitButton.textContent = 'সেভ';
             document.getElementById('feedPurchaseDate').valueAsDate = new Date();
