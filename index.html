@@ -2465,8 +2465,9 @@
                                 <div class="monthly-feed-meta-row">
                                     <div class="form-group"><label>কেনার তারিখ</label><input type="date" lang="en" id="feedPurchaseDate" required></div>
                                 </div>
-                                <div class="monthly-feed-meta-row">
+                                <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
+                                    <div class="form-group"><label>কোন প্রাণীর জন্য খাবার?</label><select id="feedAnimalType" onchange="loadMonthlyFeedShopTemplate()"><option value="">প্রাণী নির্বাচন করুন</option><option value="গরু">গরু</option><option value="ছাগল">ছাগল</option><option value="কবুতর">কবুতর</option><option value="কোয়েল">কোয়েল</option><option value="হাঁস">হাঁস</option><option value="মুরগি">মুরগি</option><option value="মাছ">মাছ</option><option value="অন্যান্য">অন্যান্য</option></select></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4095,8 +4096,10 @@
         async function loadMonthlyFeedShopTemplate() {
             const shopField = document.getElementById('feedShopName');
             const shop = shopField ? shopField.value.trim() : '';
+            const animalField = document.getElementById('feedAnimalType');
+            const animalType = animalField ? animalField.value : '';
             if (document.getElementById('monthlyFeedEditId')?.value) return;
-            if (!shop) {
+            if (!shop || !animalType) {
                 setMonthlyFeedRowsFromShopItems([]);
                 return;
             }
@@ -4111,6 +4114,7 @@
             const matching = (data || []).filter(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
                 return String(info.shop || '').toLocaleLowerCase().replace(/\s+/g,' ').trim() === normalizedShop
+                    && String(info.animalType || '') === animalType
                     && Array.isArray(info.items) && info.items.length;
             });
             matching.sort((a,b) => {
@@ -4750,6 +4754,7 @@
             document.getElementById('monthlyFeedEditId').value = data.id;
             document.getElementById('feedPurchaseDate').value = info.date || data.transaction_date || '';
             document.getElementById('feedShopName').value = info.shop || '';
+            document.getElementById('feedAnimalType').value = info.animalType || '';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
             container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedFoodNames.map((name, index) => monthlyFeedRowHtml(index === 0, name, name === 'অন্যান্য')).join('');
@@ -4816,11 +4821,16 @@
             if (invalid || !items.length || total <= 0) return;
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
+            const animalType = document.getElementById('feedAnimalType').value;
+            if (!animalType) {
+                document.getElementById('feedAnimalType').focus();
+                return;
+            }
             const editId = document.getElementById('monthlyFeedEditId').value;
             const existingFeed = editId ? financeData.find(item => String(item.id) === String(editId)) : null;
             const previousFeedExtra = existingFeed && existingFeed.extra_data && typeof existingFeed.extra_data === 'object' ? existingFeed.extra_data : {};
             const previousFeedInfo = previousFeedExtra.monthlyFeed || {};
-            const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,items};
+            const info = {date: editId ? (previousFeedInfo.date || existingFeed.transaction_date || date) : date,shop,animalType,items};
             const payload = {
                 transaction_type:'expense', amount:total, category:'মাসিক খাবার ব্যবস্থাপনা',
                 description:'মাসিক খাবার ব্যবস্থাপনা — ' + items.map(item => item.name + ': ' + item.quantity + ' ' + item.unit).join(', '), transaction_date:info.date,
