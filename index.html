@@ -4211,6 +4211,8 @@
         }
         function scheduleMonthlyFeedShopTemplateLoad() {
             if (document.getElementById('monthlyFeedEditId')?.value || document.getElementById('feedMedicineMode')?.checked) return;
+            // Invalidate any earlier lookup immediately, not only after the debounce.
+            loadMonthlyFeedShopTemplate.requestId = (loadMonthlyFeedShopTemplate.requestId || 0) + 1;
             clearTimeout(window.__agroMonthlyFeedTemplateTimer);
             window.__agroMonthlyFeedTemplateTimer = setTimeout(loadMonthlyFeedShopTemplate, 350);
         }
@@ -4230,7 +4232,7 @@
                 console.error('দোকানের সর্বশেষ খাবারের তালিকা লোড করা যায়নি:', error);
                 return;
             }
-            const normalize = value => String(value || '').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+            const normalize = value => String(value || '').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
             const normalizedShop = normalize(shop);
             const normalizedAnimal = normalize(animalType);
             const matching = (data || []).filter(row => {
@@ -4240,17 +4242,19 @@
                     && normalize(info.animalType) === normalizedAnimal
                     && Array.isArray(info.items) && info.items.length;
             });
-            matching.sort((a,b) => {
-                const aInfo = a.extra_data?.monthlyFeed || {};
-                const bInfo = b.extra_data?.monthlyFeed || {};
-                const aTime = new Date(a.extra_data?.__lastSavedAt || a.extra_data?.__lastEditedAt || a.created_at || aInfo.date || 0).getTime();
-                const bTime = new Date(b.extra_data?.__lastSavedAt || b.extra_data?.__lastEditedAt || b.created_at || bInfo.date || 0).getTime();
-                return bTime - aTime;
-            });
+            const savedAt = row => {
+                const extra = row.extra_data || {};
+                const info = extra.monthlyFeed || {};
+                const value = extra.__lastSavedAt || extra.__lastEditedAt || row.created_at || info.date || '';
+                const parsed = Date.parse(value);
+                return Number.isFinite(parsed) ? parsed : 0;
+            };
+            matching.sort((a,b) => savedAt(b) - savedAt(a));
             if (requestId !== loadMonthlyFeedShopTemplate.requestId
                 || shopField.value.trim() !== shop || animalField.value.trim() !== animalType) return;
             const latestInfo = matching[0]?.extra_data?.monthlyFeed;
-            if (latestInfo) setMonthlyFeedRowsFromShopItems(latestInfo.items);
+            // Always replace the previous animal/shop values; never leave another selection's data visible.
+            setMonthlyFeedRowsFromShopItems(latestInfo ? latestInfo.items : []);
         }
         function refreshMonthlyFeedFoodOptions(changedInput) {
             const datalist = document.getElementById('feedFoodOptions');
