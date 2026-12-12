@@ -4135,6 +4135,7 @@
             const dataLists = monthlyFeedFoodDatalistHtml() + '<datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
             const savedItems = Array.isArray(items) ? items : [];
             if (document.getElementById('feedMedicineMode')?.checked) { toggleMonthlyFeedMedicineMode(true, savedItems); return; }
+            list.dataset.medicineMode = 'false';
             if (!isMonthlyFeedPigeon()) {
                 list.innerHTML = dataLists + (savedItems.length ? savedItems.map(item => monthlyFeedOtherAnimalRowHtml(false, item)).join('') : '') + monthlyFeedOtherAnimalRowHtml(false);
                 list.querySelectorAll('.monthly-feed-other-row').forEach(row => { row.dataset.unitManuallySet = 'true'; });
@@ -4512,7 +4513,9 @@
             return Number(value||0).toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits});
         }
         function feedPurchaseKgForRow(row) {
-            const items=Array.isArray(row.extra_data?.monthlyFeed?.items)?row.extra_data.monthlyFeed.items:[];
+            const info=row.extra_data?.monthlyFeed||{};
+            if (info.isMedicine === true) return 0;
+            const items=Array.isArray(info.items)?info.items:[];
             return items.reduce((sum,item)=>{
                 const quantity=Number(item.quantity||0);
                 const unit=String(item.unit||'কেজি').trim();
@@ -4645,9 +4648,9 @@
             const cards=records.map((entry,index)=>{
                 const info=entry.extra_data?.monthlyFeed||{};
                 const items=Array.isArray(info.items)?info.items:[];
-                const body=items.map(item=>'<tr><td>'+esc(item.name||'')+'</td><td>'+esc(item.quantity||'')+' '+esc(item.unit||'কেজি')+'</td><td>৳'+esc(item.price||'0')+'</td><td>৳'+esc(item.total||'0')+'</td></tr>').join('');
+                const body=items.map(item=>'<tr><td>'+esc(item.name||'')+'</td><td>'+esc(item.quantity||'')+(info.isMedicine===true?(item.unit?' '+esc(item.unit):''):' '+esc(item.unit||'কেজি'))+'</td><td>৳'+esc(item.price||'0')+'</td><td>৳'+esc(item.total||'0')+'</td></tr>').join('');
                 const quantityMap=new Map();
-                items.forEach(item=>quantityMap.set(item.unit||'কেজি',(quantityMap.get(item.unit||'কেজি')||0)+Number(item.quantity||0)));
+                items.forEach(item=>{const unit=info.isMedicine===true?(item.unit||''):(item.unit||'কেজি');quantityMap.set(unit,(quantityMap.get(unit)||0)+Number(item.quantity||0));});
                 const quantityText=[...quantityMap.entries()].map(([unit,value])=>value+' '+unit).join(' + ')||'০';
                 const total=Number(entry.amount||0);
                 const date=feedPurchaseRecordDate(entry);
@@ -4799,7 +4802,7 @@
                 const items = Array.isArray(info.items) ? info.items : [];
                 const lines = values => values.length ? values.map(value => '<div style="padding:3px 0;border-bottom:1px solid #eee">' + value + '</div>').join('') : '-';
                 const totalsByUnit = new Map();
-                items.forEach(item => { const unit = item.unit || 'কেজি'; totalsByUnit.set(unit,(totalsByUnit.get(unit)||0)+Number(item.quantity||0)); });
+                items.forEach(item => { const unit = info.isMedicine === true ? (item.unit || '') : (item.unit || 'কেজি'); totalsByUnit.set(unit,(totalsByUnit.get(unit)||0)+Number(item.quantity||0)); });
                 const grandQuantity = [...totalsByUnit.entries()].map(([unit,amount]) => amount + ' ' + unit).join(' + ');
                 const date = info.date || row.transaction_date || '';
                 const shownDate = date ? new Date(String(date).slice(0,10) + 'T00:00:00').toLocaleDateString('en-GB') : '-';
@@ -4807,7 +4810,7 @@
                     '<td>' + safe(shownDate) + '</td><td>' + safe(info.shop || '-') + '</td><td>' + safe(info.animalType || 'কবুতর') + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.name || '-'))) + '</td>' +
                     '<td>' + lines(items.map(item => safe(item.quantity || '-'))) + '</td>' +
-                    '<td>' + lines(items.map(item => safe(item.unit || 'কেজি'))) + '</td>' +
+                    '<td>' + lines(items.map(item => safe(info.isMedicine === true ? (item.unit || '-') : (item.unit || 'কেজি')))) + '</td>' +
                     '<td>' + lines(items.map(item => '৳' + safe(item.price || '0'))) + '</td>' +
                     '<td>' + lines(items.map(item => '৳' + safe(item.total || '0'))) + '</td>' +
                     '<td>' + safe(grandQuantity || '-') + '</td><td>৳' + safe(row.amount || 0) + '</td>' +
