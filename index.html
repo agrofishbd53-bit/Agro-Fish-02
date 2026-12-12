@@ -2469,7 +2469,7 @@
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
                                     <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
-                                    <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:8px">মেডিসিন<input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)"></label></div>
+                                    <div class="form-group"><label style="display:flex;align-items:center;justify-content:flex-end;gap:8px">মেডিসিন<input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)"></label></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4060,9 +4060,34 @@
         function monthlyFeedFoodDatalistHtml() {
             return '<datalist id="feedFoodOptions">' + getMonthlyFeedFoodNames().map(name => '<option value="' + name + '"></option>').join('') + '</datalist>';
         }
+        const defaultMonthlyFeedMedicineNames = ['Gcotil','PB Tonic','REn-WS','Thiavin','Liver Tonic','E-Sel','Alben','Napa','Doxi-Vet','Bonchovet','Cod Liver Oil Capsule','E-Cap','Calplex','Imotil','Caltate','Lisovit','Renamax'];
+        function getMonthlyFeedMedicineNames() {
+            let extra = [];
+            try {
+                const saved = JSON.parse(localStorage.getItem('agroFish02MedicineNames') || '[]');
+                if (Array.isArray(saved)) extra = saved.filter(name => typeof name === 'string' && name.trim());
+            } catch (_) {}
+            return [...new Set([...defaultMonthlyFeedMedicineNames, ...extra].map(name => name.trim()).filter(Boolean))];
+        }
+        function monthlyFeedMedicineNameDatalistHtml() {
+            return '<datalist id="feedMedicineNameOptions">' + getMonthlyFeedMedicineNames().map(name => '<option value="' + name.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '"></option>').join('') + '</datalist>';
+        }
+        function rememberMonthlyFeedMedicineName(input) {
+            const name = (input.value || '').trim();
+            if (!name) return;
+            try {
+                const names = getMonthlyFeedMedicineNames();
+                if (!names.some(item => item.toLowerCase() === name.toLowerCase())) {
+                    names.push(name);
+                    localStorage.setItem('agroFish02MedicineNames', JSON.stringify(names));
+                    const list = document.getElementById('feedMedicineNameOptions');
+                    if (list) list.innerHTML = names.map(item => '<option value="' + item.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '"></option>').join('');
+                }
+            } catch (_) {}
+        }
         function monthlyFeedMedicineRowHtml() {
             return '<div class="monthly-feed-row monthly-feed-medicine-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
-                '<div class="form-group"><input type="text" class="feed-food-name" placeholder="মেডিসিনের নাম"></div>' +
+                '<div class="form-group"><input type="text" class="feed-food-name" list="feedMedicineNameOptions" placeholder="মেডিসিনের নাম" oninput="rememberMonthlyFeedMedicineName(this)"></div>' +
                 '<div class="form-group"><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" list="feedMedicineUnitOptions" value="প্যাকেট" placeholder="পরিমাপ" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group"><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
@@ -4073,7 +4098,7 @@
             if (!list) return;
             list.dataset.medicineMode = enabled ? 'true' : 'false';
             if (enabled) {
-                list.innerHTML = '<datalist id="feedMedicineUnitOptions"><option value="প্যাকেট"><option value="পিস"><option value="বোতল"></datalist>' + monthlyFeedMedicineRowHtml();
+                list.innerHTML = monthlyFeedMedicineNameDatalistHtml() + '<datalist id="feedMedicineUnitOptions"><option value="প্যাকেট"><option value="পিস"><option value="বোতল"></datalist>' + monthlyFeedMedicineRowHtml();
                 (Array.isArray(savedItems) ? savedItems : []).forEach((item,index,all) => {
                     const row = list.querySelector('.monthly-feed-row:last-child');
                     row.querySelector('.feed-food-name').value = item.name || '';
