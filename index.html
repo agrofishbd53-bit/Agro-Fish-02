@@ -4956,7 +4956,7 @@
             if (!items.length) return;
             const seenFoodNames = new Set();
             const duplicateItem = items.find(item => {
-                const normalizedName = item.name.replace(/\\s+/g,' ').toLocaleLowerCase();
+                const normalizedName = item.name.replace(/\s+/g,' ').toLocaleLowerCase();
                 if (seenFoodNames.has(normalizedName)) return true;
                 seenFoodNames.add(normalizedName);
                 return false;
