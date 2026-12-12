@@ -2467,7 +2467,7 @@
                                 </div>
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group"><label>কোন প্রাণীর জন্য খাবার?</label><select id="feedAnimalType" onchange="loadMonthlyFeedShopTemplate()"><option value="">প্রাণী নির্বাচন করুন</option><option value="গরু">গরু</option><option value="ছাগল">ছাগল</option><option value="কবুতর">কবুতর</option><option value="কোয়েল">কোয়েল</option><option value="হাঁস">হাঁস</option><option value="মুরগি">মুরগি</option><option value="মাছ">মাছ</option><option value="অন্যান্য">অন্যান্য</option></select></div>
+                                    <div class="form-group"><label>কোন প্রাণীর জন্য খাবার? (ঐচ্ছিক)</label><select id="feedAnimalType" onchange="loadMonthlyFeedShopTemplate()"><option value="কবুতর" selected>কবুতর</option><option value="মাছ">মাছ</option><option value="গরু">গরু</option><option value="ছাগল">ছাগল</option><option value="কোয়েল">কোয়েল</option><option value="হাঁস">হাঁস</option><option value="মুরগি">মুরগি</option><option value="অন্যান্য">অন্যান্য</option></select><input type="text" id="feedAnimalTypeCustom" placeholder="অথবা নিজের প্রাণীর নাম লিখুন" oninput="loadMonthlyFeedShopTemplate()" style="margin-top:6px"></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4097,7 +4097,8 @@
             const shopField = document.getElementById('feedShopName');
             const shop = shopField ? shopField.value.trim() : '';
             const animalField = document.getElementById('feedAnimalType');
-            const animalType = animalField ? animalField.value : '';
+            const customAnimalField = document.getElementById('feedAnimalTypeCustom');
+            const animalType = customAnimalField && customAnimalField.value.trim() ? customAnimalField.value.trim() : (animalField ? animalField.value : 'কবুতর');
             if (document.getElementById('monthlyFeedEditId')?.value) return;
             if (!shop || !animalType) {
                 setMonthlyFeedRowsFromShopItems([]);
@@ -4754,7 +4755,9 @@
             document.getElementById('monthlyFeedEditId').value = data.id;
             document.getElementById('feedPurchaseDate').value = info.date || data.transaction_date || '';
             document.getElementById('feedShopName').value = info.shop || '';
-            document.getElementById('feedAnimalType').value = info.animalType || '';
+            const animalOptions = [...document.getElementById('feedAnimalType').options].map(option => option.value);
+            document.getElementById('feedAnimalTypeCustom').value = info.animalType && !animalOptions.includes(info.animalType) ? info.animalType : '';
+            document.getElementById('feedAnimalType').value = info.animalType && animalOptions.includes(info.animalType) ? info.animalType : 'কবুতর';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
             container.innerHTML = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>' + monthlyFeedFoodNames.map((name, index) => monthlyFeedRowHtml(index === 0, name, name === 'অন্যান্য')).join('');
@@ -4821,11 +4824,9 @@
             if (invalid || !items.length || total <= 0) return;
             const date = document.getElementById('feedPurchaseDate').value;
             const shop = document.getElementById('feedShopName').value.trim();
-            const animalType = document.getElementById('feedAnimalType').value;
-            if (!animalType) {
-                document.getElementById('feedAnimalType').focus();
-                return;
-            }
+            const selectedAnimalType = document.getElementById('feedAnimalType').value || 'কবুতর';
+            const customAnimalType = document.getElementById('feedAnimalTypeCustom').value.trim();
+            const animalType = customAnimalType || selectedAnimalType;
             const editId = document.getElementById('monthlyFeedEditId').value;
             const existingFeed = editId ? financeData.find(item => String(item.id) === String(editId)) : null;
             const previousFeedExtra = existingFeed && existingFeed.extra_data && typeof existingFeed.extra_data === 'object' ? existingFeed.extra_data : {};
@@ -4841,6 +4842,8 @@
             if (result.error) return;
             document.getElementById('monthlyFeedEditId').value = '';
             document.getElementById('monthlyFeedForm').reset();
+            document.getElementById('feedAnimalType').value = 'কবুতর';
+            document.getElementById('feedAnimalTypeCustom').value = '';
             const submitButton = document.querySelector('#monthlyFeedForm button[type="submit"]');
             if (submitButton) submitButton.textContent = 'সেভ';
             document.getElementById('feedPurchaseDate').valueAsDate = new Date();
