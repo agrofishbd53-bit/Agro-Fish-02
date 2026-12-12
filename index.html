@@ -2468,7 +2468,7 @@
                                 </div>
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
+                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4043,6 +4043,22 @@
 
         const feedPurchaseRecordFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
         const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','চিকন রেজা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
+        const monthlyFeedAnimalFoodLists = {
+            'গরু':['গমের ভুসি','চালের কুঁড়া','চালের গুঁড়া','গম','ভাঙা ভুট্টা','মসুর ডালের গুঁড়া','খৈল','সয়াবিন মিল','ছোলার ভুসি','গুড়','মিনারেল মিক্স','লবণ'],
+            'ছাগল':['গমের ভুসি','চালের কুঁড়া','চালের গুঁড়া','গম','ভাঙা ভুট্টা','মসুর ডালের গুঁড়া','ছোলার ভুসি','খৈল','সয়াবিন মিল','ছাগলের দানাদার ফিড','মিনারেল মিক্স','লবণ'],
+            'হাঁস':['হাঁসের রেডিমেড ফিড','চালের কুঁড়া','চালের গুঁড়া','গম','ভাঙা ভুট্টা','গমের ভুসি','সয়াবিন মিল','ফিশ মিল','শুঁটকি মাছের গুঁড়া','ঝিনুকের গুঁড়া','মিনারেল মিক্স'],
+            'মুরগি':['ব্রয়লার ফিড','লেয়ার ফিড','সোনালি ফিড','ভাঙা ভুট্টা','গমের ভুসি','চালের কুঁড়া','সয়াবিন মিল','ফিশ মিল','মাংস ও হাড়ের গুঁড়া','ঝিনুকের গুঁড়া','ক্যালসিয়াম পাউডার','ভিটামিন প্রিমিক্স'],
+            'কোয়েল':['কোয়েল স্টার্টার ফিড','কোয়েল গ্রোয়ার ফিড','কোয়েল লেয়ার ফিড','ভাঙা ভুট্টা','গমের ভুসি','চালের কুঁড়া','সয়াবিন মিল','ফিশ মিল','সরিষার খৈল','ডালের গুঁড়া','ক্যালসিয়াম পাউডার','ভিটামিন প্রিমিক্স'],
+            'কোয়েল পাখি':['কোয়েল স্টার্টার ফিড','কোয়েল গ্রোয়ার ফিড','কোয়েল লেয়ার ফিড','ভাঙা ভুট্টা','গমের ভুসি','চালের কুঁড়া','সয়াবিন মিল','ফিশ মিল','সরিষার খৈল','ডালের গুঁড়া','ক্যালসিয়াম পাউডার','ভিটামিন প্রিমিক্স']
+        };
+        function getMonthlyFeedFoodNames() {
+            const animal = (document.getElementById('feedAnimalType')?.value || '').trim();
+            if (!animal || animal === 'কবুতর') return monthlyFeedFoodNames;
+            return monthlyFeedAnimalFoodLists[animal] || [];
+        }
+        function monthlyFeedFoodDatalistHtml() {
+            return '<datalist id="feedFoodOptions">' + getMonthlyFeedFoodNames().map(name => '<option value="' + name + '"></option>').join('') + '</datalist>';
+        }
         function monthlyFeedRowHtml(showLabels = true, foodName = '', isOther = false, blankRow = false) {
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             const fixedName = foodName && !isOther ? ' readonly' : '';
@@ -4066,7 +4082,7 @@
             const unit = item && item.unit ? ' value="' + String(item.unit).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"' : ' value="কেজি"';
             const price = item && item.price != null && item.price !== '' ? ' value="' + item.price + '"' : '';
             return '<div class="monthly-feed-row monthly-feed-other-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
-                '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" placeholder="খাবারের নাম লিখুন"' + name + ' oninput="refreshMonthlyFeedFoodOptions(this)" onblur="validateMonthlyFeedFoodName(this)"></div>' +
+                '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"' + name + ' oninput="refreshMonthlyFeedFoodOptions(this)" onblur="validateMonthlyFeedFoodName(this)"></div>' +
                 '<div class="form-group">' + label('পরিমাণ *') + '<input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ"' + quantity + ' oninput="clearMonthlyFeedInvalid(this);autoMonthlyFeedUnit(this);calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group">' + label('পরিমাপ') + '<input type="text" class="feed-unit feed-unit-input" list="feedUnitOptions"' + unit + ' placeholder="কেজি / গ্রাম / পিস / প্যাকেট / অন্যান্য" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group">' + label('প্রতি এককের দাম *') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন"' + price + ' oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
@@ -4083,7 +4099,7 @@
         function setMonthlyFeedRowsFromShopItems(items) {
             const list = document.getElementById('monthlyFeedRows');
             if (!list) return;
-            const dataLists = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
+            const dataLists = monthlyFeedFoodDatalistHtml() + '<datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
             const savedItems = Array.isArray(items) ? items : [];
             if (!isMonthlyFeedPigeon()) {
                 list.innerHTML = dataLists + (savedItems.length ? savedItems.map(item => monthlyFeedOtherAnimalRowHtml(false, item)).join('') : '') + monthlyFeedOtherAnimalRowHtml(false);
@@ -4160,24 +4176,22 @@
             const selectedElsewhere = new Set(rows
                 .map(row => row.querySelector('.feed-food-name').value.trim())
                 .filter(Boolean));
-            const availableNames = monthlyFeedFoodNames.filter(name =>
-                name === 'অন্যান্য' || !selectedElsewhere.has(name)
-            );
+            const names = getMonthlyFeedFoodNames();
+            const availableNames = names.filter(name => !selectedElsewhere.has(name));
             datalist.innerHTML = availableNames
                 .map(name => '<option value="' + name.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"></option>')
                 .join('');
+            const normalized = value => String(value || '').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+            rows.forEach(row => {
+                const field = row.querySelector('.feed-food-name');
+                const current = normalized(field.value);
+                const duplicate = current && rows.some(other => other !== row && normalized(other.querySelector('.feed-food-name').value) === current);
+                field.classList.toggle('feed-invalid', Boolean(duplicate));
+            });
         }
         function validateMonthlyFeedFoodName(input) {
             if (!input) return;
-            const value = input.value.trim();
-            if (!value) return;
-            const duplicate = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row .feed-food-name')]
-                .some(other => other !== input && other.value.trim() === value);
-            if (duplicate) {
-                input.value = '';
-                input.setCustomValidity('');
-            }
-            refreshMonthlyFeedFoodOptions();
+            refreshMonthlyFeedFoodOptions(input);
         }
         function setMonthlyFeedBreadcrumb(current) {
             const bar = document.getElementById('monthlyFeedBreadcrumb');
@@ -4789,7 +4803,7 @@
             document.getElementById('feedAnimalType').value = info.animalType || 'কবুতর';
             const container = document.getElementById('monthlyFeedRows');
             const savedItems = Array.isArray(info.items) ? info.items : [];
-            const dataLists = '<datalist id="feedFoodOptions">' + monthlyFeedFoodNames.map(name => '<option value="' + name + '"></option>').join('') + '</datalist><datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
+            const dataLists = monthlyFeedFoodDatalistHtml() + '<datalist id="feedUnitOptions"><option value="কেজি"><option value="গ্রাম"><option value="পিস"><option value="প্যাকেট"><option value="অন্যান্য"></datalist>';
             if (!isMonthlyFeedPigeon()) {
                 container.innerHTML = dataLists + (savedItems.length ? savedItems.map(item => monthlyFeedOtherAnimalRowHtml(false, item)).join('') : '') + monthlyFeedOtherAnimalRowHtml(false);
                 container.querySelectorAll('.monthly-feed-other-row').forEach(row => { row.dataset.unitManuallySet = 'true'; });
@@ -4839,14 +4853,13 @@
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const seenFoodNames = new Set();
             const duplicateRow = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')].find(row => {
-                const name = row.querySelector('.feed-food-name').value.trim();
-                if (!name || name === 'অন্যান্য') return false;
+                const name = row.querySelector('.feed-food-name').value.trim().replace(/\s+/g,' ').toLocaleLowerCase();
+                if (!name) return false;
                 if (seenFoodNames.has(name)) return true;
                 seenFoodNames.add(name);
                 return false;
             });
             if (duplicateRow) {
-                duplicateRow.querySelector('.feed-food-name').value = '';
                 refreshMonthlyFeedFoodOptions();
                 return;
             }
