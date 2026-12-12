@@ -4933,20 +4933,7 @@
         async function saveMonthlyFeedPurchase(event) {
             event.preventDefault();
             const medicineMode = document.getElementById('feedMedicineMode')?.checked === true;
-            const pigeon = isMonthlyFeedPigeon();
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
-            const seenFoodNames = new Set();
-            const duplicateRow = rows.find(row => {
-                const name = row.querySelector('.feed-food-name').value.trim().replace(/\s+/g,' ').toLocaleLowerCase();
-                if (!name) return false;
-                if (seenFoodNames.has(name)) return true;
-                seenFoodNames.add(name);
-                return false;
-            });
-            if (duplicateRow) {
-                refreshMonthlyFeedFoodOptions();
-                return;
-            }
             rows.forEach(row => row.querySelectorAll('.feed-quantity,.feed-price').forEach(field => field.classList.remove('feed-invalid')));
             const items = rows.map(row => {
                 const nameField = row.querySelector('.feed-food-name');
@@ -4957,16 +4944,27 @@
                 const quantity = quantityField ? quantityField.value.trim() : '';
                 const price = priceField ? priceField.value.trim() : '';
                 const unit = unitField ? (unitField.value.trim() || (medicineMode ? 'প্যাকেট' : 'কেজি')) : '';
-                // Fixed pigeon food labels exist even on unused rows; only actual entered values make a row savable.
-                const hasEnteredValue = medicineMode
-                    ? Boolean(name && quantity && price)
-                    : Boolean(quantity || price || (!pigeon && name));
-                if (!hasEnteredValue) return null;
+                // Food rows are saved only when name, positive quantity, and a price are all supplied.
+                const quantityNumber = Number(quantity);
+                const validFoodRow = Boolean(name && quantity !== '' && Number.isFinite(quantityNumber) && quantityNumber > 0 && price !== '');
+                const validMedicineRow = Boolean(name && quantity && price);
+                if (!(medicineMode ? validMedicineRow : validFoodRow)) return null;
                 const calculated = row.querySelector('.feed-line-total')?.value || '';
-                const total = calculated !== '' ? Number(calculated) : (price !== '' && quantity === '' ? Number(price) : 0);
+                const total = calculated !== '' ? Number(calculated) : Number(price);
                 return {name,quantity,unit,price,total:String(Number.isFinite(total) ? total : 0)};
             }).filter(Boolean);
             if (!items.length) return;
+            const seenFoodNames = new Set();
+            const duplicateItem = items.find(item => {
+                const normalizedName = item.name.replace(/\\s+/g,' ').toLocaleLowerCase();
+                if (seenFoodNames.has(normalizedName)) return true;
+                seenFoodNames.add(normalizedName);
+                return false;
+            });
+            if (duplicateItem) {
+                refreshMonthlyFeedFoodOptions();
+                return;
+            }
             const total = items.reduce((sum,item) => sum + Number(item.total || 0),0);
             if (medicineMode && (items.some(item => !item.name || !item.quantity || !item.price) || total <= 0)) return;
             const date = document.getElementById('feedPurchaseDate').value;
