@@ -2468,7 +2468,7 @@
                                 </div>
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:minmax(0,0.75fr) minmax(0,1fr)">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group" style="display:flex;align-items:flex-end;gap:3px"><div style="flex:0 1 44%;min-width:0"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div><label style="display:flex;flex-direction:column-reverse;align-items:center;gap:0;white-space:nowrap;margin:0 0 8px 0"><input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)">ওষুধের নাম</label></div>
+                                    <div class="form-group" style="display:flex;align-items:flex-end;gap:3px"><div style="flex:0 1 44%;min-width:0"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions()" onchange="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div><label style="display:flex;flex-direction:column-reverse;align-items:center;gap:0;white-space:nowrap;margin:0 0 8px 0"><input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)">ওষুধের নাম</label></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4211,26 +4211,29 @@
         }
         async function loadMonthlyFeedShopTemplate() {
             const shopField = document.getElementById('feedShopName');
-            const shop = shopField ? shopField.value.trim() : '';
             const animalField = document.getElementById('feedAnimalType');
-            const animalType = animalField ? animalField.value.trim() : 'কবুতর';
-            if (document.getElementById('monthlyFeedEditId')?.value) return;
+            const shop = shopField ? shopField.value.trim() : '';
+            const animalType = animalField ? animalField.value.trim() : '';
+            if (document.getElementById('monthlyFeedEditId')?.value || document.getElementById('feedMedicineMode')?.checked) return;
             if (!shop || !animalType) {
                 setMonthlyFeedRowsFromShopItems([]);
                 return;
             }
+            const requestId = loadMonthlyFeedShopTemplate.requestId = (loadMonthlyFeedShopTemplate.requestId || 0) + 1;
             const {data,error} = await supabaseClient.from('transactions')
                 .select('id,created_at,extra_data')
                 .eq('category','মাসিক খাবার ব্যবস্থাপনা');
+            if (requestId !== loadMonthlyFeedShopTemplate.requestId) return;
             if (error) {
                 console.error('দোকানের সর্বশেষ খাবারের তালিকা লোড করা যায়নি:', error);
                 return;
             }
-            const normalizedShop = shop.toLocaleLowerCase().replace(/\s+/g,' ').trim();
+            const normalizedShop = shop.toLocaleLowerCase().replace(/\\s+/g,' ').trim();
             const matching = (data || []).filter(row => {
                 const info = row.extra_data && row.extra_data.monthlyFeed ? row.extra_data.monthlyFeed : {};
-                return String(info.shop || '').toLocaleLowerCase().replace(/\s+/g,' ').trim() === normalizedShop
-                    && String(info.animalType || '') === animalType
+                return info.isMedicine !== true
+                    && String(info.shop || '').toLocaleLowerCase().replace(/\\s+/g,' ').trim() === normalizedShop
+                    && String(info.animalType || '').trim() === animalType
                     && Array.isArray(info.items) && info.items.length;
             });
             matching.sort((a,b) => {
@@ -4240,6 +4243,8 @@
                 const bTime = new Date(b.extra_data?.__lastEditedAt || b.created_at || bInfo.date || 0).getTime();
                 return bTime - aTime;
             });
+            if (requestId !== loadMonthlyFeedShopTemplate.requestId
+                || shopField.value.trim() !== shop || animalField.value.trim() !== animalType) return;
             const latestInfo = matching[0]?.extra_data?.monthlyFeed;
             setMonthlyFeedRowsFromShopItems(latestInfo ? latestInfo.items : []);
         }
