@@ -4041,8 +4041,8 @@
             }).join('');
         }
 
-        const feedPurchaseRecordFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
-        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','চিকন রেজা','কালাই ডাল','কোয়েল পাখির খাবার','মুরগির খাবার','হাঁসের খাবার','অন্যান্য'];
+        const feedPurchaseRecordFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','কালাই ডাল','অন্যান্য'];
+        const monthlyFeedFoodNames = ['ডাবলি (ছোট)','সবুজ মটর','সবুজ মুগ ডাল','লাল গম','পপকর্ন','ভুট্টা ভাঙা','ধান (মোটা)','সাদা বাজরা','লাল বাজরা','সরিষা','চিকন রেজা','কালাই ডাল','অন্যান্য'];
         const monthlyFeedAnimalFoodLists = {
             'গরু':['গমের ভুসি','চালের কুঁড়া','চালের গুঁড়া','গম','ভাঙা ভুট্টা','মসুর ডালের গুঁড়া','খৈল','সয়াবিন মিল','ছোলার ভুসি','গুড়','মিনারেল মিক্স','লবণ'],
             'ছাগল':['গমের ভুসি','চালের কুঁড়া','চালের গুঁড়া','গম','ভাঙা ভুট্টা','মসুর ডালের গুঁড়া','ছোলার ভুসি','খৈল','সয়াবিন মিল','ছাগলের দানাদার ফিড','মিনারেল মিক্স','লবণ'],
@@ -4111,7 +4111,7 @@
             const fixedNames = monthlyFeedFoodNames.filter(name => name !== 'অন্যান্য');
             const savedExtraNames = savedItems.map(item => String(item.name || '').trim()).filter(name => name && !fixedNames.some(fixed => fixed.toLocaleLowerCase() === name.toLocaleLowerCase()) && name !== 'অন্যান্য');
             const rowNames = [...fixedNames, ...new Set(savedExtraNames), 'অন্যান্য'];
-            list.innerHTML = dataLists + rowNames.map(name => monthlyFeedRowHtml(false, name, name === 'অন্যান্য' || !fixedNames.includes(name))).join('') + monthlyFeedRowHtml(false, '', true, true);
+            list.innerHTML = dataLists + rowNames.map(name => monthlyFeedRowHtml(false, name, name === 'অন্যান্য' || !fixedNames.includes(name))).join('');
             const savedByName = new Map(savedItems.map(item => [String(item.name || '').toLocaleLowerCase().replace(/\s+/g,' ').trim(), item]));
             list.querySelectorAll('.monthly-feed-row').forEach(row => {
                 const name = row.querySelector('.feed-food-name').value.trim();
@@ -4287,7 +4287,7 @@
             if (date && !date.value) date.valueAsDate = new Date();
             const rows = document.getElementById('feedPurchaseRecordRows');
             if (rows && !rows.children.length) {
-                rows.innerHTML = feedPurchaseRecordFoodNames.map((name,index) => feedPurchaseRecordRowHtml(name,index === 14)).join('');
+                rows.innerHTML = feedPurchaseRecordFoodNames.map(name => feedPurchaseRecordRowHtml(name,name === 'অন্যান্য')).join('');
             }
             updateFeedPurchaseRecordGrandTotal();
         }
@@ -4426,7 +4426,7 @@
             if (error) return alert('রেকর্ড সংরক্ষণ করা যায়নি: '+error.message);
             document.getElementById('feedPurchaseRecordForm').reset();
             document.getElementById('feedRecordDate').valueAsDate = new Date();
-            document.getElementById('feedPurchaseRecordRows').innerHTML = feedPurchaseRecordFoodNames.map((name,index)=>feedPurchaseRecordRowHtml(name,index===14)).join('');
+            document.getElementById('feedPurchaseRecordRows').innerHTML = feedPurchaseRecordFoodNames.map(name=>feedPurchaseRecordRowHtml(name,name==='অন্যান্য')).join('');
             updateFeedPurchaseRecordGrandTotal();
             await showSavedFeedPurchaseRecords();
         }
