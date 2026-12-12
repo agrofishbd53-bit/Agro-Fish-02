@@ -4103,7 +4103,7 @@
             return '<div class="monthly-feed-row monthly-feed-medicine-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group medicine-name-wrap" style="position:relative"><input type="text" class="feed-food-name" autocomplete="off" placeholder="ওষুধের নাম" onfocus="showMonthlyFeedMedicineNames(this)" oninput="filterMonthlyFeedMedicineNames(this);rememberMonthlyFeedMedicineName(this)"><div class="medicine-name-scroll" hidden style="position:absolute;left:0;right:0;top:100%;z-index:50;max-height:150px;overflow-y:auto;background:#fff;border:1px solid #aaa;border-radius:4px"></div></div>' +
                 '<div class="form-group"><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" value="প্যাকেট" placeholder="পরিমাপ" readonly aria-label="পরিমাপ: প্যাকেট" style="cursor:default"></div>' +
+                '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" value="প্যাকেট" placeholder="পরিমাপ"></div>' +
                 '<div class="form-group"><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group"><input type="text" class="feed-line-total" readonly placeholder="মোট টাকা"></div></div>';
         }
