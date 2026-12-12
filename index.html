@@ -2469,7 +2469,7 @@
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
                                     <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" placeholder="কবুতর" oninput="refreshMonthlyFeedFoodOptions();loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
-                                    <div class="form-group"><label>মেডিসিন</label><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px" onchange="toggleMonthlyFeedMedicineMode(this.checked)"> মেডিসিন চালু করুন</label></div>
+                                    <div class="form-group"><label style="display:flex;align-items:center;justify-content:space-between;gap:8px">মেডিসিন<input type="checkbox" id="feedMedicineMode" style="width:20px;height:20px;margin:0" onchange="toggleMonthlyFeedMedicineMode(this.checked)"></label></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4064,7 +4064,7 @@
             return '<div class="monthly-feed-row monthly-feed-medicine-row" style="border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group"><input type="text" class="feed-food-name" placeholder="মেডিসিনের নাম"></div>' +
                 '<div class="form-group"><input type="number" class="feed-quantity" min="0" step="any" placeholder="পরিমাণ" oninput="clearMonthlyFeedInvalid(this);calculateMonthlyFeedTotal()"></div>' +
-                '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" placeholder="পরিমাপ" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
+                '<div class="form-group"><input type="text" class="feed-unit feed-unit-input" list="feedMedicineUnitOptions" value="প্যাকেট" placeholder="পরিমাপ" oninput="this.parentElement.parentElement.dataset.unitManuallySet=&quot;true&quot;;calculateMonthlyFeedTotal()"></div>' +
                 '<div class="form-group"><input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন" oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<div class="form-group"><input type="text" class="feed-line-total" readonly placeholder="মোট টাকা"></div></div>';
         }
@@ -4073,12 +4073,12 @@
             if (!list) return;
             list.dataset.medicineMode = enabled ? 'true' : 'false';
             if (enabled) {
-                list.innerHTML = monthlyFeedMedicineRowHtml();
+                list.innerHTML = '<datalist id="feedMedicineUnitOptions"><option value="প্যাকেট"><option value="পিস"><option value="বোতল"></datalist>' + monthlyFeedMedicineRowHtml();
                 (Array.isArray(savedItems) ? savedItems : []).forEach((item,index,all) => {
                     const row = list.querySelector('.monthly-feed-row:last-child');
                     row.querySelector('.feed-food-name').value = item.name || '';
                     row.querySelector('.feed-quantity').value = item.quantity == null ? '' : item.quantity;
-                    row.querySelector('.feed-unit').value = item.unit || '';
+                    row.querySelector('.feed-unit').value = item.unit || 'প্যাকেট';
                     row.querySelector('.feed-price').value = item.price == null ? '' : item.price;
                     row.querySelector('.feed-line-total').value = item.total || '';
                     if (index < all.length - 1) list.insertAdjacentHTML('beforeend', monthlyFeedMedicineRowHtml());
@@ -4889,7 +4889,7 @@
                 return {
                     name: row.querySelector('.feed-food-name').value.trim(),
                     quantity: quantityField ? quantityField.value : '',
-                    unit: unitField ? (unitField.value.trim() || (medicineMode ? '' : 'কেজি')) : '',
+                    unit: unitField ? (unitField.value.trim() || (medicineMode ? 'প্যাকেট' : 'কেজি')) : '',
                     price: priceField.value,
                     total: row.querySelector('.feed-line-total').value
                 };
