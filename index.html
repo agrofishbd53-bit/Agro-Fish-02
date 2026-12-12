@@ -996,6 +996,7 @@
         #monthlyFeed .monthly-feed-row label { font-size:13px; white-space:nowrap; }
         #monthlyFeed .monthly-feed-row input { min-width:0; padding:9px 6px; }
         #monthlyFeed .monthly-feed-row .feed-unit-input { height:38px; padding:7px 5px; text-align:center; }
+        #monthlyFeed .monthly-feed-row.monthly-feed-other-row { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
         #monthlyFeed .monthly-feed-row .feed-invalid { border:2px solid #dc2626 !important; }
         #monthlyFeed .monthly-feed-grand-total { display:flex; justify-content:flex-end; gap:10px; }
         #monthlyFeed .monthly-feed-grand-total .form-group { width:min(100%,300px); }
@@ -2467,7 +2468,7 @@
                                 </div>
                                 <div class="monthly-feed-meta-row" style="grid-template-columns:repeat(2,minmax(0,1fr))">
                                     <div class="form-group"><label>দোকানের নাম</label><input type="text" id="feedShopName" placeholder="দোকানের নাম লিখুন" oninput="clearMonthlyFeedShopTemplateOnNameEdit()" onchange="loadMonthlyFeedShopTemplate()"></div>
-                                    <div class="form-group"><label>কোন প্রাণীর জন্য খাবার? (ঐচ্ছিক)</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" value="কবুতর" placeholder="প্রাণীর নাম লিখুন" oninput="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
+                                    <div class="form-group"><label>প্রাণীর নাম</label><input type="text" id="feedAnimalType" list="feedAnimalTypeOptions" value="কবুতর" placeholder="প্রাণীর নাম লিখুন" oninput="loadMonthlyFeedShopTemplate()"><datalist id="feedAnimalTypeOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস"><option value="মুরগি"><option value="মাছ"><option value="কোয়েল"><option value="অন্যান্য"></datalist></div>
                                 </div>
                             </div>
                             <div id="monthlyFeedRows"></div>
@@ -4062,7 +4063,7 @@
             const label = text => showLabels ? '<label>' + text + '</label>' : '';
             const name = item && item.name ? ' value="' + String(item.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;') + '"' : '';
             const price = item && item.price != null && item.price !== '' ? ' value="' + item.price + '"' : '';
-            return '<div class="monthly-feed-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:10px 0">' +
+            return '<div class="monthly-feed-row monthly-feed-other-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;border-bottom:1px solid #ddd;padding:10px 0">' +
                 '<div class="form-group">' + label('খাবারের নাম') + '<input type="text" class="feed-food-name" list="feedFoodOptions" placeholder="খাবারের নাম লিখুন"' + name + ' oninput="refreshMonthlyFeedFoodOptions(this)"></div>' +
                 '<div class="form-group">' + label('দাম') + '<input type="number" class="feed-price" min="0" step="any" placeholder="দাম লিখুন"' + price + ' oninput="calculateMonthlyFeedTotal();clearMonthlyFeedInvalid(this);ensureMonthlyFeedRow(this)"></div>' +
                 '<input type="hidden" class="feed-line-total" value="' + (item && item.price ? item.price : '') + '"></div>';
