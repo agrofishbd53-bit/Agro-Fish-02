@@ -4106,7 +4106,8 @@
         function clearMonthlyFeedShopTemplateOnNameEdit() {
             if (document.getElementById('monthlyFeedEditId')?.value) return;
             document.querySelectorAll('#monthlyFeedRows .monthly-feed-row').forEach(row => {
-                row.querySelector('.feed-quantity').value = '';
+                const quantityField = row.querySelector('.feed-quantity');
+                if (quantityField) quantityField.value = '';
                 row.querySelector('.feed-price').value = '';
                 row.querySelector('.feed-line-total').value = '';
             });
