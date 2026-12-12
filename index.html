@@ -4937,7 +4937,7 @@
             const rows = [...document.querySelectorAll('#monthlyFeedRows .monthly-feed-row')];
             const seenFoodNames = new Set();
             const duplicateRow = rows.find(row => {
-                const name = row.querySelector('.feed-food-name').value.trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+                const name = row.querySelector('.feed-food-name').value.trim().replace(/\s+/g,' ').toLocaleLowerCase();
                 if (!name) return false;
                 if (seenFoodNames.has(name)) return true;
                 seenFoodNames.add(name);
