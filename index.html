@@ -4232,7 +4232,7 @@
                 console.error('দোকানের সর্বশেষ খাবারের তালিকা লোড করা যায়নি:', error);
                 return;
             }
-            const normalize = value => String(value || '').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+            const normalize = value => String(value || '').trim().replace(/\s+/g,' ').toLocaleLowerCase();
             const normalizedShop = normalize(shop);
             const normalizedAnimal = normalize(animalType);
             const matching = (data || []).filter(row => {
