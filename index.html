@@ -11270,12 +11270,16 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton { grid-column:4 !important; }
 @media (max-width:700px) {
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
-        grid-template-columns:minmax(0,1fr) !important;
+        width:100% !important;
+        max-width:100% !important;
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+        grid-template-rows:auto auto !important;
         grid-auto-flow:row !important;
+        column-gap:4px !important;
         row-gap:7px !important;
     }
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
-        grid-column:1 !important;
+        grid-column:1 / -1 !important;
         grid-row:1 !important;
         justify-self:center !important;
     }
@@ -11283,13 +11287,17 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #identitySummaryHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton {
-        grid-column:1 !important;
-        grid-row:auto !important;
+        grid-row:2 !important;
         width:100% !important;
-        padding:6px 3px !important;
-        font-size:clamp(8px,2.35vw,12px) !important;
+        min-width:0 !important;
+        padding:6px 2px !important;
+        font-size:clamp(7px,2vw,10px) !important;
         line-height:1.2 !important;
     }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #agroFishIntroHomeButton { grid-column:1 !important; }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #identitySummaryHomeButton { grid-column:2 !important; }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton { grid-column:3 !important; }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton { grid-column:4 !important; }
 }
 
 </style>
