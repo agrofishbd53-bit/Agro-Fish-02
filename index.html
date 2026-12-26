@@ -30,23 +30,6 @@
         .nav button { flex: 0 0 auto; padding: 10px 20px; border: none; background: #0f5128; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; transition: all 0.3s; }
         .nav button.active { background: #fff2b3; color: #14532d; }  .nav button:hover { background: #0f5128; color: #fff; } .nav button.active:hover { background: #fff2b3; color: #14532d; } .nav button.is-hidden { display: none; } .top-actions { display:flex; align-items:center; gap:8px; } .global-search { display:flex; gap:10px; margin:18px 0; } #appContainer:not(.home-view) .global-search { display:none !important; } .global-search input { flex:1; min-width:0; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; } .global-search button { padding:10px 18px; border:0; border-radius:8px; background:#168bd2; color:#fff; font-weight:600; cursor:pointer; } .global-search button:hover { background:#0876bd; }
         .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
-        /* Home page: show the original Agro Fish Bangladesh logo as a faint watermark below search. */
-        #appContainer.home-view .container { position:relative; isolation:isolate; }
-        #appContainer.home-view .container::before {
-            content:"";
-            position:absolute;
-            z-index:-1;
-            pointer-events:none;
-            top:78px;
-            right:0;
-            bottom:0;
-            left:0;
-            background-image:url("https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1");
-            background-repeat:no-repeat;
-            background-position:center center;
-            background-size:min(72vw, 680px) auto;
-            opacity:.12;
-        }
         .section-backbar { display:none; margin: 0 0 14px; justify-content:flex-end; }
         .section-backbar.visible { display:flex; justify-content:flex-end; }
         .back-button { padding:9px 18px; border:0; border-radius:8px; background:#f59e0b; color:#fff; font-weight:600; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.12); }
