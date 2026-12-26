@@ -10921,6 +10921,74 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     z-index:20 !important;
   }
 }
+
+/* Desktop: keep the app header/navigation outside the scrolling intro area, and prevent text from sliding above the title. */
+@media (min-width:701px) {
+  html:has(#agroFishIntroView.active),
+  body:has(#agroFishIntroView.active) {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  body:has(#agroFishIntroView.active) #appContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+  }
+  body:has(#agroFishIntroView.active) #appContainer > .header,
+  body:has(#agroFishIntroView.active) #appContainer > .nav {
+    flex:0 0 auto !important;
+  }
+  body:has(#agroFishIntroView.active) #appContainer > .container {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 20px !important;
+    overflow:hidden !important;
+  }
+  #appContainer .container > #agroFishIntroView.active {
+    display:block !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-width:1200px !important;
+    margin:0 auto !important;
+    padding:0 0 24px !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    overscroll-behavior-y:contain !important;
+    box-sizing:border-box !important;
+  }
+  #appContainer .container > #agroFishIntroView.active > .card {
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin:0 0 20px !important;
+    padding:0 34px 34px !important;
+    overflow:visible !important;
+  }
+  #appContainer .container > #agroFishIntroView.active > .card > h2 {
+    position:sticky !important;
+    top:0 !important;
+    z-index:50 !important;
+    margin:0 auto 28px !important;
+    padding:8px 88px 12px !important;
+    background:linear-gradient(145deg,#ffffff 0%,#f7fff8 58%,#f1f8f2 100%) !important;
+    isolation:isolate !important;
+  }
+}
 </style>
 
 <style>
