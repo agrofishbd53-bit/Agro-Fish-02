@@ -10179,3 +10179,21 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
             line-height: 1.2 !important;
         }
 </style>
+
+
+<style>
+/* Home submenu: enlarge the three identity buttons and the direct-home button only. */
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton):not(#homeDashboardShortcutButton) {
+    width:clamp(130px,20vw,180px) !important;
+    min-height:46px !important;
+    padding:9px 12px !important;
+    font-size:15px !important;
+    line-height:1.3 !important;
+}
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
+    min-height:44px !important;
+    padding:10px 22px !important;
+    font-size:16px !important;
+    line-height:1.3 !important;
+}
+</style>
