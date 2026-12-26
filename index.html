@@ -352,6 +352,11 @@
 
 
 
+        /* Keep the identity-summary button inside the Home view only. */
+        #appContainer:not(.home-view) #identitySummaryHomeButton {
+            display: none !important;
+        }
+
         /* Financial statistic cards are visible only on the Home screen */
         #appContainer:not(.home-view) #dashboardStats {
             display: none !important;
