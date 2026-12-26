@@ -546,11 +546,47 @@
         }
 
 
-        /* Identity summary page typography and top-right back control */
-        #identitySummaryView > .card { position:relative; padding:24px 28px 28px; }
-        #identitySummaryView > .card > h2 { text-align:center; margin:8px 0 24px; font-size:clamp(22px,3vw,30px); line-height:1.4; color:#174b31; }
-        #identitySummaryView .identity-summary-text { text-align:justify; text-justify:inter-word; line-height:1.75; font-size:16px; color:#26352c; overflow-wrap:break-word; margin:0; }
-        #identitySummaryView > .card > h2 { color:#66bb6a !important; text-decoration:none !important; }
+        /* Match the identity-summary page layout to the Human As and Monoculture pages */
+        #identitySummaryView > .card {
+            position:relative;
+            padding:30px 34px 34px;
+            border:1px solid rgba(35,112,70,.22);
+            border-radius:18px;
+            background:linear-gradient(145deg,#ffffff 0%,#f7fff8 58%,#f1f8f2 100%);
+            box-shadow:0 10px 28px rgba(20,75,45,.10), inset 0 1px 0 rgba(255,255,255,.95);
+        }
+        #identitySummaryView > .card > h2 {
+            position:relative;
+            width:fit-content;
+            max-width:100%;
+            margin:8px auto 28px;
+            padding:0 18px 12px;
+            color:#17623b !important;
+            font-size:clamp(23px,3vw,31px);
+            font-weight:800;
+            line-height:1.5;
+            text-align:center;
+            text-decoration:none !important;
+            letter-spacing:.2px;
+        }
+        #identitySummaryView > .card > h2::after { content:none !important; }
+        #identitySummaryView .identity-summary-text {
+            max-width:1000px;
+            margin:0 auto;
+            padding:22px 24px;
+            border-left:4px solid #4b9b65;
+            border-radius:10px;
+            background:rgba(255,255,255,.82);
+            color:#263b30;
+            font-size:17px;
+            font-weight:400;
+            line-height:2;
+            letter-spacing:.08px;
+            text-align:justify;
+            text-justify:inter-word;
+            overflow-wrap:anywhere;
+            box-shadow:0 3px 13px rgba(29,83,49,.055);
+        }
         #identitySummaryView .identity-name-highlight { color:#d4a017; font-weight:800; text-shadow:0 0 1px #b8860b, 0 0 5px rgba(255,205,65,.55); }
         #identitySummaryView .identity-company-highlight { font-weight:800; text-shadow:none; }
         #identitySummaryView .identity-company-red { color:#e00000; font-weight:800; }
