@@ -6464,6 +6464,8 @@
             if (!app || !app.classList.contains('home-view') || !nav || !button || !humanButton) return;
             const opening = !nav.classList.contains('identity-summary-menu-open');
             nav.classList.toggle('identity-summary-menu-open', opening);
+            button.classList.remove('is-hidden');
+            humanButton.classList.remove('is-hidden');
             button.style.display = opening ? 'block' : 'none';
             humanButton.style.display = opening ? 'block' : 'none';
         }
@@ -6562,9 +6564,9 @@
             if (nav) {
                 nav.style.display = '';
                 const homeMenuIds = new Set([
-                    'homeNavButton', 'monthlyFeedNavButton', 'salesReceiptNavButton',
-                    'summaryNavButton', 'csvNavButton', 'addRecordNavButton',
-                    'documentNavButton', 'financeNavButton'
+                    'homeNavButton', 'identitySummaryHomeButton', 'humanAsHomeButton',
+                    'monthlyFeedNavButton', 'salesReceiptNavButton', 'summaryNavButton',
+                    'csvNavButton', 'addRecordNavButton', 'documentNavButton', 'financeNavButton'
                 ]);
                 nav.querySelectorAll('button').forEach(button => {
                     button.classList.remove('active');
