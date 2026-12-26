@@ -10291,3 +10291,49 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     background:linear-gradient(90deg,#9bcf54,#1c7b48,#d5b34b) !important;
 }
 </style>
+
+
+<style>
+/* Mobile only: smaller Home submenu buttons; identity pages scroll internally without changing text size. */
+@media (max-width:700px) {
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton):not(#homeDashboardShortcutButton) {
+        width:clamp(96px,27vw,140px) !important;
+        min-width:0 !important;
+        min-height:36px !important;
+        padding:6px 7px !important;
+        font-size:12px !important;
+        line-height:1.2 !important;
+    }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
+        min-height:36px !important;
+        padding:6px 14px !important;
+        font-size:13px !important;
+        line-height:1.2 !important;
+    }
+    #appContainer .container > #identitySummaryView.active,
+    #appContainer .container > #humanAsView.active,
+    #appContainer .container > #monocultureView.active {
+        display:flex !important;
+        flex:1 1 0 !important;
+        flex-direction:column !important;
+        width:100% !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:hidden !important;
+        overflow-y:auto !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-y:contain !important;
+        touch-action:pan-y !important;
+    }
+    #appContainer .container > #identitySummaryView.active > .card,
+    #appContainer .container > #humanAsView.active > .card,
+    #appContainer .container > #monocultureView.active > .card {
+        flex:0 0 auto !important;
+        width:100% !important;
+        height:auto !important;
+        min-height:100% !important;
+        overflow:visible !important;
+    }
+}
+</style>
