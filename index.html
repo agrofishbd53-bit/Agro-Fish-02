@@ -6689,16 +6689,22 @@
             return target;
         }
 
+        let lastHomeButtonTapAt = 0;
         function handleHomeButtonClick() {
-            const app = document.getElementById('appContainer');
-            const nav = document.getElementById('mainNav');
-            if (app && app.classList.contains('home-view') && nav) {
-                if (!nav.classList.contains('identity-summary-menu-open')) toggleHomeIdentitySummary();
+            const now = Date.now();
+            if (now - lastHomeButtonTapAt > 650) {
+                lastHomeButtonTapAt = now;
                 return;
             }
-            goHome();
+            lastHomeButtonTapAt = 0;
+            const app = document.getElementById('appContainer');
+            const nav = document.getElementById('mainNav');
+            if (!app || !nav) return;
+            if (!app.classList.contains('home-view')) goHome();
             const currentNav = document.getElementById('mainNav');
-            if (currentNav && !currentNav.classList.contains('identity-summary-menu-open')) toggleHomeIdentitySummary();
+            if (currentNav && !currentNav.classList.contains('identity-summary-menu-open')) {
+                toggleHomeIdentitySummary();
+            }
         }
 
         function toggleHomeIdentitySummary() {
