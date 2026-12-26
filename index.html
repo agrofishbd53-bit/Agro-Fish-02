@@ -2997,10 +2997,6 @@ body:has(#agroFishIntroView.active)::after {
   }
 }
 
-/* The introduction view must never remain visible over the Home page. */
-#appContainer.home-view #agroFishIntroView {
-  display:none !important;
-}
 </style>
 </head>
 <body>
@@ -7159,7 +7155,7 @@ body:has(#agroFishIntroView.active)::after {
             if(search) search.style.display='none';
             if(results) results.style.display='none';
             if(footer) footer.style.display='none';
-            if(view){view.style.display='block';view.classList.add('active');}
+            if(view){view.style.display='block';view.classList.add('active'); const introHeading=view.querySelector('.card > h2'); if(introHeading) introHeading.style.display=''; const introBack=view.querySelector('.intro-back-button'); if(introBack) introBack.style.display='';}
             const homeButton=document.getElementById('homeNavButton');
             if(homeButton) homeButton.classList.add('active');
             try { localStorage.setItem('agroFish02CurrentSubView','agroFishIntro'); } catch (_) {}
@@ -7340,7 +7336,7 @@ body:has(#agroFishIntroView.active)::after {
             const identityView = document.getElementById('identitySummaryView');
             const monocultureView = document.getElementById('monocultureView');
             const agroFishIntroView = document.getElementById('agroFishIntroView');
-            if (agroFishIntroView) { agroFishIntroView.style.display = 'none'; agroFishIntroView.classList.remove('active'); const introHeading = agroFishIntroView.querySelector('.card > h2'); if (introHeading) introHeading.style.display = 'none'; }
+            if (agroFishIntroView) { agroFishIntroView.style.display = 'none'; agroFishIntroView.classList.remove('active'); }
             const introButton = document.getElementById('agroFishIntroHomeButton');
             if (introButton) introButton.classList.remove('identity-subview-selected');
             const identityButton = document.getElementById('identitySummaryHomeButton');
