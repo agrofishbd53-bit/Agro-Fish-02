@@ -6810,6 +6810,16 @@
             } catch (_) {}
         }
 
+        function applyIdentityPageLift() {
+            const app = document.getElementById('appContainer');
+            if (!app) return;
+            if (window.matchMedia('(max-width: 700px)').matches) {
+                app.style.setProperty('transform', 'translateY(-20px)', 'important');
+            } else {
+                app.style.removeProperty('transform');
+            }
+        }
+
         function showIdentitySummary() {
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
@@ -6834,11 +6844,13 @@
             const homeButton = document.getElementById('homeNavButton');
             if (homeButton) homeButton.classList.add('active');
             try { localStorage.setItem('agroFish02CurrentSubView', 'identitySummary'); } catch (_) {}
+            applyIdentityPageLift();
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
         function returnToHomeSubmenu() {
             const nav = document.getElementById('mainNav');
             const app = document.getElementById('appContainer');
+            if (app) app.style.removeProperty('transform');
             const views = ['identitySummaryView','humanAsView','monocultureView'];
             views.forEach(id => {
                 const view = document.getElementById(id);
@@ -6894,6 +6906,7 @@
             const homeButton = document.getElementById('homeNavButton');
             if (homeButton) homeButton.classList.add('active');
             try { localStorage.setItem('agroFish02CurrentSubView', 'humanAs'); } catch (_) {}
+            applyIdentityPageLift();
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
@@ -6923,6 +6936,7 @@
             const homeButton = document.getElementById('homeNavButton');
             if (homeButton) homeButton.classList.add('active');
             try { localStorage.setItem('agroFish02CurrentSubView','monoculture'); } catch (_) {}
+            applyIdentityPageLift();
             window.scrollTo({top:0,behavior:'auto'});
         }
 
@@ -6942,6 +6956,7 @@
             }
             document.body.classList.remove('monthly-feed-saved-mode', 'receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial');
             const app = document.getElementById('appContainer');
+            if (app) app.style.removeProperty('transform');
             if (app) app.classList.add('home-view');
             const mainNav = document.getElementById('mainNav');
             if (mainNav) mainNav.classList.remove('identity-summary-menu-open');
@@ -10510,14 +10525,3 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
-
-<style>
-/* On all three mobile identity pages, shift the entire app (logo, nav and page content) upward by exactly 20px. */
-@media (max-width:700px) {
-  #appContainer:has(#identitySummaryView.active),
-  #appContainer:has(#humanAsView.active),
-  #appContainer:has(#monocultureView.active) {
-    transform:translateY(-20px) !important;
-  }
-}
-</style>
