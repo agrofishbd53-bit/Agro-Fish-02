@@ -10325,6 +10325,10 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
         -webkit-overflow-scrolling:touch !important;
         overscroll-behavior-y:contain !important;
         touch-action:pan-y !important;
+        /* Extra scroll space keeps the final lines clear of the phone's bottom system/notification bar. */
+        padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+        scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom, 0px)) !important;
+        box-sizing:border-box !important;
     }
     #appContainer .container > #identitySummaryView.active > .card,
     #appContainer .container > #humanAsView.active > .card,
