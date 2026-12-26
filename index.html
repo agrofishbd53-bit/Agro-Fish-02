@@ -10143,4 +10143,27 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
         font-weight:700 !important;
     }
 }
+
+        /* Home submenu: compact identity buttons and a distinct direct-home button */
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
+            grid-template-columns: repeat(3, max-content) !important;
+            justify-content: center !important;
+            justify-items: center !important;
+        }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
+            background: #d4af37 !important;
+            border-color: #b89424 !important;
+            color: #253018 !important;
+        }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton):not(#homeDashboardShortcutButton) {
+            width: clamp(88px, 16vw, 132px) !important;
+            min-width: 0 !important;
+            min-height: 30px !important;
+            padding: 4px 6px !important;
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center !important;
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+        }
 </style>
