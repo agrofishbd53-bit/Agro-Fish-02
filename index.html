@@ -374,7 +374,7 @@
         #appContainer.home-view #homeNavGroup { grid-column: 1 / 3; grid-row: 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
         #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; }
-        #mainNav.identity-summary-menu-open #homeNavGroup > button { width:50%; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button { width:50% !important; display:flex !important; visibility:visible !important; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #globalSearchResults { display:none !important; }
@@ -2446,7 +2446,7 @@
 
         <div class="nav" id="mainNav">
             <div id="homeNavGroup">
-                <button id="homeNavButton" class="active" onclick="goHome()" ondblclick="toggleHomeIdentitySummary()">হোম</button>
+                <button id="homeNavButton" class="active" onclick="handleHomeButtonClick()">হোম</button>
                 <button id="identitySummaryHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
                 <button id="humanAsHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showHumanAs()">মানুষ হিসেবে</button>
             </div>
@@ -6454,6 +6454,18 @@
             if (app) app.classList.remove('home-view');
             if (button) selectNavButton(button);
             return target;
+        }
+
+        function handleHomeButtonClick() {
+            const now = Date.now();
+            const lastClick = Number(window.__agroFishHomeButtonLastClick || 0);
+            if (lastClick && now - lastClick <= 500) {
+                window.__agroFishHomeButtonLastClick = 0;
+                toggleHomeIdentitySummary();
+                return;
+            }
+            window.__agroFishHomeButtonLastClick = now;
+            goHome();
         }
 
         function toggleHomeIdentitySummary() {
