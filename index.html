@@ -375,7 +375,7 @@
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
         #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; }
         #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeNavButton { display:none !important; }
-        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton) { width:33.333% !important; flex:1 1 0; display:flex !important; visibility:visible !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton) { width:25% !important; flex:1 1 0; display:flex !important; visibility:visible !important; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #globalSearchResults { display:none !important; }
@@ -2664,6 +2664,7 @@
                 <button id="identitySummaryHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
                 <button id="humanAsHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showHumanAs()">মানুষ হিসেবে</button>
                 <button id="monokalsarHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showMonoculture()">মনোকালচার</button>
+                <button id="homeDashboardShortcutButton" type="button" class="btn btn-primary" style="display:none" onclick="goHome()">হোম</button>
             </div>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -6701,15 +6702,18 @@
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
             const monokalsarButton = document.getElementById('monokalsarHomeButton');
-            if (!app || !app.classList.contains('home-view') || !nav || !button || !humanButton || !monokalsarButton) return;
+            const homeShortcutButton = document.getElementById('homeDashboardShortcutButton');
+            if (!app || !app.classList.contains('home-view') || !nav || !button || !humanButton || !monokalsarButton || !homeShortcutButton) return;
             const opening = !nav.classList.contains('identity-summary-menu-open');
             nav.classList.toggle('identity-summary-menu-open', opening);
             button.classList.remove('is-hidden');
             humanButton.classList.remove('is-hidden');
             monokalsarButton.classList.remove('is-hidden');
+            homeShortcutButton.classList.remove('is-hidden');
             button.style.display = opening ? 'flex' : 'none';
             humanButton.style.display = opening ? 'flex' : 'none';
             monokalsarButton.style.display = opening ? 'flex' : 'none';
+            homeShortcutButton.style.display = opening ? 'flex' : 'none';
             try {
                 if (opening) localStorage.setItem('agroFish02HomeSubmenuOpen', '1');
                 else localStorage.removeItem('agroFish02HomeSubmenuOpen');
@@ -6742,9 +6746,38 @@
             try { localStorage.setItem('agroFish02CurrentSubView', 'identitySummary'); } catch (_) {}
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
+        function returnToHomeSubmenu() {
+            const nav = document.getElementById('mainNav');
+            const app = document.getElementById('appContainer');
+            const views = ['identitySummaryView','humanAsView','monocultureView'];
+            views.forEach(id => {
+                const view = document.getElementById(id);
+                if (view) { view.style.display = 'none'; view.classList.remove('active'); }
+            });
+            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton','homeDashboardShortcutButton'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) button.style.display = 'flex';
+            });
+            const stats = document.getElementById('dashboardStats');
+            const search = document.querySelector('#appContainer > .container > .global-search');
+            const results = document.getElementById('globalSearchResults');
+            const footer = document.querySelector('.home-footer');
+            if (stats) stats.style.display = 'none';
+            if (search) search.style.display = 'none';
+            if (results) results.style.display = 'none';
+            if (footer) footer.style.display = 'none';
+            if (app) app.classList.add('home-view');
+            if (nav) nav.classList.add('identity-summary-menu-open');
+            try {
+                localStorage.removeItem('agroFish02CurrentSubView');
+                localStorage.setItem('agroFish02HomeSubmenuOpen','1');
+                localStorage.setItem('agroFish02CurrentView','homeNavButton');
+            } catch (_) {}
+            window.scrollTo({top:0,behavior:'auto'});
+        }
+
         function closeIdentitySummary() {
-            // The Back control returns to the main Home dashboard.
-            goHome();
+            returnToHomeSubmenu();
         }
 
         function showHumanAs() {
@@ -6804,13 +6837,11 @@
         }
 
         function closeHumanAs() {
-            // The Back control returns to the main Home dashboard.
-            goHome();
+            returnToHomeSubmenu();
         }
 
         function closeMonoculture() {
-            // The Back control returns to the main Home dashboard.
-            goHome();
+            returnToHomeSubmenu();
         }
 
         function goHome() {
