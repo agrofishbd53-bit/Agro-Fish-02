@@ -10614,3 +10614,52 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+
+
+<style>
+/* Desktop identity pages: keep the heading and Back control fixed while text scrolls. */
+@media (min-width:701px) {
+  #identitySummaryView.active > .card,
+  #humanAsView.active > .card,
+  #monocultureView.active > .card {
+    position:relative !important;
+    display:flex !important;
+    flex-direction:column !important;
+    max-height:calc(100dvh - 220px) !important;
+    padding-top:68px !important;
+    overflow:hidden !important;
+  }
+  #identitySummaryView.active > .card > h2,
+  #humanAsView.active > .card > h2,
+  #monocultureView.active > .card > h2 {
+    position:absolute !important;
+    top:18px !important;
+    left:50% !important;
+    transform:translateX(-50%) !important;
+    margin:0 !important;
+    white-space:nowrap !important;
+  }
+  #identitySummaryView.active .identity-summary-back,
+  #humanAsView.active .identity-summary-back,
+  #monocultureView.active .identity-summary-back {
+    position:absolute !important;
+    top:18px !important;
+    right:22px !important;
+    left:auto !important;
+    width:auto !important;
+    display:flex !important;
+    justify-content:flex-end !important;
+    z-index:5 !important;
+  }
+  #identitySummaryView.active .identity-summary-text,
+  #humanAsView.active .identity-summary-text,
+  #monocultureView.active .identity-summary-text {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    max-height:calc(100dvh - 310px) !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    overscroll-behavior:contain !important;
+  }
+}
+</style>
