@@ -10843,6 +10843,24 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 
 <style>
+/* Remove the intro card's top gap and keep its title opaque and pinned to the top edge. */
+@media (max-width:700px) {
+  #appContainer .container > #agroFishIntroView.active > .card {
+    padding:0 12px 16px !important;
+  }
+  #appContainer .container > #agroFishIntroView.active > .card > h2 {
+    position:sticky !important;
+    top:0 !important;
+    z-index:50 !important;
+    margin:0 auto 20px !important;
+    padding:5px 70px 10px !important;
+    background:linear-gradient(145deg,#ffffff 0%,#f7fff8 58%,#f1f8f2 100%) !important;
+    isolation:isolate !important;
+  }
+  #appContainer .container > #agroFishIntroView.active > .card > h2::after {
+    z-index:1 !important;
+  }
+}
 /* Agro Fish BD 02 introduction: keep the app header/navigation fixed and scroll the full intro content on mobile. */
 @media (max-width:700px) {
   html:has(#agroFishIntroView.active),
