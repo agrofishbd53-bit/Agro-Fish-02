@@ -10920,14 +10920,18 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 
 <style>
-/* Final Home submenu layout: direct Home on its own first row; four information buttons on one second row. */
+/* Final Home submenu layout: direct Home stays on row one; four information buttons are grouped and centered on row two. */
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
     display:grid !important;
-    grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    width:max-content !important;
+    max-width:100% !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    grid-template-columns:repeat(4,clamp(130px,16vw,180px)) !important;
     grid-template-rows:auto auto !important;
     grid-auto-flow:row !important;
-    justify-content:stretch !important;
-    justify-items:stretch !important;
+    justify-content:center !important;
+    justify-items:center !important;
     align-items:stretch !important;
     gap:6px !important;
 }
@@ -10946,11 +10950,12 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     width:100% !important;
     min-width:0 !important;
     max-width:none !important;
-    padding:7px 3px !important;
+    padding:7px 6px !important;
     font-size:clamp(9px,1.05vw,14px) !important;
     line-height:1.25 !important;
     white-space:normal !important;
-    overflow-wrap:anywhere !important;
+    overflow-wrap:normal !important;
+    word-break:keep-all !important;
     justify-self:stretch !important;
 }
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #agroFishIntroHomeButton { grid-column:1 !important; }
@@ -10958,11 +10963,15 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton { grid-column:3 !important; }
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton { grid-column:4 !important; }
 @media (max-width:700px) {
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
+        grid-template-columns:repeat(4,minmax(0,clamp(72px,22vw,110px))) !important;
+        gap:4px !important;
+    }
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #agroFishIntroHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #identitySummaryHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton {
-        padding:6px 2px !important;
+        padding:6px 3px !important;
         font-size:clamp(8px,2.35vw,12px) !important;
         line-height:1.2 !important;
     }
