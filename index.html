@@ -10411,3 +10411,101 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+
+
+<style>
+/* Identity pages on mobile: keep the Agro Fish header and navigation fixed.
+   Only the text panel inside the selected identity card is vertically scrollable. */
+@media (max-width:700px) {
+  html:has(#identitySummaryView.active),
+  body:has(#identitySummaryView.active),
+  html:has(#humanAsView.active),
+  body:has(#humanAsView.active),
+  html:has(#monocultureView.active),
+  body:has(#monocultureView.active) {
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  body:has(#identitySummaryView.active) #appContainer,
+  body:has(#humanAsView.active) #appContainer,
+  body:has(#monocultureView.active) #appContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
+    padding-bottom:env(safe-area-inset-bottom, 0px) !important;
+    box-sizing:border-box !important;
+  }
+  body:has(#identitySummaryView.active) #appContainer > .header,
+  body:has(#humanAsView.active) #appContainer > .header,
+  body:has(#monocultureView.active) #appContainer > .header,
+  body:has(#identitySummaryView.active) #appContainer > .nav,
+  body:has(#humanAsView.active) #appContainer > .nav,
+  body:has(#monocultureView.active) #appContainer > .nav {
+    flex:0 0 auto !important;
+  }
+  body:has(#identitySummaryView.active) #appContainer > .container,
+  body:has(#humanAsView.active) #appContainer > .container,
+  body:has(#monocultureView.active) #appContainer > .container {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    padding-bottom:0 !important;
+  }
+  #appContainer .container > #identitySummaryView.active,
+  #appContainer .container > #humanAsView.active,
+  #appContainer .container > #monocultureView.active {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer .container > #identitySummaryView.active > .card,
+  #appContainer .container > #humanAsView.active > .card,
+  #appContainer .container > #monocultureView.active > .card {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+  }
+  #appContainer .container > #identitySummaryView.active > .card > h2,
+  #appContainer .container > #humanAsView.active > .card > h2,
+  #appContainer .container > #monocultureView.active > .card > h2,
+  #appContainer .container > #identitySummaryView.active > .card > .identity-summary-back,
+  #appContainer .container > #humanAsView.active > .card > .identity-summary-back,
+  #appContainer .container > #monocultureView.active > .card > .identity-summary-back {
+    flex:0 0 auto !important;
+  }
+  #appContainer .container > #identitySummaryView.active .identity-summary-text,
+  #appContainer .container > #humanAsView.active .identity-summary-text,
+  #appContainer .container > #monocultureView.active .identity-summary-text {
+    display:block !important;
+    flex:1 1 0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior:contain !important;
+    touch-action:pan-y !important;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing:border-box !important;
+  }
+}
+</style>
