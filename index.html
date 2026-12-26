@@ -384,6 +384,103 @@
         #humanAsView > .card > h2 { text-align:center; margin:8px 0 24px; font-size:clamp(22px,3vw,30px); line-height:1.4; color:#66bb6a !important; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:5px; }
         #appContainer:not(.home-view) #humanAsHomeButton { display:none !important; }
 
+        /* Refined presentation for both personal introduction pages */
+        #identitySummaryView > .card,
+        #humanAsView > .card {
+            position:relative;
+            padding:30px 34px 34px;
+            border:1px solid rgba(35,112,70,.22);
+            border-radius:18px;
+            background:linear-gradient(145deg,#ffffff 0%,#f7fff8 58%,#f1f8f2 100%);
+            box-shadow:0 10px 28px rgba(20,75,45,.10), inset 0 1px 0 rgba(255,255,255,.95);
+        }
+        #identitySummaryView > .card > h2,
+        #humanAsView > .card > h2 {
+            position:relative;
+            width:fit-content;
+            max-width:100%;
+            margin:8px auto 28px;
+            padding:0 18px 12px;
+            color:#17623b !important;
+            font-size:clamp(23px,3vw,31px);
+            font-weight:800;
+            line-height:1.5;
+            text-align:center;
+            text-decoration:none;
+            letter-spacing:.2px;
+        }
+        #identitySummaryView > .card > h2::after,
+        #humanAsView > .card > h2::after {
+            content:"";
+            position:absolute;
+            left:18%;
+            right:18%;
+            bottom:0;
+            height:3px;
+            border-radius:8px;
+            background:linear-gradient(90deg,#9bcf54,#1c7b48,#d5b34b);
+        }
+        #identitySummaryView .identity-summary-text,
+        #humanAsView .identity-summary-text {
+            max-width:1000px;
+            margin:0 auto;
+            padding:22px 24px;
+            border-left:4px solid #4b9b65;
+            border-radius:10px;
+            background:rgba(255,255,255,.82);
+            color:#263b30;
+            font-size:17px;
+            font-weight:400;
+            line-height:2;
+            letter-spacing:.08px;
+            text-align:justify;
+            text-justify:inter-word;
+            overflow-wrap:anywhere;
+            box-shadow:0 3px 13px rgba(29,83,49,.055);
+        }
+        #identitySummaryView .identity-summary-text strong,
+        #humanAsView .identity-summary-text strong {
+            font-weight:800;
+        }
+        #identitySummaryView .identity-name-highlight {
+            color:#a97908;
+            text-shadow:0 1px 0 rgba(255,224,130,.45);
+        }
+        #identitySummaryView .identity-company-highlight {
+            padding:1px 4px;
+            border-radius:4px;
+            background:#f5f8ed;
+        }
+        #identitySummaryView .identity-inshallah-highlight,
+        #humanAsView .identity-summary-text strong[style*="1677d2"] {
+            color:#1681bd !important;
+            text-shadow:0 1px 0 rgba(22,129,189,.12);
+        }
+        #humanAsView .identity-summary-text strong[style*="d4af37"] {
+            color:#b48718 !important;
+            text-shadow:0 1px 0 rgba(212,175,55,.18);
+        }
+        #identitySummaryView .identity-summary-back .btn {
+            border-radius:10px;
+            font-weight:700;
+            box-shadow:0 3px 9px rgba(0,0,0,.12);
+        }
+        @media(max-width:700px) {
+            #identitySummaryView > .card,
+            #humanAsView > .card { padding:58px 12px 16px; border-radius:13px; }
+            #identitySummaryView > .card > h2,
+            #humanAsView > .card > h2 { margin:0 auto 20px; padding:0 10px 10px; font-size:22px; }
+            #identitySummaryView .identity-summary-text,
+            #humanAsView .identity-summary-text {
+                padding:16px 13px;
+                font-size:15.5px;
+                line-height:1.9;
+                text-align:justify;
+                border-left-width:3px;
+            }
+        }
+
+
         /* Identity summary page typography and top-right back control */
         #identitySummaryView > .card { position:relative; padding:24px 28px 28px; }
         #identitySummaryView > .card > h2 { text-align:center; margin:8px 0 24px; font-size:clamp(22px,3vw,30px); line-height:1.4; color:#174b31; }
