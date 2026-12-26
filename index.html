@@ -2847,6 +2847,24 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
     left:18%;right:18%;bottom:0;height:3px;border-radius:8px;
     background:linear-gradient(90deg,#9bcf54,#1c7b48,#d5b34b);
 }
+#agroFishIntroView .intro-back-button {
+    position:absolute !important;
+    right:0 !important;
+    top:0 !important;
+    padding:7px 13px !important;
+    border:0 !important;
+    border-radius:7px !important;
+    background:#f59e0b !important;
+    color:#fff !important;
+    font-size:13px !important;
+    font-weight:600 !important;
+    line-height:1.3 !important;
+    cursor:pointer !important;
+}
+@media(max-width:700px) {
+    #agroFishIntroView .intro-back-button { top:-48px !important; right:0 !important; padding:5px 9px !important; font-size:10px !important; }
+    #agroFishIntroView > .card > h2 { width:100% !important; }
+}
 #agroFishIntroView .agro-title-agro { color:#72A84A !important; }
 #agroFishIntroView .agro-title-fish { color:#A6533D !important; }
 #agroFishIntroView .agro-title-number { color:#D4AF37 !important; }
@@ -2952,12 +2970,12 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
             </div>
             <div id="agroFishIntroView" class="section" style="display:none">
                 <div class="card">
-                    <h2><span class="agro-title-agro">Agro</span> <span class="agro-title-fish">Fish</span> <span class="agro-title-label">BD</span> <span class="agro-title-number">02</span> <span class="agro-title-label">পরিচিতি</span></h2>
-                    <p class="identity-summary-text"><strong><span class="agro-title-agro">Agro</span> <span class="agro-title-fish">Fish</span> <span class="agro-title-number">02</span></strong> হলো কৃষি, প্রাণিসম্পদ, তথ্য সংরক্ষণ, নথিপত্র এবং আর্থিক হিসাব ব্যবস্থাপনাকে একটি সমন্বিত প্ল্যাটফর্মে পরিচালনার জন্য তৈরি একটি ব্যক্তিগত ব্যবস্থাপনা সফটওয়্যার। এর মূল লক্ষ্য হলো কৃষি ও খামার পরিচালনার প্রয়োজনীয় তথ্যগুলো সহজে সংরক্ষণ, পর্যবেক্ষণ এবং সুশৃঙ্খলভাবে পরিচালনা করা।</p>
+                    <h2><span class="agro-title-agro">Agro</span> <span class="agro-title-fish">Fish</span> <span class="agro-title-label">BD</span> <span class="agro-title-number">02</span> <span class="agro-title-label">পরিচিতি</span><button type="button" class="intro-back-button" onclick="closeAgroFishIntro()">← Back</button></h2>
+                    <p class="identity-summary-text"><strong><span class="agro-title-agro">Agro</span> <span class="agro-title-fish">Fish</span> <span class="agro-title-label">BD</span> <span class="agro-title-number">02</span></strong> হলো কৃষি, প্রাণিসম্পদ, তথ্য সংরক্ষণ, নথিপত্র এবং আর্থিক হিসাব ব্যবস্থাপনাকে একটি সমন্বিত প্ল্যাটফর্মে পরিচালনার জন্য তৈরি একটি ব্যক্তিগত ব্যবস্থাপনা সফটওয়্যার। এর মূল লক্ষ্য হলো কৃষি ও খামার পরিচালনার প্রয়োজনীয় তথ্যগুলো সহজে সংরক্ষণ, পর্যবেক্ষণ এবং সুশৃঙ্খলভাবে পরিচালনা করা।</p>
                     <p class="identity-summary-text">এই সফটওয়্যারে প্রাণীর নাম, পরিচিতি, আইডি নম্বর, ধরন, সংখ্যা, ওজন, জাত, লিঙ্গ, স্বাস্থ্য, চিকিৎসা, টিকা এবং ক্রয়-বিক্রয় সংক্রান্ত তথ্য সংরক্ষণ করা যায়। প্রতিটি প্রাণীর ছবি, ভিডিও ও প্রয়োজনীয় ডকুমেন্টও যুক্ত করে রাখা যায়। পাশাপাশি গুরুত্বপূর্ণ নথিপত্র আলাদাভাবে আপলোড ও সংরক্ষণের ব্যবস্থা রয়েছে, যাতে প্রয়োজনের সময় সহজেই সেগুলো খুঁজে পাওয়া যায়।</p>
                     <p class="identity-summary-text">খামারের দৈনন্দিন কার্যক্রমের পাশাপাশি খাদ্য ক্রয়, ওষুধ, চিকিৎসা এবং অন্যান্য খরচের হিসাব রাখা যায়। আয়, ব্যয়, মোট লেনদেন ও বর্তমান আর্থিক ভারসাম্য একসঙ্গে পর্যবেক্ষণ করার সুবিধাও রয়েছে। মাসভিত্তিক রেকর্ড সংরক্ষণ এবং পুরোনো হিসাব পর্যালোচনার মাধ্যমে আর্থিক ব্যবস্থাপনাকে আরও গোছানো রাখা যায়।</p>
                     <p class="identity-summary-text">এ ছাড়াও সফটওয়্যারে রয়েছে কৃষি বিষয়ক তথ্য ও তত্ত্ব, অনুসন্ধান ব্যবস্থা, সংরক্ষিত রেকর্ড এবং CSV রিপোর্ট তৈরির সুবিধা। ফলে বিভিন্ন তথ্য ও হিসাব আলাদা আলাদা জায়গায় না রেখে একটি নির্দিষ্ট ব্যবস্থার মধ্যে সাজিয়ে রাখা সম্ভব।</p>
-                    <p class="identity-summary-text"><strong>সর্বোপরি, <span class="agro-title-agro">Agro</span> <span class="agro-title-fish">Fish</span> <span class="agro-title-number">02</span>-এর উদ্দেশ্য হলো কৃষি ও প্রাণিসম্পদ ব্যবস্থাপনাকে আরও সহজ, তথ্যনির্ভর, সুশৃঙ্খল ও কার্যকর করে তোলা—যেখানে প্রাণীর তথ্য, প্রয়োজনীয় নথিপত্র, দৈনন্দিন কার্যক্রম এবং আর্থিক হিসাব একই প্ল্যাটফর্মে পরিচালনা করা যায়।</strong></p>
+                    <p class="identity-summary-text">সর্বোপরি, BD 02-এর উদ্দেশ্য হলো কৃষি ও প্রাণিসম্পদ ব্যবস্থাপনাকে আরও সহজ, তথ্যনির্ভর, সুশৃঙ্খল ও কার্যকর করে তোলা—যেখানে প্রাণীর তথ্য, প্রয়োজনীয় নথিপত্র, দৈনন্দিন কার্যক্রম এবং আর্থিক হিসাব একই প্ল্যাটফর্মে পরিচালনা করা যায়।</p>
                 </div>
             </div>
             <div id="identitySummaryView" class="section" style="display:none">
@@ -7070,12 +7088,14 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
                 app.style.removeProperty('top');
                 app.style.removeProperty('transform');
             }
+            const introView = document.getElementById('agroFishIntroView');
+            if (introView) { introView.style.display='none'; introView.classList.remove('active'); }
             const views = ['identitySummaryView','humanAsView','monocultureView'];
             views.forEach(id => {
                 const view = document.getElementById(id);
                 if (view) { view.style.display = 'none'; view.classList.remove('active'); }
             });
-            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton','homeDashboardShortcutButton'].forEach(id => {
+            ['agroFishIntroHomeButton','identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton','homeDashboardShortcutButton'].forEach(id => {
                 const button = document.getElementById(id);
                 if (button) button.style.display = 'flex';
             });
@@ -7095,6 +7115,12 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
                 localStorage.setItem('agroFish02CurrentView','homeNavButton');
             } catch (_) {}
             window.scrollTo({top:0,behavior:'auto'});
+        }
+
+        function closeAgroFishIntro() {
+            const view = document.getElementById('agroFishIntroView');
+            if (view) { view.style.display='none'; view.classList.remove('active'); }
+            returnToHomeSubmenu();
         }
 
         function closeIdentitySummary() {
