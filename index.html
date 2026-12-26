@@ -2701,6 +2701,17 @@
   #animalStatusInlineSection #animalStatusForm > div:last-child .btn { padding:7px 14px !important; }
 }
 </style>
+
+<style>
+/* Preserve the selected identity page button highlight across refresh on desktop and mobile. */
+body.identity-subview-open #appContainer #homeNavGroup > #identitySummaryHomeButton,
+body.identity-subview-open #appContainer #homeNavGroup > #humanAsHomeButton,
+body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton { display:flex !important; }
+#appContainer #homeNavGroup > .identity-subview-selected {
+    background:#f5e6a8 !important; color:#234b2d !important;
+    border-color:#d6b94f !important; box-shadow:0 2px 7px rgba(120,90,20,.20) !important;
+}
+</style>
 </head>
 <body>
     <!-- Auth Container -->
@@ -6812,6 +6823,14 @@
             app.classList.toggle('identity-page-mobile-lift', window.matchMedia('(max-width: 700px)').matches);
         }
 
+        function setIdentitySubViewSelection(selectedId) {
+            document.body.classList.add('identity-subview-open');
+            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => {
+                const button = document.getElementById(id);
+                if (button) button.classList.toggle('identity-subview-selected', id === selectedId);
+            });
+        }
+
         function showIdentitySummary() {
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
@@ -6822,6 +6841,7 @@
             const stats = document.getElementById('dashboardStats');
             const search = document.querySelector('#appContainer > .container > .global-search');
             const results = document.getElementById('globalSearchResults');
+            setIdentitySubViewSelection('identitySummaryHomeButton');
             const footer = document.querySelector('.home-footer');
             if (footer) footer.style.display = 'none';
             if (button) button.style.display = 'none';
@@ -6840,6 +6860,8 @@
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
         function returnToHomeSubmenu() {
+            document.body.classList.remove('identity-subview-open');
+            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => { const button=document.getElementById(id); if(button) button.classList.remove('identity-subview-selected'); });
             const nav = document.getElementById('mainNav');
             const app = document.getElementById('appContainer');
             if (app) {
@@ -6889,6 +6911,7 @@
             const stats = document.getElementById('dashboardStats');
             const search = document.querySelector('#appContainer > .container > .global-search');
             const results = document.getElementById('globalSearchResults');
+            setIdentitySubViewSelection('humanAsHomeButton');
             const footer = document.querySelector('.home-footer');
             if (footer) footer.style.display = 'none';
             if (button) button.style.display = 'none';
@@ -6922,6 +6945,7 @@
             const results = document.getElementById('globalSearchResults');
             const footer = document.querySelector('.home-footer');
             if (app) app.classList.add('home-view');
+            setIdentitySubViewSelection('monokalsarHomeButton');
             if (nav) nav.classList.add('identity-summary-menu-open');
             if (footer) footer.style.display = 'none';
             [identityButton,humanButton,monocultureButton].forEach(button => { if (button) button.style.display = 'none'; });
@@ -6946,6 +6970,8 @@
         }
 
         function goHome() {
+            document.body.classList.remove('identity-subview-open');
+            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => { const button=document.getElementById(id); if(button) button.classList.remove('identity-subview-selected'); });
             const monthlyFeedApp = document.getElementById('appContainer');
             if (monthlyFeedApp) {
                 monthlyFeedApp.classList.remove('monthly-feed-mobile-mode');
