@@ -9975,7 +9975,12 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
   #identitySummaryView.active .identity-summary-text,
   #humanAsView.active .identity-summary-text,
   #monocultureView.active .identity-summary-text {
-    text-align:center !important;
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+    text-align:justify !important;
+    text-justify:inter-word !important;
+    overflow-wrap:anywhere !important;
   }
   #identitySummaryView.active .identity-summary-back,
   #humanAsView.active .identity-summary-back,
