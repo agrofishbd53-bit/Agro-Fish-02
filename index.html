@@ -6690,11 +6690,15 @@
         }
 
         function handleHomeButtonClick() {
-            goHome();
+            const app = document.getElementById('appContainer');
             const nav = document.getElementById('mainNav');
-            if (nav && !nav.classList.contains('identity-summary-menu-open')) {
-                toggleHomeIdentitySummary();
+            if (app && app.classList.contains('home-view') && nav) {
+                if (!nav.classList.contains('identity-summary-menu-open')) toggleHomeIdentitySummary();
+                return;
             }
+            goHome();
+            const currentNav = document.getElementById('mainNav');
+            if (currentNav && !currentNav.classList.contains('identity-summary-menu-open')) toggleHomeIdentitySummary();
         }
 
         function toggleHomeIdentitySummary() {
@@ -6862,6 +6866,8 @@
             const humanButton = document.getElementById('humanAsHomeButton');
             if (humanButton) humanButton.style.display = 'none';
             const monokalsarButton = document.getElementById('monokalsarHomeButton');
+            const homeShortcutButton = document.getElementById('homeDashboardShortcutButton');
+            if (homeShortcutButton) homeShortcutButton.style.display = 'none';
             if (monokalsarButton) monokalsarButton.style.display = 'none';
             if (identityButton) identityButton.style.display = 'none';
             const dashboardStats = document.getElementById('dashboardStats');
