@@ -373,9 +373,10 @@
         }
         #appContainer.home-view #homeNavGroup { grid-column: 1 / 3; grid-row: 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
-        #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; }
+        #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:center; }
         #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeNavButton { display:none !important; }
-        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton) { width:25% !important; flex:1 1 0; display:flex !important; visibility:visible !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton { order:-1; width:25% !important; flex:0 0 25%; margin:0 auto 6px; display:flex !important; visibility:visible !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton):not(#homeDashboardShortcutButton) { width:25% !important; flex:0 0 25%; display:flex !important; visibility:visible !important; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #globalSearchResults { display:none !important; }
