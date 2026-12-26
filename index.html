@@ -6461,6 +6461,8 @@
             const stats = document.getElementById('dashboardStats');
             const search = document.querySelector('#appContainer > .container > .global-search');
             const results = document.getElementById('globalSearchResults');
+            const footer = document.querySelector('.home-footer');
+            if (footer) footer.style.display = 'none';
             if (button) button.style.display = 'none';
             if (stats) stats.style.display = 'none';
             if (search) search.style.display = 'none';
@@ -6476,6 +6478,8 @@
             const view = document.getElementById('identitySummaryView');
             const stats = document.getElementById('dashboardStats');
             const search = document.querySelector('#appContainer > .container > .global-search');
+            const footer = document.querySelector('.home-footer');
+            if (footer) footer.style.display = '';
             if (view) { view.style.display = 'none'; view.classList.remove('active'); }
             if (button) button.style.display = 'flex';
             if (stats) stats.style.display = '';
