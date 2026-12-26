@@ -9962,6 +9962,31 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+
+<style>
+/* Mobile-only alignment and heading position for the three identity pages. */
+@media (max-width:700px) {
+  #identitySummaryView.active > .card > h2,
+  #humanAsView.active > .card > h2,
+  #monocultureView.active > .card > h2 {
+    position:relative !important;
+    top:-25px !important;
+  }
+  #identitySummaryView.active .identity-summary-text,
+  #humanAsView.active .identity-summary-text,
+  #monocultureView.active .identity-summary-text {
+    text-align:center !important;
+  }
+  #identitySummaryView.active .identity-summary-back,
+  #humanAsView.active .identity-summary-back,
+  #monocultureView.active .identity-summary-back {
+    display:flex !important;
+    justify-content:flex-start !important;
+    align-items:center !important;
+  }
+}
+</style>
+
 </body>
 </html>
 
