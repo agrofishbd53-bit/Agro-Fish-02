@@ -374,7 +374,8 @@
         #appContainer.home-view #homeNavGroup { grid-column: 1 / 3; grid-row: 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
         #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; }
-        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button { width:50% !important; display:flex !important; visibility:visible !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeNavButton { display:none !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton) { width:33.333% !important; flex:1 1 0; display:flex !important; visibility:visible !important; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #globalSearchResults { display:none !important; }
@@ -2449,6 +2450,7 @@
                 <button id="homeNavButton" class="active" onclick="handleHomeButtonClick()">হোম</button>
                 <button id="identitySummaryHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
                 <button id="humanAsHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showHumanAs()">মানুষ হিসেবে</button>
+                <button id="monokalsarHomeButton" type="button" class="btn btn-primary" style="display:none">মনোকালসার</button>
             </div>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
@@ -6457,15 +6459,11 @@
         }
 
         function handleHomeButtonClick() {
-            const now = Date.now();
-            const lastClick = Number(window.__agroFishHomeButtonLastClick || 0);
-            if (lastClick && now - lastClick <= 500) {
-                window.__agroFishHomeButtonLastClick = 0;
-                toggleHomeIdentitySummary();
-                return;
-            }
-            window.__agroFishHomeButtonLastClick = now;
             goHome();
+            const nav = document.getElementById('mainNav');
+            if (nav && !nav.classList.contains('identity-summary-menu-open')) {
+                toggleHomeIdentitySummary();
+            }
         }
 
         function toggleHomeIdentitySummary() {
@@ -6473,13 +6471,16 @@
             const nav = document.getElementById('mainNav');
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
-            if (!app || !app.classList.contains('home-view') || !nav || !button || !humanButton) return;
+            const monokalsarButton = document.getElementById('monokalsarHomeButton');
+            if (!app || !app.classList.contains('home-view') || !nav || !button || !humanButton || !monokalsarButton) return;
             const opening = !nav.classList.contains('identity-summary-menu-open');
             nav.classList.toggle('identity-summary-menu-open', opening);
             button.classList.remove('is-hidden');
             humanButton.classList.remove('is-hidden');
+            monokalsarButton.classList.remove('is-hidden');
             button.style.display = opening ? 'flex' : 'none';
             humanButton.style.display = opening ? 'flex' : 'none';
+            monokalsarButton.style.display = opening ? 'flex' : 'none';
             try {
                 if (opening) localStorage.setItem('agroFish02HomeSubmenuOpen', '1');
                 else localStorage.removeItem('agroFish02HomeSubmenuOpen');
@@ -6489,6 +6490,7 @@
         function showIdentitySummary() {
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
+            const monokalsarButton = document.getElementById('monokalsarHomeButton');
             const view = document.getElementById('identitySummaryView');
             const humanView = document.getElementById('humanAsView');
             const stats = document.getElementById('dashboardStats');
@@ -6789,9 +6791,11 @@
                 const nav = document.getElementById('mainNav');
                 const identityButton = document.getElementById('identitySummaryHomeButton');
                 const humanButton = document.getElementById('humanAsHomeButton');
+                const monokalsarButton = document.getElementById('monokalsarHomeButton');
                 if (nav) nav.classList.add('identity-summary-menu-open');
                 if (identityButton) { identityButton.classList.remove('is-hidden'); identityButton.style.display = 'none'; }
                 if (humanButton) { humanButton.classList.remove('is-hidden'); humanButton.style.display = 'none'; }
+                if (monokalsarButton) { monokalsarButton.classList.remove('is-hidden'); monokalsarButton.style.display = 'none'; }
                 try { localStorage.setItem('agroFish02HomeSubmenuOpen', '1'); } catch (_) {}
                 if (savedSubView === 'humanAs') showHumanAs();
                 else showIdentitySummary();
