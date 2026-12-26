@@ -6743,26 +6743,8 @@
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
         function closeIdentitySummary() {
-            const button = document.getElementById('identitySummaryHomeButton');
-            const humanButton = document.getElementById('humanAsHomeButton');
-            const monokalsarButton = document.getElementById('monokalsarHomeButton');
-            const view = document.getElementById('identitySummaryView');
-            const humanView = document.getElementById('humanAsView');
-            const monocultureView = document.getElementById('monocultureView');
-            const stats = document.getElementById('dashboardStats');
-            const search = document.querySelector('#appContainer > .container > .global-search');
-            const footer = document.querySelector('.home-footer');
-            if (footer) footer.style.display = '';
-            if (view) { view.style.display = 'none'; view.classList.remove('active'); }
-            if (button) button.style.display = 'flex';
-            if (humanButton) humanButton.style.display = 'flex';
-            if (monokalsarButton) monokalsarButton.style.display = 'flex';
-            if (humanView) { humanView.style.display = 'none'; humanView.classList.remove('active'); }
-            if (monocultureView) { monocultureView.style.display = 'none'; monocultureView.classList.remove('active'); }
-            if (stats) stats.style.display = '';
-            if (search) search.style.display = '';
-            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
-            window.scrollTo({ top: 0, behavior: 'auto' });
+            // The Back control returns to the main Home dashboard.
+            goHome();
         }
 
         function showHumanAs() {
@@ -6822,40 +6804,15 @@
         }
 
         function closeHumanAs() {
-            const humanView = document.getElementById('humanAsView');
-            const identityButton = document.getElementById('identitySummaryHomeButton');
-            const humanButton = document.getElementById('humanAsHomeButton');
-            const monocultureButton = document.getElementById('monokalsarHomeButton');
-            const stats = document.getElementById('dashboardStats');
-            const search = document.querySelector('#appContainer > .container > .global-search');
-            const footer = document.querySelector('.home-footer');
-            if (humanView) { humanView.style.display = 'none'; humanView.classList.remove('active'); }
-            [identityButton,humanButton,monocultureButton].forEach(button => { if (button) button.style.display = 'flex'; });
-            if (stats) stats.style.display = '';
-            if (search) search.style.display = '';
-            if (footer) footer.style.display = '';
-            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
-            window.scrollTo({top:0,behavior:'auto'});
+            // The Back control returns to the main Home dashboard.
+            goHome();
         }
 
         function closeMonoculture() {
-            const monocultureView = document.getElementById('monocultureView');
-            const identityButton = document.getElementById('identitySummaryHomeButton');
-            const humanButton = document.getElementById('humanAsHomeButton');
-            const monocultureButton = document.getElementById('monokalsarHomeButton');
-            const stats = document.getElementById('dashboardStats');
-            const search = document.querySelector('#appContainer > .container > .global-search');
-            const footer = document.querySelector('.home-footer');
-            if (monocultureView) { monocultureView.style.display = 'none'; monocultureView.classList.remove('active'); }
-            [identityButton,humanButton,monocultureButton].forEach(button => { if (button) button.style.display = 'flex'; });
-            if (stats) stats.style.display = '';
-            if (search) search.style.display = '';
-            if (footer) footer.style.display = '';
-            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
-            window.scrollTo({top:0,behavior:'auto'});
+            // The Back control returns to the main Home dashboard.
+            goHome();
         }
 
-        // Return to the real Home view without affecting authentication/session state.
         function goHome() {
             const monthlyFeedApp = document.getElementById('appContainer');
             if (monthlyFeedApp) {
