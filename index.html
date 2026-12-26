@@ -10561,3 +10561,56 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
+
+
+<style>
+/* Mobile identity pages: compact title and Back control share one top row. */
+@media (max-width:700px) {
+  #identitySummaryView.active > .card,
+  #humanAsView.active > .card,
+  #monocultureView.active > .card {
+    position:relative !important;
+    padding-top:14px !important;
+  }
+  #identitySummaryView.active > .card > h2,
+  #humanAsView.active > .card > h2,
+  #monocultureView.active > .card > h2 {
+    position:relative !important;
+    top:0 !important;
+    width:100% !important;
+    max-width:100% !important;
+    margin:0 auto 14px !important;
+    padding:0 72px 7px !important;
+    font-size:18px !important;
+    line-height:1.35 !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+  }
+  #identitySummaryView.active .identity-summary-back,
+  #humanAsView.active .identity-summary-back,
+  #monocultureView.active .identity-summary-back {
+    position:absolute !important;
+    top:12px !important;
+    left:10px !important;
+    right:auto !important;
+    width:auto !important;
+    display:flex !important;
+    justify-content:flex-start !important;
+    align-items:center !important;
+    z-index:5 !important;
+  }
+  #identitySummaryView.active .identity-summary-back .btn,
+  #humanAsView.active .identity-summary-back .btn,
+  #monocultureView.active .identity-summary-back .btn {
+    min-width:0 !important;
+    padding:4px 7px !important;
+    font-size:11px !important;
+    line-height:1.2 !important;
+  }
+  #identitySummaryView.active .identity-summary-text,
+  #humanAsView.active .identity-summary-text,
+  #monocultureView.active .identity-summary-text {
+    text-align:center !important;
+  }
+}
+</style>
