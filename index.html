@@ -4699,7 +4699,7 @@
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','block','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
-            const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>new Date(b.created_at||b.transaction_date||0)-new Date(a.created_at||a.transaction_date||0));
+            const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>feedPurchaseRecordDate(b).localeCompare(feedPurchaseRecordDate(a))||new Date(b.created_at||0)-new Date(a.created_at||0));
             const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
             const cards=records.map((entry,index)=>{
                 const info=entry.extra_data?.monthlyFeed||{};
