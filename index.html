@@ -6500,6 +6500,7 @@
             if (footer) footer.style.display = 'none';
             if (button) button.style.display = 'none';
             if (humanButton) humanButton.style.display = 'none';
+            if (monokalsarButton) monokalsarButton.style.display = 'none';
             if (humanView) { humanView.style.display = 'none'; humanView.classList.remove('active'); }
             if (stats) stats.style.display = 'none';
             if (search) search.style.display = 'none';
@@ -6513,6 +6514,7 @@
         function closeIdentitySummary() {
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
+            const monokalsarButton = document.getElementById('monokalsarHomeButton');
             const view = document.getElementById('identitySummaryView');
             const humanView = document.getElementById('humanAsView');
             const stats = document.getElementById('dashboardStats');
@@ -6522,6 +6524,7 @@
             if (view) { view.style.display = 'none'; view.classList.remove('active'); }
             if (button) button.style.display = 'flex';
             if (humanButton) humanButton.style.display = 'flex';
+            if (monokalsarButton) monokalsarButton.style.display = 'flex';
             if (humanView) { humanView.style.display = 'none'; humanView.classList.remove('active'); }
             if (stats) stats.style.display = '';
             if (search) search.style.display = '';
@@ -6532,6 +6535,7 @@
         function showHumanAs() {
             const button = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
+            const monokalsarButton = document.getElementById('monokalsarHomeButton');
             const view = document.getElementById('identitySummaryView');
             const humanView = document.getElementById('humanAsView');
             const stats = document.getElementById('dashboardStats');
@@ -6541,6 +6545,7 @@
             if (footer) footer.style.display = 'none';
             if (button) button.style.display = 'none';
             if (humanButton) humanButton.style.display = 'none';
+            if (monokalsarButton) monokalsarButton.style.display = 'none';
             if (view) { view.style.display = 'none'; view.classList.remove('active'); }
             if (stats) stats.style.display = 'none';
             if (search) search.style.display = 'none';
@@ -6568,6 +6573,8 @@
             const identityButton = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
             if (humanButton) humanButton.style.display = 'none';
+            const monokalsarButton = document.getElementById('monokalsarHomeButton');
+            if (monokalsarButton) monokalsarButton.style.display = 'none';
             if (identityButton) identityButton.style.display = 'none';
             const dashboardStats = document.getElementById('dashboardStats');
             const homeSearch = document.querySelector('#appContainer > .container > .global-search');
@@ -6585,7 +6592,7 @@
             if (nav) {
                 nav.style.display = '';
                 const homeMenuIds = new Set([
-                    'homeNavButton', 'identitySummaryHomeButton', 'humanAsHomeButton',
+                    'homeNavButton', 'identitySummaryHomeButton', 'humanAsHomeButton', 'monokalsarHomeButton',
                     'monthlyFeedNavButton', 'salesReceiptNavButton', 'summaryNavButton',
                     'csvNavButton', 'addRecordNavButton', 'documentNavButton', 'financeNavButton'
                 ]);
