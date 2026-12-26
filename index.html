@@ -2915,7 +2915,7 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
         <div class="nav" id="mainNav">
             <div id="homeNavGroup">
                 <button id="homeNavButton" class="active" onclick="handleHomeButtonClick()">হোম</button>
-                <button id="agroFishIntroHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showAgroFishIntro()">Agro Fish 02 পরিচিতি</button>
+                <button id="agroFishIntroHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showAgroFishIntro()">Agro Fish BD 02 পরিচিতি</button>
                 <button id="identitySummaryHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
                 <button id="humanAsHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showHumanAs()">মানুষ হিসেবে</button>
                 <button id="monokalsarHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showMonoculture()">কৃষি তত্ত্ব</button>
@@ -10894,5 +10894,26 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     overflow-x:hidden !important;
     overscroll-behavior:contain !important;
   }
+}
+</style>
+
+
+<style>
+/* Correct Home submenu order: direct Home first, then the four related information pages together. */
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    grid-template-rows:auto auto auto !important;
+    grid-auto-flow:row !important;
+}
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
+    grid-column:1 / -1 !important;
+    grid-row:1 !important;
+}
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #agroFishIntroHomeButton,
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #identitySummaryHomeButton,
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton,
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton {
+    grid-column:auto !important;
+    grid-row:auto !important;
 }
 </style>
