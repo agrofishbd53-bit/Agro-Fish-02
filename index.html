@@ -6813,11 +6813,8 @@
         function applyIdentityPageLift() {
             const app = document.getElementById('appContainer');
             if (!app) return;
-            if (window.matchMedia('(max-width: 700px)').matches) {
-                app.style.setProperty('transform', 'translateY(-20px)', 'important');
-            } else {
-                app.style.removeProperty('transform');
-            }
+            // Apply on both mobile and desktop: the complete Agro Fish area moves up 20px.
+            app.style.setProperty('transform', 'translateY(-20px)', 'important');
         }
 
         function showIdentitySummary() {
