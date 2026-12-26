@@ -2712,6 +2712,57 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
     border-color:#d6b94f !important; box-shadow:0 2px 7px rgba(120,90,20,.20) !important;
 }
 </style>
+
+<style>
+/* Center the main Agro Fish logo as a subtle watermark on the three identity pages. */
+#identitySummaryView > .card,
+#humanAsView > .card,
+#monocultureView > .card {
+  position:relative !important;
+  isolation:isolate !important;
+}
+#identitySummaryView > .card::before,
+#humanAsView > .card::before,
+#monocultureView > .card::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:54%;
+  width:clamp(190px, 32vw, 330px);
+  aspect-ratio:1 / 1;
+  transform:translate(-50%, -50%);
+  background-image:url("https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  opacity:0.10;
+  pointer-events:none;
+  z-index:0;
+}
+#identitySummaryView .identity-summary-text,
+#humanAsView .identity-summary-text,
+#monocultureView .identity-summary-text {
+  position:relative !important;
+  z-index:1 !important;
+}
+#identitySummaryView .identity-summary-back,
+#humanAsView .identity-summary-back,
+#monocultureView .identity-summary-back,
+#identitySummaryView > .card > h2,
+#humanAsView > .card > h2,
+#monocultureView > .card > h2 {
+  z-index:2;
+}
+@media (max-width:700px) {
+  #identitySummaryView > .card::before,
+  #humanAsView > .card::before,
+  #monocultureView > .card::before {
+    width:min(52vw, 230px);
+    top:54%;
+  }
+}
+</style>
+
 </head>
 <body>
     <!-- Auth Container -->
