@@ -373,7 +373,8 @@
         }
         #appContainer.home-view #homeNavGroup { grid-column: 1 / 3; grid-row: 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
-        #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; }
+        #mainNav.identity-summary-menu-open #homeNavGroup { grid-column: 1 / -1; flex-direction:row; }
+        #mainNav.identity-summary-menu-open #homeNavGroup > button { width:50%; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #globalSearchResults { display:none !important; }
