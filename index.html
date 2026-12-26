@@ -2964,8 +2964,8 @@ body:has(#agroFishIntroView.active)::after {
   content:"" !important;
   position:fixed !important;
   left:50% !important;
-  top:calc(50% + 150px) !important;
-  width:clamp(280px, 36vw, 420px) !important;
+  top:calc(50% + 170px) !important;
+  width:clamp(320px, 40vw, 460px) !important;
   aspect-ratio:1 / 1 !important;
   transform:translate(-50%,-50%) !important;
   display:block !important;
@@ -2992,9 +2992,14 @@ body:has(#agroFishIntroView.active)::after {
   body:has(#humanAsView.active)::after,
   body:has(#monocultureView.active)::after,
   body:has(#agroFishIntroView.active)::after {
-    top:calc(50% + 180px) !important;
-    width:min(76vw, 300px) !important;
+    top:calc(50% + 200px) !important;
+    width:min(82vw, 340px) !important;
   }
+}
+
+/* The introduction view must never remain visible over the Home page. */
+#appContainer.home-view #agroFishIntroView {
+  display:none !important;
 }
 </style>
 </head>
@@ -7335,7 +7340,7 @@ body:has(#agroFishIntroView.active)::after {
             const identityView = document.getElementById('identitySummaryView');
             const monocultureView = document.getElementById('monocultureView');
             const agroFishIntroView = document.getElementById('agroFishIntroView');
-            if (agroFishIntroView) { agroFishIntroView.style.display = 'none'; agroFishIntroView.classList.remove('active'); }
+            if (agroFishIntroView) { agroFishIntroView.style.display = 'none'; agroFishIntroView.classList.remove('active'); const introHeading = agroFishIntroView.querySelector('.card > h2'); if (introHeading) introHeading.style.display = 'none'; }
             const introButton = document.getElementById('agroFishIntroHomeButton');
             if (introButton) introButton.classList.remove('identity-subview-selected');
             const identityButton = document.getElementById('identitySummaryHomeButton');
