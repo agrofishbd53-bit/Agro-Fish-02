@@ -2791,6 +2791,32 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
 }
 </style>
 
+
+<style>
+/* Final high-specificity watermark rule for the three identity text panels. */
+#appContainer .container > #identitySummaryView.active > .card > .identity-summary-text,
+#appContainer .container > #humanAsView.active > .card > .identity-summary-text,
+#appContainer .container > #monocultureView.active > .card > .identity-summary-text {
+  background-color:rgba(255,255,255,.82) !important;
+  background-image:
+    linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)),
+    url("https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1") !important;
+  background-position:center center, center center !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-size:100% 100%, clamp(230px, 36vw, 370px) auto !important;
+  background-attachment:scroll, scroll !important;
+  background-origin:padding-box, padding-box !important;
+  background-clip:padding-box, padding-box !important;
+}
+@media (max-width:700px) {
+  #appContainer .container > #identitySummaryView.active > .card > .identity-summary-text,
+  #appContainer .container > #humanAsView.active > .card > .identity-summary-text,
+  #appContainer .container > #monocultureView.active > .card > .identity-summary-text {
+    background-size:100% 100%, min(62vw, 245px) auto !important;
+  }
+}
+</style>
+
 </head>
 <body>
     <!-- Auth Container -->
