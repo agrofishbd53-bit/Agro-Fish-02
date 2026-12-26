@@ -375,7 +375,7 @@
         #mainNav.identity-summary-menu-open > :not(#homeNavGroup) { display:none !important; }
         #mainNav.identity-summary-menu-open #homeNavGroup { grid-column:1 / -1; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto auto; gap:6px; }
         #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeNavButton { display:none !important; }
-        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton { grid-column:2; grid-row:1; width:100% !important; margin:0; display:flex !important; visibility:visible !important; }
+        #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton { grid-column:1 / -1; grid-row:1; justify-self:center; width:auto !important; min-width:180px; max-width:100%; margin:0 auto; display:flex !important; visibility:visible !important; }
         #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > button:not(#homeNavButton):not(#homeDashboardShortcutButton) { grid-row:2; width:100% !important; display:flex !important; visibility:visible !important; }
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) #dashboardStats,
         #appContainer.home-view:has(#mainNav.identity-summary-menu-open) .global-search,
