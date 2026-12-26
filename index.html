@@ -371,7 +371,9 @@
             align-items: stretch;
             gap: 8px;
         }
-        #appContainer.home-view #homeNavButton { grid-column: 1 / 3; grid-row: 1; }
+        #appContainer.home-view #homeNavGroup { grid-column: 1 / 3; grid-row: 1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+        #appContainer.home-view #homeNavGroup > button { width:100%; }
+        #appContainer.home-view #homeNavButton { grid-column: auto; grid-row: auto; }
         #appContainer.home-view #salesReceiptNavButton { grid-column: 1; grid-row: 3; }
         #appContainer.home-view #summaryNavButton { grid-column: 2; grid-row: 3; }
         #appContainer.home-view #csvNavButton { grid-column: 3; grid-row: 3; }
@@ -385,7 +387,7 @@
             white-space: normal;
             grid-column: auto;
         }
-        #appContainer.home-view #mainNav #homeNavButton { grid-column: 1 / 3; grid-row: 1; background:#7e22ce; color:#fff; }
+        #appContainer.home-view #mainNav #homeNavButton { background:#7e22ce; color:#fff; }
         #appContainer.home-view #mainNav #homeNavButton:hover { background:#7e22ce; color:#fff; }
         #appContainer.home-view #mainNav #monthlyFeedNavButton { grid-column: 3; grid-row: 1; background:#14532d; color:#fff; }
         #appContainer.home-view #mainNav #monthlyFeedNavButton:hover { background:#14532d; color:#fff; }
@@ -2414,7 +2416,10 @@
         </div>
 
         <div class="nav" id="mainNav">
-            <button id="homeNavButton" class="active" onclick="goHome()">হোম</button>
+            <div id="homeNavGroup">
+                <button id="homeNavButton" class="active" onclick="goHome()" ondblclick="toggleHomeIdentitySummary()">হোম</button>
+                <button id="identitySummaryHomeButton" type="button" class="btn btn-primary" style="display:none" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
+            </div>
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
@@ -2443,9 +2448,6 @@
                 <div class="stat-card"><p>মোট ব্যয়</p><h3 id="dashboardExpense">৳ 0.00</h3></div>
                 <div class="stat-card"><p>বর্তমান ব্যালেন্স</p><h3 id="dashboardBalance">৳ 0.00</h3></div>
                 <div class="stat-card"><p>লেনদেন</p><h3 id="dashboardTransactions" role="button" tabindex="0" onclick="showTransactionHistory()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showTransactionHistory()}" style="cursor:pointer">0</h3></div>
-            </div>
-            <div id="identitySummaryHomeButton" style="display:flex;justify-content:center;margin:12px 0">
-                <button type="button" class="btn btn-primary" onclick="showIdentitySummary()">পরিচয়ের সারমর্ম</button>
             </div>
             <div id="identitySummaryView" class="section" style="display:none">
                 <div class="card">
@@ -6418,6 +6420,13 @@
             return target;
         }
 
+        function toggleHomeIdentitySummary() {
+            const app = document.getElementById('appContainer');
+            const button = document.getElementById('identitySummaryHomeButton');
+            if (!app || !app.classList.contains('home-view') || !button) return;
+            button.style.display = button.style.display === 'none' ? 'block' : 'none';
+        }
+
         function showIdentitySummary() {
             const button = document.getElementById('identitySummaryHomeButton');
             const view = document.getElementById('identitySummaryView');
@@ -6462,7 +6471,7 @@
             const dashboardStats = document.getElementById('dashboardStats');
             const homeSearch = document.querySelector('#appContainer > .container > .global-search');
             if (identityView) { identityView.style.display = 'none'; identityView.classList.remove('active'); }
-            if (identityButton) identityButton.style.display = 'flex';
+            if (identityButton) identityButton.style.display = 'none';
             if (dashboardStats) dashboardStats.style.display = '';
             if (homeSearch) homeSearch.style.display = '';
             document.querySelectorAll('#appContainer .section').forEach(section => {
