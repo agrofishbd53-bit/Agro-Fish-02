@@ -6466,8 +6466,12 @@
             nav.classList.toggle('identity-summary-menu-open', opening);
             button.classList.remove('is-hidden');
             humanButton.classList.remove('is-hidden');
-            button.style.display = opening ? 'block' : 'none';
-            humanButton.style.display = opening ? 'block' : 'none';
+            button.style.display = opening ? 'flex' : 'none';
+            humanButton.style.display = opening ? 'flex' : 'none';
+            try {
+                if (opening) localStorage.setItem('agroFish02HomeSubmenuOpen', '1');
+                else localStorage.removeItem('agroFish02HomeSubmenuOpen');
+            } catch (_) {}
         }
 
         function showIdentitySummary() {
@@ -6548,6 +6552,9 @@
             if (mainNav) mainNav.classList.remove('identity-summary-menu-open');
             const identityView = document.getElementById('identitySummaryView');
             const identityButton = document.getElementById('identitySummaryHomeButton');
+            const humanButton = document.getElementById('humanAsHomeButton');
+            if (humanButton) humanButton.style.display = 'none';
+            if (identityButton) identityButton.style.display = 'none';
             const dashboardStats = document.getElementById('dashboardStats');
             const homeSearch = document.querySelector('#appContainer > .container > .global-search');
             if (identityView) { identityView.style.display = 'none'; identityView.classList.remove('active'); }
@@ -6582,6 +6589,7 @@
             try {
                 localStorage.setItem('agroFish02CurrentView', 'homeNavButton');
                 localStorage.removeItem('agroFish02CurrentSubView');
+                localStorage.removeItem('agroFish02HomeSubmenuOpen');
             } catch (_) {}
             window.scrollTo({ top: 0, behavior: 'auto' });
         }
@@ -6750,10 +6758,12 @@
         async function restoreSavedView() {
             let saved = 'homeNavButton';
             let savedSubView = '';
+            let savedHomeSubmenuOpen = false;
             let savedTrail = [];
             try {
                 saved = localStorage.getItem('agroFish02CurrentView') || 'homeNavButton';
                 savedSubView = localStorage.getItem('agroFish02CurrentSubView') || '';
+                savedHomeSubmenuOpen = localStorage.getItem('agroFish02HomeSubmenuOpen') === '1';
                 const rawTrail = localStorage.getItem('agroFish02PageTrail') || '';
                 if (rawTrail) {
                     const parsed = JSON.parse(rawTrail);
@@ -6765,13 +6775,22 @@
             if (savedSubView === 'identitySummary' || savedSubView === 'humanAs') {
                 goHome();
                 const nav = document.getElementById('mainNav');
+                const identityButton = document.getElementById('identitySummaryHomeButton');
+                const humanButton = document.getElementById('humanAsHomeButton');
                 if (nav) nav.classList.add('identity-summary-menu-open');
+                if (identityButton) { identityButton.classList.remove('is-hidden'); identityButton.style.display = 'none'; }
+                if (humanButton) { humanButton.classList.remove('is-hidden'); humanButton.style.display = 'none'; }
+                try { localStorage.setItem('agroFish02HomeSubmenuOpen', '1'); } catch (_) {}
                 if (savedSubView === 'humanAs') showHumanAs();
                 else showIdentitySummary();
                 return;
             }
 
-            if (saved === 'homeNavButton' && !savedTrail.length) { goHome(); return; }
+            if (saved === 'homeNavButton' && !savedTrail.length) {
+                goHome();
+                if (savedHomeSubmenuOpen) toggleHomeIdentitySummary();
+                return;
+            }
             // CSV is a download action, not a page. If an older version saved it in the trail,
             // resume the page that was open immediately before the export button was pressed.
             if (savedTrail.length && savedTrail[savedTrail.length - 1].id === 'csvNavButton') savedTrail.pop();
