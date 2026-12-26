@@ -10341,3 +10341,73 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 </style>
+
+
+<style>
+/* Mobile identity pages: use the document's main scroll, not a nested scroll area.
+   The app normally locks body/appContainer, which was preventing the final content
+   from moving above the phone's bottom system bar. */
+@media (max-width:700px) {
+  html:has(#identitySummaryView.active),
+  html:has(#humanAsView.active),
+  html:has(#monocultureView.active),
+  body:has(#identitySummaryView.active),
+  body:has(#humanAsView.active),
+  body:has(#monocultureView.active) {
+    height:auto !important;
+    min-height:100% !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+  }
+  body:has(#identitySummaryView.active),
+  body:has(#humanAsView.active),
+  body:has(#monocultureView.active) {
+    min-height:100dvh !important;
+    padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body:has(#identitySummaryView.active) #appContainer,
+  body:has(#humanAsView.active) #appContainer,
+  body:has(#monocultureView.active) #appContainer {
+    display:flex !important;
+    flex-direction:column !important;
+    height:auto !important;
+    min-height:100dvh !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  body:has(#identitySummaryView.active) #appContainer > .container,
+  body:has(#humanAsView.active) #appContainer > .container,
+  body:has(#monocultureView.active) #appContainer > .container {
+    display:flex !important;
+    flex:0 0 auto !important;
+    flex-direction:column !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #appContainer .container > #identitySummaryView.active,
+  #appContainer .container > #humanAsView.active,
+  #appContainer .container > #monocultureView.active {
+    display:block !important;
+    flex:0 0 auto !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+    padding-bottom:0 !important;
+    touch-action:auto !important;
+  }
+  #appContainer .container > #identitySummaryView.active > .card,
+  #appContainer .container > #humanAsView.active > .card,
+  #appContainer .container > #monocultureView.active > .card {
+    display:block !important;
+    flex:none !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    margin-bottom:0 !important;
+  }
+}
+</style>
