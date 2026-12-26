@@ -10512,22 +10512,12 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 
 <style>
-/* Mobile identity pages: move the Agro Fish logo/header, navigation and all three identity pages upward by 20px. */
+/* On all three mobile identity pages, shift the entire app (logo, nav and page content) upward by exactly 20px. */
 @media (max-width:700px) {
-  body:has(#identitySummaryView.active) #appContainer > .header,
-  body:has(#humanAsView.active) #appContainer > .header,
-  body:has(#monocultureView.active) #appContainer > .header,
-  body:has(#identitySummaryView.active) #appContainer > .nav,
-  body:has(#humanAsView.active) #appContainer > .nav,
-  body:has(#monocultureView.active) #appContainer > .nav,
-  body:has(#identitySummaryView.active) #appContainer > #appBreadcrumb,
-  body:has(#humanAsView.active) #appContainer > #appBreadcrumb,
-  body:has(#monocultureView.active) #appContainer > #appBreadcrumb,
-  body:has(#identitySummaryView.active) #appContainer > .container,
-  body:has(#humanAsView.active) #appContainer > .container,
-  body:has(#monocultureView.active) #appContainer > .container {
-    position:relative !important;
-    top:-20px !important;
+  #appContainer:has(#identitySummaryView.active),
+  #appContainer:has(#humanAsView.active),
+  #appContainer:has(#monocultureView.active) {
+    transform:translateY(-20px) !important;
   }
 }
 </style>
