@@ -10197,3 +10197,18 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     line-height:1.3 !important;
 }
 </style>
+
+
+<style>
+/* পরিচয়ের সারমর্ম শিরোনামের নিচে মনোকালচারের মতো রঙিন দাগ। */
+#identitySummaryView > .card > h2::after {
+    content:"" !important;
+    position:absolute !important;
+    left:18% !important;
+    right:18% !important;
+    bottom:0 !important;
+    height:3px !important;
+    border-radius:8px !important;
+    background:linear-gradient(90deg,#9bcf54,#1c7b48,#d5b34b) !important;
+}
+</style>
