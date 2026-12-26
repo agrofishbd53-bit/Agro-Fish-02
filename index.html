@@ -2829,11 +2829,14 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
     box-shadow:0 10px 28px rgba(20,75,45,.10),inset 0 1px 0 rgba(255,255,255,.95) !important;
 }
 #agroFishIntroView > .card > h2 {
-    position:relative !important;
+    position:sticky !important;
+    top:0 !important;
+    z-index:20 !important;
     width:100% !important;
     max-width:100% !important;
-    margin:8px auto 28px !important;
-    padding:0 18px 12px !important;
+    margin:0 auto 28px !important;
+    padding:8px 88px 12px !important;
+    background:linear-gradient(145deg,#ffffff 0%,#f7fff8 58%,#f1f8f2 100%) !important;
     font-size:clamp(23px,3vw,31px) !important;
     font-weight:800 !important;
     line-height:1.5 !important;
@@ -2844,13 +2847,13 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
 #agroFishIntroView > .card > h2::after {
     content:"";
     position:absolute;
-    left:18%;right:18%;bottom:0;height:3px;border-radius:8px;
+    left:36%;right:36%;bottom:0;height:2px;border-radius:8px;
     background:linear-gradient(90deg,#9bcf54,#1c7b48,#d5b34b);
 }
 #agroFishIntroView .intro-back-button {
     position:absolute !important;
     right:0 !important;
-    top:0 !important;
+    top:8px !important;
     padding:7px 13px !important;
     border:0 !important;
     border-radius:7px !important;
@@ -2862,8 +2865,9 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
     cursor:pointer !important;
 }
 @media(max-width:700px) {
-    #agroFishIntroView .intro-back-button { top:0 !important; right:0 !important; padding:5px 9px !important; font-size:10px !important; }
-    #agroFishIntroView > .card > h2 { width:100% !important; padding-right:76px !important; padding-left:76px !important; }
+    #agroFishIntroView .intro-back-button { top:8px !important; right:0 !important; padding:5px 9px !important; font-size:10px !important; }
+    #agroFishIntroView > .card > h2 { width:100% !important; padding:5px 70px 10px !important; font-size:clamp(17px,5vw,22px) !important; }
+    #agroFishIntroView > .card > h2::after { left:39% !important; right:39% !important; height:2px !important; }
 }
 #agroFishIntroView .agro-title-agro { color:#72A84A !important; }
 #agroFishIntroView .agro-title-fish { color:#A6533D !important; }
