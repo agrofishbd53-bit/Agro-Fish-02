@@ -7102,6 +7102,7 @@ body:has(#agroFishIntroView.active)::after {
             if (!app || !app.classList.contains('home-view') || !nav || !introButton || !button || !humanButton || !monokalsarButton || !homeShortcutButton) return;
             const opening = !nav.classList.contains('identity-summary-menu-open');
             nav.classList.toggle('identity-summary-menu-open', opening);
+            introButton.classList.remove('is-hidden');
             button.classList.remove('is-hidden');
             humanButton.classList.remove('is-hidden');
             monokalsarButton.classList.remove('is-hidden');
@@ -7338,7 +7339,7 @@ body:has(#agroFishIntroView.active)::after {
             const agroFishIntroView = document.getElementById('agroFishIntroView');
             if (agroFishIntroView) { agroFishIntroView.style.display = 'none'; agroFishIntroView.classList.remove('active'); }
             const introButton = document.getElementById('agroFishIntroHomeButton');
-            if (introButton) introButton.classList.remove('identity-subview-selected');
+            if (introButton) { introButton.style.display = 'none'; introButton.classList.remove('identity-subview-selected', 'is-hidden'); }
             const identityButton = document.getElementById('identitySummaryHomeButton');
             const humanButton = document.getElementById('humanAsHomeButton');
             if (humanButton) humanButton.style.display = 'none';
@@ -7364,7 +7365,7 @@ body:has(#agroFishIntroView.active)::after {
             if (nav) {
                 nav.style.display = '';
                 const homeMenuIds = new Set([
-                    'homeNavButton', 'identitySummaryHomeButton', 'humanAsHomeButton', 'monokalsarHomeButton',
+                    'homeNavButton', 'agroFishIntroHomeButton', 'identitySummaryHomeButton', 'humanAsHomeButton', 'monokalsarHomeButton',
                     'monthlyFeedNavButton', 'salesReceiptNavButton', 'summaryNavButton',
                     'csvNavButton', 'addRecordNavButton', 'documentNavButton', 'financeNavButton'
                 ]);
@@ -11282,8 +11283,4 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 
-/* পরিচিতি বাটনটি শুধু হোম পেজে দেখাবে। */
-#appContainer:not(.home-view) #agroFishIntroHomeButton {
-    display: none !important;
-}
 </style>
