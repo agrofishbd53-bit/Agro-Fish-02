@@ -11270,13 +11270,22 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton { grid-column:4 !important; }
 @media (max-width:700px) {
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup {
-        grid-template-columns:repeat(4,minmax(0,clamp(72px,22vw,110px))) !important;
-        gap:4px !important;
+        grid-template-columns:minmax(0,1fr) !important;
+        grid-auto-flow:row !important;
+        row-gap:7px !important;
+    }
+    #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #homeDashboardShortcutButton {
+        grid-column:1 !important;
+        grid-row:1 !important;
+        justify-self:center !important;
     }
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #agroFishIntroHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #identitySummaryHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #humanAsHomeButton,
     #appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup > #monokalsarHomeButton {
+        grid-column:1 !important;
+        grid-row:auto !important;
+        width:100% !important;
         padding:6px 3px !important;
         font-size:clamp(8px,2.35vw,12px) !important;
         line-height:1.2 !important;
