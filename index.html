@@ -2704,6 +2704,7 @@
 
 <style>
 /* Preserve the selected identity page button highlight across refresh on desktop and mobile. */
+body.identity-subview-open #appContainer #homeNavGroup > #agroFishIntroHomeButton,
 body.identity-subview-open #appContainer #homeNavGroup > #identitySummaryHomeButton,
 body.identity-subview-open #appContainer #homeNavGroup > #humanAsHomeButton,
 body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton { display:flex !important; }
@@ -2797,6 +2798,22 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
 #appContainer .container > #identitySummaryView.active > .card > .identity-summary-text,
 #appContainer .container > #humanAsView.active > .card > .identity-summary-text,
 #appContainer .container > #monocultureView.active > .card > .identity-summary-text {
+  background-color:rgba(255,255,255,.82) !important;
+  background-image:
+    linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.86)),
+    url("https://www.dropbox.com/scl/fi/sdcqgrarn3i0sgj0smefb/Agro-Fish-Bangladesh-Logo.png?rlkey=m666hre30b5wd47vsn0nj2oyi&raw=1") !important;
+  background-position:center center, center center !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-size:100% 100%, auto 105.117348% !important;
+  background-attachment:scroll, scroll !important;
+  background-origin:padding-box, padding-box !important;
+  background-clip:padding-box, padding-box !important;
+}
+</style>
+
+<style>
+/* Apply the same centered Agro Fish logo watermark to the introduction text as the other identity pages. */
+#appContainer .container > #agroFishIntroView.active > .card > .identity-summary-text {
   background-color:rgba(255,255,255,.82) !important;
   background-image:
     linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.86)),
@@ -7034,9 +7051,12 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
 
         function setIdentitySubViewSelection(selectedId) {
             document.body.classList.add('identity-subview-open');
-            ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => {
+            ['agroFishIntroHomeButton','identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => {
                 const button = document.getElementById(id);
-                if (button) button.classList.toggle('identity-subview-selected', id === selectedId);
+                if (button) {
+                    button.classList.toggle('identity-subview-selected', id === selectedId);
+                    button.style.display = 'flex';
+                }
             });
         }
 
@@ -7046,7 +7066,7 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
             const view = document.getElementById('agroFishIntroView');
             const otherViews = ['identitySummaryView','humanAsView','monocultureView'];
             otherViews.forEach(id => { const el=document.getElementById(id); if(el){el.style.display='none';el.classList.remove('active');} });
-            ['agroFishIntroHomeButton','identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
+            setIdentitySubViewSelection('agroFishIntroHomeButton');
             if (nav) nav.classList.add('identity-summary-menu-open');
             if (app) app.classList.add('home-view');
             const stats=document.getElementById('dashboardStats');
