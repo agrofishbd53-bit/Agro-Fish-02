@@ -11281,4 +11281,9 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
         line-height:1.2 !important;
     }
 }
+
+/* পরিচিতি বাটনটি শুধু হোম পেজে দেখাবে। */
+#appContainer:not(.home-view) #agroFishIntroHomeButton {
+    display: none !important;
+}
 </style>
