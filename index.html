@@ -2810,6 +2810,13 @@ body.identity-subview-open #appContainer #homeNavGroup > #monokalsarHomeButton {
 }
 </style>
 
+
+<style>
+/* Keep the Agro Fish 02 introduction first in the Home submenu. */
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeNavGroup { grid-template-rows:repeat(3,auto) !important; }
+#appContainer.home-view #mainNav.identity-summary-menu-open #agroFishIntroHomeButton { grid-column:1 / -1 !important; grid-row:1 !important; }
+#appContainer.home-view #mainNav.identity-summary-menu-open #homeDashboardShortcutButton { grid-column:1 / -1 !important; grid-row:2 !important; }
+</style>
 </head>
 <body>
     <!-- Auth Container -->
