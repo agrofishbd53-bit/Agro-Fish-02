@@ -2633,7 +2633,29 @@
             }
         }
 
-    </style>
+    
+/* Desktop only: leave more space after the saved-document heading and enlarge the search control. */
+@media (min-width:701px) {
+    #appContainer #documentSavedView .document-title-search-row {
+        gap:56px !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchBar {
+        flex:0 0 340px !important;
+        width:340px !important;
+        gap:7px !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchInput {
+        height:36px !important;
+        font-size:14px !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchBar button {
+        height:36px !important;
+        padding:6px 16px !important;
+        font-size:14px !important;
+    }
+}
+
+</style>
 <style>
 .animal-status-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #animalStatusInlineSection .animal-status-form-grid .form-group{min-width:0}
