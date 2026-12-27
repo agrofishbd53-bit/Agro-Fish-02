@@ -11386,12 +11386,15 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 #appContainer #documentSavedView #savedDocumentSearchBar {
     position:static !important;
     display:flex !important;
-    flex:0 1 300px !important;
+    flex:0 1 240px !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
     align-items:center !important;
     justify-content:flex-end !important;
-    gap:4px !important;
-    width:300px !important;
-    max-width:48% !important;
+    column-gap:3px !important;
+    row-gap:0 !important;
+    width:240px !important;
+    max-width:45% !important;
     min-width:0 !important;
     margin:0 !important;
     padding:0 !important;
@@ -11408,7 +11411,11 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     box-sizing:border-box !important;
 }
 #appContainer #documentSavedView #savedDocumentSearchBar button {
+    display:inline-flex !important;
     flex:0 0 auto !important;
+    width:auto !important;
+    min-width:0 !important;
+    margin:0 !important;
     height:29px !important;
     min-height:0 !important;
     padding:3px 8px !important;
@@ -11430,10 +11437,13 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     #appContainer #documentSavedView .document-title-search-row { gap:5px !important; }
     #appContainer #documentSavedView .document-title-search-row h3 { font-size:12px !important; }
     #appContainer #documentSavedView #savedDocumentSearchBar {
-        flex:0 1 190px !important;
-        width:190px !important;
-        max-width:56% !important;
-        gap:3px !important;
+        flex:0 1 165px !important;
+        flex-direction:row !important;
+        flex-wrap:nowrap !important;
+        width:165px !important;
+        max-width:55% !important;
+        column-gap:3px !important;
+        row-gap:0 !important;
     }
     #appContainer #documentSavedView #savedDocumentSearchInput {
         height:26px !important;
