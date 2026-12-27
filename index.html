@@ -2634,17 +2634,20 @@
         }
 
     
-/* Desktop: move only the search controls right and reserve the existing action row's space below. */
+/* Desktop: keep the heading at the left and push the complete search group to the far right. */
 @media (min-width:701px) {
     #appContainer #documentSavedView .document-list-toolbar {
         min-height:70px !important;
     }
     #appContainer #documentSavedView .document-title-search-row {
-        gap:115px !important;
+        width:100% !important;
+        justify-content:space-between !important;
+        gap:0 !important;
     }
     #appContainer #documentSavedView #savedDocumentSearchBar {
         flex:0 0 230px !important;
         width:230px !important;
+        margin-left:auto !important;
         gap:3px !important;
     }
 }
