@@ -3318,7 +3318,7 @@ body:has(#agroFishIntroView.active)::after {
                         </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
-                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
+                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
                             </div>
                             <div id="documentList" class="document-list" style="margin-top:0"></div>
                         </div>
@@ -6806,6 +6806,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-mark-cell" data-label="মার্ক চিহ্ন"><input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"></div>' +
                         '<div data-label="তারিখ">' + date + '</div>' +
                         '<div data-label="ডকুমেন্টের নাম">' + documentText(info.name || '-') + '</div>' +
+                        '<div data-label="প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
                         '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
                         '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
                         '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
