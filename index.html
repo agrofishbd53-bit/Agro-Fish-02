@@ -210,7 +210,7 @@
         /* Desktop only: place Select All + Delete above the first (Mark) column. */
         @media (min-width:701px) {
             #documents .document-list-toolbar > h3 { margin-bottom:36px !important; }
-            #documents .document-list-toolbar > div { position:absolute; top:34px; left:9px; }
+            #documents .document-list-toolbar > .document-selection-actions { position:absolute; top:34px; left:9px; }
         }
         @media (max-width:700px) { .document-list-toolbar { width:calc(100% - 18px); max-width:none; margin-left:9px; margin-right:9px; } .document-list-toolbar > button { right:-10px; } }
         .document-list { margin-top:15px; width:100%; margin-left:0; margin-right:0; }
@@ -10682,7 +10682,7 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 <style>
 /* Saved documents desktop only: larger Mark/Delete controls and readable column headings. */
 @media (min-width:701px) {
-    #appContainer #documentSavedView .document-list-toolbar > div {
+    #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
         gap:10px !important;
         font-size:14px !important;
         line-height:1.25 !important;
