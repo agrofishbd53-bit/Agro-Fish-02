@@ -2634,20 +2634,16 @@
         }
 
     
-/* Desktop: shift the search group right from the heading, but do not pin it to the far edge. */
+/* Desktop only: move the search input and button right using their own offset. */
 @media (min-width:701px) {
-    #appContainer #documentSavedView .document-list-toolbar {
-        min-height:70px !important;
-    }
     #appContainer #documentSavedView .document-title-search-row {
-        width:100% !important;
         justify-content:flex-start !important;
-        gap:190px !important;
+        gap:0 !important;
     }
     #appContainer #documentSavedView #savedDocumentSearchBar {
         flex:0 0 230px !important;
         width:230px !important;
-        margin-left:0 !important;
+        margin-left:190px !important;
         gap:3px !important;
     }
 }
