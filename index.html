@@ -10360,6 +10360,120 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+
+<style>
+/* Saved documents: one shared 10-column header and matching record rows on desktop and mobile. */
+#appContainer #documentSavedView #documentListScroll {
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+}
+#appContainer #documentSavedView .document-list-header,
+#appContainer #documentSavedView #documentList .document-item-grid {
+    display:grid !important;
+    grid-template-columns:38px 82px 140px 82px 125px 125px 145px 180px 130px 52px !important;
+    column-gap:12px !important;
+    align-items:center !important;
+    justify-items:center !important;
+    width:max-content !important;
+    min-width:1207px !important;
+    max-width:none !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView .document-list-header {
+    position:sticky !important;
+    top:0 !important;
+    z-index:20 !important;
+    padding:8px 7px !important;
+    margin-top:0 !important;
+    background:#f8f9fa !important;
+}
+#appContainer #documentSavedView #documentList .document-item {
+    display:block !important;
+    width:max-content !important;
+    min-width:1207px !important;
+    padding:14px 7px !important;
+    box-sizing:border-box !important;
+    margin:0 0 6px !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid {
+    margin:0 !important;
+    padding:0 !important;
+    text-align:center !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > * {
+    min-width:0 !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:38px !important;
+    min-width:38px !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell::before,
+#appContainer #documentSavedView #documentList .document-item-grid > div[data-label]::before,
+#appContainer #documentSavedView #documentList .document-item-grid > .document-file-action::before,
+#appContainer #documentSavedView #documentList .document-item-grid > .document-edit-action > .document-edit-label {
+    display:none !important;
+    content:none !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > .document-edit-action {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView #documentListScroll {
+        overflow-x:auto !important;
+        overflow-y:auto !important;
+    }
+    #appContainer #documentSavedView .document-list-header,
+    #appContainer #documentSavedView #documentList .document-item-grid {
+        display:grid !important;
+        grid-template-columns:38px 82px 140px 82px 125px 125px 145px 180px 130px 52px !important;
+        column-gap:12px !important;
+        width:max-content !important;
+        min-width:1207px !important;
+        max-width:none !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item {
+        display:block !important;
+        width:max-content !important;
+        min-width:1207px !important;
+        padding:10px 7px !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > div[data-label],
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-file-action,
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-edit-action {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:auto !important;
+        min-width:0 !important;
+        text-align:center !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell {
+        width:38px !important;
+        min-width:38px !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell > input.document-mark {
+        position:static !important;
+        width:20px !important;
+        min-width:20px !important;
+        height:20px !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid button {
+        white-space:nowrap !important;
+        padding:5px 6px !important;
+        font-size:11px !important;
+    }
+}
+</style>
+
 </body>
 </html>
 
