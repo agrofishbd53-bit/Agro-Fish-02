@@ -3318,7 +3318,7 @@ body:has(#agroFishIntroView.active)::after {
                         </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
-                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
+                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
                             </div>
                             <div id="documentList" class="document-list" style="margin-top:0"></div>
                         </div>
@@ -6803,10 +6803,9 @@ body:has(#agroFishIntroView.active)::after {
                 const id = documentText(String(d.id));
                 return '<div class="document-item" data-document-row-id="' + id + '">' +
                     '<div class="document-item-grid">' +
-                        '<input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto">' +
+                        '<div class="document-mark-cell" data-label="মার্ক চিহ্ন"><input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"></div>' +
                         '<div data-label="তারিখ">' + date + '</div>' +
                         '<div data-label="ডকুমেন্টের নাম">' + documentText(info.name || '-') + '</div>' +
-                        '<div data-label="প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
                         '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
                         '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
                         '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
@@ -11328,5 +11327,114 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   #appContainer #documentSavedView .document-list-header {
     margin-top:38px !important;
   }
+}
+</style>
+
+
+<style>
+/* Saved documents: exactly nine matching heading/value columns on desktop and mobile. */
+#appContainer #documentSavedView .document-list-header,
+#appContainer #documentSavedView #documentList .document-item-grid {
+    grid-template-columns:38px 82px 140px 125px 125px 145px 180px 130px 52px !important;
+    column-gap:12px !important;
+}
+#appContainer #documentSavedView .document-list-header {
+    width:max-content !important;
+    min-width:999px !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid {
+    display:grid !important;
+    width:max-content !important;
+    min-width:999px !important;
+    max-width:none !important;
+    margin:0 auto !important;
+    align-items:center !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > * {
+    box-sizing:border-box !important;
+    min-width:0 !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    width:38px !important;
+    min-width:38px !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell > input.document-mark {
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    position:static !important;
+    width:20px !important;
+    min-width:20px !important;
+    height:20px !important;
+    margin:0 !important;
+    accent-color:#166534 !important;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView .document-list-header {
+        grid-template-columns:38px 82px 140px 125px 125px 145px 180px 130px 52px !important;
+        min-width:999px !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid {
+        display:flex !important;
+        width:max-content !important;
+        min-width:999px !important;
+        max-width:none !important;
+        align-items:flex-start !important;
+        justify-content:flex-start !important;
+        gap:12px !important;
+        margin:0 !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > div[data-label],
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-file-action,
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-edit-action {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        flex:0 0 auto !important;
+        white-space:normal !important;
+        text-align:center !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > div[data-label]::before,
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-file-action::before {
+        display:block !important;
+        content:attr(data-label) !important;
+        width:100% !important;
+        min-height:28px !important;
+        margin:0 0 5px !important;
+        color:#14532d !important;
+        font-size:11px !important;
+        font-weight:700 !important;
+        line-height:1.35 !important;
+        white-space:normal !important;
+        text-align:center !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell {
+        width:38px !important;
+        min-width:38px !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-mark-cell::before {
+        display:block !important;
+        content:attr(data-label) !important;
+        width:100% !important;
+        min-height:28px !important;
+        margin:0 0 5px !important;
+        color:#14532d !important;
+        font-size:11px !important;
+        font-weight:700 !important;
+        line-height:1.35 !important;
+        text-align:center !important;
+    }
+    #appContainer #documentSavedView #documentList .document-item-grid > .document-edit-action > .document-edit-label {
+        display:block !important;
+        min-height:28px !important;
+        margin:0 0 5px !important;
+        font-size:11px !important;
+        font-weight:700 !important;
+        color:#14532d !important;
+    }
 }
 </style>
