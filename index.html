@@ -2634,23 +2634,6 @@
         }
 
     
-/* Desktop only: keep the search field at the right edge; no separate search button. */
-@media (min-width:701px) {
-    #appContainer #documentSavedView .document-title-search-row {
-        width:100% !important;
-        justify-content:space-between !important;
-        gap:0 !important;
-    }
-    #appContainer #documentSavedView #savedDocumentSearchBar {
-        flex:0 0 230px !important;
-        width:230px !important;
-        margin-left:auto !important;
-        gap:0 !important;
-    }
-    #appContainer #documentSavedView #savedDocumentSearchBar button {
-        display:none !important;
-    }
-}
 </style>
 <style>
 .animal-status-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -3326,12 +3309,7 @@ body:has(#agroFishIntroView.active)::after {
                     </div>
                     <div id="documentSavedView" class="agro-scroll-region" style="display:none">
                         <div class="document-list-toolbar">
-                            <div class="document-title-search-row">
-                                <h3>সংরক্ষিত ডকুমেন্ট তৈরি</h3>
-                                <div id="savedDocumentSearchBar">
-                                    <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ" oninput="searchSavedDocuments()">
-                                </div>
-                            </div>
+                            <h3>সংরক্ষিত ডকুমেন্ট তৈরি</h3>
                             <div class="document-selection-actions" style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                                 <span>মার্ক</span>
@@ -6763,9 +6741,6 @@ body:has(#agroFishIntroView.active)::after {
             selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
-            const searchInput = document.getElementById('savedDocumentSearchInput');
-            if (searchInput) searchInput.value = '';
-            savedDocumentSearchQuery = '';
             await loadDocuments();
         }
         function showDocumentUpload() {
@@ -6807,12 +6782,6 @@ body:has(#agroFishIntroView.active)::after {
                 input.checked = checked;
             });
         }
-        let savedDocumentSearchQuery = '';
-        function searchSavedDocuments() {
-            const input = document.getElementById('savedDocumentSearchInput');
-            savedDocumentSearchQuery = String(input ? input.value : '').trim().toLocaleLowerCase();
-            renderDocuments();
-        }
         function renderDocuments() {
             const div = document.getElementById('documentList');
             const selectAll = document.getElementById('selectAllDocuments');
@@ -6820,15 +6789,7 @@ body:has(#agroFishIntroView.active)::after {
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
             }
-            const ordered = [...documents].filter(row => {
-                if (!savedDocumentSearchQuery) return true;
-                const info = getDocumentDetails(row);
-                const searchable = [
-                    info.documentDate, row.created_at, info.name, info.animalId,
-                    info.category, info.type, info.fileName, info.note, row.file_path, row.id
-                ].join(' ').toLocaleLowerCase();
-                return searchable.includes(savedDocumentSearchQuery);
-            }).sort((a,b) => {
+            const ordered = [...documents].sort((a,b) => {
                 const da = getDocumentDetails(a).documentDate || (a.created_at || '').slice(0,10);
                 const db = getDocumentDetails(b).documentDate || (b.created_at || '').slice(0,10);
                 const dateOrder = String(db).localeCompare(String(da));
@@ -6864,7 +6825,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-edit-action"><span class="document-edit-label">এডিট</span><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button></div>' +
                     '</div>' +
                     '</div>';
-            }).join('') || (savedDocumentSearchQuery ? '<p>এই তথ্যের সঙ্গে মিলে কোনো ডকুমেন্ট পাওয়া যায়নি।</p>' : '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>');
+            }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
         }
         function clearDocumentRequiredMark(field) {
             field.style.borderColor = '';
@@ -11368,114 +11329,7 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 </style>
 
 
-<style>
-/* Keep the saved-document title and search control in one row, directly beside each other. */
-#appContainer #documentSavedView .document-list-toolbar > .document-title-search-row {
-    position:static !important;
-    left:auto !important;
-    top:auto !important;
-    display:flex !important;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    gap:7px !important;
-    width:100% !important;
-    min-width:0 !important;
-    margin:0 !important;
-    padding:0 !important;
-    box-sizing:border-box !important;
-}
-#appContainer #documentSavedView .document-title-search-row h3 {
-    position:static !important;
-    flex:0 0 auto !important;
-    width:auto !important;
-    margin:0 !important;
-    padding:0 !important;
-    white-space:nowrap !important;
-    font-size:14px !important;
-    line-height:1.2 !important;
-}
-#appContainer #documentSavedView #savedDocumentSearchBar {
-    position:static !important;
-    display:flex !important;
-    flex:0 1 230px !important;
-    flex-direction:row !important;
-    flex-wrap:nowrap !important;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    gap:3px !important;
-    width:230px !important;
-    max-width:none !important;
-    min-width:90px !important;
-    margin:0 !important;
-    padding:0 !important;
-}
-#appContainer #documentSavedView #savedDocumentSearchInput {
-    flex:1 1 auto !important;
-    width:1px !important;
-    min-width:0 !important;
-    height:28px !important;
-    box-sizing:border-box !important;
-}
-#appContainer #documentSavedView #savedDocumentSearchBar button {
-    flex:0 0 auto !important;
-    width:auto !important;
-    min-width:0 !important;
-    height:28px !important;
-    margin:0 !important;
-    white-space:nowrap !important;
-}
-@media (max-width:700px) {
-    #appContainer #documentSavedView .document-title-search-row { gap:5px !important; }
-    #appContainer #documentSavedView .document-title-search-row h3 { font-size:11px !important; }
-    #appContainer #documentSavedView #savedDocumentSearchBar {
-        flex:0 1 145px !important;
-        width:145px !important;
-        min-width:75px !important;
-    }
-    #appContainer #documentSavedView #savedDocumentSearchInput { height:25px !important; font-size:9px !important; }
-    #appContainer #documentSavedView #savedDocumentSearchBar button { height:25px !important; padding:2px 5px !important; font-size:9px !important; }
-}</style>
 
-
-<style>
-/* Desktop: isolate the search field; preserve the original Mark/Delete row and document column headings. */
-@media (min-width:701px) {
-  #appContainer #documentSavedView .document-list-toolbar > .document-title-search-row {
-    display:contents !important;
-  }
-  #appContainer #documentSavedView .document-title-search-row h3 {
-    position:static !important;
-    margin:0 0 36px !important;
-    padding:0 !important;
-  }
-  #appContainer #documentSavedView #savedDocumentSearchBar {
-    position:absolute !important;
-    top:0 !important;
-    left:calc(68% - 160px) !important;
-    right:auto !important;
-    transform:translateX(-50%) !important;
-    display:flex !important;
-    width:230px !important;
-    min-width:230px !important;
-    max-width:230px !important;
-    margin:0 !important;
-    padding:0 !important;
-  }
-  #appContainer #documentSavedView #savedDocumentSearchInput {
-    width:100% !important;
-    min-width:0 !important;
-  }
-  #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
-    position:absolute !important;
-    top:34px !important;
-    left:9px !important;
-    right:auto !important;
-    display:flex !important;
-  }
-}
-</style>
 
 
 <style>
