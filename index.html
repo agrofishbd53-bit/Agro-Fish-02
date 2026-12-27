@@ -10475,6 +10475,54 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 </style>
 
 </body>
+
+<style id="saved-document-edit-last-column-fix">
+/* Keep the Edit heading and edit button explicitly in the final column. */
+#appContainer #documentSavedView .document-list-header {
+  display:grid !important;
+  grid-template-columns:38px 82px 140px 82px 125px 125px 145px 180px 130px 80px !important;
+  grid-auto-flow:row !important;
+  width:max-content !important;
+  min-width:1147px !important;
+  white-space:nowrap !important;
+}
+#appContainer #documentSavedView .document-list-header > b:nth-child(1) { grid-column:1 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(2) { grid-column:2 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(3) { grid-column:3 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(4) { grid-column:4 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(5) { grid-column:5 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(6) { grid-column:6 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(7) { grid-column:7 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(8) { grid-column:8 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(9) { grid-column:9 !important; grid-row:1 !important; }
+#appContainer #documentSavedView .document-list-header > b:nth-child(10) { grid-column:10 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid {
+  display:grid !important;
+  grid-template-columns:38px 82px 140px 82px 125px 125px 145px 180px 130px 80px !important;
+  grid-auto-flow:row !important;
+  width:max-content !important;
+  min-width:1147px !important;
+}
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(1) { grid-column:1 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(2) { grid-column:2 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(3) { grid-column:3 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(4) { grid-column:4 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(5) { grid-column:5 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(6) { grid-column:6 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(7) { grid-column:7 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(8) { grid-column:8 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(9) { grid-column:9 !important; grid-row:1 !important; }
+#appContainer #documentSavedView #documentList .document-item-grid > :nth-child(10) { grid-column:10 !important; grid-row:1 !important; }
+@media (max-width:700px) {
+  #appContainer #documentSavedView .document-list-header,
+  #appContainer #documentSavedView #documentList .document-item-grid {
+    grid-template-columns:38px 82px 140px 82px 125px 125px 145px 180px 130px 80px !important;
+    min-width:1147px !important;
+    width:max-content !important;
+  }
+}
+</style>
+
 </html>
 
 
