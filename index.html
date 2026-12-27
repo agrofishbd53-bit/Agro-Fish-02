@@ -3308,16 +3308,18 @@ body:has(#agroFishIntroView.active)::after {
                     </div>
                     <div id="documentSavedView" class="agro-scroll-region" style="display:none">
                         <div class="document-list-toolbar">
-                            <h3 style="margin:0 0 6px">সংরক্ষিত ডকুমেন্ট তৈরি</h3>
-                            <div style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
+                            <div class="document-title-search-row">
+                                <h3>সংরক্ষিত ডকুমেন্ট তৈরি</h3>
+                                <div id="savedDocumentSearchBar">
+                                    <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ">
+                                    <button type="button" class="btn btn-primary" onclick="searchSavedDocuments()">সার্চ</button>
+                                </div>
+                            </div>
+                            <div class="document-selection-actions" style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                                 <span>মার্ক</span>
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                             </div>
-                        </div>
-                        <div id="savedDocumentSearchBar" style="display:flex;align-items:center;gap:8px;margin:10px 0">
-                            <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ" style="flex:1;min-width:0;padding:10px;border:2px solid #d1d5db;border-radius:8px;font-size:14px">
-                            <button type="button" class="btn btn-primary" onclick="searchSavedDocuments()" style="white-space:nowrap">সার্চ</button>
                         </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
@@ -11345,5 +11347,103 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     background:#16803c !important;
     border-color:#16803c !important;
     color:#ffffff !important;
+}
+</style>
+
+
+<style>
+/* Compact saved-document search aligned to the right of its title. */
+#appContainer #documentSavedView .document-list-toolbar {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:5px !important;
+    width:100% !important;
+    max-width:100% !important;
+    padding:3px 6px !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView .document-title-search-row {
+    position:static !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:8px !important;
+    width:100% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+#appContainer #documentSavedView .document-title-search-row h3 {
+    flex:0 1 auto !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    font-size:15px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+}
+#appContainer #documentSavedView #savedDocumentSearchBar {
+    position:static !important;
+    display:flex !important;
+    flex:0 1 300px !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:4px !important;
+    width:300px !important;
+    max-width:48% !important;
+    min-width:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+#appContainer #documentSavedView #savedDocumentSearchInput {
+    flex:1 1 auto !important;
+    width:1px !important;
+    min-width:0 !important;
+    height:29px !important;
+    padding:3px 6px !important;
+    border:1px solid #d1d5db !important;
+    border-radius:5px !important;
+    font-size:11px !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView #savedDocumentSearchBar button {
+    flex:0 0 auto !important;
+    height:29px !important;
+    min-height:0 !important;
+    padding:3px 8px !important;
+    font-size:11px !important;
+    line-height:1 !important;
+    border-radius:5px !important;
+    white-space:nowrap !important;
+}
+#appContainer #documentSavedView .document-selection-actions {
+    position:static !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    margin:0 !important;
+    padding:0 !important;
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView .document-list-toolbar { padding:3px 2px !important; }
+    #appContainer #documentSavedView .document-title-search-row { gap:5px !important; }
+    #appContainer #documentSavedView .document-title-search-row h3 { font-size:12px !important; }
+    #appContainer #documentSavedView #savedDocumentSearchBar {
+        flex:0 1 190px !important;
+        width:190px !important;
+        max-width:56% !important;
+        gap:3px !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchInput {
+        height:26px !important;
+        padding:2px 4px !important;
+        font-size:9px !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchBar button {
+        height:26px !important;
+        padding:2px 6px !important;
+        font-size:10px !important;
+    }
 }
 </style>
