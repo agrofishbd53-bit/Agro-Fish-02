@@ -3315,6 +3315,10 @@ body:has(#agroFishIntroView.active)::after {
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                             </div>
                         </div>
+                        <div id="savedDocumentSearchBar" style="display:flex;align-items:center;gap:8px;margin:10px 0">
+                            <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ" style="flex:1;min-width:0;padding:10px;border:2px solid #d1d5db;border-radius:8px;font-size:14px">
+                            <button type="button" class="btn btn-primary" onclick="searchSavedDocuments()" style="white-space:nowrap">সার্চ</button>
+                        </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
                                 <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
@@ -6740,6 +6744,9 @@ body:has(#agroFishIntroView.active)::after {
             selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
             document.getElementById('documentSavedView').style.display = 'block';
+            const searchInput = document.getElementById('savedDocumentSearchInput');
+            if (searchInput) searchInput.value = '';
+            savedDocumentSearchQuery = '';
             await loadDocuments();
         }
         function showDocumentUpload() {
@@ -6781,6 +6788,12 @@ body:has(#agroFishIntroView.active)::after {
                 input.checked = checked;
             });
         }
+        let savedDocumentSearchQuery = '';
+        function searchSavedDocuments() {
+            const input = document.getElementById('savedDocumentSearchInput');
+            savedDocumentSearchQuery = String(input ? input.value : '').trim().toLocaleLowerCase();
+            renderDocuments();
+        }
         function renderDocuments() {
             const div = document.getElementById('documentList');
             const selectAll = document.getElementById('selectAllDocuments');
@@ -6788,7 +6801,15 @@ body:has(#agroFishIntroView.active)::after {
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
             }
-            const ordered = [...documents].sort((a,b) => {
+            const ordered = [...documents].filter(row => {
+                if (!savedDocumentSearchQuery) return true;
+                const info = getDocumentDetails(row);
+                const searchable = [
+                    info.documentDate, row.created_at, info.name, info.animalId,
+                    info.category, info.type, info.fileName, info.note, row.file_path, row.id
+                ].join(' ').toLocaleLowerCase();
+                return searchable.includes(savedDocumentSearchQuery);
+            }).sort((a,b) => {
                 const da = getDocumentDetails(a).documentDate || (a.created_at || '').slice(0,10);
                 const db = getDocumentDetails(b).documentDate || (b.created_at || '').slice(0,10);
                 const dateOrder = String(db).localeCompare(String(da));
@@ -6824,7 +6845,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-edit-action"><span class="document-edit-label">এডিট</span><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button></div>' +
                     '</div>' +
                     '</div>';
-            }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
+            }).join('') || (savedDocumentSearchQuery ? '<p>এই তথ্যের সঙ্গে মিলে কোনো ডকুমেন্ট পাওয়া যায়নি।</p>' : '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>');
         }
         function clearDocumentRequiredMark(field) {
             field.style.borderColor = '';
