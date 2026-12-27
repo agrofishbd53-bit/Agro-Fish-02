@@ -2634,17 +2634,21 @@
         }
 
     
-/* Desktop only: move the search input and button right using their own offset. */
+/* Desktop only: keep the search field at the right edge; no separate search button. */
 @media (min-width:701px) {
     #appContainer #documentSavedView .document-title-search-row {
-        justify-content:flex-start !important;
+        width:100% !important;
+        justify-content:space-between !important;
         gap:0 !important;
     }
     #appContainer #documentSavedView #savedDocumentSearchBar {
         flex:0 0 230px !important;
         width:230px !important;
-        margin-left:190px !important;
-        gap:3px !important;
+        margin-left:auto !important;
+        gap:0 !important;
+    }
+    #appContainer #documentSavedView #savedDocumentSearchBar button {
+        display:none !important;
     }
 }
 </style>
@@ -3325,8 +3329,7 @@ body:has(#agroFishIntroView.active)::after {
                             <div class="document-title-search-row">
                                 <h3>সংরক্ষিত ডকুমেন্ট তৈরি</h3>
                                 <div id="savedDocumentSearchBar">
-                                    <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ">
-                                    <button type="button" class="btn btn-primary" onclick="searchSavedDocuments()">সার্চ</button>
+                                    <input type="search" id="savedDocumentSearchInput" placeholder="তারিখ, ডকুমেন্টের নাম, প্রাণীর আইডি বা ফাইলের নাম লিখুন..." aria-label="সংরক্ষিত ডকুমেন্ট সার্চ" oninput="searchSavedDocuments()">
                                 </div>
                             </div>
                             <div class="document-selection-actions" style="display:flex;align-items:center;gap:10px;margin:0;padding:0">
