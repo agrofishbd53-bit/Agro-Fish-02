@@ -2634,24 +2634,18 @@
         }
 
     
-/* Desktop only: move the existing search field and button farther right; keep their original size. */
+/* Desktop: move only the search controls right and reserve the existing action row's space below. */
 @media (min-width:701px) {
+    #appContainer #documentSavedView .document-list-toolbar {
+        min-height:70px !important;
+    }
     #appContainer #documentSavedView .document-title-search-row {
-        gap:72px !important;
+        gap:115px !important;
     }
     #appContainer #documentSavedView #savedDocumentSearchBar {
         flex:0 0 230px !important;
         width:230px !important;
         gap:3px !important;
-    }
-    #appContainer #documentSavedView #savedDocumentSearchInput {
-        height:28px !important;
-        font-size:inherit !important;
-    }
-    #appContainer #documentSavedView #savedDocumentSearchBar button {
-        height:28px !important;
-        padding:initial !important;
-        font-size:inherit !important;
     }
 }
 </style>
