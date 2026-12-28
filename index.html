@@ -4796,7 +4796,7 @@ body:has(#agroFishIntroView.active)::after {
                 sourceRows.forEach(row => {
                     if (row.type !== 'expense' || !(row.amount > 0)) return;
                     const year = row.date.slice(0, 4);
-                    if (!/^\\d{4}$/.test(year)) return;
+                    if (!/^\d{4}$/.test(year)) return;
                     yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
                 });
                 const yearlyExpenseRows = Object.keys(yearlyExpenseTotals).filter(year => yearlyExpenseTotals[year] > 0).sort((a,b) => Number(a) - Number(b)).map(year =>
