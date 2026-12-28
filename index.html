@@ -6813,10 +6813,16 @@ body:has(#agroFishIntroView.active)::after {
             }).filter(Boolean);
         }
         function getCombinedTransactionRows() {
-            return financeData.concat(getAnimalPurchaseExpenseRows()).filter(row => {
-                const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
-                return type === 'income' || type === 'expense';
-            }).sort((a,b) => String(b.transaction_date || b.created_at || '').localeCompare(String(a.transaction_date || a.created_at || '')));
+            return financeData.concat(getAnimalPurchaseExpenseRows()).map(row => {
+                const rawType = String(row.transaction_type || row.type || '').trim().toLowerCase().replace(/\\s+/g, '');
+                const type = (['expense','ব্যয়','ব্যয়','খরচ'].includes(rawType) || rawType.includes('expense') || rawType.includes('খরচ'))
+                    ? 'expense'
+                    : (['income','আয়','আয়'].includes(rawType) || rawType.includes('income'))
+                        ? 'income'
+                        : rawType;
+                return Object.assign({}, row, { transaction_type: type });
+            }).filter(row => row.transaction_type === 'income' || row.transaction_type === 'expense')
+              .sort((a,b) => String(b.transaction_date || b.created_at || '').localeCompare(String(a.transaction_date || a.created_at || '')));
         }
         function updateFinanceStats() {
             const combinedRows = getCombinedTransactionRows();
