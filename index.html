@@ -73,6 +73,7 @@
         #financeReportContent .finance-report-box strong { display:block; margin-top:7px; font-size:25px; color:#344054 !important; }
         #financeReportContent h3 { font-size:21px; margin:12px 0 8px; }
         #financeReportContent .records-table { width:100%; border-collapse:collapse; }
+        #financeReportContent .yearly-expense-scroll { max-height: min(60vh, 520px); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
         #financeReportContent .records-table th { background:#e9e4f5; color:#40345b; font-size:18px; padding:11px 8px; }
         #financeReportContent .records-table td { font-size:19px; font-weight:600; text-align:center; padding:11px 8px; }
         /* Keep finance report headings and values aligned in the same centered columns */
@@ -3392,7 +3393,7 @@ body:has(#agroFishIntroView.active)::after {
                         <div class="finance-saved-top" id="financeReportHeader">
                             <h3 id="financeReportTitle">আয়-ব্যয় রিপোর্ট</h3>
                             <button type="button" id="yearlyExpenseViewButton" class="btn" onclick="toggleYearlyExpenseView()">বছরভিত্তিক মোট খরচ</button>
-                            <button type="button" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
+                            <button type="button" id="financeReportBackButton" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
                         </div>
                         <div id="financeMonthlyControls" class="finance-form-row" style="display:none">
                             <div class="form-group"><label>মাস নির্বাচন</label><input type="month" id="financeReportMonth" onchange="renderFinanceReport()"></div>
@@ -4831,12 +4832,12 @@ body:has(#agroFishIntroView.active)::after {
                 }).join('');
                 const currentYear = new Date().getFullYear();
                 const yearlyExpenseRows = [];
-                for (let year = currentYear; year >= 2024; year--) {
+                for (let year = 2024; year <= currentYear; year++) {
                     const yearExpense = sourceRows.filter(row => row.date.slice(0, 4) === String(year) && row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
-                    if (yearExpense > 0) yearlyExpenseRows.push('<tr><td>' + year + ' সাল</td><td class="finance-expense-text">' + money(yearExpense) + '</td></tr>');
+                    if (yearExpense > 0) yearlyExpenseRows.unshift('<tr><td>' + year + ' সাল</td><td class="finance-expense-text">' + money(yearExpense) + '</td></tr>');
                 }
                 if (showYearlyExpenseOnly) {
-                    content.innerHTML = '<h3 style="margin-top:8px">বছরভিত্তিক মোট খরচ</h3><table class="records-table"><thead><tr><th>বছর</th><th>মোট খরচ</th></tr></thead><tbody>' + (yearlyExpenseRows.join('') || '<tr><td colspan="2">২০২৪ সাল থেকে কোনো খরচের রেকর্ড পাওয়া যায়নি</td></tr>') + '</tbody></table>';
+                    content.innerHTML = '<h3 style="margin-top:8px">বছরভিত্তিক মোট খরচ</h3><div class="yearly-expense-scroll"><table class="records-table"><thead><tr><th>বছর</th><th>মোট খরচ</th></tr></thead><tbody>' + yearlyExpenseRows.join('') + '</tbody></table></div>';
                 } else {
                     content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
                 }
@@ -7678,7 +7679,7 @@ body:has(#agroFishIntroView.active)::after {
             }
             // Page-level Back buttons inside cards duplicate the single shared Back control.
             document.querySelectorAll('#appContainer .section button').forEach(button => {
-                if (/^(←\s*)?Back$/i.test((button.textContent || '').trim()) && !button.classList.contains('animal-status-back-btn')) button.style.display = 'none';
+                if (/^(←\s*)?Back$/i.test((button.textContent || '').trim()) && !button.classList.contains('animal-status-back-btn') && button.id !== 'financeReportBackButton') button.style.display = 'none';
             });
         }
         function setPageBack(action, visible) {
