@@ -4784,7 +4784,7 @@ body:has(#agroFishIntroView.active)::after {
             content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
-            const sourceRows = financeData.filter(row => !isOtherModuleTransaction(row)).map(row => {
+            const sourceRows = (monthly ? financeData.filter(row => !isOtherModuleTransaction(row)) : financeData.concat(getAnimalPurchaseExpenseRows())).map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
