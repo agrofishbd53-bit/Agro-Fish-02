@@ -4745,24 +4745,29 @@ body:has(#agroFishIntroView.active)::after {
             loadFinance().then(renderFinanceReport);
         }
         function toggleFinanceYearExpenseView() {
-            let isOpen = false;
-            try { isOpen = localStorage.getItem('agroFish02FinanceYearExpenseView') === '1'; } catch (_) {}
-            const nextOpen = !isOpen;
-            try {
-                if (nextOpen) localStorage.setItem('agroFish02FinanceYearExpenseView', '1');
-                else localStorage.removeItem('agroFish02FinanceYearExpenseView');
-            } catch (_) {}
+            try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {}
             const last = agroFishPageTrail[agroFishPageTrail.length - 1];
-            if (nextOpen) {
-                if (!last || last.id !== 'financeYearExpenseTotals') agroFishPageTrail.push({id:'financeYearExpenseTotals',label:'বছরভিত্তিক মোট খরচ'});
-            } else if (last && last.id === 'financeYearExpenseTotals') {
-                agroFishPageTrail.pop();
-            }
+            if (!last || last.id !== 'financeYearExpenseTotals') agroFishPageTrail.push({id:'financeYearExpenseTotals',label:'বছরভিত্তিক মোট খরচ'});
+            document.getElementById('financeYearlyControls').style.display = 'none';
+            document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ';
+            renderAppBreadcrumb();
+            setPageBack(null, true);
+            renderFinanceReport();
+        }
+        function returnFromFinanceYearExpenseView() {
+            try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {}
+            const last = agroFishPageTrail[agroFishPageTrail.length - 1];
+            if (last && last.id === 'financeYearExpenseTotals') agroFishPageTrail.pop();
+            document.getElementById('financeYearlyControls').style.display = 'flex';
+            document.getElementById('financeReportTitle').textContent = 'বার্ষিক আয়-ব্যয়';
             renderAppBreadcrumb();
             setPageBack(null, true);
             renderFinanceReport();
         }
         function handleFinanceReportBack() {
+            let expenseView = false;
+            try { expenseView = localStorage.getItem('agroFish02FinanceYearExpenseView') === '1'; } catch (_) {}
+            if (expenseView) { returnFromFinanceYearExpenseView(); return; }
             try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {}
             showFinanceEntry();
         }
@@ -4770,6 +4775,12 @@ body:has(#agroFishIntroView.active)::after {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
             const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
+            let showYearExpenseOnly = false;
+            try { showYearExpenseOnly = localStorage.getItem('agroFish02FinanceYearExpenseView') === '1'; } catch (_) {}
+            if (!monthly && showYearExpenseOnly) {
+                document.getElementById('financeYearlyControls').style.display = 'none';
+                document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ';
+            }
             content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
@@ -4822,8 +4833,6 @@ body:has(#agroFishIntroView.active)::after {
                     '<div class="finance-year-expense-row"><span>' + year + ' সাল</span><strong>' + money(yearlyExpenseTotals[year]) + '</strong></div>'
                 ).join('');
                 const yearlyExpenseBox = '<div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো খরচের রেকর্ড নেই।</div>') + '</div>';
-                let showYearExpenseOnly = false;
-                try { showYearExpenseOnly = localStorage.getItem('agroFish02FinanceYearExpenseView') === '1'; } catch (_) {}
                 const expenseToggle = document.getElementById('financeYearExpenseToggle');
                 if (expenseToggle) expenseToggle.setAttribute('aria-pressed', showYearExpenseOnly ? 'true' : 'false');
                 content.innerHTML = showYearExpenseOnly ? yearlyExpenseBox : '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
@@ -7699,8 +7708,8 @@ body:has(#agroFishIntroView.active)::after {
             else if (id === 'animalStatusView') await showAnimalStatus();
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
-            else if (id === 'financeYearlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
-            else if (id === 'financeYearExpenseTotals') { openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} }
+            else if (id === 'financeYearlyNavButton') { try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {} openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
+            else if (id === 'financeYearExpenseTotals') { try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); document.getElementById('financeYearlyControls').style.display = 'none'; document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ'; }
             else if (id === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); await showSavedFinance(); }
             else if (id === 'salesReceiptNavButton') await showSalesReceipt();
             else if (id === 'receiptSavedNavButton') { await showSalesReceipt(); await showSavedSalesReceipts(); }
