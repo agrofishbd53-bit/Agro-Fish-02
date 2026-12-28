@@ -4836,7 +4836,7 @@ body:has(#agroFishIntroView.active)::after {
                 const currentYear = String(new Date().getFullYear());
                 const yearlyYears = [...new Set([currentYear, ...Object.keys(yearlyIncomeTotals), ...Object.keys(yearlyExpenseTotals)])].sort((a,b) => Number(b) - Number(a));
                 const yearlyExpenseRows = yearlyYears.map(year =>
-                    '<div class="finance-year-expense-row"><h3>' + year + ' সাল</h3><div class="finance-year-expense-value"><strong class="finance-income-text">' + money(yearlyIncomeTotals[year] || 0) + '</strong></div><div class="finance-year-expense-value"><strong class="finance-expense-text">' + money(yearlyExpenseTotals[year] || 0) + '</strong></div></div>'
+                    '<div class="finance-year-expense-row"><h3>' + year + '</h3><div class="finance-year-expense-value"><strong class="finance-income-text">' + money(yearlyIncomeTotals[year] || 0) + '</strong></div><div class="finance-year-expense-value"><strong class="finance-expense-text">' + money(yearlyExpenseTotals[year] || 0) + '</strong></div></div>'
                 ).join('');
                 const yearlyExpenseBox = '<div class="finance-year-expense-items"><div class="finance-year-expense-row finance-year-expense-heading"><h3>বছর</h3><div class="finance-year-expense-value"><span>আয়</span></div><div class="finance-year-expense-value"><span>ব্যয়</span></div></div>' + (yearlyExpenseRows || '') + '<div class="finance-year-expense-grand-total"><div class="finance-year-expense-total-label">সর্বমোট</div><div><strong class="finance-income-text">' + money(yearlyTotalIncome) + '</strong></div><div><strong class="finance-expense-text">' + money(yearlyTotalExpense) + '</strong></div></div></div>';
                 const expenseToggle = document.getElementById('financeYearExpenseToggle');
@@ -8807,22 +8807,22 @@ body:has(#agroFishIntroView.active)::after {
         .feed-annual-note { margin-top:7px; font-size:11px; color:#555; }
         .finance-year-expense-list { margin-top:14px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; overflow:hidden; }
         .finance-year-expense-list summary { padding:11px 12px; color:#174b31; background:#e9f2e8; font-weight:700; cursor:pointer; }
-        .finance-year-expense-items { padding:4px 12px; }
-        .finance-year-expense-row, .finance-year-expense-grand-total { display:grid; grid-template-columns:minmax(0,.78fr) repeat(2,minmax(0,1fr)); align-items:center; gap:10px; }
-        .finance-year-expense-row { padding:13px 2px; border-bottom:1px solid #e5ebe5; }
-        .finance-year-expense-heading { padding-top:9px; padding-bottom:9px; background:#f3f7f2; }
-        .finance-year-expense-heading h3, .finance-year-expense-heading span { font-size:15px; font-weight:800; color:#174b31; }
+        .finance-year-expense-items { padding:10px 14px 12px; }
+        .finance-year-expense-row, .finance-year-expense-grand-total { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:8px; }
+        .finance-year-expense-row { min-height:58px; padding:12px 4px; border-bottom:1px solid #e5ebe5; }
+        .finance-year-expense-heading { min-height:52px; padding:9px 4px; border-radius:10px; background:#edf4ed; }
+        .finance-year-expense-heading h3, .finance-year-expense-heading span { display:block; width:100%; margin:0; text-align:center; font-size:19px; line-height:1.35; font-weight:400; color:#174b31; }
         .finance-year-expense-row:last-child { border-bottom:0; }
-        .finance-year-expense-row h3 { margin:0; color:#174b31; font-size:21px; font-weight:800; }
-        .finance-year-expense-value, .finance-year-expense-grand-total > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
-        .finance-year-expense-value span, .finance-year-expense-grand-total span { font-size:14px; font-weight:700; color:#333; }
-        .finance-year-expense-value strong, .finance-year-expense-grand-total strong { font-size:20px; font-weight:800; white-space:nowrap; }
+        .finance-year-expense-row h3 { display:block; width:100%; margin:0; text-align:center; color:#174b31; font-size:20px; line-height:1.4; font-weight:400; font-variant-numeric:tabular-nums; }
+        .finance-year-expense-value, .finance-year-expense-grand-total > div { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; text-align:center; }
+        .finance-year-expense-value span, .finance-year-expense-grand-total span { font-size:17px; font-weight:400; color:#333; text-align:center; }
+        .finance-year-expense-value strong, .finance-year-expense-grand-total strong { display:block; max-width:100%; font-size:23px; line-height:1.35; font-weight:400; white-space:nowrap; text-align:center; font-variant-numeric:tabular-nums; }
         .finance-year-expense-value .finance-income-text, .finance-year-expense-grand-total .finance-income-text { color:#14532d; }
         .finance-year-expense-value .finance-expense-text, .finance-year-expense-grand-total .finance-expense-text { color:#dc3545; }
-        .finance-year-expense-grand-total { margin-top:12px; padding:14px 2px 8px; border-top:2px solid #b9cbb9; }
-        .finance-year-expense-grand-total span { font-size:14px; }
-        .finance-year-expense-grand-total strong { font-size:20px; }
-        .finance-year-expense-total-label { color:#174b31; font-size:15px; font-weight:800; }
+        .finance-year-expense-grand-total { margin-top:12px; padding:15px 4px 12px; border:1px solid #d4e3d4; border-radius:12px; background:#f2f7f0; }
+        .finance-year-expense-grand-total span { font-size:17px; }
+        .finance-year-expense-grand-total strong { font-size:24px; }
+        .finance-year-expense-total-label { width:100%; color:#174b31; font-size:19px; line-height:1.4; font-weight:400; text-align:center; }
         .finance-year-expense-empty { padding:10px 2px; color:#666; text-align:center; }
 
         /* Every breadcrumb label stays green, including the current page. */
@@ -8834,12 +8834,14 @@ body:has(#agroFishIntroView.active)::after {
         #appContainer .app-breadcrumb .breadcrumb-home,
         #appContainer .app-breadcrumb .breadcrumb-item { white-space:normal !important; }
         @media(max-width:700px) {
-            .finance-year-expense-row, .finance-year-expense-grand-total { grid-template-columns:minmax(0,.72fr) repeat(2,minmax(0,1fr)); gap:5px; }
-            .finance-year-expense-row { padding:10px 1px; }
-            .finance-year-expense-row h3 { font-size:clamp(13px,3.6vw,17px); }
-            .finance-year-expense-value span, .finance-year-expense-grand-total span { font-size:clamp(10px,2.8vw,12px); }
-            .finance-year-expense-value strong, .finance-year-expense-grand-total strong { font-size:clamp(11px,3.1vw,15px); }
-            .finance-year-expense-total-label { font-size:clamp(11px,3vw,13px); }
+            .finance-year-expense-row, .finance-year-expense-grand-total { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+            .finance-year-expense-items { padding:8px 8px 10px; }
+            .finance-year-expense-row { min-height:54px; padding:10px 1px; }
+            .finance-year-expense-heading h3, .finance-year-expense-heading span { font-size:clamp(16px,4.2vw,19px); }
+            .finance-year-expense-row h3 { font-size:clamp(17px,4.5vw,20px); }
+            .finance-year-expense-value span, .finance-year-expense-grand-total span { font-size:clamp(15px,3.9vw,17px); }
+            .finance-year-expense-value strong, .finance-year-expense-grand-total strong { font-size:clamp(17px,4.7vw,22px); }
+            .finance-year-expense-total-label { font-size:clamp(17px,4.3vw,19px); }
             .feed-period-grid { gap:5px; }
             .feed-period-button { padding:8px 2px; font-size:clamp(9px,2.6vw,12px); }
             .feed-year-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
