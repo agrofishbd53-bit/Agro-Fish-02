@@ -7051,7 +7051,7 @@ body:has(#agroFishIntroView.active)::after {
                 selectAll.indeterminate = false;
             }
             if (plantButton) {
-                plantButton.textContent = documentListMode === 'plants' ? 'সাধারণ সংরক্ষণ' : 'গাছপালা';
+                plantButton.textContent = 'গাছপালা';
             }
             const ordered = [...documents].sort((a,b) => {
                 const da = getDocumentDetails(a).documentDate || (a.created_at || '').slice(0,10);
@@ -7082,7 +7082,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-edit-action"><span class="document-edit-label">এডিট</span><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button></div>' +
                     '</div>' +
                     '</div>';
-            }).join('') || (documentListMode === 'plants' ? '<p>গাছ সম্পর্কিত কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>' : '<p>কোনো সাধারণ সংরক্ষিত ডকুমেন্ট নেই।</p>');
+            }).join('');
         }
         function clearDocumentRequiredMark(field) {
             field.style.borderColor = '';
@@ -7150,7 +7150,7 @@ body:has(#agroFishIntroView.active)::after {
             button.disabled = false;
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
-            status.textContent = 'ডকুমেন্ট সংরক্ষণ হয়েছে। এই পেজ থেকেই পরবর্তী ডকুমেন্ট আপলোড করতে পারবেন।';
+            status.textContent = '';
         }
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
