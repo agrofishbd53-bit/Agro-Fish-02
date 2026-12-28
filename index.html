@@ -4148,8 +4148,8 @@ body:has(#agroFishIntroView.active)::after {
                     status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate);
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/jsuites@5.12.0/dist/jsuites.min.js', () => !!window.jSuites);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/index.min.js', () => !!window.jspreadsheet);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/tabularjs/dist/index.min.js', () => !!window.tabularjs);
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/index.min.js', () => typeof window.jspreadsheet === 'function');
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/tabularjs/dist/index.min.js', () => typeof window.tabularjs === 'function');
                     const addExcelStyle = (id, href) => {
                         if (document.getElementById(id)) return;
                         const link = document.createElement('link');
@@ -4164,94 +4164,46 @@ body:has(#agroFishIntroView.active)::after {
                     if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
                     const excelArrayBuffer = await response.arrayBuffer();
                     const workbook = await window.XlsxPopulate.fromDataAsync(excelArrayBuffer);
-                    const sheets = workbook.sheets();
-                    if (!sheets.length) throw new Error('Excel ফাইলে কোনো শিট পাওয়া যায়নি।');
+                    const workbookSheets = workbook.sheets();
+                    if (!workbookSheets.length) throw new Error('Excel ফাইলে কোনো শিট পাওয়া যায়নি।');
                     const fileName = String(path).split('/').pop() || 'workbook.xlsx';
                     const excelFile = new File([excelArrayBuffer], fileName, {
                         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                     });
+                    // TabularJS output is already in the exact configuration shape
+                    // required by Jspreadsheet CE. Pass the complete workbook at once.
                     const parsedWorkbook = await window.tabularjs(excelFile);
-                    const parsedSheets = Array.isArray(parsedWorkbook && parsedWorkbook.worksheets) ? parsedWorkbook.worksheets : [];
-                    if (!parsedSheets.length) throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
+                    if (!parsedWorkbook || !Array.isArray(parsedWorkbook.worksheets) || !parsedWorkbook.worksheets.length) {
+                        throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
+                    }
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
                     grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
                     body.replaceChildren(sheetTabs, grid);
-                    let activeGridInstance = null;
-                    let activeSheetIndex = -1;
+                    let worksheetInstances = [];
+                    try {
+                        // This is the documented CE v5 + TabularJS integration.
+                        worksheetInstances = window.jspreadsheet(grid, { ...parsedWorkbook, tabs: true });
+                    } catch (gridError) {
+                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
+                    }
+                    if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
+                        throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
+                    }
+                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
+                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
+                    }
+                    // Jspreadsheet creates its own worksheet tabs when tabs:true is used.
+                    // Keep the existing workbook data and styles in XlsxPopulate, then
+                    // copy only cells actually changed in the grid back before saving.
                     const parseCellValue = value => {
-                        const text = String(value ?? '').trim();
-                        if (text === '') return null;
-                        if (text.startsWith('=')) return text;
-                        if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text)) return Number(text);
-                        if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
+                        if (value === null || value === undefined || value === '') return null;
+                        if (typeof value === 'number' || typeof value === 'boolean') return value;
+                        const text = String(value);
+                        if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
                         return text;
                     };
-                    const renderExcelSheet = sheetIndex => {
-                        const sourceSheet = parsedSheets[sheetIndex];
-                        const targetSheet = sheets[sheetIndex];
-                        if (!sourceSheet || !targetSheet) return;
-                        if (window.jspreadsheet.destroy) {
-                            try { window.jspreadsheet.destroy(grid); } catch (destroyError) { /* First render or already destroyed. */ }
-                        }
-                        activeSheetIndex = sheetIndex;
-                        grid.replaceChildren();
-                        const sheetData = Array.isArray(sourceSheet.data) ? sourceSheet.data : [];
-                        const columnCount = Math.max(1, ...sheetData.map(row => Array.isArray(row) ? row.length : 0));
-                        const columns = Array.from({ length: columnCount }, (_, index) => {
-                            let width = 90;
-                            try {
-                                const originalWidth = targetSheet.column(index + 1).width();
-                                if (originalWidth) width = Math.max(42, Math.min(520, Number(originalWidth) * 7 + 12));
-                            } catch (widthError) { /* Use spreadsheet default width. */ }
-                            return { width };
-                        });
-                        const configSheet = { ...sourceSheet, columns };
-                        const config = {
-                            worksheets: [configSheet],
-                            tabs: false,
-                            tableOverflow: true,
-                            tableWidth: '100%',
-                            onchange: (instance, cell, x, y, value) => {
-                                if (activeSheetIndex !== sheetIndex) return;
-                                const rowNumber = Number(y) + 1;
-                                const columnNumber = Number(x) + 1;
-                                if (!Number.isFinite(rowNumber) || !Number.isFinite(columnNumber)) return;
-                                const targetCell = targetSheet.cell(rowNumber, columnNumber);
-                                const editedText = String(value ?? '');
-                                if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
-                                else targetCell.value(parseCellValue(editedText));
-                            }
-                        };
-                        // Jspreadsheet CE v5 initializes the grid on the supplied DOM element.
-                        // Do not treat its return value as the success signal; the public
-                        // integration API is the rendered grid itself.
-                        window.jspreadsheet(grid, config);
-                        if (!grid.childElementCount) {
-                            throw new Error('স্প্রেডশিট গ্রিড তৈরি হয়নি। লাইব্রেরির লোড বা ফাইলের গঠন পরীক্ষা করুন।');
-                        }
-                        sheetTabs.querySelectorAll('button').forEach((button, index) => {
-                            button.style.background = index === sheetIndex ? '#15803d' : '#fff';
-                            button.style.color = index === sheetIndex ? '#fff' : '#14532d';
-                        });
-                    };
-                    parsedSheets.forEach((sheet, index) => {
-                        const tab = document.createElement('button');
-                        tab.type = 'button';
-                        tab.textContent = sheet.name || sheets[index].name() || ('Sheet ' + (index + 1));
-                        tab.style.cssText = 'border:1px solid #15803d;border-radius:6px;padding:7px 12px;background:#fff;color:#14532d;white-space:nowrap;cursor:pointer;';
-                        tab.addEventListener('click', () => {
-                            try {
-                                renderExcelSheet(index);
-                            } catch (renderError) {
-                                status.textContent = 'Excel শিট খোলা যায়নি: ' + (renderError.message || renderError);
-                                alert(status.textContent);
-                            }
-                        });
-                        sheetTabs.appendChild(tab);
-                    });
-                    renderExcelSheet(0);
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
@@ -4260,6 +4212,31 @@ body:has(#agroFishIntroView.active)::after {
                             const record = documents.find(item => String(item.file_path) === String(path));
                             if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
+                            worksheetInstances.forEach((instance, sheetIndex) => {
+                                if (!instance || typeof instance.getData !== 'function') {
+                                    throw new Error('Excel শিটের সম্পাদিত তথ্য পড়া যায়নি।');
+                                }
+                                const currentData = instance.getData(false, true);
+                                const originalData = parsedWorkbook.worksheets[sheetIndex].data || [];
+                                const targetSheet = workbookSheets[sheetIndex];
+                                if (!Array.isArray(currentData)) throw new Error('Excel শিটের তথ্যের গঠন সঠিক নয়।');
+                                currentData.forEach((row, rowIndex) => {
+                                    if (!Array.isArray(row)) return;
+                                    row.forEach((value, columnIndex) => {
+                                        const originalValue = originalData[rowIndex] && originalData[rowIndex][columnIndex] !== undefined
+                                            ? originalData[rowIndex][columnIndex] : null;
+                                        const normalizedOriginal = originalValue === undefined ? null : originalValue;
+                                        if (String(value ?? '') === String(normalizedOriginal ?? '')) return;
+                                        const targetCell = targetSheet.cell(rowIndex + 1, columnIndex + 1);
+                                        const parsedValue = parseCellValue(value);
+                                        if (parsedValue && typeof parsedValue === 'object' && Object.prototype.hasOwnProperty.call(parsedValue, 'formula')) {
+                                            targetCell.formula(parsedValue.formula);
+                                        } else {
+                                            targetCell.value(parsedValue);
+                                        }
+                                    });
+                                });
+                            });
                             const blob = await workbook.outputAsync('blob');
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
                             const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, blob, {
