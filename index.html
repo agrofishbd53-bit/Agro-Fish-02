@@ -4184,7 +4184,7 @@ body:has(#agroFishIntroView.active)::after {
                         const text = String(value ?? '').trim();
                         if (text === '') return null;
                         if (text.startsWith('=')) return text;
-                        if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text)) return Number(text);
+                        if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text)) return Number(text);
                         if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
                         return text;
                     };
