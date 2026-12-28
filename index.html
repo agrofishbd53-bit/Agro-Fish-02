@@ -3396,7 +3396,7 @@ body:has(#agroFishIntroView.active)::after {
                         </div>
                         <div id="financeYearlyControls" class="finance-form-row" style="display:none;align-items:end;gap:10px;flex-wrap:wrap">
                             <div class="form-group" style="flex:0 1 180px;margin-bottom:0"><label>বছর নির্বাচন</label><input type="number" id="financeReportYear" min="2000" max="2100" step="1" onchange="renderFinanceReport()"></div>
-                            <button type="button" id="financeYearExpenseToggle" class="btn btn-success" onclick="toggleFinanceYearExpenseView()">বছরভিত্তিক মোট খরচ</button>
+                            <button type="button" id="financeYearExpenseToggle" class="btn btn-success" onclick="toggleFinanceYearExpenseView()">বছরভিত্তিক আয়-ব্যয়</button>
                         </div>
                         <div id="financeReportContent"></div>
                     </div>
@@ -4747,9 +4747,9 @@ body:has(#agroFishIntroView.active)::after {
         function toggleFinanceYearExpenseView() {
             try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {}
             const last = agroFishPageTrail[agroFishPageTrail.length - 1];
-            if (!last || last.id !== 'financeYearExpenseTotals') agroFishPageTrail.push({id:'financeYearExpenseTotals',label:'বছরভিত্তিক মোট খরচ'});
+            if (!last || last.id !== 'financeYearExpenseTotals') agroFishPageTrail.push({id:'financeYearExpenseTotals',label:'বছরভিত্তিক আয়-ব্যয়'});
             document.getElementById('financeYearlyControls').style.display = 'none';
-            document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ';
+            document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক আয়-ব্যয়';
             renderAppBreadcrumb();
             setPageBack(null, true);
             renderFinanceReport();
@@ -4779,7 +4779,7 @@ body:has(#agroFishIntroView.active)::after {
             try { showYearExpenseOnly = localStorage.getItem('agroFish02FinanceYearExpenseView') === '1'; } catch (_) {}
             if (!monthly && showYearExpenseOnly) {
                 document.getElementById('financeYearlyControls').style.display = 'none';
-                document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ';
+                document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক আয়-ব্যয়';
             }
             content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
@@ -7717,7 +7717,7 @@ body:has(#agroFishIntroView.active)::after {
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
             else if (id === 'financeYearlyNavButton') { try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {} openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
-            else if (id === 'financeYearExpenseTotals') { openFinanceMain(byId('financeNavButton')); try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} showFinanceReport('yearly'); document.getElementById('financeYearlyControls').style.display = 'none'; document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ'; }
+            else if (id === 'financeYearExpenseTotals') { openFinanceMain(byId('financeNavButton')); try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} showFinanceReport('yearly'); document.getElementById('financeYearlyControls').style.display = 'none'; document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক আয়-ব্যয়'; }
             else if (id === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); await showSavedFinance(); }
             else if (id === 'salesReceiptNavButton') await showSalesReceipt();
             else if (id === 'receiptSavedNavButton') { await showSalesReceipt(); await showSavedSalesReceipts(); }
