@@ -4069,8 +4069,17 @@ body:has(#agroFishIntroView.active)::after {
                         bengaliFontLink.dataset.agroBengaliFont = '1';
                         document.head.appendChild(bengaliFontLink);
                     }
-                    // Ensure Bengali glyphs are available before the editor lays out DOCX runs.
+                    // Wait for the stylesheet itself before asking the browser to load its font face.
                     try {
+                        if (!bengaliFontLink.sheet) {
+                            await Promise.race([
+                                new Promise(resolve => {
+                                    bengaliFontLink.addEventListener('load', resolve, { once: true });
+                                    bengaliFontLink.addEventListener('error', resolve, { once: true });
+                                }),
+                                new Promise(resolve => setTimeout(resolve, 5000))
+                            ]);
+                        }
                         await Promise.race([
                             document.fonts.load('16px "Noto Sans Bengali"'),
                             new Promise(resolve => setTimeout(resolve, 5000))
