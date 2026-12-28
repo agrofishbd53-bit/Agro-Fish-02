@@ -4062,38 +4062,6 @@ body:has(#agroFishIntroView.active)::after {
                         await page.render({ canvasContext: canvas.getContext('2d'), viewport: renderViewport }).promise;
                         body.appendChild(canvas);
                     }
-                } else if (isMobileFileView && extension === 'docx') {
-                    body.style.cssText += 'display:block;overflow:auto;padding:16px;box-sizing:border-box;color:#222;line-height:1.6;';
-                    body.replaceChildren();
-                    status.textContent = 'Word ফাইলের লেখা তৈরি হচ্ছে...';
-                    body.appendChild(status);
-                    await loadPreviewScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js', () => !!window.mammoth);
-                    const response = await fetch(url);
-                    if (!response.ok) throw new Error('Word ফাইল ডাউনলোড করা যায়নি');
-                    const result = await window.mammoth.convertToHtml({ arrayBuffer: await response.arrayBuffer() });
-                    body.innerHTML = result.value || '<p>এই ফাইলে দেখানোর মতো লেখা পাওয়া যায়নি।</p>';
-                    body.querySelectorAll('img').forEach(img => { img.style.maxWidth = '100%'; img.style.height = 'auto'; });
-                } else if (isMobileFileView && /^(xlsx|xls)$/.test(extension)) {
-                    body.style.cssText += 'display:block;overflow:auto;padding:8px;box-sizing:border-box;color:#222;';
-                    body.replaceChildren();
-                    status.textContent = 'Excel ফাইলের তথ্য তৈরি হচ্ছে...';
-                    body.appendChild(status);
-                    await loadPreviewScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', () => !!window.XLSX);
-                    const response = await fetch(url);
-                    if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
-                    const workbook = window.XLSX.read(await response.arrayBuffer(), { type: 'array' });
-                    body.replaceChildren();
-                    workbook.SheetNames.forEach(sheetName => {
-                        const heading = document.createElement('h3');
-                        heading.textContent = sheetName;
-                        body.appendChild(heading);
-                        const wrap = document.createElement('div');
-                        wrap.style.cssText = 'overflow:auto;margin-bottom:18px;';
-                        wrap.innerHTML = window.XLSX.utils.sheet_to_html(workbook.Sheets[sheetName]);
-                        wrap.querySelector('table').style.cssText = 'border-collapse:collapse;white-space:nowrap;font-size:13px;';
-                        wrap.querySelectorAll('td,th').forEach(cell => cell.style.cssText = 'border:1px solid #bbb;padding:6px;');
-                        body.appendChild(wrap);
-                    });
                 } else if (isMobileFileView && /^(txt|csv|json|xml|html|htm|md)$/.test(extension)) {
                     body.style.cssText += 'display:block;overflow:auto;padding:14px;box-sizing:border-box;color:#222;white-space:pre-wrap;overflow-wrap:anywhere;';
                     const response = await fetch(url);
