@@ -4225,14 +4225,18 @@ body:has(#agroFishIntroView.active)::after {
                         if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
                         return text;
                     };
-                    // Capture committed cell edits and their coordinates directly from Jspreadsheet CE v5.
-                    parsedWorkbook.worksheets.forEach((sheet, sheetIndex) => {
-                        sheet.onchange = (worksheet, cell, columnIndex, rowIndex, newValue) => {
-                            excelChangedCells[sheetIndex].set(rowIndex + ':' + columnIndex, {
-                                rowIndex, columnIndex, value: newValue
-                            });
-                        };
-                    });
+                    // Jspreadsheet CE v5 fires onchange from the spreadsheet-level
+                    // configuration, not from each TabularJS worksheet config.
+                    let worksheetInstances = [];
+                    const captureExcelChange = (worksheet, cell, columnIndex, rowIndex, newValue) => {
+                        const sheetIndex = worksheetInstances.indexOf(worksheet);
+                        if (sheetIndex < 0 || !Number.isInteger(Number(columnIndex)) || !Number.isInteger(Number(rowIndex))) return;
+                        const x = Number(columnIndex);
+                        const y = Number(rowIndex);
+                        excelChangedCells[sheetIndex].set(y + ':' + x, {
+                            rowIndex: y, columnIndex: x, value: newValue
+                        });
+                    };
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
@@ -4245,16 +4249,27 @@ body:has(#agroFishIntroView.active)::after {
                         document.head.appendChild(wrapStyle);
                     }
                     body.replaceChildren(sheetTabs, grid);
-                    let worksheetInstances = [];
                     try {
-                        // This is the documented CE v5 + TabularJS integration.
-                        worksheetInstances = window.jspreadsheet(grid, { ...parsedWorkbook, tabs: true, wordWrap: true });
+                        // CE v5 onchange is a spreadsheet-level event. Attach it here
+                        // so edits in every tab are captured with their worksheet instance.
+                        worksheetInstances = window.jspreadsheet(grid, {
+                            ...parsedWorkbook,
+                            tabs: true,
+                            wordWrap: true,
+                            onchange: captureExcelChange
+                        });
                     } catch (gridError) {
                         throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
                     }
                     if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
                         throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
                     }
+                    const excelInitialGridData = worksheetInstances.map(instance => {
+                        if (!instance || typeof instance.getData !== 'function') {
+                            throw new Error('Excel শিটের প্রাথমিক তথ্য পড়া যায়নি।');
+                        }
+                        return instance.getData().map(row => Array.isArray(row) ? row.slice() : []);
+                    });
                     // Keep original workbook formatting and apply only committed cell edits.
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
@@ -4264,6 +4279,27 @@ body:has(#agroFishIntroView.active)::after {
                             const record = documents.find(item => String(item.file_path) === String(path));
                             if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
+                            // Read the live grid at save time as a fallback as well as
+                            // using onchange. This prevents a missed event from losing edits.
+                            worksheetInstances.forEach((instance, sheetIndex) => {
+                                if (!instance || typeof instance.getData !== 'function') {
+                                    throw new Error('Excel শিটের সম্পাদিত তথ্য পড়া যায়নি।');
+                                }
+                                const currentData = instance.getData();
+                                const baseline = excelInitialGridData[sheetIndex] || [];
+                                if (!Array.isArray(currentData)) throw new Error('Excel শিটের তথ্যের গঠন সঠিক নয়।');
+                                currentData.forEach((row, rowIndex) => {
+                                    if (!Array.isArray(row)) return;
+                                    row.forEach((value, columnIndex) => {
+                                        const initialValue = baseline[rowIndex] && baseline[rowIndex][columnIndex] !== undefined
+                                            ? baseline[rowIndex][columnIndex] : null;
+                                        if (String(value ?? '') === String(initialValue ?? '')) return;
+                                        excelChangedCells[sheetIndex].set(rowIndex + ':' + columnIndex, {
+                                            rowIndex, columnIndex, value
+                                        });
+                                    });
+                                });
+                            });
                             excelChangedCells.forEach((changes, sheetIndex) => {
                                 const targetSheet = workbookSheets[sheetIndex];
                                 if (!targetSheet) throw new Error('Excel শিটের সংরক্ষণের অবস্থান পাওয়া যায়নি।');
