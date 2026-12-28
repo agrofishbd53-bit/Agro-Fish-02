@@ -4763,27 +4763,15 @@ body:has(#agroFishIntroView.active)::after {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
             const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
-            content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
-            if (!monthly && selectedYear) {
-                try { localStorage.setItem('agroFish02FinanceReportYear', String(selectedYear)); } catch (_) {}
-            }
-            const yearControls = document.getElementById('financeYearlyControls');
-            if (yearControls) yearControls.style.display = monthly ? 'none' : 'grid';
-            const sharedBackbar = document.getElementById('sectionBackbar');
-            if (sharedBackbar) {
-                sharedBackbar.classList.remove('visible');
-                sharedBackbar.style.setProperty('display', 'none', 'important');
-            }
             const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
-                const rawType = String(row.transaction_type || row.type || '').trim().toLowerCase().replace(/\\s+/g, '');
-                const type = (['expense','ব্যয়','ব্যয়','খরচ'].includes(rawType) || rawType.includes('expense') || rawType.includes('খরচ')) ? 'expense' : (['income','আয়','আয়'].includes(rawType) || rawType.includes('income')) ? 'income' : rawType;
+                const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
                 return { date, type, amount: Number(row.amount) || 0 };
-            }).filter(row => /^\\d{4}-\\d{2}-\\d{2}$/.test(row.date) && (row.type === 'income' || row.type === 'expense'));
+            }).filter(row => row.date && (row.type === 'income' || row.type === 'expense'));
             const selectedRows = sourceRows.filter(row => monthly ? row.date.slice(0, 7) === selectedMonth : row.date.slice(0, 4) === String(selectedYear));
             const income = selectedRows.filter(row => row.type === 'income').reduce((sum, row) => sum + row.amount, 0);
             const expense = selectedRows.filter(row => row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
