@@ -4212,52 +4212,37 @@ body:has(#agroFishIntroView.active)::after {
                         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                     });
                     const parsedWorkbook = await window.tabularjs(excelFile);
-                    const parsedSheets = Array.isArray(parsedWorkbook && parsedWorkbook.worksheets) ? parsedWorkbook.worksheets : [];
-                    if (!parsedSheets.length) throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
+                    if (!parsedWorkbook || !Array.isArray(parsedWorkbook.worksheets) || !parsedWorkbook.worksheets.length) {
+                        throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
+                    }
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
                     grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
                     body.replaceChildren(sheetTabs, grid);
+                    let worksheetInstances = [];
+                    try {
+                        // This is the documented CE v5 + TabularJS integration.
+                        worksheetInstances = window.jspreadsheet(grid, { ...parsedWorkbook, tabs: true });
+                    } catch (gridError) {
+                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
+                    }
+                    if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
+                        throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
+                    }
+                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
+                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
+                    }
+                    // Jspreadsheet creates its own worksheet tabs when tabs:true is used.
+                    // Keep the existing workbook data and styles in XlsxPopulate, then
+                    // copy only cells actually changed in the grid back before saving.
                     const parseCellValue = value => {
                         if (value === null || value === undefined || value === '') return null;
                         if (typeof value === 'number' || typeof value === 'boolean') return value;
                         const text = String(value);
                         if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
-                        if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text.trim())) return Number(text);
-                        if (/^(true|false)$/i.test(text.trim())) return text.trim().toLowerCase() === 'true';
                         return text;
                     };
-                    // Keep Jspreadsheet's native multi-sheet display, while writing each
-                    // edited cell immediately into the matching XlsxPopulate worksheet.
-                    const configuredSheets = parsedSheets.map((sourceSheet, sheetIndex) => ({
-                        ...sourceSheet,
-                        onchange: (instance, cell, x, y, value) => {
-                            const rowNumber = Number(y) + 1;
-                            const columnNumber = Number(x) + 1;
-                            if (!Number.isInteger(rowNumber) || rowNumber < 1 || !Number.isInteger(columnNumber) || columnNumber < 1) return;
-                            const targetSheet = workbookSheets[sheetIndex];
-                            if (!targetSheet) return;
-                            const targetCell = targetSheet.cell(rowNumber, columnNumber);
-                            const editedText = String(value ?? '');
-                            if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
-                            else targetCell.value(parseCellValue(value));
-                        }
-                    }));
-                    let worksheetInstances;
-                    try {
-                        worksheetInstances = window.jspreadsheet(grid, {
-                            ...parsedWorkbook,
-                            worksheets: configuredSheets,
-                            tabs: true
-                        });
-                    } catch (gridError) {
-                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
-                    }
-                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
-                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
-                    }
-                    status.textContent = 'Excel ফাইল খোলা হয়েছে। শিট নির্বাচন করে সম্পাদনা করুন।';
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
