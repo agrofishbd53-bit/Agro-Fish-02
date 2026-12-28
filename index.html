@@ -4822,17 +4822,22 @@ body:has(#agroFishIntroView.active)::after {
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('en-GB', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
+                const yearlyIncomeTotals = {};
                 const yearlyExpenseTotals = {};
                 sourceRows.forEach(row => {
-                    if (row.type !== 'expense' || !(row.amount > 0)) return;
+                    if (!(row.amount > 0)) return;
                     const year = row.date.slice(0, 4);
-                    if (!/^\d{4}$/.test(year)) return;
-                    yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
+                    if (!/^\\d{4}$/.test(year)) return;
+                    if (row.type === 'income') yearlyIncomeTotals[year] = (yearlyIncomeTotals[year] || 0) + row.amount;
+                    if (row.type === 'expense') yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
                 });
-                const yearlyExpenseRows = Object.keys(yearlyExpenseTotals).filter(year => yearlyExpenseTotals[year] > 0).sort((a,b) => Number(b) - Number(a)).map(year =>
-                    '<div class="finance-year-expense-row"><span>' + year + ' সাল</span><strong>' + money(yearlyExpenseTotals[year]) + '</strong></div>'
+                const yearlyTotalIncome = Object.values(yearlyIncomeTotals).reduce((sum, amount) => sum + amount, 0);
+                const yearlyTotalExpense = Object.values(yearlyExpenseTotals).reduce((sum, amount) => sum + amount, 0);
+                const yearlyYears = [...new Set([...Object.keys(yearlyIncomeTotals), ...Object.keys(yearlyExpenseTotals)])].sort((a,b) => Number(b) - Number(a));
+                const yearlyExpenseRows = yearlyYears.map(year =>
+                    '<div class="finance-year-expense-row"><h3>' + year + ' সাল</h3><div class="finance-year-expense-values"><div class="finance-year-expense-value"><span>আয়</span><strong class="finance-income-text">' + money(yearlyIncomeTotals[year] || 0) + '</strong></div><div class="finance-year-expense-value"><span>ব্যয়</span><strong class="finance-expense-text">' + money(yearlyExpenseTotals[year] || 0) + '</strong></div></div></div>'
                 ).join('');
-                const yearlyExpenseBox = '<div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো খরচের রেকর্ড নেই।</div>') + '</div>';
+                const yearlyExpenseBox = '<div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো আয় বা ব্যয়ের রেকর্ড নেই।</div>') + (yearlyYears.length ? '<div class="finance-year-expense-grand-total"><div><span>সর্বমোট আয়</span><strong class="finance-income-text">' + money(yearlyTotalIncome) + '</strong></div><div><span>সর্বমোট ব্যয়</span><strong class="finance-expense-text">' + money(yearlyTotalExpense) + '</strong></div></div>' : '') + '</div>';
                 const expenseToggle = document.getElementById('financeYearExpenseToggle');
                 if (expenseToggle) expenseToggle.setAttribute('aria-pressed', showYearExpenseOnly ? 'true' : 'false');
                 content.innerHTML = showYearExpenseOnly ? yearlyExpenseBox : '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
@@ -8800,9 +8805,18 @@ body:has(#agroFishIntroView.active)::after {
         .finance-year-expense-list { margin-top:14px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; overflow:hidden; }
         .finance-year-expense-list summary { padding:11px 12px; color:#174b31; background:#e9f2e8; font-weight:700; cursor:pointer; }
         .finance-year-expense-items { padding:4px 12px; }
-        .finance-year-expense-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 2px; border-bottom:1px solid #e5ebe5; }
+        .finance-year-expense-row { display:flex; flex-direction:column; gap:9px; padding:13px 2px; border-bottom:1px solid #e5ebe5; }
         .finance-year-expense-row:last-child { border-bottom:0; }
-        .finance-year-expense-row strong { color:#dc3545; }
+        .finance-year-expense-row h3 { margin:0; color:#174b31; font-size:20px; font-weight:800; }
+        .finance-year-expense-values, .finance-year-expense-grand-total { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .finance-year-expense-value, .finance-year-expense-grand-total > div { display:flex; flex-direction:column; gap:4px; }
+        .finance-year-expense-value span, .finance-year-expense-grand-total span { font-size:14px; font-weight:700; color:#333; }
+        .finance-year-expense-value strong, .finance-year-expense-grand-total strong { font-size:20px; font-weight:800; }
+        .finance-year-expense-value .finance-income-text, .finance-year-expense-grand-total .finance-income-text { color:#14532d; }
+        .finance-year-expense-value .finance-expense-text, .finance-year-expense-grand-total .finance-expense-text { color:#dc3545; }
+        .finance-year-expense-grand-total { margin-top:12px; padding:14px 2px 8px; border-top:2px solid #b9cbb9; }
+        .finance-year-expense-grand-total span { font-size:15px; }
+        .finance-year-expense-grand-total strong { font-size:22px; }
         .finance-year-expense-empty { padding:10px 2px; color:#666; text-align:center; }
 
         /* Every breadcrumb label stays green, including the current page. */
