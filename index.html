@@ -4792,7 +4792,18 @@ body:has(#agroFishIntroView.active)::after {
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('en-GB', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
-                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
+                const yearlyExpenseTotals = {};
+                sourceRows.forEach(row => {
+                    if (row.type !== 'expense' || !(row.amount > 0)) return;
+                    const year = row.date.slice(0, 4);
+                    if (!/^\\d{4}$/.test(year)) return;
+                    yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
+                });
+                const yearlyExpenseRows = Object.keys(yearlyExpenseTotals).filter(year => yearlyExpenseTotals[year] > 0).sort((a,b) => Number(a) - Number(b)).map(year =>
+                    '<div class="finance-year-expense-row"><span>' + year + ' সাল</span><strong>' + money(yearlyExpenseTotals[year]) + '</strong></div>'
+                ).join('');
+                const yearlyExpenseBox = '<details class="finance-year-expense-list"><summary>বছরভিত্তিক মোট খরচ</summary><div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো খরচের রেকর্ড নেই।</div>') + '</div></details>';
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>' + yearlyExpenseBox;
             }
         }
         async function showSavedFinance(last30Only = false) {
@@ -8736,6 +8747,14 @@ body:has(#agroFishIntroView.active)::after {
         .feed-annual-table thead th { background:#e9f2e8; color:#174b31; }
         .feed-annual-table tfoot th { background:#dceccf; color:#174b31; font-weight:800; }
         .feed-annual-note { margin-top:7px; font-size:11px; color:#555; }
+        .finance-year-expense-list { margin-top:14px; border:1px solid #d8e3d8; border-radius:8px; background:#fff; overflow:hidden; }
+        .finance-year-expense-list summary { padding:11px 12px; color:#174b31; background:#e9f2e8; font-weight:700; cursor:pointer; }
+        .finance-year-expense-items { padding:4px 12px; }
+        .finance-year-expense-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 2px; border-bottom:1px solid #e5ebe5; }
+        .finance-year-expense-row:last-child { border-bottom:0; }
+        .finance-year-expense-row strong { color:#dc3545; }
+        .finance-year-expense-empty { padding:10px 2px; color:#666; text-align:center; }
+
         /* Every breadcrumb label stays green, including the current page. */
         #appContainer .app-breadcrumb .breadcrumb-home,
         #appContainer .app-breadcrumb .breadcrumb-item:not(.current) { background:#0f5128 !important; color:#fff !important; }
