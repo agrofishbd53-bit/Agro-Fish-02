@@ -3323,6 +3323,7 @@ body:has(#agroFishIntroView.active)::after {
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px">
                                 <span>মার্ক</span>
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
+                                <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="padding:8px 14px;white-space:nowrap">গাছপালা</button>
                             </div>
                         </div>
                         <div id="documentListScroll">
@@ -3646,6 +3647,7 @@ body:has(#agroFishIntroView.active)::after {
         let records = [];
         let financeData = [];
         let documents = [];
+        let documentListMode = 'general';
         let currentUser = null;
         let isSignUp = false;
         let receiptCustomerAutoLoaded = false;
@@ -6983,6 +6985,7 @@ body:has(#agroFishIntroView.active)::after {
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
+            documentListMode = 'general';
             setPageBack(function() { showDocumentUpload(); }, false);
             selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
@@ -7028,18 +7031,36 @@ body:has(#agroFishIntroView.active)::after {
                 input.checked = checked;
             });
         }
+        function documentContainsPlantWord(info) {
+            const searchableText = [info.name, info.animalId, info.category, info.type, info.note, info.fileName]
+                .filter(value => value != null)
+                .join(' ')
+                .toLocaleLowerCase();
+            return searchableText.includes('গাছ');
+        }
+        function toggleDocumentPlantView() {
+            documentListMode = documentListMode === 'plants' ? 'general' : 'plants';
+            renderDocuments();
+        }
         function renderDocuments() {
             const div = document.getElementById('documentList');
             const selectAll = document.getElementById('selectAllDocuments');
+            const plantButton = document.getElementById('documentPlantViewButton');
             if (selectAll) {
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
+            }
+            if (plantButton) {
+                plantButton.textContent = documentListMode === 'plants' ? 'সাধারণ সংরক্ষণ' : 'গাছপালা';
             }
             const ordered = [...documents].sort((a,b) => {
                 const da = getDocumentDetails(a).documentDate || (a.created_at || '').slice(0,10);
                 const db = getDocumentDetails(b).documentDate || (b.created_at || '').slice(0,10);
                 const dateOrder = String(db).localeCompare(String(da));
                 return dateOrder || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            }).filter(d => {
+                const isPlantDocument = documentContainsPlantWord(getDocumentDetails(d));
+                return documentListMode === 'plants' ? isPlantDocument : !isPlantDocument;
             });
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
@@ -7061,7 +7082,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-edit-action"><span class="document-edit-label">এডিট</span><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" onclick="editDocument(this.dataset.documentId)" data-document-id="' + id + '">✏️</button></div>' +
                     '</div>' +
                     '</div>';
-            }).join('') || '<p>কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>';
+            }).join('') || (documentListMode === 'plants' ? '<p>গাছ সম্পর্কিত কোনো সংরক্ষিত ডকুমেন্ট নেই।</p>' : '<p>কোনো সাধারণ সংরক্ষিত ডকুমেন্ট নেই।</p>');
         }
         function clearDocumentRequiredMark(field) {
             field.style.borderColor = '';
