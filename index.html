@@ -4001,12 +4001,16 @@ body:has(#agroFishIntroView.active)::after {
             const heading = document.createElement('strong');
             heading.textContent = title || 'ফাইল দেখুন';
             heading.style.cssText = 'font-size:16px;overflow-wrap:normal;';
+            const saveFile = document.createElement('button');
+            saveFile.type = 'button';
+            saveFile.textContent = 'পরিবর্তন সেভ';
+            saveFile.style.cssText = 'display:none;border:0;border-radius:7px;padding:9px 12px;background:#15803d;color:#fff;font-weight:700;white-space:nowrap;';
             const close = document.createElement('button');
             close.type = 'button';
             close.textContent = 'ফিরে যান';
             close.style.cssText = 'border:0;border-radius:7px;padding:9px 12px;background:#dc2626;color:#fff;font-weight:700;white-space:nowrap;';
             close.onclick = () => overlay.remove();
-            top.append(heading, close);
+            top.append(heading, saveFile, close);
             const body = document.createElement('div');
             body.style.cssText = 'flex:1;min-height:0;background:#fff;border-radius:8px;overflow:auto;display:flex;align-items:center;justify-content:center;';
             const status = document.createElement('p');
@@ -4038,7 +4042,112 @@ body:has(#agroFishIntroView.active)::after {
                     script.onerror = () => reject(new Error('প্রিভিউ লাইব্রেরি লোড হয়নি'));
                     document.head.appendChild(script);
                 });
-                if (isMobileFileView && extension === 'pdf') {
+                if (extension === 'xlsx') {
+                    saveFile.style.display = 'inline-block';
+                    body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
+                    status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate);
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
+                    const workbook = await window.XlsxPopulate.fromDataAsync(await response.arrayBuffer());
+                    const sheets = workbook.sheets();
+                    let activeSheet = sheets[0];
+                    let activeTable = null;
+                    const sheetTabs = document.createElement('div');
+                    sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
+                    const grid = document.createElement('div');
+                    const parseCellValue = value => {
+                        const text = String(value ?? '').trim();
+                        if (text === '') return null;
+                        if (text.startsWith('=')) return text;
+                        if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text)) return Number(text);
+                        if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
+                        return text;
+                    };
+                    const renderSheet = sheet => {
+                        activeSheet = sheet;
+                        grid.replaceChildren();
+                        const range = sheet.usedRange();
+                        if (!range) {
+                            const empty = document.createElement('p');
+                            empty.textContent = 'এই শিটে এখনো কোনো তথ্য নেই।';
+                            grid.appendChild(empty);
+                            activeTable = null;
+                            return;
+                        }
+                        const values = range.value();
+                        const startRow = range.startCell().rowNumber();
+                        const startCol = range.startCell().columnNumber();
+                        const table = document.createElement('table');
+                        table.style.cssText = 'border-collapse:collapse;width:max-content;min-width:100%;font:14px Arial,sans-serif;';
+                        values.forEach((rowValues, ri) => {
+                            const tr = document.createElement('tr');
+                            (Array.isArray(rowValues) ? rowValues : [rowValues]).forEach((value, ci) => {
+                                const td = document.createElement('td');
+                                td.contentEditable = 'true';
+                                td.spellcheck = false;
+                                td.textContent = value == null ? '' : String(value);
+                                td.dataset.row = String(startRow + ri);
+                                td.dataset.col = String(startCol + ci);
+                                td.style.cssText = 'border:1px solid #aab3aa;padding:8px;min-width:95px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;';
+                                td.addEventListener('focus', () => { td.style.outline = '2px solid #16a34a'; });
+                                td.addEventListener('blur', () => { td.style.outline = ''; });
+                                tr.appendChild(td);
+                            });
+                            table.appendChild(tr);
+                        });
+                        grid.appendChild(table);
+                        activeTable = table;
+                    };
+                    sheets.forEach(sheet => {
+                        const tab = document.createElement('button');
+                        tab.type = 'button';
+                        tab.textContent = sheet.name();
+                        tab.style.cssText = 'border:1px solid #15803d;border-radius:6px;padding:7px 12px;background:#f0fdf4;color:#14532d;white-space:nowrap;';
+                        tab.addEventListener('click', () => {
+                            sheetTabs.querySelectorAll('button').forEach(b => { b.style.background = '#fff'; b.style.color = '#14532d'; });
+                            tab.style.background = '#15803d';
+                            tab.style.color = '#fff';
+                            renderSheet(sheet);
+                        });
+                        sheetTabs.appendChild(tab);
+                    });
+                    body.replaceChildren(sheetTabs, grid);
+                    if (sheetTabs.firstChild) sheetTabs.firstChild.click();
+                    saveFile.onclick = async () => {
+                        if (saveFile.disabled) return;
+                        saveFile.disabled = true;
+                        saveFile.textContent = 'সেভ হচ্ছে...';
+                        try {
+                            if (activeTable) {
+                                activeTable.querySelectorAll('td[contenteditable="true"]').forEach(cell => {
+                                    activeSheet.cell(Number(cell.dataset.row), Number(cell.dataset.col)).value(parseCellValue(cell.textContent));
+                                });
+                            }
+                            const blob = await workbook.outputAsync('blob');
+                            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(path, blob, {
+                                upsert: true,
+                                contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                            });
+                            if (uploadError) throw new Error('ফাইল সেভ করা যায়নি: ' + uploadError.message);
+                            const record = documents.find(item => String(item.file_path) === String(path));
+                            if (record) {
+                                const details = getDocumentDetails(record);
+                                const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
+                                const { error: dbError } = await supabaseClient.from('documents').update({ title: JSON.stringify(updatedDetails) }).eq('id', record.id);
+                                if (dbError) throw new Error('ফাইল সেভ হয়েছে, কিন্তু সর্বশেষ এডিটের তথ্য আপডেট হয়নি: ' + dbError.message);
+                                await loadDocuments();
+                            }
+                            status.textContent = 'Excel-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
+                            alert('Excel ফাইলের পরিবর্তন সেভ হয়েছে।');
+                        } catch (saveError) {
+                            alert(saveError && saveError.message ? saveError.message : 'Excel সেভ করা যায়নি');
+                        } finally {
+                            saveFile.disabled = false;
+                            saveFile.textContent = 'পরিবর্তন সেভ';
+                        }
+                    };
+                } else if (isMobileFileView && extension === 'pdf') {
                     body.style.cssText += 'display:block;overflow:auto;padding:8px;box-sizing:border-box;';
                     body.replaceChildren();
                     status.textContent = 'PDF-এর লেখা তৈরি হচ্ছে...';
