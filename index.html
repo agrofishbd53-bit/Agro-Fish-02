@@ -4751,6 +4751,7 @@ body:has(#agroFishIntroView.active)::after {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
             const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
+            content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
             const sourceRows = getFinanceModuleRows().map(row => {
