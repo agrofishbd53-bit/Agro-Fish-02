@@ -4711,6 +4711,13 @@ body:has(#agroFishIntroView.active)::after {
             label.textContent = 'প্রাতিষ্ঠানিক নাম';
         }
         function showFinanceReport(reportType) {
+            try {
+                localStorage.setItem('agroFish02FinanceReportPage', reportType);
+                if (reportType === 'yearly') {
+                    const savedYear = document.getElementById('financeReportYear').value;
+                    if (savedYear) localStorage.setItem('agroFish02FinanceReportYear', savedYear);
+                }
+            } catch (_) {}
             setPageBack(function() { showFinanceEntry(); }, false);
             document.getElementById('financeEntryView').style.display = 'none';
             document.getElementById('financeSavedView').style.display = 'none';
@@ -4729,6 +4736,19 @@ body:has(#agroFishIntroView.active)::after {
             selectNavButton(document.getElementById(reportType === 'monthly' ? 'financeMonthlyNavButton' : 'financeYearlyNavButton'));
             loadFinance().then(renderFinanceReport);
         }
+        window.addEventListener('load', function() {
+            let savedReportPage = '';
+            let savedReportYear = '';
+            try {
+                savedReportPage = localStorage.getItem('agroFish02FinanceReportPage') || '';
+                savedReportYear = localStorage.getItem('agroFish02FinanceReportYear') || '';
+            } catch (_) {}
+            if (savedReportPage === 'yearly') {
+                const yearField = document.getElementById('financeReportYear');
+                if (yearField && /^\\d{4}$/.test(savedReportYear)) yearField.value = savedReportYear;
+                showFinanceReport('yearly');
+            }
+        });
         function renderFinanceReport() {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
@@ -4736,6 +4756,9 @@ body:has(#agroFishIntroView.active)::after {
             content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
+            if (!monthly && selectedYear) {
+                try { localStorage.setItem('agroFish02FinanceReportYear', String(selectedYear)); } catch (_) {}
+            }
             const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
@@ -4796,6 +4819,7 @@ body:has(#agroFishIntroView.active)::after {
             await loadFinance();
         }
         function showFinanceEntry() {
+            try { localStorage.removeItem('agroFish02FinanceReportPage'); } catch (_) {}
             setPageBack(function() { goHome(); }, false);
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeReportView').style.display = 'none';
