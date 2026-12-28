@@ -4042,7 +4042,7 @@ body:has(#agroFishIntroView.active)::after {
                     script.onerror = () => reject(new Error('প্রিভিউ লাইব্রেরি লোড হয়নি'));
                     document.head.appendChild(script);
                 });
-                if (/^(docx|doc|rtf)$/.test(extension)) {
+                if (/^(docx|doc|rtf|xls)$/.test(extension)) {
                     body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;';
                     status.textContent = 'Word সম্পাদনা ব্যবস্থা লোড হচ্ছে...';
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount);
@@ -4061,6 +4061,7 @@ body:has(#agroFishIntroView.active)::after {
                         toolbar: true,
                         zoom: isMobileFileView ? 'fit-width' : 1,
                         onDocumentChange: () => { wordChanged = true; },
+                        onChange: () => { wordChanged = true; },
                         onNotice: notice => { if (notice && notice.message) status.textContent = notice.message; },
                         onError: error => { status.textContent = 'সংরক্ষণে সমস্যা: ' + (error && error.message ? error.message : 'অজানা সমস্যা'); }
                     });
@@ -4079,14 +4080,15 @@ body:has(#agroFishIntroView.active)::after {
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
                             const savedBytes = await wordEditor.save();
                             const oldName = String(path).split('/').pop() || ('word_' + Date.now() + '.docx');
-                            const outputName = /\.(doc|rtf)$/i.test(oldName) ? oldName.replace(/\.(doc|rtf)$/i, '.docx') : oldName;
+                            const outputName = /\.(doc|rtf)$/i.test(oldName) ? oldName.replace(/\.(doc|rtf)$/i, '.docx') : (/\.xls$/i.test(oldName) ? oldName.replace(/\.xls$/i, '.xlsx') : oldName);
+                            const outputMime = /\.xlsx$/i.test(outputName) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + outputName.replace(/[^a-zA-Z0-9._-]/g, '_');
                             const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, new Blob([savedBytes], {
-                                type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                            }), { contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+                                type: outputMime
+                            }), { contentType: outputMime });
                             if (uploadError) throw new Error('নতুন Word ফাইল সংরক্ষণ করা যায়নি: ' + uploadError.message);
                             const details = getDocumentDetails(record);
-                            const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString(), editedFormat: 'docx' };
+                            const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString(), editedFormat: /\.xlsx$/i.test(outputName) ? 'xlsx' : 'docx' };
                             const { error: dbError, data: savedRows } = await supabaseClient.from('documents').update({
                                 file_path: newPath,
                                 title: JSON.stringify(updatedDetails)
@@ -4100,7 +4102,7 @@ body:has(#agroFishIntroView.active)::after {
                             if (oldFileRemoveError) console.warn('আগের Word ফাইলটি পরে পরিষ্কার করতে হবে:', oldFileRemoveError.message);
                             wordChanged = false;
                             status.textContent = 'Word-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
-                            alert('Word ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
+                            alert('ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
                         } catch (saveError) {
                             alert(saveError && saveError.message ? saveError.message : 'Word সেভ করা যায়নি');
                         } finally {
