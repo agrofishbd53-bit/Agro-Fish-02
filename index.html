@@ -3393,7 +3393,7 @@ body:has(#agroFishIntroView.active)::after {
                         <div class="finance-saved-top" id="financeReportHeader">
                             <h3 id="financeReportTitle">আয়-ব্যয় রিপোর্ট</h3>
                             <button type="button" id="yearlyExpenseViewButton" class="btn" onclick="toggleYearlyExpenseView()">বছরভিত্তিক মোট খরচ</button>
-                            <button type="button" id="financeReportBackButton" onclick="showFinanceEntry()" class="btn btn-warning">← Back</button>
+                            <button type="button" id="financeReportBackButton" onclick="handleFinanceReportBack()" class="btn btn-warning">← Back</button>
                         </div>
                         <div id="financeMonthlyControls" class="finance-form-row" style="display:none">
                             <div class="form-group"><label>মাস নির্বাচন</label><input type="month" id="financeReportMonth" onchange="renderFinanceReport()"></div>
@@ -4752,6 +4752,16 @@ body:has(#agroFishIntroView.active)::after {
             } catch (_) {}
             renderFinanceReport();
         }
+        function handleFinanceReportBack() {
+            let expenseOnly = false;
+            try { expenseOnly = localStorage.getItem('agroFish02FinanceYearExpenseView') === 'true'; } catch (_) {}
+            if (expenseOnly) {
+                try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {}
+                renderFinanceReport();
+                return;
+            }
+            showFinanceEntry();
+        }
         window.addEventListener('load', function() {
             let savedReportPage = '';
             let savedReportYear = '';
@@ -4787,7 +4797,7 @@ body:has(#agroFishIntroView.active)::after {
                 try { showYearlyExpenseOnly = !monthly && localStorage.getItem('agroFish02FinanceYearExpenseView') === 'true'; } catch (_) {}
                 yearlyExpenseButton.style.display = monthly ? 'none' : '';
                 yearlyExpenseButton.dataset.open = showYearlyExpenseOnly ? 'true' : 'false';
-                yearlyExpenseButton.textContent = showYearlyExpenseOnly ? '← Back' : 'বছরভিত্তিক মোট খরচ';
+                yearlyExpenseButton.textContent = 'বছরভিত্তিক মোট খরচ';
             }
             const yearControls = document.getElementById('financeYearlyControls');
             if (yearControls) yearControls.style.display = (!monthly && !showYearlyExpenseOnly) ? 'grid' : 'none';
@@ -4797,8 +4807,8 @@ body:has(#agroFishIntroView.active)::after {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
-                const rawType = String(row.transaction_type || row.type || '').trim().toLowerCase();
-                const type = ['expense','ব্যয়','খরচ'].includes(rawType) ? 'expense' : (['income','আয়'].includes(rawType) ? 'income' : rawType);
+                const rawType = String(row.transaction_type || row.type || '').trim().toLowerCase().replace(/\\s+/g, '');
+                const type = (['expense','ব্যয়','ব্যয়','খরচ'].includes(rawType) || rawType.includes('expense') || rawType.includes('খরচ')) ? 'expense' : (['income','আয়','আয়'].includes(rawType) || rawType.includes('income')) ? 'income' : rawType;
                 return { date, type, amount: Number(row.amount) || 0 };
             }).filter(row => /^\\d{4}-\\d{2}-\\d{2}$/.test(row.date) && (row.type === 'income' || row.type === 'expense'));
             const selectedRows = sourceRows.filter(row => monthly ? row.date.slice(0, 7) === selectedMonth : row.date.slice(0, 4) === String(selectedYear));
