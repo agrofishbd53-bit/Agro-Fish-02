@@ -4020,23 +4020,33 @@ body:has(#agroFishIntroView.active)::after {
                     viewer.style.cssText = 'display:block;width:100%;height:100%;min-height:70vh;border:0;background:#fff;';
                     viewer.setAttribute('allow', 'fullscreen');
                 }
-                body.replaceChildren(viewer);
                 const isMobileFileView = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer:coarse)').matches;
-                if (isMobileFileView) {
-                    body.style.flexDirection = 'column';
-                    viewer.style.flex = '1 1 auto';
-                    viewer.style.minHeight = '0';
-                    viewer.style.maxWidth = '100%';
-                    const fallback = document.createElement('a');
-                    fallback.href = url;
-                    fallback.target = '_blank';
-                    fallback.rel = 'noopener';
-                    fallback.textContent = 'ফাইল খুলুন / ডাউনলোড করুন';
-                    fallback.setAttribute('download', '');
-                    fallback.style.cssText = 'display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:12px 8px;text-align:center;color:#0759a5;background:#fff;border-top:1px solid #ddd;font-weight:700;';
-                    body.appendChild(fallback);
-                    if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
-                } else if (!hideFallback) {
+                if (isMobileFileView && viewer.tagName === 'IFRAME') {
+                    // Mobile browsers may show a blank iframe for PDFs and office documents.
+                    // Open the signed storage URL directly from a visible link instead.
+                    const openLink = document.createElement('a');
+                    openLink.href = url;
+                    openLink.target = '_blank';
+                    openLink.rel = 'noopener';
+                    openLink.textContent = 'ফাইল খুলুন';
+                    openLink.style.cssText = 'display:block;width:100%;box-sizing:border-box;padding:18px 12px;text-align:center;color:#0759a5;background:#fff;font-size:17px;font-weight:700;text-decoration:underline;';
+                    body.replaceChildren(openLink);
+                } else {
+                    body.replaceChildren(viewer);
+                    if (isMobileFileView) {
+                        body.style.flexDirection = 'column';
+                        viewer.style.flex = '1 1 auto';
+                        viewer.style.minHeight = '0';
+                        viewer.style.maxWidth = '100%';
+                        const fallback = document.createElement('a');
+                        fallback.href = url;
+                        fallback.target = '_blank';
+                        fallback.rel = 'noopener';
+                        fallback.textContent = 'ফাইল খুলুন / ডাউনলোড করুন';
+                        fallback.style.cssText = 'display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:12px 8px;text-align:center;color:#0759a5;background:#fff;border-top:1px solid #ddd;font-weight:700;';
+                        body.appendChild(fallback);
+                        if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+                    } else if (!hideFallback) {
                     const fallback = document.createElement('a');
                     fallback.href = url;
                     fallback.target = '_blank';
@@ -4045,6 +4055,7 @@ body:has(#agroFishIntroView.active)::after {
                     fallback.style.cssText = 'display:block;padding:10px;text-align:center;color:#0759a5;background:#fff;';
                     body.appendChild(fallback);
                     if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+                    }
                 }
             } catch (error) {
                 status.textContent = 'ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা');
