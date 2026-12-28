@@ -7834,6 +7834,23 @@ body:has(#agroFishIntroView.active)::after {
             // resume the page that was open immediately before the export button was pressed.
             if (savedTrail.length && savedTrail[savedTrail.length - 1].id === 'csvNavButton') savedTrail.pop();
             const targetId = savedTrail.length ? savedTrail[savedTrail.length - 1].id : saved;
+
+            // Restore the dedicated year-wise expense page directly. This
+            // prevents the general annual-report restore from replacing it.
+            let restoreYearExpenseOnly = targetId === 'financeYearExpenseTotals';
+            try {
+                restoreYearExpenseOnly = restoreYearExpenseOnly ||
+                    localStorage.getItem('agroFish02FinanceYearExpenseView') === '1';
+            } catch (_) {}
+            if (restoreYearExpenseOnly) {
+                await openAgroFishPage('financeYearExpenseTotals', false);
+                if (savedTrail.length) {
+                    agroFishPageTrail = savedTrail;
+                    renderAppBreadcrumb();
+                    setPageBack(null, true);
+                }
+                return;
+            }
             const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
             const archivedMatch = targetId === 'feedPurchaseArchivedYears';
