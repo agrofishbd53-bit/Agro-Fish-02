@@ -4179,12 +4179,19 @@ body:has(#agroFishIntroView.active)::after {
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
+                    grid.className = 'agrofish-excel-grid';
                     grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
+                    if (!document.getElementById('agrofish-excel-wrap-style')) {
+                        const wrapStyle = document.createElement('style');
+                        wrapStyle.id = 'agrofish-excel-wrap-style';
+                        wrapStyle.textContent = '.agrofish-excel-grid td,.agrofish-excel-grid th{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;vertical-align:top!important}.agrofish-excel-grid .jss_content{overflow-x:auto!important;}';
+                        document.head.appendChild(wrapStyle);
+                    }
                     body.replaceChildren(sheetTabs, grid);
                     let worksheetInstances = [];
                     try {
                         // This is the documented CE v5 + TabularJS integration.
-                        worksheetInstances = window.jspreadsheet(grid, { ...parsedWorkbook, tabs: true });
+                        worksheetInstances = window.jspreadsheet(grid, { ...parsedWorkbook, tabs: true, wordWrap: true });
                     } catch (gridError) {
                         throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
                     }
@@ -4213,7 +4220,7 @@ body:has(#agroFishIntroView.active)::after {
                                 if (!instance || typeof instance.getData !== 'function') {
                                     throw new Error('Excel শিটের সম্পাদিত তথ্য পড়া যায়নি।');
                                 }
-                                const currentData = instance.getData(false, true);
+                                const currentData = instance.getData();
                                 const originalData = parsedWorkbook.worksheets[sheetIndex].data || [];
                                 const targetSheet = workbookSheets[sheetIndex];
                                 if (!Array.isArray(currentData)) throw new Error('Excel শিটের তথ্যের গঠন সঠিক নয়।');
@@ -4234,7 +4241,8 @@ body:has(#agroFishIntroView.active)::after {
                                     });
                                 });
                             });
-                            const blob = await workbook.outputAsync('blob');
+                            const blob = await workbook.outputAsync();
+                            if (!(blob instanceof Blob) || blob.size < 100) throw new Error('Excel ফাইল তৈরি করা যায়নি; মূল ফাইলের তথ্য অক্ষত রাখা হয়েছে।');
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
                             const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, blob, {
                                 contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
