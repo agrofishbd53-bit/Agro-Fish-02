@@ -5253,6 +5253,17 @@ body:has(#agroFishIntroView.active)::after {
             document.getElementById('monthlyFeed').classList.remove('feed-purchase-record-mode');
             setMonthlyFeedBreadcrumb('মাসিক খাবার ব্যবস্থাপনা');
             showSection('monthlyFeed', document.getElementById('monthlyFeedNavButton'));
+            // Make Monthly Feed the sole persisted current page so refresh cannot
+            // resurrect a stale finance report or another previously visited page.
+            try {
+                localStorage.setItem('agroFish02CurrentView', 'monthlyFeedNavButton');
+                localStorage.removeItem('agroFish02CurrentSubView');
+                localStorage.removeItem('agroFish02FinanceYearExpenseView');
+                localStorage.removeItem('agroFish02FinanceReportPage');
+                localStorage.removeItem('agroFish02FinanceReportYear');
+            } catch (_) {}
+            agroFishPageTrail = [{id:'monthlyFeedNavButton',label:(document.getElementById('monthlyFeedNavButton')?.textContent || 'মাসিক খাবার ব্যবস্থাপনা').trim()}];
+            renderAppBreadcrumb();
             document.getElementById('monthlyFeedEntryView').style.display = 'block';
             document.getElementById('monthlyFeedSavedView').style.display = 'none';
             const recordsView = document.getElementById('feedPurchaseRecordSavedView');
