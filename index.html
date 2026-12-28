@@ -3393,8 +3393,9 @@ body:has(#agroFishIntroView.active)::after {
                         <div id="financeMonthlyControls" class="finance-form-row" style="display:none">
                             <div class="form-group"><label>মাস নির্বাচন</label><input type="month" id="financeReportMonth" onchange="renderFinanceReport()"></div>
                         </div>
-                        <div id="financeYearlyControls" class="finance-form-row" style="display:none">
+                        <div id="financeYearlyControls" class="finance-form-row" style="display:none;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px">
                             <div class="form-group"><label>বছর নির্বাচন</label><input type="number" id="financeReportYear" min="2000" max="2100" step="1" onchange="renderFinanceReport()"></div>
+                            <button type="button" id="yearlyExpenseViewButton" class="btn btn-warning" onclick="toggleYearlyExpenseView()">বছরভিত্তিক মোট খরচ</button>
                         </div>
                         <div id="financeReportContent"></div>
                     </div>
@@ -4736,16 +4737,31 @@ body:has(#agroFishIntroView.active)::after {
             selectNavButton(document.getElementById(reportType === 'monthly' ? 'financeMonthlyNavButton' : 'financeYearlyNavButton'));
             loadFinance().then(renderFinanceReport);
         }
+        function toggleYearlyExpenseView() {
+            const button = document.getElementById('yearlyExpenseViewButton');
+            const isOpen = button && button.dataset.open === 'true';
+            try {
+                if (isOpen) localStorage.removeItem('agroFish02FinanceYearExpenseView');
+                else localStorage.setItem('agroFish02FinanceYearExpenseView', 'true');
+            } catch (_) {}
+            renderFinanceReport();
+        }
         window.addEventListener('load', function() {
             let savedReportPage = '';
             let savedReportYear = '';
+            let savedExpenseView = '';
             try {
                 savedReportPage = localStorage.getItem('agroFish02FinanceReportPage') || '';
                 savedReportYear = localStorage.getItem('agroFish02FinanceReportYear') || '';
+                savedExpenseView = localStorage.getItem('agroFish02FinanceYearExpenseView') || '';
             } catch (_) {}
             if (savedReportPage === 'yearly') {
                 const yearField = document.getElementById('financeReportYear');
                 if (yearField && /^\\d{4}$/.test(savedReportYear)) yearField.value = savedReportYear;
+                if (savedExpenseView === 'true') {
+                    const button = document.getElementById('yearlyExpenseViewButton');
+                    if (button) button.dataset.open = 'true';
+                }
                 showFinanceReport('yearly');
             }
         });
@@ -4758,6 +4774,13 @@ body:has(#agroFishIntroView.active)::after {
             const selectedYear = Number(document.getElementById('financeReportYear').value);
             if (!monthly && selectedYear) {
                 try { localStorage.setItem('agroFish02FinanceReportYear', String(selectedYear)); } catch (_) {}
+            }
+            const yearlyExpenseButton = document.getElementById('yearlyExpenseViewButton');
+            let showYearlyExpenseOnly = false;
+            if (!monthly && yearlyExpenseButton) {
+                try { showYearlyExpenseOnly = localStorage.getItem('agroFish02FinanceYearExpenseView') === 'true'; } catch (_) {}
+                yearlyExpenseButton.dataset.open = showYearlyExpenseOnly ? 'true' : 'false';
+                yearlyExpenseButton.textContent = showYearlyExpenseOnly ? '← Back' : 'বছরভিত্তিক মোট খরচ';
             }
             const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
@@ -4803,7 +4826,11 @@ body:has(#agroFishIntroView.active)::after {
                     const yearExpense = sourceRows.filter(row => row.date.slice(0, 4) === String(year) && row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
                     yearlyExpenseRows.push('<tr><td>' + year + ' সাল</td><td class="finance-expense-text">' + money(yearExpense) + '</td></tr>');
                 }
-                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table><details class="yearly-expense-history" style="margin-top:12px;border:1px solid #c9dcfa;border-radius:8px;padding:10px;background:#fff"><summary style="cursor:pointer;font-weight:700;text-align:center">বছরভিত্তিক মোট খরচ</summary><table class="records-table" style="margin-top:8px"><thead><tr><th>বছর</th><th>মোট খরচ</th></tr></thead><tbody>' + yearlyExpenseRows.join('') + '</tbody></table></details>';
+                if (showYearlyExpenseOnly) {
+                    content.innerHTML = '<h3 style="margin-top:8px">বছরভিত্তিক মোট খরচ</h3><table class="records-table"><thead><tr><th>বছর</th><th>মোট খরচ</th></tr></thead><tbody>' + yearlyExpenseRows.join('') + '</tbody></table>';
+                } else {
+                    content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
+                }
             }
         }
         async function showSavedFinance(last30Only = false) {
@@ -4819,7 +4846,10 @@ body:has(#agroFishIntroView.active)::after {
             await loadFinance();
         }
         function showFinanceEntry() {
-            try { localStorage.removeItem('agroFish02FinanceReportPage'); } catch (_) {}
+            try {
+                localStorage.removeItem('agroFish02FinanceReportPage');
+                localStorage.removeItem('agroFish02FinanceYearExpenseView');
+            } catch (_) {}
             setPageBack(function() { goHome(); }, false);
             document.getElementById('financeSavedView').style.display = 'none';
             document.getElementById('financeReportView').style.display = 'none';
