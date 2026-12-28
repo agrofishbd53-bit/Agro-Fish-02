@@ -3988,6 +3988,55 @@ body:has(#agroFishIntroView.active)::after {
             return true;
         }
 
+        async function persistEditedDocument(record, oldPath, newPath, blob, updatedDetails) {
+            const storage = supabaseClient.storage.from('agro-fish-documents');
+            let databaseUpdated = false;
+            const oldTitle = record.title;
+            const { error: uploadError } = await storage.upload(newPath, blob, {
+                contentType: blob.type || 'application/octet-stream'
+            });
+            if (uploadError) throw new Error('নতুন সম্পাদিত ফাইল আপলোড করা যায়নি: ' + uploadError.message);
+            try {
+                const { data: savedRow, error: dbError } = await supabaseClient.from('documents').update({
+                    file_path: newPath,
+                    title: JSON.stringify(updatedDetails)
+                }).eq('id', record.id).select('id,file_path').single();
+                if (dbError || !savedRow || String(savedRow.file_path) !== String(newPath)) {
+                    throw new Error('ফাইল আপলোড হয়েছে, কিন্তু ডেটাবেসে নতুন ফাইলের ঠিকানা নিশ্চিত করা যায়নি: ' + (dbError ? dbError.message : 'নতুন ঠিকানা মেলেনি'));
+                }
+                databaseUpdated = true;
+                const { data: downloadedBlob, error: verifyError } = await storage.download(newPath);
+                if (verifyError || !downloadedBlob || downloadedBlob.size !== blob.size) {
+                    throw new Error('সেভ করা ফাইল আবার পড়ে যাচাই করা যায়নি। আগের ফাইলটি নিরাপদ রাখা হয়েছে।' + (verifyError ? ' ' + verifyError.message : ''));
+                }
+                const { data: confirmedRow, error: confirmError } = await supabaseClient.from('documents')
+                    .select('id,file_path').eq('id', record.id).single();
+                if (confirmError || !confirmedRow || String(confirmedRow.file_path) !== String(newPath)) {
+                    throw new Error('সেভের পর ডেটাবেসে নতুন ফাইলের ঠিকানা পুনরায় মেলেনি। আগের ফাইলটি নিরাপদ রাখা হয়েছে।');
+                }
+                const documentsLoaded = await loadDocuments();
+                if (!documentsLoaded || !documents.some(item => String(item.id) === String(record.id) && String(item.file_path) === String(newPath))) {
+                    throw new Error('সেভের পর ডকুমেন্ট তালিকায় নতুন ফাইলটি নিশ্চিত করা যায়নি। আগের ফাইলটি নিরাপদ রাখা হয়েছে।');
+                }
+                if (oldPath && oldPath !== newPath) {
+                    const { error: removeError } = await storage.remove([oldPath]);
+                    if (removeError) console.warn('আগের ফাইলটি পরে পরিষ্কার করতে হবে:', removeError.message);
+                }
+                return true;
+            } catch (error) {
+                if (databaseUpdated) {
+                    const { error: rollbackError } = await supabaseClient.from('documents').update({
+                        file_path: oldPath,
+                        title: oldTitle
+                    }).eq('id', record.id);
+                    if (rollbackError) console.error('আগের ফাইলের ঠিকানা ফিরিয়ে আনা যায়নি:', rollbackError.message);
+                    await loadDocuments();
+                }
+                await storage.remove([newPath]);
+                throw error;
+            }
+        }
+
         async function openStoredFile(path, title, hideFallback) {
             const oldViewer = document.getElementById('agroFishFileViewer');
             if (oldViewer) oldViewer.remove();
@@ -4115,23 +4164,10 @@ body:has(#agroFishIntroView.active)::after {
                             const outputName = /\.(doc|rtf)$/i.test(oldName) ? oldName.replace(/\.(doc|rtf)$/i, '.docx') : (/\.xls$/i.test(oldName) ? oldName.replace(/\.xls$/i, '.xlsx') : oldName);
                             const outputMime = /\.xlsx$/i.test(outputName) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + outputName.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, new Blob([savedBytes], {
-                                type: outputMime
-                            }), { contentType: outputMime });
-                            if (uploadError) throw new Error('নতুন Word ফাইল সংরক্ষণ করা যায়নি: ' + uploadError.message);
                             const details = getDocumentDetails(record);
                             const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString(), editedFormat: /\.xlsx$/i.test(outputName) ? 'xlsx' : 'docx' };
-                            const { error: dbError, data: savedRows } = await supabaseClient.from('documents').update({
-                                file_path: newPath,
-                                title: JSON.stringify(updatedDetails)
-                            }).eq('id', record.id).select('id');
-                            if (dbError || !savedRows || !savedRows.length) {
-                                await supabaseClient.storage.from('agro-fish-documents').remove([newPath]);
-                                throw new Error('Word ফাইল আপলোড হয়েছে, কিন্তু ডকুমেন্ট রেকর্ডে যুক্ত করা যায়নি: ' + (dbError ? dbError.message : 'ডেটাবেস আপডেট অনুমোদিত হয়নি'));
-                            }
-                            await loadDocuments();
-                            const { error: oldFileRemoveError } = await supabaseClient.storage.from('agro-fish-documents').remove([path]);
-                            if (oldFileRemoveError) console.warn('আগের Word ফাইলটি পরে পরিষ্কার করতে হবে:', oldFileRemoveError.message);
+                            const wordBlob = new Blob([savedBytes], { type: outputMime });
+                            await persistEditedDocument(record, path, newPath, wordBlob, updatedDetails);
                             wordChanged = false;
                             status.textContent = 'Word-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
                             alert('ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
@@ -4244,23 +4280,9 @@ body:has(#agroFishIntroView.active)::after {
                             const blob = await workbook.outputAsync();
                             if (!(blob instanceof Blob) || blob.size < 100) throw new Error('Excel ফাইল তৈরি করা যায়নি; মূল ফাইলের তথ্য অক্ষত রাখা হয়েছে।');
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, blob, {
-                                contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-                            });
-                            if (uploadError) throw new Error('নতুন Excel ফাইল সংরক্ষণ করা যায়নি: ' + uploadError.message);
                             const details = getDocumentDetails(record);
                             const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
-                            const { error: dbError, data: savedRows } = await supabaseClient.from('documents').update({
-                                file_path: newPath,
-                                title: JSON.stringify(updatedDetails)
-                            }).eq('id', record.id).select('id');
-                            if (dbError || !savedRows || !savedRows.length) {
-                                await supabaseClient.storage.from('agro-fish-documents').remove([newPath]);
-                                throw new Error('Excel ফাইল আপলোড হয়েছে, কিন্তু ডকুমেন্ট রেকর্ডে যুক্ত করা যায়নি: ' + (dbError ? dbError.message : 'ডেটাবেস আপডেট অনুমোদিত হয়নি'));
-                            }
-                            await loadDocuments();
-                            const { error: oldFileRemoveError } = await supabaseClient.storage.from('agro-fish-documents').remove([path]);
-                            if (oldFileRemoveError) console.warn('আগের Excel ফাইলটি পরে পরিষ্কার করতে হবে:', oldFileRemoveError.message);
+                            await persistEditedDocument(record, path, newPath, blob, updatedDetails);
                             status.textContent = 'Excel-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
                             alert('Excel ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
                         } catch (saveError) {
@@ -7226,13 +7248,15 @@ body:has(#agroFishIntroView.active)::after {
                 if (error) {
                     console.error('ডকুমেন্ট লোড সমস্যা:', error);
                     if (list) list.textContent = 'ডকুমেন্ট লোড করা যায়নি: ' + error.message;
-                    return;
+                    return false;
                 }
                 documents = Array.isArray(data) ? data : [];
                 renderDocuments();
+                return true;
             } catch (error) {
                 console.error('ডকুমেন্ট লোড সমস্যা:', error);
                 if (list) list.textContent = 'ডকুমেন্ট লোড করা যায়নি: ' + (error && error.message ? error.message : 'সংযোগে সমস্যা হয়েছে');
+                return false;
             }
         }
         function selectAllDocuments(checked) {
