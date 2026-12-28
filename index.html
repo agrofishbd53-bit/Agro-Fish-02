@@ -4147,38 +4147,39 @@ body:has(#agroFishIntroView.active)::after {
                     body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
                     status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jsuites@5.12.0/dist/jsuites.min.js', () => !!window.jSuites);
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/index.min.js', () => !!window.jspreadsheet);
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/tabularjs/dist/index.min.js', () => !!window.tabularjs);
+                    const addExcelStyle = (id, href) => {
+                        if (document.getElementById(id)) return;
+                        const link = document.createElement('link');
+                        link.id = id;
+                        link.rel = 'stylesheet';
+                        link.href = href;
+                        document.head.appendChild(link);
+                    };
+                    addExcelStyle('agrofish-jsuites-css', 'https://cdn.jsdelivr.net/npm/jsuites@5.12.0/dist/jsuites.min.css');
+                    addExcelStyle('agrofish-jspreadsheet-css', 'https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/jspreadsheet.min.css');
                     const response = await fetch(url);
                     if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
                     const excelArrayBuffer = await response.arrayBuffer();
-                    // XlsxPopulate keeps the workbook editable; SheetJS supplies Excel's
-                    // formatted display strings (dates, number formats and formula results).
-                    const displayWorkbook = window.XLSX.read(excelArrayBuffer, { type: 'array', cellStyles: true, cellDates: false });
                     const workbook = await window.XlsxPopulate.fromDataAsync(excelArrayBuffer);
                     const sheets = workbook.sheets();
-                    let activeSheet = sheets[0];
-                    let activeTable = null;
+                    if (!sheets.length) throw new Error('Excel ফাইলে কোনো শিট পাওয়া যায়নি।');
+                    const fileName = String(path).split('/').pop() || 'workbook.xlsx';
+                    const excelFile = new File([excelArrayBuffer], fileName, {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    });
+                    const parsedWorkbook = await window.tabularjs(excelFile);
+                    const parsedSheets = Array.isArray(parsedWorkbook && parsedWorkbook.worksheets) ? parsedWorkbook.worksheets : [];
+                    if (!parsedSheets.length) throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
-                    const excelColumnName = number => {
-                        let name = '';
-                        while (number > 0) {
-                            const rem = (number - 1) % 26;
-                            name = String.fromCharCode(65 + rem) + name;
-                            number = Math.floor((number - 1) / 26);
-                        }
-                        return name;
-                    };
-                    const excelDisplayText = (value, formattedCell) => {
-                        if (formattedCell && formattedCell.w != null && formattedCell.w !== '') return String(formattedCell.w);
-                        if (value == null) return '';
-                        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
-                        if (value && typeof value.text === 'function') return value.text();
-                        if (value && typeof value.richText === 'string') return value.richText;
-                        if (value && typeof value.text === 'string') return value.text;
-                        return '';
-                    };
+                    grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
+                    body.replaceChildren(sheetTabs, grid);
+                    let activeGridInstance = null;
+                    let activeSheetIndex = -1;
                     const parseCellValue = value => {
                         const text = String(value ?? '').trim();
                         if (text === '') return null;
@@ -4187,108 +4188,79 @@ body:has(#agroFishIntroView.active)::after {
                         if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
                         return text;
                     };
-                    const renderSheet = sheet => {
-                        activeSheet = sheet;
-                        grid.replaceChildren();
-                        const range = sheet.usedRange();
-                        if (!range) {
-                            const empty = document.createElement('p');
-                            empty.textContent = 'এই শিটে এখনো কোনো তথ্য নেই।';
-                            grid.appendChild(empty);
-                            activeTable = null;
-                            return;
+                    const renderExcelSheet = sheetIndex => {
+                        const sourceSheet = parsedSheets[sheetIndex];
+                        const targetSheet = sheets[sheetIndex];
+                        if (!sourceSheet || !targetSheet) return;
+                        if (window.jspreadsheet.destroy) {
+                            try { window.jspreadsheet.destroy(grid); } catch (destroyError) { /* First render or already destroyed. */ }
                         }
-                        const values = range.value();
-                        const startRow = range.startCell().rowNumber();
-                        const startCol = range.startCell().columnNumber();
-                        const displaySheet = displayWorkbook.Sheets[sheet.name()] || {};
-                        const table = document.createElement('table');
-                        table.style.cssText = 'border-collapse:collapse;width:max-content;min-width:100%;font:14px Calibri,Arial,sans-serif;background:#fff;';
-                        values.forEach((rowValues, ri) => {
-                            const tr = document.createElement('tr');
+                        activeSheetIndex = sheetIndex;
+                        grid.replaceChildren();
+                        const sheetData = Array.isArray(sourceSheet.data) ? sourceSheet.data : [];
+                        const columnCount = Math.max(1, ...sheetData.map(row => Array.isArray(row) ? row.length : 0));
+                        const columns = Array.from({ length: columnCount }, (_, index) => {
+                            let width = 90;
                             try {
-                                const originalHeight = sheet.row(startRow + ri).height();
-                                if (originalHeight) tr.style.height = Math.max(18, Math.min(300, Number(originalHeight))) + 'px';
-                            } catch (rowStyleError) { /* Default row height. */ }
-                            (Array.isArray(rowValues) ? rowValues : [rowValues]).forEach((value, ci) => {
-                                const rowNumber = startRow + ri;
-                                const colNumber = startCol + ci;
-                                const address = excelColumnName(colNumber) + rowNumber;
-                                const formattedCell = displaySheet[address];
-                                const sheetCell = sheet.cell(rowNumber, colNumber);
-                                const td = document.createElement('td');
-                                const displayText = excelDisplayText(value, formattedCell);
-                                td.contentEditable = 'true';
-                                td.spellcheck = false;
-                                td.textContent = displayText;
-                                td.dataset.row = String(rowNumber);
-                                td.dataset.col = String(colNumber);
-                                td.dataset.originalValue = displayText;
-                                td.dataset.originalFormula = sheetCell.formula() || '';
-                                td.style.cssText = 'border:1px solid #d0d7de;padding:5px 7px;min-width:72px;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;vertical-align:middle;';
-                                try {
-                                    const originalWidth = sheet.column(colNumber).width();
-                                    if (originalWidth) td.style.width = Math.max(36, Math.min(500, Number(originalWidth) * 7 + 12)) + 'px';
-                                } catch (columnStyleError) { /* Default column width. */ }
-                                try {
-                                    const styles = sheetCell.style(['bold','italic','underline','fontSize','fontFamily','fontColor','fill','horizontalAlignment','verticalAlignment','wrapText','numberFormat']);
-                                    if (styles) {
-                                        if (styles.bold) td.style.fontWeight = '700';
-                                        if (styles.italic) td.style.fontStyle = 'italic';
-                                        if (styles.underline) td.style.textDecoration = 'underline';
-                                        if (styles.fontSize) td.style.fontSize = Math.max(9, Math.min(32, Number(styles.fontSize))) + 'pt';
-                                        if (styles.fontFamily) td.style.fontFamily = '"' + String(styles.fontFamily).replace(/["<>]/g, '') + '",Calibri,Arial,sans-serif';
-                                        if (styles.fontColor && typeof styles.fontColor === 'string') td.style.color = '#' + styles.fontColor.replace(/^#/,'');
-                                        if (styles.horizontalAlignment) td.style.textAlign = String(styles.horizontalAlignment).toLowerCase();
-                                        if (styles.verticalAlignment) td.style.verticalAlign = String(styles.verticalAlignment).toLowerCase();
-                                        if (styles.wrapText) td.style.whiteSpace = 'pre-wrap';
-                                        if (styles.fill && styles.fill.color && styles.fill.color.rgb) td.style.backgroundColor = '#' + styles.fill.color.rgb.slice(-6);
-                                    }
-                                } catch (styleError) { /* Keep default cell appearance if a style is unsupported. */ }
-                                td.addEventListener('focus', () => { td.style.outline = '2px solid #16a34a'; });
-                                td.addEventListener('blur', () => { td.style.outline = ''; });
-                                tr.appendChild(td);
-                            });
-                            table.appendChild(tr);
+                                const originalWidth = targetSheet.column(index + 1).width();
+                                if (originalWidth) width = Math.max(42, Math.min(520, Number(originalWidth) * 7 + 12));
+                            } catch (widthError) { /* Use spreadsheet default width. */ }
+                            return { width };
                         });
-                        grid.appendChild(table);
-                        activeTable = table;
+                        const configSheet = { ...sourceSheet, columns };
+                        const config = {
+                            worksheets: [configSheet],
+                            tabs: false,
+                            tableOverflow: true,
+                            tableWidth: '100%',
+                            onchange: (instance, cell, x, y, value) => {
+                                if (activeSheetIndex !== sheetIndex) return;
+                                const rowNumber = Number(y) + 1;
+                                const columnNumber = Number(x) + 1;
+                                if (!Number.isFinite(rowNumber) || !Number.isFinite(columnNumber)) return;
+                                const targetCell = targetSheet.cell(rowNumber, columnNumber);
+                                const editedText = String(value ?? '');
+                                if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
+                                else targetCell.value(parseCellValue(editedText));
+                            }
+                        };
+                        activeGridInstance = window.jspreadsheet(grid, config);
+                        if (Array.isArray(activeGridInstance)) activeGridInstance = activeGridInstance[0];
+                        if (activeGridInstance && Array.isArray(activeGridInstance.worksheets)) {
+                            activeGridInstance = activeGridInstance.worksheets[0];
+                        }
+                        if (!activeGridInstance) throw new Error('Excel এডিটর চালু করা যায়নি।');
+                        sheetTabs.querySelectorAll('button').forEach((button, index) => {
+                            button.style.background = index === sheetIndex ? '#15803d' : '#fff';
+                            button.style.color = index === sheetIndex ? '#fff' : '#14532d';
+                        });
                     };
-                    sheets.forEach(sheet => {
+                    parsedSheets.forEach((sheet, index) => {
                         const tab = document.createElement('button');
                         tab.type = 'button';
-                        tab.textContent = sheet.name();
-                        tab.style.cssText = 'border:1px solid #15803d;border-radius:6px;padding:7px 12px;background:#f0fdf4;color:#14532d;white-space:nowrap;';
+                        tab.textContent = sheet.name || sheets[index].name() || ('Sheet ' + (index + 1));
+                        tab.style.cssText = 'border:1px solid #15803d;border-radius:6px;padding:7px 12px;background:#fff;color:#14532d;white-space:nowrap;cursor:pointer;';
                         tab.addEventListener('click', () => {
-                            sheetTabs.querySelectorAll('button').forEach(b => { b.style.background = '#fff'; b.style.color = '#14532d'; });
-                            tab.style.background = '#15803d';
-                            tab.style.color = '#fff';
-                            renderSheet(sheet);
+                            try {
+                                renderExcelSheet(index);
+                            } catch (renderError) {
+                                status.textContent = 'Excel শিট খোলা যায়নি: ' + (renderError.message || renderError);
+                                alert(status.textContent);
+                            }
                         });
                         sheetTabs.appendChild(tab);
                     });
-                    body.replaceChildren(sheetTabs, grid);
-                    if (sheetTabs.firstChild) sheetTabs.firstChild.click();
+                    renderExcelSheet(0);
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
                         saveFile.textContent = 'সেভ হচ্ছে...';
                         try {
-                            if (activeTable) {
-                                activeTable.querySelectorAll('td[contenteditable="true"]').forEach(cell => {
-                                    const editedText = cell.textContent;
-                                    if (editedText === cell.dataset.originalValue) return;
-                                    const targetCell = activeSheet.cell(Number(cell.dataset.row), Number(cell.dataset.col));
-                                    if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
-                                    else targetCell.value(parseCellValue(editedText));
-                                });
-                            }
                             const record = documents.find(item => String(item.file_path) === String(path));
                             if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
                             const blob = await workbook.outputAsync('blob');
-                            const oldName = String(path).split('/').pop() || ('excel_' + Date.now() + '.xlsx');
-                            const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + oldName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
                             const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, blob, {
                                 contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                             });
