@@ -4713,6 +4713,7 @@ body:has(#agroFishIntroView.active)::after {
         }
         function showFinanceReport(reportType) {
             try {
+                localStorage.setItem('agroFish02CurrentView', 'finance');
                 localStorage.setItem('agroFish02FinanceReportPage', reportType);
                 if (reportType === 'yearly') {
                     const savedYear = document.getElementById('financeReportYear').value;
@@ -4746,19 +4747,6 @@ body:has(#agroFishIntroView.active)::after {
             try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {}
             showFinanceEntry();
         }
-        window.addEventListener('load', function() {
-            let savedReportPage = '';
-            let savedReportYear = '';
-            try {
-                savedReportPage = localStorage.getItem('agroFish02FinanceReportPage') || '';
-                savedReportYear = localStorage.getItem('agroFish02FinanceReportYear') || '';
-            } catch (_) {}
-            if (savedReportPage === 'yearly') {
-                const yearField = document.getElementById('financeReportYear');
-                if (yearField && /^\\d{4}$/.test(savedReportYear)) yearField.value = savedReportYear;
-                showFinanceReport('yearly');
-            }
-        });
         function renderFinanceReport() {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
@@ -5921,6 +5909,11 @@ body:has(#agroFishIntroView.active)::after {
             else selectNavButton(document.getElementById('salesReceiptNavButton'));
         }
         function openFinanceMain(button) {
+            try {
+                localStorage.setItem('agroFish02CurrentView', 'finance');
+                localStorage.removeItem('agroFish02FinanceReportPage');
+                localStorage.removeItem('agroFish02FinanceYearExpenseView');
+            } catch (_) {}
             document.getElementById('mainNav').classList.remove('finance-flow-nav');
             const receiptSaved = document.getElementById('receiptSavedNavButton');
             if (receiptSaved) receiptSaved.classList.add('is-hidden');
@@ -7832,7 +7825,20 @@ body:has(#agroFishIntroView.active)::after {
                 return;
             }
 
+            let savedFinanceReportPage = '';
+            let savedFinanceReportYear = '';
+            try {
+                savedFinanceReportPage = localStorage.getItem('agroFish02FinanceReportPage') || '';
+                savedFinanceReportYear = localStorage.getItem('agroFish02FinanceReportYear') || '';
+            } catch (_) {}
             await openAgroFishPage(targetId, false);
+            if (targetId === 'finance' && (savedFinanceReportPage === 'yearly' || savedFinanceReportPage === 'monthly')) {
+                if (savedFinanceReportPage === 'yearly') {
+                    const yearField = document.getElementById('financeReportYear');
+                    if (yearField && /^\\d{4}$/.test(savedFinanceReportYear)) yearField.value = savedFinanceReportYear;
+                }
+                showFinanceReport(savedFinanceReportPage);
+            }
             if (savedSubView === 'feedPurchaseRecordSavedView' && targetId !== 'feedPurchaseRecordSavedView') {
                 await showSavedFeedPurchaseRecords();
             }
