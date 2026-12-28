@@ -7758,6 +7758,9 @@ body:has(#agroFishIntroView.active)::after {
             };
             const current = agroFishPageTrail[agroFishPageTrail.length - 1];
             if (rootIds.has(id)) {
+                if (id !== 'financeNavButton') {
+                    try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {}
+                }
                 if (!current || current.id !== id) agroFishPageTrail = [{id,label}];
             } else {
                 const parentId = parents[id];
@@ -7845,11 +7848,9 @@ body:has(#agroFishIntroView.active)::after {
 
             // Restore the dedicated year-wise expense page directly. This
             // prevents the general annual-report restore from replacing it.
-            let restoreYearExpenseOnly = targetId === 'financeYearExpenseTotals';
-            try {
-                restoreYearExpenseOnly = restoreYearExpenseOnly ||
-                    localStorage.getItem('agroFish02FinanceYearExpenseView') === '1';
-            } catch (_) {}
+            // Restore the year-wise finance view only when it is the actual
+            // current page. A stale flag must never override another saved page.
+            const restoreYearExpenseOnly = targetId === 'financeYearExpenseTotals';
             if (restoreYearExpenseOnly) {
                 await openAgroFishPage('financeYearExpenseTotals', false);
                 if (savedTrail.length) {
