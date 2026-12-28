@@ -4219,80 +4219,45 @@ body:has(#agroFishIntroView.active)::after {
                     const grid = document.createElement('div');
                     grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
                     body.replaceChildren(sheetTabs, grid);
-                    let activeGridInstance = null;
-                    let activeSheetIndex = -1;
                     const parseCellValue = value => {
-                        const text = String(value ?? '').trim();
-                        if (text === '') return null;
-                        if (text.startsWith('=')) return text;
-                        if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(text)) return Number(text);
-                        if (/^(true|false)$/i.test(text)) return text.toLowerCase() === 'true';
+                        if (value === null || value === undefined || value === '') return null;
+                        if (typeof value === 'number' || typeof value === 'boolean') return value;
+                        const text = String(value);
+                        if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
+                        if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text.trim())) return Number(text);
+                        if (/^(true|false)$/i.test(text.trim())) return text.trim().toLowerCase() === 'true';
                         return text;
                     };
-                    const renderExcelSheet = sheetIndex => {
-                        const sourceSheet = parsedSheets[sheetIndex];
-                        const targetSheet = sheets[sheetIndex];
-                        if (!sourceSheet || !targetSheet) return;
-                        if (window.jspreadsheet.destroy) {
-                            try { window.jspreadsheet.destroy(grid); } catch (destroyError) { /* First render or already destroyed. */ }
+                    // Keep Jspreadsheet's native multi-sheet display, while writing each
+                    // edited cell immediately into the matching XlsxPopulate worksheet.
+                    const configuredSheets = parsedSheets.map((sourceSheet, sheetIndex) => ({
+                        ...sourceSheet,
+                        onchange: (instance, cell, x, y, value) => {
+                            const rowNumber = Number(y) + 1;
+                            const columnNumber = Number(x) + 1;
+                            if (!Number.isInteger(rowNumber) || rowNumber < 1 || !Number.isInteger(columnNumber) || columnNumber < 1) return;
+                            const targetSheet = workbookSheets[sheetIndex];
+                            if (!targetSheet) return;
+                            const targetCell = targetSheet.cell(rowNumber, columnNumber);
+                            const editedText = String(value ?? '');
+                            if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
+                            else targetCell.value(parseCellValue(value));
                         }
-                        activeSheetIndex = sheetIndex;
-                        grid.replaceChildren();
-                        const sheetData = Array.isArray(sourceSheet.data) ? sourceSheet.data : [];
-                        const columnCount = Math.max(1, ...sheetData.map(row => Array.isArray(row) ? row.length : 0));
-                        const columns = Array.from({ length: columnCount }, (_, index) => {
-                            let width = 90;
-                            try {
-                                const originalWidth = targetSheet.column(index + 1).width();
-                                if (originalWidth) width = Math.max(42, Math.min(520, Number(originalWidth) * 7 + 12));
-                            } catch (widthError) { /* Use spreadsheet default width. */ }
-                            return { width };
+                    }));
+                    let worksheetInstances;
+                    try {
+                        worksheetInstances = window.jspreadsheet(grid, {
+                            ...parsedWorkbook,
+                            worksheets: configuredSheets,
+                            tabs: true
                         });
-                        const configSheet = { ...sourceSheet, columns };
-                        const config = {
-                            worksheets: [configSheet],
-                            tabs: false,
-                            tableOverflow: true,
-                            tableWidth: '100%',
-                            onchange: (instance, cell, x, y, value) => {
-                                if (activeSheetIndex !== sheetIndex) return;
-                                const rowNumber = Number(y) + 1;
-                                const columnNumber = Number(x) + 1;
-                                if (!Number.isFinite(rowNumber) || !Number.isFinite(columnNumber)) return;
-                                const targetCell = targetSheet.cell(rowNumber, columnNumber);
-                                const editedText = String(value ?? '');
-                                if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
-                                else targetCell.value(parseCellValue(editedText));
-                            }
-                        };
-                        // Jspreadsheet CE v5 initializes the grid on the supplied DOM element.
-                        // Do not treat its return value as the success signal; the public
-                        // integration API is the rendered grid itself.
-                        window.jspreadsheet(grid, config);
-                        if (!grid.childElementCount) {
-                            throw new Error('স্প্রেডশিট গ্রিড তৈরি হয়নি। লাইব্রেরির লোড বা ফাইলের গঠন পরীক্ষা করুন।');
-                        }
-                        sheetTabs.querySelectorAll('button').forEach((button, index) => {
-                            button.style.background = index === sheetIndex ? '#15803d' : '#fff';
-                            button.style.color = index === sheetIndex ? '#fff' : '#14532d';
-                        });
-                    };
-                    parsedSheets.forEach((sheet, index) => {
-                        const tab = document.createElement('button');
-                        tab.type = 'button';
-                        tab.textContent = sheet.name || sheets[index].name() || ('Sheet ' + (index + 1));
-                        tab.style.cssText = 'border:1px solid #15803d;border-radius:6px;padding:7px 12px;background:#fff;color:#14532d;white-space:nowrap;cursor:pointer;';
-                        tab.addEventListener('click', () => {
-                            try {
-                                renderExcelSheet(index);
-                            } catch (renderError) {
-                                status.textContent = 'Excel শিট খোলা যায়নি: ' + (renderError.message || renderError);
-                                alert(status.textContent);
-                            }
-                        });
-                        sheetTabs.appendChild(tab);
-                    });
-                    renderExcelSheet(0);
+                    } catch (gridError) {
+                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
+                    }
+                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
+                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
+                    }
+                    status.textContent = 'Excel ফাইল খোলা হয়েছে। শিট নির্বাচন করে সম্পাদনা করুন।';
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
