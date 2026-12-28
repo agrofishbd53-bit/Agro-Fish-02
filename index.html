@@ -4772,7 +4772,15 @@ body:has(#agroFishIntroView.active)::after {
                     const monthName = new Date(Number(selectedYear), Number(month) - 1, 1).toLocaleDateString('en-GB', {month:'long'});
                     return '<tr><td>' + monthName + '</td><td class="finance-income-text">' + money(item.income) + '</td><td class="finance-expense-text">' + money(item.expense) + '</td><td>' + money(item.income - item.expense) + '</td></tr>';
                 }).join('');
-                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
+                const currentYear = new Date().getFullYear();
+                const yearsWithRecords = sourceRows.map(row => Number(row.date.slice(0, 4))).filter(year => Number.isFinite(year) && year > 0);
+                const firstYear = yearsWithRecords.length ? Math.min(...yearsWithRecords, currentYear) : currentYear;
+                const yearlyExpenseRows = [];
+                for (let year = currentYear; year >= firstYear; year--) {
+                    const yearExpense = sourceRows.filter(row => row.date.slice(0, 4) === String(year) && row.type === 'expense').reduce((sum, row) => sum + row.amount, 0);
+                    yearlyExpenseRows.push('<tr><td>' + year + ' সাল</td><td class="finance-expense-text">' + money(yearExpense) + '</td></tr>');
+                }
+                content.innerHTML = '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table><details class="yearly-expense-history" style="margin-top:12px;border:1px solid #c9dcfa;border-radius:8px;padding:10px;background:#fff"><summary style="cursor:pointer;font-weight:700;text-align:center">বছরভিত্তিক মোট খরচ</summary><table class="records-table" style="margin-top:8px"><thead><tr><th>বছর</th><th>মোট খরচ</th></tr></thead><tbody>' + yearlyExpenseRows.join('') + '</tbody></table></details>';
             }
         }
         async function showSavedFinance(last30Only = false) {
