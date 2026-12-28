@@ -4042,7 +4042,45 @@ body:has(#agroFishIntroView.active)::after {
                     script.onerror = () => reject(new Error('প্রিভিউ লাইব্রেরি লোড হয়নি'));
                     document.head.appendChild(script);
                 });
-                if (extension === 'xlsx') {
+                if (extension === 'docx') {
+                    body.style.cssText += 'display:block;overflow:auto;padding:12px;box-sizing:border-box;background:#e5e7eb;';
+                    status.textContent = 'Word ডকুমেন্টের পৃষ্ঠা তৈরি হচ্ছে...';
+                    const cssHref = 'https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.css';
+                    if (!document.querySelector('link[data-agro-docx-preview]')) {
+                        const css = document.createElement('link');
+                        css.rel = 'stylesheet';
+                        css.href = cssHref;
+                        css.dataset.agroDocxPreview = '1';
+                        document.head.appendChild(css);
+                    }
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/docx-preview@0.3.6/dist/docx-preview.min.js', () => !!window.docx && !!window.docx.renderAsync);
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error('Word ফাইল ডাউনলোড করা যায়নি');
+                    const arrayBuffer = await response.arrayBuffer();
+                    const renderRoot = document.createElement('div');
+                    renderRoot.style.cssText = 'width:100%;min-width:0;overflow:visible;';
+                    body.replaceChildren(renderRoot);
+                    await window.docx.renderAsync(arrayBuffer, renderRoot, null, {
+                        className: 'agro-word-page',
+                        inWrapper: true,
+                        ignoreWidth: false,
+                        ignoreHeight: false,
+                        breakPages: true,
+                        renderHeaders: true,
+                        renderFooters: true,
+                        renderFootnotes: true,
+                        renderEndnotes: true,
+                        useBase64URL: true
+                    });
+                    const wordStyle = document.createElement('style');
+                    wordStyle.textContent = '#agroFishFileViewer .docx-wrapper{background:#e5e7eb;padding:8px 0;overflow:visible!important}#agroFishFileViewer .docx-wrapper>section.docx{margin:0 auto 14px!important;max-width:100%!important;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.22)}#agroFishFileViewer .docx{overflow-wrap:anywhere}#agroFishFileViewer .docx table{max-width:100%}#agroFishFileViewer .docx img{max-width:100%;height:auto}#agroFishFileViewer .docx-wrapper section{flex-shrink:0}';
+                    document.head.appendChild(wordStyle);
+                    if (isMobileFileView) {
+                        renderRoot.style.width = 'max-content';
+                        renderRoot.style.minWidth = '100%';
+                        body.style.touchAction = 'pan-x pan-y';
+                    }
+                } else if (extension === 'xlsx') {
                     saveFile.style.display = 'inline-block';
                     body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
                     status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
