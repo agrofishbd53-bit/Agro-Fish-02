@@ -4131,22 +4131,31 @@ body:has(#agroFishIntroView.active)::after {
                                     else targetCell.value(parseCellValue(editedText));
                                 });
                             }
+                            const record = documents.find(item => String(item.file_path) === String(path));
+                            if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
+                            if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
                             const blob = await workbook.outputAsync('blob');
-                            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(path, blob, {
-                                upsert: true,
+                            const oldName = String(path).split('/').pop() || ('excel_' + Date.now() + '.xlsx');
+                            const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + oldName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newPath, blob, {
                                 contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
                             });
-                            if (uploadError) throw new Error('ফাইল সেভ করা যায়নি: ' + uploadError.message);
-                            const record = documents.find(item => String(item.file_path) === String(path));
-                            if (record) {
-                                const details = getDocumentDetails(record);
-                                const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
-                                const { error: dbError } = await supabaseClient.from('documents').update({ title: JSON.stringify(updatedDetails) }).eq('id', record.id);
-                                if (dbError) throw new Error('ফাইল সেভ হয়েছে, কিন্তু সর্বশেষ এডিটের তথ্য আপডেট হয়নি: ' + dbError.message);
-                                await loadDocuments();
+                            if (uploadError) throw new Error('নতুন Excel ফাইল সংরক্ষণ করা যায়নি: ' + uploadError.message);
+                            const details = getDocumentDetails(record);
+                            const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
+                            const { error: dbError, data: savedRows } = await supabaseClient.from('documents').update({
+                                file_path: newPath,
+                                title: JSON.stringify(updatedDetails)
+                            }).eq('id', record.id).select('id');
+                            if (dbError || !savedRows || !savedRows.length) {
+                                await supabaseClient.storage.from('agro-fish-documents').remove([newPath]);
+                                throw new Error('Excel ফাইল আপলোড হয়েছে, কিন্তু ডকুমেন্ট রেকর্ডে যুক্ত করা যায়নি: ' + (dbError ? dbError.message : 'ডেটাবেস আপডেট অনুমোদিত হয়নি'));
                             }
+                            await loadDocuments();
+                            const { error: oldFileRemoveError } = await supabaseClient.storage.from('agro-fish-documents').remove([path]);
+                            if (oldFileRemoveError) console.warn('আগের Excel ফাইলটি পরে পরিষ্কার করতে হবে:', oldFileRemoveError.message);
                             status.textContent = 'Excel-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
-                            alert('Excel ফাইলের পরিবর্তন সেভ হয়েছে।');
+                            alert('Excel ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
                         } catch (saveError) {
                             alert(saveError && saveError.message ? saveError.message : 'Excel সেভ করা যায়নি');
                         } finally {
