@@ -4021,7 +4021,22 @@ body:has(#agroFishIntroView.active)::after {
                     viewer.setAttribute('allow', 'fullscreen');
                 }
                 body.replaceChildren(viewer);
-                if (!hideFallback) {
+                const isMobileFileView = window.matchMedia && window.matchMedia('(max-width: 768px), (pointer:coarse)').matches;
+                if (isMobileFileView) {
+                    body.style.flexDirection = 'column';
+                    viewer.style.flex = '1 1 auto';
+                    viewer.style.minHeight = '0';
+                    viewer.style.maxWidth = '100%';
+                    const fallback = document.createElement('a');
+                    fallback.href = url;
+                    fallback.target = '_blank';
+                    fallback.rel = 'noopener';
+                    fallback.textContent = 'ফাইল খুলুন / ডাউনলোড করুন';
+                    fallback.setAttribute('download', '');
+                    fallback.style.cssText = 'display:block;flex:0 0 auto;width:100%;box-sizing:border-box;padding:12px 8px;text-align:center;color:#0759a5;background:#fff;border-top:1px solid #ddd;font-weight:700;';
+                    body.appendChild(fallback);
+                    if (viewer.tagName === 'IMG') viewer.onerror = () => { body.insertBefore(fallback, body.firstChild); };
+                } else if (!hideFallback) {
                     const fallback = document.createElement('a');
                     fallback.href = url;
                     fallback.target = '_blank';
