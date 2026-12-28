@@ -7709,7 +7709,7 @@ body:has(#agroFishIntroView.active)::after {
             else if (id === 'financeNavButton') openFinanceMain(byId(id));
             else if (id === 'financeMonthlyNavButton') { openFinanceMain(byId('financeNavButton')); showFinanceReport('monthly'); }
             else if (id === 'financeYearlyNavButton') { try { localStorage.removeItem('agroFish02FinanceYearExpenseView'); } catch (_) {} openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); }
-            else if (id === 'financeYearExpenseTotals') { try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} openFinanceMain(byId('financeNavButton')); showFinanceReport('yearly'); document.getElementById('financeYearlyControls').style.display = 'none'; document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ'; }
+            else if (id === 'financeYearExpenseTotals') { openFinanceMain(byId('financeNavButton')); try { localStorage.setItem('agroFish02FinanceYearExpenseView', '1'); } catch (_) {} showFinanceReport('yearly'); document.getElementById('financeYearlyControls').style.display = 'none'; document.getElementById('financeReportTitle').textContent = 'বছরভিত্তিক মোট খরচ'; }
             else if (id === 'financeSavedNavButton') { openFinanceMain(byId('financeNavButton')); await showSavedFinance(); }
             else if (id === 'salesReceiptNavButton') await showSalesReceipt();
             else if (id === 'receiptSavedNavButton') { await showSalesReceipt(); await showSavedSalesReceipts(); }
