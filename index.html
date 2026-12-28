@@ -4758,7 +4758,9 @@ body:has(#agroFishIntroView.active)::after {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
-                const type = String(row.transaction_type || row.type || '').trim().toLowerCase();
+                const rawType = String(row.transaction_type || row.type || '').trim().toLowerCase();
+                const type = ['income', 'আয়', 'আয়'].includes(rawType) ? 'income' :
+                    ['expense', 'ব্যয়', 'ব্যয়'].includes(rawType) ? 'expense' : rawType;
                 return { date, type, amount: Number(row.amount) || 0 };
             }).filter(row => row.date && (row.type === 'income' || row.type === 'expense'));
             const selectedRows = sourceRows.filter(row => monthly ? row.date.slice(0, 7) === selectedMonth : row.date.slice(0, 4) === String(selectedYear));
