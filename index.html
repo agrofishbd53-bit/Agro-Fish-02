@@ -4133,26 +4133,41 @@ body:has(#agroFishIntroView.active)::after {
                     let zoom = 1;
                     let pinchStart = 0;
                     let pinchZoom = 1;
+                    let pinchAnchorX = 0;
+                    let pinchAnchorY = 0;
+                    const baseWidth = Math.max(1, stage.offsetWidth);
+                    const baseHeight = Math.max(1, stage.offsetHeight);
                     const distanceBetweenTouches = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-                    const updateZoom = next => {
-                        zoom = Math.min(3.5, Math.max(1, next));
-                        const baseWidth = stage.offsetWidth;
-                        const baseHeight = stage.offsetHeight;
+                    const updateZoom = (next, anchorX, anchorY) => {
+                        const previousZoom = zoom;
+                        const nextZoom = Math.min(3.5, Math.max(1, next));
+                        const contentX = (body.scrollLeft + anchorX) / previousZoom;
+                        const contentY = (body.scrollTop + anchorY) / previousZoom;
+                        zoom = nextZoom;
                         stage.style.width = baseWidth + 'px';
                         stage.style.transform = 'scale(' + zoom + ')';
                         frame.style.width = (baseWidth * zoom) + 'px';
                         frame.style.height = (baseHeight * zoom) + 'px';
+                        body.scrollLeft = Math.max(0, contentX * zoom - anchorX);
+                        body.scrollTop = Math.max(0, contentY * zoom - anchorY);
                     };
                     body.addEventListener('touchstart', event => {
                         if (event.touches.length === 2) {
+                            const rect = body.getBoundingClientRect();
                             pinchStart = distanceBetweenTouches(event.touches[0], event.touches[1]);
                             pinchZoom = zoom;
+                            pinchAnchorX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
+                            pinchAnchorY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
                         }
                     }, { passive: true });
                     body.addEventListener('touchmove', event => {
                         if (event.touches.length === 2 && pinchStart > 0) {
                             event.preventDefault();
-                            updateZoom(pinchZoom * distanceBetweenTouches(event.touches[0], event.touches[1]) / pinchStart);
+                            const rect = body.getBoundingClientRect();
+                            const anchorX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
+                            const anchorY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
+                            const nextZoom = pinchZoom * distanceBetweenTouches(event.touches[0], event.touches[1]) / pinchStart;
+                            updateZoom(nextZoom, anchorX, anchorY);
                         }
                     }, { passive: false });
                     body.addEventListener('touchend', event => {
