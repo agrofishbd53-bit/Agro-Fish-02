@@ -4049,18 +4049,9 @@ body:has(#agroFishIntroView.active)::after {
                     const response = await fetch(url);
                     if (!response.ok) throw new Error('Word ফাইল ডাউনলোড করা যায়নি');
                     let fileBlob = await response.blob();
-                    if (extension === 'docx') {
-                        status.textContent = 'বাংলা Bijoy লেখা শনাক্ত ও Unicode-এ রূপান্তর করা হচ্ছে...';
-                        const bijoyModule = await import('https://esm.sh/bijoy2unicode@1.1.1/docx');
-                        if (!bijoyModule || typeof bijoyModule.convertDocx !== 'function') {
-                            throw new Error('বাংলা লেখা ঠিক করার কনভার্টার লোড হয়নি। মূল ফাইল অপরিবর্তিত আছে।');
-                        }
-                        fileBlob = await bijoyModule.convertDocx(fileBlob, {
-                            onProgress: info => {
-                                if (info && typeof info.percent === 'number') status.textContent = 'বাংলা লেখা ঠিক করা হচ্ছে... ' + info.percent + '%';
-                            }
-                        });
-                    }
+                    // Never auto-convert DOCX text: conversion can change English/Bengali
+                    // content when legacy font metadata is missing or ambiguous.
+                    // Keep the uploaded document bytes as the editor input.
                     let bengaliFontLink = document.querySelector('link[data-agro-bengali-font]');
                     if (!bengaliFontLink) {
                         bengaliFontLink = document.createElement('link');
