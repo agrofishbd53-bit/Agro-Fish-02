@@ -4191,9 +4191,6 @@ body:has(#agroFishIntroView.active)::after {
                     if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
                         throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
                     }
-                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
-                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
-                    }
                     // Jspreadsheet creates its own worksheet tabs when tabs:true is used.
                     // Keep the existing workbook data and styles in XlsxPopulate, then
                     // copy only cells actually changed in the grid back before saving.
