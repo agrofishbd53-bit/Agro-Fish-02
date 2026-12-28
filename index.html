@@ -4051,7 +4051,7 @@ body:has(#agroFishIntroView.active)::after {
                     let fileBlob = await response.blob();
                     if (extension === 'docx') {
                         status.textContent = 'বাংলা Bijoy লেখা শনাক্ত ও Unicode-এ রূপান্তর করা হচ্ছে...';
-                        const bijoyModule = await import('https://esm.sh/bijoy2unicode@latest/docx');
+                        const bijoyModule = await import('https://esm.sh/bijoy2unicode@1.1.1/docx');
                         if (!bijoyModule || typeof bijoyModule.convertDocx !== 'function') {
                             throw new Error('বাংলা লেখা ঠিক করার কনভার্টার লোড হয়নি। মূল ফাইল অপরিবর্তিত আছে।');
                         }
@@ -4061,15 +4061,26 @@ body:has(#agroFishIntroView.active)::after {
                             }
                         });
                     }
-                    if (!document.querySelector('link[data-agro-bengali-font]')) {
-                        const fontLink = document.createElement('link');
-                        fontLink.rel = 'stylesheet';
-                        fontLink.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap';
-                        fontLink.dataset.agroBengaliFont = '1';
-                        document.head.appendChild(fontLink);
+                    let bengaliFontLink = document.querySelector('link[data-agro-bengali-font]');
+                    if (!bengaliFontLink) {
+                        bengaliFontLink = document.createElement('link');
+                        bengaliFontLink.rel = 'stylesheet';
+                        bengaliFontLink.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap';
+                        bengaliFontLink.dataset.agroBengaliFont = '1';
+                        document.head.appendChild(bengaliFontLink);
+                    }
+                    // Ensure Bengali glyphs are available before the editor lays out DOCX runs.
+                    try {
+                        await Promise.race([
+                            document.fonts.load('16px "Noto Sans Bengali"'),
+                            new Promise(resolve => setTimeout(resolve, 5000))
+                        ]);
+                        await document.fonts.ready;
+                    } catch (fontError) {
+                        console.warn('বাংলা ফন্ট লোড করা যায়নি; সিস্টেম ফন্ট ব্যবহার হবে:', fontError);
                     }
                     const editorHost = document.createElement('div');
-                    editorHost.style.cssText = 'width:100%;height:100%;min-height:420px;overflow:hidden;background:#fff;';
+                    editorHost.style.cssText = 'width:100%;height:100%;min-height:420px;overflow:hidden;background:#fff;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-synthesis:none;';
                     body.replaceChildren(editorHost);
                     let wordEditor = null;
                     let wordChanged = false;
@@ -4079,7 +4090,8 @@ body:has(#agroFishIntroView.active)::after {
                         convert: extension !== 'docx',
                         toolbar: true,
                         zoom: isMobileFileView ? 'fit-width' : 1,
-                        fontFamily: 'Noto Sans Bengali, Arial, sans-serif',
+                        // Do not force one font over every run: preserve the document's
+                        // own English and Bengali font styling; editorHost supplies fallbacks.
                         onDocumentChange: () => { wordChanged = true; },
                         onChange: () => { wordChanged = true; },
                         onNotice: notice => { if (notice && notice.message) status.textContent = notice.message; },
