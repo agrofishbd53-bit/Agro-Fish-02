@@ -4206,6 +4206,10 @@ body:has(#agroFishIntroView.active)::after {
                         table.style.cssText = 'border-collapse:collapse;width:max-content;min-width:100%;font:14px Calibri,Arial,sans-serif;background:#fff;';
                         values.forEach((rowValues, ri) => {
                             const tr = document.createElement('tr');
+                            try {
+                                const originalHeight = sheet.row(startRow + ri).height();
+                                if (originalHeight) tr.style.height = Math.max(18, Math.min(300, Number(originalHeight))) + 'px';
+                            } catch (rowStyleError) { /* Default row height. */ }
                             (Array.isArray(rowValues) ? rowValues : [rowValues]).forEach((value, ci) => {
                                 const rowNumber = startRow + ri;
                                 const colNumber = startCol + ci;
@@ -4222,6 +4226,10 @@ body:has(#agroFishIntroView.active)::after {
                                 td.dataset.originalValue = displayText;
                                 td.dataset.originalFormula = sheetCell.formula() || '';
                                 td.style.cssText = 'border:1px solid #d0d7de;padding:5px 7px;min-width:72px;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;vertical-align:middle;';
+                                try {
+                                    const originalWidth = sheet.column(colNumber).width();
+                                    if (originalWidth) td.style.width = Math.max(36, Math.min(500, Number(originalWidth) * 7 + 12)) + 'px';
+                                } catch (columnStyleError) { /* Default column width. */ }
                                 try {
                                     const styles = sheetCell.style(['bold','italic','underline','fontSize','fontFamily','fontColor','fill','horizontalAlignment','verticalAlignment','wrapText','numberFormat']);
                                     if (styles) {
