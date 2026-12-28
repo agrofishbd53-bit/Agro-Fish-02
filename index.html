@@ -4827,17 +4827,18 @@ body:has(#agroFishIntroView.active)::after {
                 sourceRows.forEach(row => {
                     if (!(row.amount > 0)) return;
                     const year = row.date.slice(0, 4);
-                    if (!/^\\d{4}$/.test(year)) return;
+                    if (!/^\d{4}$/.test(year)) return;
                     if (row.type === 'income') yearlyIncomeTotals[year] = (yearlyIncomeTotals[year] || 0) + row.amount;
                     if (row.type === 'expense') yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
                 });
                 const yearlyTotalIncome = Object.values(yearlyIncomeTotals).reduce((sum, amount) => sum + amount, 0);
                 const yearlyTotalExpense = Object.values(yearlyExpenseTotals).reduce((sum, amount) => sum + amount, 0);
-                const yearlyYears = [...new Set([...Object.keys(yearlyIncomeTotals), ...Object.keys(yearlyExpenseTotals)])].sort((a,b) => Number(b) - Number(a));
+                const currentYear = String(new Date().getFullYear());
+                const yearlyYears = [...new Set([currentYear, ...Object.keys(yearlyIncomeTotals), ...Object.keys(yearlyExpenseTotals)])].sort((a,b) => Number(b) - Number(a));
                 const yearlyExpenseRows = yearlyYears.map(year =>
-                    '<div class="finance-year-expense-row"><h3>' + year + ' সাল</h3><div class="finance-year-expense-value"><span>আয়</span><strong class="finance-income-text">' + money(yearlyIncomeTotals[year] || 0) + '</strong></div><div class="finance-year-expense-value"><span>ব্যয়</span><strong class="finance-expense-text">' + money(yearlyExpenseTotals[year] || 0) + '</strong></div></div>'
+                    '<div class="finance-year-expense-row"><h3>' + year + ' সাল</h3><div class="finance-year-expense-value"><strong class="finance-income-text">' + money(yearlyIncomeTotals[year] || 0) + '</strong></div><div class="finance-year-expense-value"><strong class="finance-expense-text">' + money(yearlyExpenseTotals[year] || 0) + '</strong></div></div>'
                 ).join('');
-                const yearlyExpenseBox = '<div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো আয় বা ব্যয়ের রেকর্ড নেই।</div>') + (yearlyYears.length ? '<div class="finance-year-expense-grand-total"><div class="finance-year-expense-total-label">সর্বমোট</div><div><span>সর্বমোট আয়</span><strong class="finance-income-text">' + money(yearlyTotalIncome) + '</strong></div><div><span>সর্বমোট ব্যয়</span><strong class="finance-expense-text">' + money(yearlyTotalExpense) + '</strong></div></div>' : '') + '</div>';
+                const yearlyExpenseBox = '<div class="finance-year-expense-items"><div class="finance-year-expense-row finance-year-expense-heading"><h3>সাল</h3><div class="finance-year-expense-value"><span>আয়</span></div><div class="finance-year-expense-value"><span>ব্যয়</span></div></div>' + (yearlyExpenseRows || '') + '<div class="finance-year-expense-grand-total"><div class="finance-year-expense-total-label">সর্বমোট</div><div><strong class="finance-income-text">' + money(yearlyTotalIncome) + '</strong></div><div><strong class="finance-expense-text">' + money(yearlyTotalExpense) + '</strong></div></div></div>';
                 const expenseToggle = document.getElementById('financeYearExpenseToggle');
                 if (expenseToggle) expenseToggle.setAttribute('aria-pressed', showYearExpenseOnly ? 'true' : 'false');
                 content.innerHTML = showYearExpenseOnly ? yearlyExpenseBox : '<div class="finance-report-summary"><div class="finance-report-box">বার্ষিক মোট আয়<strong style="color:#198754">' + money(income) + '</strong></div><div class="finance-report-box">বার্ষিক মোট ব্যয়<strong style="color:#dc3545">' + money(expense) + '</strong></div><div class="finance-report-box ' + (income - expense < 0 ? 'net-negative' : '') + '">বার্ষিক নিট উদ্বৃত্ত<strong>' + money(income - expense) + '</strong></div></div><h3>মাসভিত্তিক তুলনা</h3><table class="records-table finance-period-table yearly-month-table"><thead><tr><th>মাস</th><th>আয়</th><th>ব্যয়</th><th>নিট উদ্বৃত্ত</th></tr></thead><tbody>' + tableRows + '</tbody></table>';
@@ -8809,6 +8810,8 @@ body:has(#agroFishIntroView.active)::after {
         .finance-year-expense-items { padding:4px 12px; }
         .finance-year-expense-row, .finance-year-expense-grand-total { display:grid; grid-template-columns:minmax(0,.78fr) repeat(2,minmax(0,1fr)); align-items:center; gap:10px; }
         .finance-year-expense-row { padding:13px 2px; border-bottom:1px solid #e5ebe5; }
+        .finance-year-expense-heading { padding-top:9px; padding-bottom:9px; background:#f3f7f2; }
+        .finance-year-expense-heading h3, .finance-year-expense-heading span { font-size:15px; font-weight:800; color:#174b31; }
         .finance-year-expense-row:last-child { border-bottom:0; }
         .finance-year-expense-row h3 { margin:0; color:#174b31; font-size:21px; font-weight:800; }
         .finance-year-expense-value, .finance-year-expense-grand-total > div { display:flex; flex-direction:column; gap:4px; min-width:0; }
