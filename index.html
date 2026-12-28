@@ -4829,7 +4829,7 @@ body:has(#agroFishIntroView.active)::after {
                     if (!/^\d{4}$/.test(year)) return;
                     yearlyExpenseTotals[year] = (yearlyExpenseTotals[year] || 0) + row.amount;
                 });
-                const yearlyExpenseRows = Object.keys(yearlyExpenseTotals).filter(year => yearlyExpenseTotals[year] > 0).sort((a,b) => Number(a) - Number(b)).map(year =>
+                const yearlyExpenseRows = Object.keys(yearlyExpenseTotals).filter(year => yearlyExpenseTotals[year] > 0).sort((a,b) => Number(b) - Number(a)).map(year =>
                     '<div class="finance-year-expense-row"><span>' + year + ' সাল</span><strong>' + money(yearlyExpenseTotals[year]) + '</strong></div>'
                 ).join('');
                 const yearlyExpenseBox = '<div class="finance-year-expense-items">' + (yearlyExpenseRows || '<div class="finance-year-expense-empty">এখনো কোনো খরচের রেকর্ড নেই।</div>') + '</div>';
