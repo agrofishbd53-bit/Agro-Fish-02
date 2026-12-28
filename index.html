@@ -4147,15 +4147,38 @@ body:has(#agroFishIntroView.active)::after {
                     body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
                     status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate);
+                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!window.XLSX);
                     const response = await fetch(url);
                     if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
-                    const workbook = await window.XlsxPopulate.fromDataAsync(await response.arrayBuffer());
+                    const excelArrayBuffer = await response.arrayBuffer();
+                    // XlsxPopulate keeps the workbook editable; SheetJS supplies Excel's
+                    // formatted display strings (dates, number formats and formula results).
+                    const displayWorkbook = window.XLSX.read(excelArrayBuffer, { type: 'array', cellStyles: true, cellDates: false });
+                    const workbook = await window.XlsxPopulate.fromDataAsync(excelArrayBuffer);
                     const sheets = workbook.sheets();
                     let activeSheet = sheets[0];
                     let activeTable = null;
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
+                    const excelColumnName = number => {
+                        let name = '';
+                        while (number > 0) {
+                            const rem = (number - 1) % 26;
+                            name = String.fromCharCode(65 + rem) + name;
+                            number = Math.floor((number - 1) / 26);
+                        }
+                        return name;
+                    };
+                    const excelDisplayText = (value, formattedCell) => {
+                        if (formattedCell && formattedCell.w != null && formattedCell.w !== '') return String(formattedCell.w);
+                        if (value == null) return '';
+                        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return String(value);
+                        if (value && typeof value.text === 'function') return value.text();
+                        if (value && typeof value.richText === 'string') return value.richText;
+                        if (value && typeof value.text === 'string') return value.text;
+                        return '';
+                    };
                     const parseCellValue = value => {
                         const text = String(value ?? '').trim();
                         if (text === '') return null;
@@ -4178,21 +4201,42 @@ body:has(#agroFishIntroView.active)::after {
                         const values = range.value();
                         const startRow = range.startCell().rowNumber();
                         const startCol = range.startCell().columnNumber();
+                        const displaySheet = displayWorkbook.Sheets[sheet.name()] || {};
                         const table = document.createElement('table');
-                        table.style.cssText = 'border-collapse:collapse;width:max-content;min-width:100%;font:14px Arial,sans-serif;';
+                        table.style.cssText = 'border-collapse:collapse;width:max-content;min-width:100%;font:14px Calibri,Arial,sans-serif;background:#fff;';
                         values.forEach((rowValues, ri) => {
                             const tr = document.createElement('tr');
                             (Array.isArray(rowValues) ? rowValues : [rowValues]).forEach((value, ci) => {
+                                const rowNumber = startRow + ri;
+                                const colNumber = startCol + ci;
+                                const address = excelColumnName(colNumber) + rowNumber;
+                                const formattedCell = displaySheet[address];
+                                const sheetCell = sheet.cell(rowNumber, colNumber);
                                 const td = document.createElement('td');
-                                const sheetCell = sheet.cell(startRow + ri, startCol + ci);
+                                const displayText = excelDisplayText(value, formattedCell);
                                 td.contentEditable = 'true';
                                 td.spellcheck = false;
-                                td.textContent = value == null ? '' : String(value);
-                                td.dataset.row = String(startRow + ri);
-                                td.dataset.col = String(startCol + ci);
-                                td.dataset.originalValue = value == null ? '' : String(value);
+                                td.textContent = displayText;
+                                td.dataset.row = String(rowNumber);
+                                td.dataset.col = String(colNumber);
+                                td.dataset.originalValue = displayText;
                                 td.dataset.originalFormula = sheetCell.formula() || '';
-                                td.style.cssText = 'border:1px solid #aab3aa;padding:8px;min-width:95px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;';
+                                td.style.cssText = 'border:1px solid #d0d7de;padding:5px 7px;min-width:72px;max-width:360px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;vertical-align:middle;';
+                                try {
+                                    const styles = sheetCell.style(['bold','italic','underline','fontSize','fontFamily','fontColor','fill','horizontalAlignment','verticalAlignment','wrapText','numberFormat']);
+                                    if (styles) {
+                                        if (styles.bold) td.style.fontWeight = '700';
+                                        if (styles.italic) td.style.fontStyle = 'italic';
+                                        if (styles.underline) td.style.textDecoration = 'underline';
+                                        if (styles.fontSize) td.style.fontSize = Math.max(9, Math.min(32, Number(styles.fontSize))) + 'pt';
+                                        if (styles.fontFamily) td.style.fontFamily = '"' + String(styles.fontFamily).replace(/["<>]/g, '') + '",Calibri,Arial,sans-serif';
+                                        if (styles.fontColor && typeof styles.fontColor === 'string') td.style.color = '#' + styles.fontColor.replace(/^#/,'');
+                                        if (styles.horizontalAlignment) td.style.textAlign = String(styles.horizontalAlignment).toLowerCase();
+                                        if (styles.verticalAlignment) td.style.verticalAlign = String(styles.verticalAlignment).toLowerCase();
+                                        if (styles.wrapText) td.style.whiteSpace = 'pre-wrap';
+                                        if (styles.fill && styles.fill.color && styles.fill.color.rgb) td.style.backgroundColor = '#' + styles.fill.color.rgb.slice(-6);
+                                    }
+                                } catch (styleError) { /* Keep default cell appearance if a style is unsupported. */ }
                                 td.addEventListener('focus', () => { td.style.outline = '2px solid #16a34a'; });
                                 td.addEventListener('blur', () => { td.style.outline = ''; });
                                 tr.appendChild(td);
