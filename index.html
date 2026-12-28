@@ -4009,6 +4009,11 @@ body:has(#agroFishIntroView.active)::after {
                 if (verifyError || !downloadedBlob || downloadedBlob.size !== blob.size) {
                     throw new Error('সেভ করা ফাইল আবার পড়ে যাচাই করা যায়নি। আগের ফাইলটি নিরাপদ রাখা হয়েছে।' + (verifyError ? ' ' + verifyError.message : ''));
                 }
+                const originalBytes = new Uint8Array(await blob.arrayBuffer());
+                const storedBytes = new Uint8Array(await downloadedBlob.arrayBuffer());
+                if (originalBytes.length !== storedBytes.length || originalBytes.some((byte, index) => byte !== storedBytes[index])) {
+                    throw new Error('আপলোডের পর ফাইলের তথ্য হুবহু মেলেনি। আগের ফাইলটি নিরাপদ রাখা হয়েছে।');
+                }
                 const { data: confirmedRow, error: confirmError } = await supabaseClient.from('documents')
                     .select('id,file_path').eq('id', record.id).single();
                 if (confirmError || !confirmedRow || String(confirmedRow.file_path) !== String(newPath)) {
