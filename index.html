@@ -158,6 +158,14 @@
             #financeReportContent .records-table th { font-size:clamp(12px,2.8vw,15px); padding:7px 3px; }
             #financeReportContent .records-table td { font-size:clamp(13px,3vw,16px); padding:8px 3px; }
             #financeSavedView .records-table th, #financeSavedView .records-table td { font-size:clamp(7px,1.8vw,10px); padding:3px 2px; }
+            /* Fit all 12 yearly comparison months on one mobile screen without changing desktop layout. */
+            #financeReportContent.yearly-report { margin-top:4px; }
+            #financeReportContent.yearly-report .finance-report-summary { gap:3px; margin-bottom:5px; }
+            #financeReportContent.yearly-report .finance-report-box { padding:4px 2px; font-size:clamp(9px,2.5vw,11px); line-height:1.15; }
+            #financeReportContent.yearly-report .finance-report-box strong { margin-top:2px; font-size:clamp(11px,3vw,13px); }
+            #financeReportContent.yearly-report h3 { font-size:12px; margin:4px 0 3px; }
+            #financeReportContent.yearly-report .yearly-month-table th,
+            #financeReportContent.yearly-report .yearly-month-table td { font-size:clamp(8px,2.25vw,10px); line-height:1.05; padding:2px 1px; }
         }
         @media (max-width:700px) {
             .document-form-row-3 { grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
@@ -4725,6 +4733,7 @@ body:has(#agroFishIntroView.active)::after {
             const content = document.getElementById('financeReportContent');
             if (!content) return;
             const monthly = document.getElementById('financeMonthlyControls').style.display !== 'none';
+            content.classList.toggle('yearly-report', !monthly);
             const selectedMonth = document.getElementById('financeReportMonth').value;
             const selectedYear = Number(document.getElementById('financeReportYear').value);
             const sourceRows = getFinanceModuleRows().map(row => {
