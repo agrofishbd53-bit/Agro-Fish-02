@@ -4224,12 +4224,13 @@ body:has(#agroFishIntroView.active)::after {
                                 else targetCell.value(parseCellValue(editedText));
                             }
                         };
-                        activeGridInstance = window.jspreadsheet(grid, config);
-                        if (Array.isArray(activeGridInstance)) activeGridInstance = activeGridInstance[0];
-                        if (activeGridInstance && Array.isArray(activeGridInstance.worksheets)) {
-                            activeGridInstance = activeGridInstance.worksheets[0];
+                        // Jspreadsheet CE v5 initializes the grid on the supplied DOM element.
+                        // Do not treat its return value as the success signal; the public
+                        // integration API is the rendered grid itself.
+                        window.jspreadsheet(grid, config);
+                        if (!grid.childElementCount) {
+                            throw new Error('স্প্রেডশিট গ্রিড তৈরি হয়নি। লাইব্রেরির লোড বা ফাইলের গঠন পরীক্ষা করুন।');
                         }
-                        if (!activeGridInstance) throw new Error('Excel এডিটর চালু করা যায়নি।');
                         sheetTabs.querySelectorAll('button').forEach((button, index) => {
                             button.style.background = index === sheetIndex ? '#15803d' : '#fff';
                             button.style.color = index === sheetIndex ? '#fff' : '#14532d';
