@@ -3979,6 +3979,15 @@ body:has(#agroFishIntroView.active)::after {
             return true;
         }
 
+        function isAllowedDocumentFile(file) {
+            const minBytes = 5 * 1024;
+            const maxBytes = 50 * 1024 * 1024;
+            if (!file) return false;
+            if (file.size < minBytes) { alert('ফাইলের সর্বনিম্ন আকার ৫ KB হতে হবে।'); return false; }
+            if (file.size > maxBytes) { alert('ফাইলের সর্বোচ্চ আকার ৫০ MB হতে পারবে।'); return false; }
+            return true;
+        }
+
         async function openStoredFile(path, title, hideFallback) {
             const oldViewer = document.getElementById('agroFishFileViewer');
             if (oldViewer) oldViewer.remove();
@@ -7104,7 +7113,7 @@ body:has(#agroFishIntroView.active)::after {
                 (missingTitle ? titleInput : fileInput).focus();
                 return;
             }
-            if (!isAllowedUploadFile(file)) return;
+            if (!isAllowedDocumentFile(file)) return;
             if (!currentUser) return alert('আগে লগইন করুন');
 
             const name = document.getElementById('docName').value.trim();
@@ -7196,7 +7205,7 @@ body:has(#agroFishIntroView.active)::after {
                 newFilePath = oldFilePath;
 
                 if (newFile) {
-                    if (!isAllowedUploadFile(newFile)) return;
+                    if (!isAllowedDocumentFile(newFile)) return;
                     const safeName = newFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                     newFilePath = currentUser.id + '/document_' + Date.now() + '_' + safeName;
                     const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(newFilePath, newFile);
