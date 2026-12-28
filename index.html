@@ -4217,6 +4217,22 @@ body:has(#agroFishIntroView.active)::after {
                     if (!parsedWorkbook || !Array.isArray(parsedWorkbook.worksheets) || !parsedWorkbook.worksheets.length) {
                         throw new Error('Excel ফাইলের শিট পড়া যায়নি।');
                     }
+                    const excelChangedCells = parsedWorkbook.worksheets.map(() => new Map());
+                    const parseCellValue = value => {
+                        if (value === null || value === undefined || value === '') return null;
+                        if (typeof value === 'number' || typeof value === 'boolean') return value;
+                        const text = String(value);
+                        if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
+                        return text;
+                    };
+                    // Capture committed cell edits and their coordinates directly from Jspreadsheet CE v5.
+                    parsedWorkbook.worksheets.forEach((sheet, sheetIndex) => {
+                        sheet.onchange = (worksheet, cell, columnIndex, rowIndex, newValue) => {
+                            excelChangedCells[sheetIndex].set(rowIndex + ':' + columnIndex, {
+                                rowIndex, columnIndex, value: newValue
+                            });
+                        };
+                    });
                     const sheetTabs = document.createElement('div');
                     sheetTabs.style.cssText = 'display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;position:sticky;top:0;background:#fff;z-index:2;';
                     const grid = document.createElement('div');
@@ -4239,23 +4255,7 @@ body:has(#agroFishIntroView.active)::after {
                     if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
                         throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
                     }
-                    // Take the baseline from the actual editable grids, not from a
-                    // separately parsed workbook representation whose cell shape can differ.
-                    const excelInitialGridData = worksheetInstances.map(instance => {
-                        if (!instance || typeof instance.getData !== 'function') {
-                            throw new Error('Excel শিটের প্রাথমিক তথ্য পড়া যায়নি।');
-                        }
-                        return instance.getData().map(row => Array.isArray(row) ? row.slice() : []);
-                    });
-                    // Keep the original workbook and styles; write only cells changed
-                    // relative to the exact values initially shown in the editor.
-                    const parseCellValue = value => {
-                        if (value === null || value === undefined || value === '') return null;
-                        if (typeof value === 'number' || typeof value === 'boolean') return value;
-                        const text = String(value);
-                        if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
-                        return text;
-                    };
+                    // Keep original workbook formatting and apply only committed cell edits.
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
@@ -4264,28 +4264,17 @@ body:has(#agroFishIntroView.active)::after {
                             const record = documents.find(item => String(item.file_path) === String(path));
                             if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
-                            worksheetInstances.forEach((instance, sheetIndex) => {
-                                if (!instance || typeof instance.getData !== 'function') {
-                                    throw new Error('Excel শিটের সম্পাদিত তথ্য পড়া যায়নি।');
-                                }
-                                const currentData = instance.getData();
-                                const initialData = excelInitialGridData[sheetIndex] || [];
+                            excelChangedCells.forEach((changes, sheetIndex) => {
                                 const targetSheet = workbookSheets[sheetIndex];
-                                if (!Array.isArray(currentData)) throw new Error('Excel শিটের তথ্যের গঠন সঠিক নয়।');
-                                currentData.forEach((row, rowIndex) => {
-                                    if (!Array.isArray(row)) return;
-                                    row.forEach((value, columnIndex) => {
-                                        const originalValue = initialData[rowIndex] && initialData[rowIndex][columnIndex] !== undefined
-                                            ? initialData[rowIndex][columnIndex] : null;
-                                        if (String(value ?? '') === String(originalValue ?? '')) return;
-                                        const targetCell = targetSheet.cell(rowIndex + 1, columnIndex + 1);
-                                        const parsedValue = parseCellValue(value);
-                                        if (parsedValue && typeof parsedValue === 'object' && Object.prototype.hasOwnProperty.call(parsedValue, 'formula')) {
-                                            targetCell.formula(parsedValue.formula);
-                                        } else {
-                                            targetCell.value(parsedValue);
-                                        }
-                                    });
+                                if (!targetSheet) throw new Error('Excel শিটের সংরক্ষণের অবস্থান পাওয়া যায়নি।');
+                                changes.forEach(change => {
+                                    const targetCell = targetSheet.cell(change.rowIndex + 1, change.columnIndex + 1);
+                                    const parsedValue = parseCellValue(change.value);
+                                    if (parsedValue && typeof parsedValue === 'object' && Object.prototype.hasOwnProperty.call(parsedValue, 'formula')) {
+                                        targetCell.formula(parsedValue.formula);
+                                    } else {
+                                        targetCell.value(parsedValue);
+                                    }
                                 });
                             });
                             const blob = await workbook.outputAsync();
@@ -4294,31 +4283,23 @@ body:has(#agroFishIntroView.active)::after {
                             // before uploading it as the saved document.
                             const verificationWorkbook = await window.XlsxPopulate.fromDataAsync(await blob.arrayBuffer());
                             const verificationSheets = verificationWorkbook.sheets();
-                            for (let sheetIndex = 0; sheetIndex < worksheetInstances.length; sheetIndex++) {
-                                const currentData = worksheetInstances[sheetIndex].getData();
-                                const initialData = excelInitialGridData[sheetIndex] || [];
+                            excelChangedCells.forEach((changes, sheetIndex) => {
                                 const verifySheet = verificationSheets[sheetIndex];
                                 if (!verifySheet) throw new Error('সেভ করা Excel ফাইলে শিট যাচাই করা যায়নি।');
-                                currentData.forEach((row, rowIndex) => {
-                                    if (!Array.isArray(row)) return;
-                                    row.forEach((value, columnIndex) => {
-                                        const originalValue = initialData[rowIndex] && initialData[rowIndex][columnIndex] !== undefined
-                                            ? initialData[rowIndex][columnIndex] : null;
-                                        if (String(value ?? '') === String(originalValue ?? '')) return;
-                                        const verifyCell = verifySheet.cell(rowIndex + 1, columnIndex + 1);
-                                        const parsedValue = parseCellValue(value);
-                                        if (parsedValue && typeof parsedValue === 'object' && Object.prototype.hasOwnProperty.call(parsedValue, 'formula')) {
-                                            const savedFormula = String(verifyCell.formula() || '').replace(/^=/, '');
-                                            if (savedFormula !== parsedValue.formula) throw new Error('Excel-এর একটি পরিবর্তিত সূত্র সেভ হওয়ার পর মেলেনি।');
-                                        } else {
-                                            const savedValue = verifyCell.value();
-                                            if (String(savedValue ?? '') !== String(parsedValue ?? '')) {
-                                                throw new Error('Excel-এর একটি পরিবর্তিত ঘর সেভ হওয়ার পর মেলেনি।');
-                                            }
+                                changes.forEach(change => {
+                                    const verifyCell = verifySheet.cell(change.rowIndex + 1, change.columnIndex + 1);
+                                    const parsedValue = parseCellValue(change.value);
+                                    if (parsedValue && typeof parsedValue === 'object' && Object.prototype.hasOwnProperty.call(parsedValue, 'formula')) {
+                                        const savedFormula = String(verifyCell.formula() || '').replace(/^=/, '');
+                                        if (savedFormula !== parsedValue.formula) throw new Error('Excel-এর একটি পরিবর্তিত সূত্র সেভ হওয়ার পর মেলেনি।');
+                                    } else {
+                                        const savedValue = verifyCell.value();
+                                        if (String(savedValue ?? '') !== String(parsedValue ?? '')) {
+                                            throw new Error('Excel-এর একটি পরিবর্তিত ঘর সেভ হওয়ার পর মেলেনি।');
                                         }
-                                    });
+                                    }
                                 });
-                            }
+                            });
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
                             const details = getDocumentDetails(record);
                             const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
