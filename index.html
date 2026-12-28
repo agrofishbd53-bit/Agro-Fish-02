@@ -4042,13 +4042,32 @@ body:has(#agroFishIntroView.active)::after {
                     script.onerror = () => reject(new Error('প্রিভিউ লাইব্রেরি লোড হয়নি'));
                     document.head.appendChild(script);
                 });
-                if (/^(docx|doc|rtf|xls)$/.test(extension)) {
+                if (/^(docx|doc|rtf)$/.test(extension)) {
                     body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;';
                     status.textContent = 'Word সম্পাদনা ব্যবস্থা লোড হচ্ছে...';
                     await loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount);
                     const response = await fetch(url);
                     if (!response.ok) throw new Error('Word ফাইল ডাউনলোড করা যায়নি');
-                    const fileBlob = await response.blob();
+                    let fileBlob = await response.blob();
+                    if (extension === 'docx') {
+                        status.textContent = 'বাংলা Bijoy লেখা শনাক্ত ও Unicode-এ রূপান্তর করা হচ্ছে...';
+                        const bijoyModule = await import('https://esm.sh/bijoy2unicode@latest/docx');
+                        if (!bijoyModule || typeof bijoyModule.convertDocx !== 'function') {
+                            throw new Error('বাংলা লেখা ঠিক করার কনভার্টার লোড হয়নি। মূল ফাইল অপরিবর্তিত আছে।');
+                        }
+                        fileBlob = await bijoyModule.convertDocx(fileBlob, {
+                            onProgress: info => {
+                                if (info && typeof info.percent === 'number') status.textContent = 'বাংলা লেখা ঠিক করা হচ্ছে... ' + info.percent + '%';
+                            }
+                        });
+                    }
+                    if (!document.querySelector('link[data-agro-bengali-font]')) {
+                        const fontLink = document.createElement('link');
+                        fontLink.rel = 'stylesheet';
+                        fontLink.href = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap';
+                        fontLink.dataset.agroBengaliFont = '1';
+                        document.head.appendChild(fontLink);
+                    }
                     const editorHost = document.createElement('div');
                     editorHost.style.cssText = 'width:100%;height:100%;min-height:420px;overflow:hidden;background:#fff;';
                     body.replaceChildren(editorHost);
@@ -4060,6 +4079,7 @@ body:has(#agroFishIntroView.active)::after {
                         convert: extension !== 'docx',
                         toolbar: true,
                         zoom: isMobileFileView ? 'fit-width' : 1,
+                        fontFamily: 'Noto Sans Bengali, Arial, sans-serif',
                         onDocumentChange: () => { wordChanged = true; },
                         onChange: () => { wordChanged = true; },
                         onNotice: notice => { if (notice && notice.message) status.textContent = notice.message; },
