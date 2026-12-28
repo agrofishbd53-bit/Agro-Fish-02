@@ -4728,7 +4728,10 @@ body:has(#agroFishIntroView.active)::after {
             document.getElementById('financeYearlyControls').style.display = reportType === 'yearly' ? 'grid' : 'none';
             document.getElementById('financeReportTitle').textContent = reportType === 'monthly' ? 'মাসিক আয়-ব্যয়' : 'বার্ষিক আয়-ব্যয়';
             const reportBackbar = document.getElementById('sectionBackbar');
-            if (reportBackbar) reportBackbar.style.display = 'none';
+            if (reportBackbar) {
+                reportBackbar.classList.remove('visible');
+                reportBackbar.style.setProperty('display', 'none', 'important');
+            }
             const now = new Date();
             if (reportType === 'monthly' && !document.getElementById('financeReportMonth').value) {
                 document.getElementById('financeReportMonth').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
@@ -4769,7 +4772,10 @@ body:has(#agroFishIntroView.active)::after {
             const yearControls = document.getElementById('financeYearlyControls');
             if (yearControls) yearControls.style.display = monthly ? 'none' : 'grid';
             const sharedBackbar = document.getElementById('sectionBackbar');
-            if (sharedBackbar) sharedBackbar.style.display = 'none';
+            if (sharedBackbar) {
+                sharedBackbar.classList.remove('visible');
+                sharedBackbar.style.setProperty('display', 'none', 'important');
+            }
             const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
