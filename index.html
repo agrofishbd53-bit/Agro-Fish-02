@@ -12115,3 +12115,64 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
+
+
+<style id="required-star-red-bold">
+/* Only required-field asterisks are emphasized; surrounding label text is unchanged. */
+#appContainer label .required-star,
+#appContainer label span[style*="color:red"] {
+    color:#e00000 !important;
+    font-weight:900 !important;
+}
+</style>
+<script id="required-star-highlighter">
+(function () {
+    function highlightRequiredStars(root) {
+        if (!root) return;
+        const labels = [];
+        if (root.nodeType === 1 && root.matches && root.matches('#appContainer label')) labels.push(root);
+        if (root.querySelectorAll) labels.push(...root.querySelectorAll('#appContainer label'));
+        labels.forEach(function(label) {
+            const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+            const nodes = [];
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.nodeValue.includes('*') && !(node.parentElement && node.parentElement.closest('.required-star'))) nodes.push(node);
+            }
+            nodes.forEach(function(node) {
+                const parts = node.nodeValue.split('*');
+                const fragment = document.createDocumentFragment();
+                parts.forEach(function(part, index) {
+                    if (part) fragment.appendChild(document.createTextNode(part));
+                    if (index < parts.length - 1) {
+                        const star = document.createElement('span');
+                        star.className = 'required-star';
+                        star.textContent = '*';
+                        fragment.appendChild(star);
+                    }
+                });
+                node.parentNode.replaceChild(fragment, node);
+            });
+            label.querySelectorAll('span').forEach(function(span) {
+                if (span.textContent.trim() === '*') {
+                    span.classList.add('required-star');
+                    span.style.setProperty('color', '#e00000', 'important');
+                    span.style.setProperty('font-weight', '900', 'important');
+                }
+            });
+        });
+    }
+    highlightRequiredStars(document);
+    const observer = new MutationObserver(function(records) {
+        records.forEach(function(record) {
+            record.addedNodes.forEach(function(node) {
+                if (node.nodeType === 1) highlightRequiredStars(node);
+                else if (node.nodeType === 3 && node.parentElement && node.parentElement.closest('#appContainer label')) {
+                    highlightRequiredStars(node.parentElement.closest('label'));
+                }
+            });
+        });
+    });
+    observer.observe(document.getElementById('appContainer') || document.body, {childList:true,subtree:true});
+})();
+</script>
