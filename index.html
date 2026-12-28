@@ -4776,7 +4776,7 @@ body:has(#agroFishIntroView.active)::after {
                 sharedBackbar.classList.remove('visible');
                 sharedBackbar.style.setProperty('display', 'none', 'important');
             }
-            const sourceRows = financeData.filter(row => !isOtherModuleTransaction(row)).map(row => {
+            const sourceRows = getFinanceModuleRows().map(row => {
                 const info = getFinanceDetails(row);
                 const rawDate = row.transaction_date || info.transactionDate || row.created_at || '';
                 const date = String(rawDate).slice(0, 10);
