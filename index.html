@@ -4084,11 +4084,14 @@ body:has(#agroFishIntroView.active)::after {
                             const tr = document.createElement('tr');
                             (Array.isArray(rowValues) ? rowValues : [rowValues]).forEach((value, ci) => {
                                 const td = document.createElement('td');
+                                const sheetCell = sheet.cell(startRow + ri, startCol + ci);
                                 td.contentEditable = 'true';
                                 td.spellcheck = false;
                                 td.textContent = value == null ? '' : String(value);
                                 td.dataset.row = String(startRow + ri);
                                 td.dataset.col = String(startCol + ci);
+                                td.dataset.originalValue = value == null ? '' : String(value);
+                                td.dataset.originalFormula = sheetCell.formula() || '';
                                 td.style.cssText = 'border:1px solid #aab3aa;padding:8px;min-width:95px;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#222;outline-offset:-2px;';
                                 td.addEventListener('focus', () => { td.style.outline = '2px solid #16a34a'; });
                                 td.addEventListener('blur', () => { td.style.outline = ''; });
@@ -4121,7 +4124,11 @@ body:has(#agroFishIntroView.active)::after {
                         try {
                             if (activeTable) {
                                 activeTable.querySelectorAll('td[contenteditable="true"]').forEach(cell => {
-                                    activeSheet.cell(Number(cell.dataset.row), Number(cell.dataset.col)).value(parseCellValue(cell.textContent));
+                                    const editedText = cell.textContent;
+                                    if (editedText === cell.dataset.originalValue) return;
+                                    const targetCell = activeSheet.cell(Number(cell.dataset.row), Number(cell.dataset.col));
+                                    if (editedText.trim().startsWith('=')) targetCell.formula(editedText.trim().slice(1));
+                                    else targetCell.value(parseCellValue(editedText));
                                 });
                             }
                             const blob = await workbook.outputAsync('blob');
