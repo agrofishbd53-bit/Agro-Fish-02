@@ -4220,6 +4220,7 @@ body:has(#agroFishIntroView.active)::after {
                     const grid = document.createElement('div');
                     grid.style.cssText = 'width:100%;min-height:260px;background:#fff;';
                     body.replaceChildren(sheetTabs, grid);
+                    const invalidExcelDateCells = new Set();
                     let worksheetInstances = [];
                     try {
                         // This is the documented CE v5 + TabularJS integration.
@@ -4327,11 +4328,14 @@ body:has(#agroFishIntroView.active)::after {
                                 }
                                 const numberFormat = getDateFormat(targetCell);
                                 if (isExcelDateFormat(numberFormat)) {
+                                    const dateKey = sheetIndex + ':' + rowNumber + ':' + columnNumber;
                                     const dateValue = parseExcelDateInput(value, numberFormat);
                                     if (dateValue === undefined) {
+                                        invalidExcelDateCells.add(dateKey);
                                         status.textContent = 'তারিখটি Excel ঘরের তারিখের ফরম্যাট অনুযায়ী লিখুন। উদাহরণ: 29/12/2026';
                                         return;
                                     }
+                                    invalidExcelDateCells.delete(dateKey);
                                     targetCell.value(dateValue);
                                     return;
                                 }
@@ -4363,6 +4367,7 @@ body:has(#agroFishIntroView.active)::after {
                             const record = documents.find(item => String(item.file_path) === String(path));
                             if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
                             if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
+                            if (invalidExcelDateCells.size) throw new Error('এক বা একাধিক তারিখ সঠিক ফরম্যাটে লেখা হয়নি। লাল/ভুল তারিখের ঘরগুলো ঠিক করে আবার সেভ করুন।');
                             const blob = await workbook.outputAsync('blob');
                             if (!(blob instanceof Blob) || blob.size < 100) throw new Error('Excel ফাইল তৈরি করা যায়নি; মূল ফাইলের তথ্য অক্ষত রাখা হয়েছে।');
                             const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
