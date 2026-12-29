@@ -3612,7 +3612,7 @@ body:has(#agroFishIntroView.active)::after {
         async function ensureSupabaseClient() {
             if (supabaseClient && supabaseClient.auth) return supabaseClient;
             if (window.supabase && window.supabase.createClient) {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
                 return supabaseClient;
             }
             const sources = [
@@ -3634,7 +3634,7 @@ body:has(#agroFishIntroView.active)::after {
                         script.onerror = () => reject(new Error('CDN থেকে Supabase ফাইল আনা যায়নি: ' + url));
                         document.head.appendChild(script);
                     });
-                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true } });
                     return supabaseClient;
                 } catch (error) {
                     lastError = error;
@@ -3658,8 +3658,12 @@ body:has(#agroFishIntroView.active)::after {
         // Authentication Functions
         async function checkSession() {
             const status = document.getElementById('authStatus');
-            showAuth();
+            // Keep the login screen hidden until Supabase finishes restoring the saved session.
+            // This prevents a refresh or slow connection from looking like an automatic logout.
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('appContainer').classList.add('hidden');
             status.style.color = '#555';
+            status.textContent = 'আগের লগইন যাচাই করা হচ্ছে...';
             let session = null;
             try {
                 await ensureSupabaseClient();
