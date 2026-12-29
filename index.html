@@ -4187,47 +4187,6 @@ body:has(#agroFishIntroView.active)::after {
                             saveFile.textContent = 'পরিবর্তন সেভ';
                         }
                     };
-                } else {
-                                    targetCell.value(parsedValue);
-                                }
-                            }
-                        });
-                    } catch (gridError) {
-                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
-                    }
-                    if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
-                        throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
-                    }
-                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
-                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
-                    }
-                    // Jspreadsheet owns the visible multi-sheet tabs. Its root-level onchange
-                    // handler maps each edit to the matching sheet, preserving untouched dates and formulas,
-                    // styles and all other untouched workbook content remain preserved.
-                    saveFile.onclick = async () => {
-                        if (saveFile.disabled) return;
-                        saveFile.disabled = true;
-                        saveFile.textContent = 'সেভ হচ্ছে...';
-                        try {
-                            const record = documents.find(item => String(item.file_path) === String(path));
-                            if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
-                            if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
-                            if (invalidExcelDateCells.size) throw new Error('এক বা একাধিক তারিখ সঠিক ফরম্যাটে লেখা হয়নি। লাল/ভুল তারিখের ঘরগুলো ঠিক করে আবার সেভ করুন।');
-                            const blob = await workbook.outputAsync('blob');
-                            if (!(blob instanceof Blob) || blob.size < 100) throw new Error('Excel ফাইল তৈরি করা যায়নি; মূল ফাইলের তথ্য অক্ষত রাখা হয়েছে।');
-                            const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const details = getDocumentDetails(record);
-                            const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString() };
-                            await persistEditedDocument(record, path, newPath, blob, updatedDetails);
-                            status.textContent = 'Excel-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
-                            alert('Excel ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
-                        } catch (saveError) {
-                            alert(saveError && saveError.message ? saveError.message : 'Excel সেভ করা যায়নি');
-                        } finally {
-                            saveFile.disabled = false;
-                            saveFile.textContent = 'পরিবর্তন সেভ';
-                        }
-                    };
                 } else if (extension === 'xlsx') {
                     saveFile.style.display = 'inline-block';
                     body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
