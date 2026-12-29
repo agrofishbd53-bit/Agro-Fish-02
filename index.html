@@ -4233,16 +4233,128 @@ body:has(#agroFishIntroView.active)::after {
                     if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
                         throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
                     }
-                    // Jspreadsheet creates its own worksheet tabs when tabs:true is used.
-                    // Keep the existing workbook data and styles in XlsxPopulate, then
-                    // copy only cells actually changed in the grid back before saving.
+                    // Write edits from each visible worksheet directly into the matching
+                    // XlsxPopulate worksheet. This keeps untouched cells and their original
+                    // Excel styles/date serials exactly as they were in the uploaded workbook.
                     const parseCellValue = value => {
                         if (value === null || value === undefined || value === '') return null;
                         if (typeof value === 'number' || typeof value === 'boolean') return value;
                         const text = String(value);
                         if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
+                        if (/^(true|false)$/i.test(text.trim())) return text.trim().toLowerCase() === 'true';
+                        // Keep leading-zero identifiers as text.
+                        if (!/^[-+]?0\\d+/.test(text.trim()) && /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text.trim())) return Number(text.trim());
                         return text;
                     };
+                    const getDateFormat = cell => {
+                        try { return String(cell.style('numberFormat') || ''); }
+                        catch (formatError) { return ''; }
+                    };
+                    const isExcelDateFormat = format => {
+                        const clean = String(format || '').split(';')[0]
+                            .replace(/"[^"]*"/g, '')
+                            .replace(/\\[[^\\]]*\\]/g, '')
+                            .replace(/\\\\./g, '');
+                        return /d{1,4}|y{2,4}/i.test(clean);
+                    };
+                    const parseExcelDateInput = (value, format) => {
+                        if (value === null || value === undefined || String(value).trim() === '') return null;
+                        if (value instanceof Date && !Number.isNaN(value.getTime())) {
+                            return window.XlsxPopulate.dateToNumber(new Date(value.getFullYear(), value.getMonth(), value.getDate()));
+                        }
+                        if (typeof value === 'number' && Number.isFinite(value)) return value;
+                        const raw = String(value).trim();
+                        if (/^\\d+(?:\\.\\d+)?$/.test(raw)) return Number(raw);
+                        let year, month, day;
+                        let match = raw.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/);
+                        if (match) {
+                            year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+                        } else {
+                            match = raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2,4})$/);
+                            if (!match) {
+                                const parsed = Date.parse(raw);
+                                if (!Number.isNaN(parsed)) {
+                                    const parsedDate = new Date(parsed);
+                                    year = parsedDate.getFullYear(); month = parsedDate.getMonth() + 1; day = parsedDate.getDate();
+                                } else {
+                                    return undefined;
+                                }
+                            } else {
+                                const cleanFormat = String(format || '').split(';')[0]
+                                    .replace(/"[^"]*"/g, '')
+                                    .replace(/\\[[^\\]]*\\]/g, '');
+                                const tokens = [...cleanFormat.matchAll(/d+|m+|y+/ig)]
+                                    .map(token => ({ type: token[0][0].toLowerCase(), index: token.index }))
+                                    .filter((token, index, all) => all.findIndex(item => item.type === token.type) === index)
+                                    .sort((a, b) => a.index - b.index)
+                                    .map(token => token.type);
+                                const order = tokens.length >= 3 ? tokens.slice(0, 3) : ['d', 'm', 'y'];
+                                const parts = [Number(match[1]), Number(match[2]), Number(match[3])];
+                                const values = {};
+                                order.forEach((type, index) => { values[type] = parts[index]; });
+                                if (values.y === undefined) values.y = parts[2];
+                                if (values.d === undefined || values.m === undefined) return undefined;
+                                day = values.d; month = values.m; year = values.y;
+                                if (year < 100) year += year <= 29 ? 2000 : 1900;
+                            }
+                        }
+                        if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day) ||
+                            year < 1900 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31) return undefined;
+                        const date = new Date(year, month - 1, day);
+                        if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return undefined;
+                        return window.XlsxPopulate.dateToNumber(date);
+                    };
+                    const configuredSheets = parsedWorkbook.worksheets.map((sourceSheet, sheetIndex) => ({
+                        ...sourceSheet,
+                        onchange: (instance, cell, x, y, value) => {
+                            const rowNumber = Number(y) + 1;
+                            const columnNumber = Number(x) + 1;
+                            if (!Number.isInteger(rowNumber) || rowNumber < 1 || !Number.isInteger(columnNumber) || columnNumber < 1) return;
+                            const targetSheet = sheets[sheetIndex];
+                            if (!targetSheet) return;
+                            const targetCell = targetSheet.cell(rowNumber, columnNumber);
+                            const editedText = String(value ?? '');
+                            if (editedText.trim().startsWith('=')) {
+                                targetCell.formula(editedText.trim().slice(1));
+                                return;
+                            }
+                            const numberFormat = getDateFormat(targetCell);
+                            if (isExcelDateFormat(numberFormat)) {
+                                const dateValue = parseExcelDateInput(value, numberFormat);
+                                if (dateValue === undefined) {
+                                    status.textContent = 'তারিখটি Excel ঘরের তারিখের ফরম্যাট অনুযায়ী লিখুন। উদাহরণ: 29/12/2026';
+                                    return;
+                                }
+                                targetCell.value(dateValue);
+                                return;
+                            }
+                            const parsedValue = parseCellValue(value);
+                            if (parsedValue && typeof parsedValue === 'object' && parsedValue.formula) {
+                                targetCell.formula(parsedValue.formula);
+                            } else {
+                                targetCell.value(parsedValue);
+                            }
+                        }
+                    }));
+                    let worksheetInstances = [];
+                    try {
+                        worksheetInstances = window.jspreadsheet(grid, {
+                            ...parsedWorkbook,
+                            worksheets: configuredSheets,
+                            tabs: true
+                        });
+                    } catch (gridError) {
+                        throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
+                    }
+                    if (!Array.isArray(worksheetInstances) || worksheetInstances.length !== parsedWorkbook.worksheets.length) {
+                        throw new Error('Excel শিট এডিটর তৈরি হয়নি। Jspreadsheet-এর শিট ইনস্ট্যান্স পাওয়া যায়নি।');
+                    }
+                    if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
+                        throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
+                    }
+                    // Jspreadsheet owns the visible multi-sheet tabs. Each worksheet's
+                    // onchange handler above updates only edited cells, so dates, formulas,
+                    // styles and all other untouched workbook content remain preserved.
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
                         saveFile.disabled = true;
