@@ -3026,7 +3026,7 @@ body:has(#agroFishIntroView.active)::after {
                     <button type="button" id="togglePasswordVisibility" aria-label="পাসওয়ার্ড দেখুন" title="পাসওয়ার্ড দেখুন" onclick="toggleAgroFishPassword()" style="padding:9px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;font-size:18px;line-height:1;">👁</button>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%">সাইন ইন</button>
+            <button type="submit" class="btn btn-primary" style="width:100%" onclick="return submitAgroFishLogin(event)">সাইন ইন</button>
             <p id="authStatus" role="status" style="margin-top:12px;text-align:center;color:#b00020;min-height:20px;"></p>
         </form>
 </div>
@@ -8658,20 +8658,27 @@ body:has(#agroFishIntroView.active)::after {
             button.setAttribute('title', showing ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
             button.textContent = showing ? '🙈' : '👁';
         }
+        let agroFishLoginInProgress = false;
         function submitAgroFishLogin(event) {
-            event.preventDefault();
+            if (event) event.preventDefault();
+            if (agroFishLoginInProgress) return false;
             const status = document.getElementById('authStatus');
+            const button = document.querySelector('#authForm button[type="submit"]');
+            if (!status || !button) return false;
+            agroFishLoginInProgress = true;
             status.style.color = '#555';
             status.textContent = 'যাচাই করা হচ্ছে...';
-            try {
-                Promise.resolve(handleAuth(event)).catch(error => {
+            button.disabled = true;
+            Promise.resolve()
+                .then(() => handleAuth({ preventDefault: () => {} }))
+                .catch(error => {
                     status.style.color = '#b00020';
                     status.textContent = 'লগইন সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
+                })
+                .finally(() => {
+                    agroFishLoginInProgress = false;
+                    button.disabled = false;
                 });
-            } catch (error) {
-                status.style.color = '#b00020';
-                status.textContent = 'লগইন সমস্যা: ' + (error?.message || 'অজানা সমস্যা');
-            }
             return false;
         }
 
