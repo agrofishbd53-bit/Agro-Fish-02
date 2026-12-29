@@ -4356,8 +4356,8 @@ body:has(#agroFishIntroView.active)::after {
                     if (!grid.querySelector('.jss_spreadsheet, .jexcel, table')) {
                         throw new Error('Excel গ্রিড প্রদর্শিত হয়নি। লাইব্রেরির CSS বা JavaScript লোড পরীক্ষা করুন।');
                     }
-                    // Jspreadsheet owns the visible multi-sheet tabs. Each worksheet's
-                    // onchange handler above updates only edited cells, so dates, formulas,
+                    // Jspreadsheet owns the visible multi-sheet tabs. Its root-level onchange
+                    // handler maps each edit to the matching sheet, preserving untouched dates and formulas,
                     // styles and all other untouched workbook content remain preserved.
                     saveFile.onclick = async () => {
                         if (saveFile.disabled) return;
