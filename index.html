@@ -4243,7 +4243,7 @@ body:has(#agroFishIntroView.active)::after {
                         if (text.trim().startsWith('=')) return { formula: text.trim().slice(1) };
                         if (/^(true|false)$/i.test(text.trim())) return text.trim().toLowerCase() === 'true';
                         // Keep leading-zero identifiers as text.
-                        if (!/^[-+]?0\\d+/.test(text.trim()) && /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(text.trim())) return Number(text.trim());
+                        if (!/^[-+]?0\d+/.test(text.trim()) && /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(text.trim())) return Number(text.trim());
                         return text;
                     };
                     const getDateFormat = cell => {
@@ -4253,8 +4253,8 @@ body:has(#agroFishIntroView.active)::after {
                     const isExcelDateFormat = format => {
                         const clean = String(format || '').split(';')[0]
                             .replace(/"[^"]*"/g, '')
-                            .replace(/\\[[^\\]]*\\]/g, '')
-                            .replace(/\\\\./g, '');
+                            .replace(/\[[^\]]*\]/g, '')
+                            .replace(/\\./g, '');
                         return /d{1,4}|y{2,4}/i.test(clean);
                     };
                     const parseExcelDateInput = (value, format) => {
@@ -4264,13 +4264,13 @@ body:has(#agroFishIntroView.active)::after {
                         }
                         if (typeof value === 'number' && Number.isFinite(value)) return value;
                         const raw = String(value).trim();
-                        if (/^\\d+(?:\\.\\d+)?$/.test(raw)) return Number(raw);
+                        if (/^\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
                         let year, month, day;
-                        let match = raw.match(/^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$/);
+                        let match = raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
                         if (match) {
                             year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
                         } else {
-                            match = raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2,4})$/);
+                            match = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
                             if (!match) {
                                 const parsed = Date.parse(raw);
                                 if (!Number.isNaN(parsed)) {
@@ -4282,7 +4282,7 @@ body:has(#agroFishIntroView.active)::after {
                             } else {
                                 const cleanFormat = String(format || '').split(';')[0]
                                     .replace(/"[^"]*"/g, '')
-                                    .replace(/\\[[^\\]]*\\]/g, '');
+                                    .replace(/\[[^\]]*\]/g, '');
                                 const tokens = [...cleanFormat.matchAll(/d+|m+|y+/ig)]
                                     .map(token => ({ type: token[0][0].toLowerCase(), index: token.index }))
                                     .filter((token, index, all) => all.findIndex(item => item.type === token.type) === index)
