@@ -4304,44 +4304,44 @@ body:has(#agroFishIntroView.active)::after {
                         if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return undefined;
                         return window.XlsxPopulate.dateToNumber(date);
                     };
-                    const configuredSheets = parsedWorkbook.worksheets.map((sourceSheet, sheetIndex) => ({
-                        ...sourceSheet,
-                        onchange: (instance, cell, x, y, value) => {
-                            const rowNumber = Number(y) + 1;
-                            const columnNumber = Number(x) + 1;
-                            if (!Number.isInteger(rowNumber) || rowNumber < 1 || !Number.isInteger(columnNumber) || columnNumber < 1) return;
-                            const targetSheet = sheets[sheetIndex];
-                            if (!targetSheet) return;
-                            const targetCell = targetSheet.cell(rowNumber, columnNumber);
-                            const editedText = String(value ?? '');
-                            if (editedText.trim().startsWith('=')) {
-                                targetCell.formula(editedText.trim().slice(1));
-                                return;
-                            }
-                            const numberFormat = getDateFormat(targetCell);
-                            if (isExcelDateFormat(numberFormat)) {
-                                const dateValue = parseExcelDateInput(value, numberFormat);
-                                if (dateValue === undefined) {
-                                    status.textContent = 'তারিখটি Excel ঘরের তারিখের ফরম্যাট অনুযায়ী লিখুন। উদাহরণ: 29/12/2026';
-                                    return;
-                                }
-                                targetCell.value(dateValue);
-                                return;
-                            }
-                            const parsedValue = parseCellValue(value);
-                            if (parsedValue && typeof parsedValue === 'object' && parsedValue.formula) {
-                                targetCell.formula(parsedValue.formula);
-                            } else {
-                                targetCell.value(parsedValue);
-                            }
-                        }
-                    }));
                     let worksheetInstances = [];
                     try {
                         worksheetInstances = window.jspreadsheet(grid, {
                             ...parsedWorkbook,
-                            worksheets: configuredSheets,
-                            tabs: true
+                            tabs: true,
+                            // In CE v5, onchange is a root-level event. The event's
+                            // instance identifies which worksheet was edited.
+                            onchange: (instance, cell, x, y, value) => {
+                                const sheetIndex = worksheetInstances.indexOf(instance);
+                                if (sheetIndex < 0) return;
+                                const rowNumber = Number(y) + 1;
+                                const columnNumber = Number(x) + 1;
+                                if (!Number.isInteger(rowNumber) || rowNumber < 1 || !Number.isInteger(columnNumber) || columnNumber < 1) return;
+                                const targetSheet = sheets[sheetIndex];
+                                if (!targetSheet) return;
+                                const targetCell = targetSheet.cell(rowNumber, columnNumber);
+                                const editedText = String(value ?? '');
+                                if (editedText.trim().startsWith('=')) {
+                                    targetCell.formula(editedText.trim().slice(1));
+                                    return;
+                                }
+                                const numberFormat = getDateFormat(targetCell);
+                                if (isExcelDateFormat(numberFormat)) {
+                                    const dateValue = parseExcelDateInput(value, numberFormat);
+                                    if (dateValue === undefined) {
+                                        status.textContent = 'তারিখটি Excel ঘরের তারিখের ফরম্যাট অনুযায়ী লিখুন। উদাহরণ: 29/12/2026';
+                                        return;
+                                    }
+                                    targetCell.value(dateValue);
+                                    return;
+                                }
+                                const parsedValue = parseCellValue(value);
+                                if (parsedValue && typeof parsedValue === 'object' && parsedValue.formula) {
+                                    targetCell.formula(parsedValue.formula);
+                                } else {
+                                    targetCell.value(parsedValue);
+                                }
+                            }
                         });
                     } catch (gridError) {
                         throw new Error('Excel গ্রিড তৈরি করা যায়নি: ' + (gridError && gridError.message ? gridError.message : gridError));
