@@ -4101,10 +4101,12 @@ body:has(#agroFishIntroView.active)::after {
                     document.head.appendChild(script);
                 });
                 if (/^(docx|doc|rtf)$/.test(extension)) {
-                    body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;';
+                    body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;height:100%;min-height:0;';
                     status.textContent = 'Word সম্পাদনা ব্যবস্থা লোড হচ্ছে...';
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount);
-                    const response = await fetch(url);
+                    const [wordLibraryResult, response] = await Promise.all([
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount),
+                        fetch(url)
+                    ]);
                     if (!response.ok) throw new Error('Word ফাইল ডাউনলোড করা যায়নি');
                     let fileBlob = await response.blob();
                     // Never auto-convert DOCX text: conversion can change English/Bengali
@@ -4118,27 +4120,12 @@ body:has(#agroFishIntroView.active)::after {
                         bengaliFontLink.dataset.agroBengaliFont = '1';
                         document.head.appendChild(bengaliFontLink);
                     }
-                    // Wait for the stylesheet itself before asking the browser to load its font face.
-                    try {
-                        if (!bengaliFontLink.sheet) {
-                            await Promise.race([
-                                new Promise(resolve => {
-                                    bengaliFontLink.addEventListener('load', resolve, { once: true });
-                                    bengaliFontLink.addEventListener('error', resolve, { once: true });
-                                }),
-                                new Promise(resolve => setTimeout(resolve, 5000))
-                            ]);
-                        }
-                        await Promise.race([
-                            document.fonts.load('16px "Noto Sans Bengali"'),
-                            new Promise(resolve => setTimeout(resolve, 5000))
-                        ]);
-                        await document.fonts.ready;
-                    } catch (fontError) {
-                        console.warn('বাংলা ফন্ট লোড করা যায়নি; সিস্টেম ফন্ট ব্যবহার হবে:', fontError);
+                    // Load Bengali font in the background; do not delay opening the document.
+                    if (document.fonts && document.fonts.load) {
+                        document.fonts.load('16px "Noto Sans Bengali"').catch(() => {});
                     }
                     const editorHost = document.createElement('div');
-                    editorHost.style.cssText = 'width:100%;height:100%;min-height:420px;overflow:hidden;background:#fff;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-synthesis:none;';
+                    editorHost.style.cssText = 'display:block;width:100%;height:100%;min-height:420px;max-width:100%;overflow:hidden;background:#fff;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-synthesis:none;';
                     body.replaceChildren(editorHost);
                     let wordEditor = null;
                     let wordChanged = false;
@@ -4191,10 +4178,12 @@ body:has(#agroFishIntroView.active)::after {
                     saveFile.style.display = 'inline-block';
                     body.style.cssText += 'display:block;overflow:auto;padding:10px;box-sizing:border-box;color:#222;';
                     status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jsuites@5.12.0/dist/jsuites.min.js', () => !!window.jSuites);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/index.min.js', () => !!window.jspreadsheet);
-                    await loadPreviewScript('https://cdn.jsdelivr.net/npm/tabularjs/dist/index.min.js', () => !!window.tabularjs);
+                    await Promise.all([
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js', () => !!window.XlsxPopulate),
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/jsuites@5.12.0/dist/jsuites.min.js', () => !!window.jSuites),
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/jspreadsheet-ce@5.0.4/dist/index.min.js', () => !!window.jspreadsheet),
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/tabularjs/dist/index.min.js', () => !!window.tabularjs)
+                    ]);
                     const addExcelStyle = (id, href) => {
                         if (document.getElementById(id)) return;
                         const link = document.createElement('link');
@@ -4338,25 +4327,66 @@ body:has(#agroFishIntroView.active)::after {
                     body.replaceChildren();
                     status.textContent = 'PDF-এর লেখা তৈরি হচ্ছে...';
                     body.appendChild(status);
-                    await loadPreviewScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', () => !!window.pdfjsLib);
-                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    const response = await fetch(url);
+                    const [pdfLibraryResult, response] = await Promise.all([
+                        loadPreviewScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', () => !!window.pdfjsLib),
+                        fetch(url)
+                    ]);
                     if (!response.ok) throw new Error('PDF ফাইল ডাউনলোড করা যায়নি');
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
                     const pdf = await window.pdfjsLib.getDocument({ data: await response.arrayBuffer() }).promise;
                     body.replaceChildren();
+                    const pdfPages = [];
+                    const renderPdfPage = async pageNo => {
+                        const holder = pdfPages[pageNo - 1];
+                        if (!holder || holder.dataset.rendered === '1' || holder.dataset.rendering === '1') return;
+                        holder.dataset.rendering = '1';
+                        try {
+                            const page = await pdf.getPage(pageNo);
+                            const base = page.getViewport({ scale: 1 });
+                            const scale = Math.max(0.1, (body.clientWidth - 16) / base.width);
+                            const viewport = page.getViewport({ scale });
+                            const pixelRatio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+                            const renderViewport = page.getViewport({ scale: scale * pixelRatio });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.ceil(renderViewport.width);
+                            canvas.height = Math.ceil(renderViewport.height);
+                            canvas.style.cssText = 'display:block;width:' + viewport.width + 'px;height:' + viewport.height + 'px;max-width:none;margin:0 auto;background:#fff;box-shadow:0 1px 5px #bbb;';
+                            holder.replaceChildren(canvas);
+                            await page.render({ canvasContext: canvas.getContext('2d'), viewport: renderViewport }).promise;
+                            holder.dataset.rendered = '1';
+                        } finally {
+                            delete holder.dataset.rendering;
+                        }
+                    };
                     for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
                         const page = await pdf.getPage(pageNo);
                         const base = page.getViewport({ scale: 1 });
                         const scale = Math.max(0.1, (body.clientWidth - 16) / base.width);
                         const viewport = page.getViewport({ scale });
-                        const renderViewport = page.getViewport({ scale: scale * 4 });
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.ceil(renderViewport.width);
-                        canvas.height = Math.ceil(renderViewport.height);
-                        canvas.style.cssText = 'display:block;width:' + viewport.width + 'px;height:' + viewport.height + 'px;max-width:none;margin:0 auto 14px;background:#fff;box-shadow:0 1px 5px #bbb;';
-                        await page.render({ canvasContext: canvas.getContext('2d'), viewport: renderViewport }).promise;
-                        body.appendChild(canvas);
+                        const holder = document.createElement('div');
+                        holder.style.cssText = 'width:100%;height:' + Math.ceil(viewport.height + 14) + 'px;margin:0 auto 14px;position:relative;';
+                        holder.dataset.page = String(pageNo);
+                        pdfPages.push(holder);
+                        body.appendChild(holder);
+                        page.cleanup();
                     }
+                    const firstPageRender = renderPdfPage(1);
+                    if ('IntersectionObserver' in window) {
+                        const pageObserver = new IntersectionObserver(entries => {
+                            entries.forEach(entry => {
+                                if (entry.isIntersecting) {
+                                    const pageNo = Number(entry.target.dataset.page);
+                                    renderPdfPage(pageNo).catch(renderError => {
+                                        entry.target.textContent = 'এই পৃষ্ঠা দেখানো যায়নি: ' + (renderError.message || renderError);
+                                    });
+                                }
+                            });
+                        }, { root: body, rootMargin: '600px 0px' });
+                        pdfPages.forEach(holder => pageObserver.observe(holder));
+                    } else {
+                        for (let pageNo = 2; pageNo <= pdf.numPages; pageNo++) await renderPdfPage(pageNo);
+                    }
+                    await firstPageRender;
                 } else if (isMobileFileView && /^(txt|csv|json|xml|html|htm|md)$/.test(extension)) {
                     body.style.cssText += 'display:block;overflow:auto;padding:14px;box-sizing:border-box;color:#222;white-space:pre-wrap;overflow-wrap:anywhere;';
                     const response = await fetch(url);
@@ -4412,10 +4442,12 @@ body:has(#agroFishIntroView.active)::after {
                     body.appendChild(frame);
                     body.style.overflow = 'auto';
                     body.style.display = 'block';
-                    body.style.touchAction = 'pan-x pan-y pinch-zoom';
+                    body.style.touchAction = 'pan-x pan-y';
                     let zoom = 1;
                     let pinchStart = 0;
                     let pinchZoom = 1;
+                    let pinchLastDistance = 0;
+                    let pinchFrame = 0;
                     let pinchAnchorX = 0;
                     let pinchAnchorY = 0;
                     const baseWidth = Math.max(1, stage.offsetWidth);
@@ -4438,6 +4470,7 @@ body:has(#agroFishIntroView.active)::after {
                         if (event.touches.length === 2) {
                             const rect = body.getBoundingClientRect();
                             pinchStart = distanceBetweenTouches(event.touches[0], event.touches[1]);
+                            pinchLastDistance = pinchStart;
                             pinchZoom = zoom;
                             pinchAnchorX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
                             pinchAnchorY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
@@ -4445,18 +4478,36 @@ body:has(#agroFishIntroView.active)::after {
                     }, { passive: true });
                     body.addEventListener('touchmove', event => {
                         if (event.touches.length === 2 && pinchStart > 0) {
-                            event.preventDefault();
-                            const rect = body.getBoundingClientRect();
-                            const anchorX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - rect.left;
-                            const anchorY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - rect.top;
-                            const nextZoom = pinchZoom * distanceBetweenTouches(event.touches[0], event.touches[1]) / pinchStart;
-                            updateZoom(nextZoom, anchorX, anchorY);
+                            const distance = distanceBetweenTouches(event.touches[0], event.touches[1]);
+                            const distanceChange = Math.abs(distance - pinchLastDistance) / Math.max(1, pinchLastDistance);
+                            if (distanceChange > 0.012) {
+                                if (event.cancelable) event.preventDefault();
+                                pinchLastDistance = distance;
+                                if (!pinchFrame) {
+                                    const touches = [event.touches[0], event.touches[1]];
+                                    pinchFrame = requestAnimationFrame(() => {
+                                        pinchFrame = 0;
+                                        const rect = body.getBoundingClientRect();
+                                        const anchorX = (touches[0].clientX + touches[1].clientX) / 2 - rect.left;
+                                        const anchorY = (touches[0].clientY + touches[1].clientY) / 2 - rect.top;
+                                        updateZoom(pinchZoom * distance / pinchStart, anchorX, anchorY);
+                                    });
+                                }
+                            }
                         }
                     }, { passive: false });
                     body.addEventListener('touchend', event => {
-                        if (event.touches.length < 2) pinchStart = 0;
+                        if (event.touches.length < 2) {
+                            pinchStart = 0;
+                            pinchLastDistance = 0;
+                            if (pinchFrame) { cancelAnimationFrame(pinchFrame); pinchFrame = 0; }
+                        }
                     }, { passive: true });
-                    body.addEventListener('touchcancel', () => { pinchStart = 0; }, { passive: true });
+                    body.addEventListener('touchcancel', () => {
+                        pinchStart = 0;
+                        pinchLastDistance = 0;
+                        if (pinchFrame) { cancelAnimationFrame(pinchFrame); pinchFrame = 0; }
+                    }, { passive: true });
                 }
             } catch (error) {
                 status.textContent = 'ফাইল খুলতে সমস্যা হয়েছে: ' + (error && error.message ? error.message : 'অজানা সমস্যা');
