@@ -12932,3 +12932,36 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+
+
+<style id="mobile-document-vertical-scroll-only-fix">
+@media (max-width:700px) {
+  /* Vertical scrolling belongs to the saved-documents view; keep the list's horizontal swipe intact. */
+  #appContainer #documents.section.active #documentSavedView[style*="display: block"] {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-y:contain !important;
+    touch-action:pan-x pan-y !important;
+  }
+  #appContainer #documents.section.active #documentSavedView #documentListScroll {
+    display:block !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-x:auto !important;
+    overflow-y:visible !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-x:contain !important;
+    touch-action:pan-x pan-y !important;
+  }
+}
+</style>
