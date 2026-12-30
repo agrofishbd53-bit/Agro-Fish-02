@@ -7253,14 +7253,12 @@ body:has(#agroFishIntroView.active)::after {
         });
 
         // DOCUMENT UPLOAD AND SAVE
-        async function showSavedDocuments() {
+        async function showSavedDocuments(mode) {
+            documentListMode = ['general','plants','others'].includes(mode) ? mode : 'general';
             try {
-                const savedMode = localStorage.getItem('agroFish02DocumentListMode');
-                documentListMode = ['general','plants','others'].includes(savedMode) ? savedMode : 'general';
+                localStorage.setItem('agroFish02DocumentListMode', documentListMode);
                 localStorage.setItem('agroFish02CurrentSubView', 'documentSavedView');
-            } catch (_) {
-                if (!['general','plants','others'].includes(documentListMode)) documentListMode = 'general';
-            }
+            } catch (_) {}
             setPageBack(function() { showDocumentUpload(); }, false);
             selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
@@ -7315,14 +7313,30 @@ body:has(#agroFishIntroView.active)::after {
         function documentIsOtherTitle(info) {
             return String(info.category || '').trim() === 'অন্যান্য';
         }
+        function updateDocumentCategoryBreadcrumb() {
+            const baseTrail = agroFishPageTrail.filter(item =>
+                item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory'
+            );
+            if (!baseTrail.some(item => item.id === 'documentSavedNavButton')) {
+                baseTrail.push({ id:'documentNavButton', label:'ডকুমেন্ট আপলোড' });
+                baseTrail.push({ id:'documentSavedNavButton', label:'সংরক্ষণ' });
+            }
+            if (documentListMode === 'plants') baseTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
+            else if (documentListMode === 'others') baseTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
+            agroFishPageTrail = baseTrail;
+            renderAppBreadcrumb();
+            setPageBack(null, true);
+        }
         function toggleDocumentPlantView() {
             documentListMode = documentListMode === 'plants' ? 'general' : 'plants';
             try { localStorage.setItem('agroFish02DocumentListMode', documentListMode); } catch (_) {}
+            updateDocumentCategoryBreadcrumb();
             renderDocuments();
         }
         function toggleDocumentOtherView() {
             documentListMode = documentListMode === 'others' ? 'general' : 'others';
             try { localStorage.setItem('agroFish02DocumentListMode', documentListMode); } catch (_) {}
+            updateDocumentCategoryBreadcrumb();
             renderDocuments();
         }
         function renderDocuments() {
@@ -7989,7 +8003,11 @@ body:has(#agroFishIntroView.active)::after {
             const monthMatch = id.match(/^feedPurchaseMonth-(\\d{4})-(\\d{1,2})$/);
             const archivedMatch = id === 'feedPurchaseArchivedYears';
             try {
-                if (id === 'feedPurchaseRecordSavedView' || archivedMatch || yearMatch || monthMatch) {
+                if (id === 'documentPlantsCategory' || id === 'documentOthersCategory' || id === 'documentSavedNavButton') {
+                    showDocumentUpload();
+                    const mode = id === 'documentPlantsCategory' ? 'plants' : id === 'documentOthersCategory' ? 'others' : 'general';
+                    await showSavedDocuments(mode);
+                } else if (id === 'feedPurchaseRecordSavedView' || archivedMatch || yearMatch || monthMatch) {
                     showMonthlyFeed();
                     await showSavedFeedPurchaseRecords();
                     if (monthMatch) {
@@ -8227,12 +8245,16 @@ body:has(#agroFishIntroView.active)::after {
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
             const archivedMatch = targetId === 'feedPurchaseArchivedYears';
 
-            // Restore the saved-documents list and its selected category after refresh.
-            if (savedSubView === 'documentSavedView' && saved === 'documentSavedNavButton') {
+            // Restore saved documents and the selected category without carrying a stale filter into the main Saved page.
+            if (savedSubView === 'documentSavedView' && (saved === 'documentSavedNavButton' || savedTrail.some(item => item.id === 'documentSavedNavButton'))) {
+                const savedMode = localStorage.getItem('agroFish02DocumentListMode') || 'general';
+                const mode = ['general','plants','others'].includes(savedMode) ? savedMode : 'general';
                 showDocumentUpload();
-                await showSavedDocuments();
+                await showSavedDocuments(mode);
                 if (savedTrail.length) {
-                    agroFishPageTrail = savedTrail;
+                    agroFishPageTrail = savedTrail.filter(item => item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory');
+                    if (mode === 'plants') agroFishPageTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
+                    else if (mode === 'others') agroFishPageTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
                     renderAppBreadcrumb();
                     setPageBack(null, true);
                 }
