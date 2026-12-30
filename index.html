@@ -12967,10 +12967,13 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 </style>
 
 
-<style id="mobile-document-upload-vertical-scroll-like-monthly-feed">
+
+
+<style id="mobile-saved-documents-vertical-page-scroll">
 @media (max-width:700px) {
-  html:has(#appContainer #documents.section.active #documentUploadView[style*="display: block"]),
-  body:has(#appContainer #documents.section.active #documentUploadView[style*="display: block"]) {
+  /* Match the monthly saved-record page: the page itself scrolls vertically. */
+  html:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]),
+  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) {
     width:100% !important;
     height:auto !important;
     min-height:100% !important;
@@ -12979,12 +12982,12 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     -webkit-overflow-scrolling:touch !important;
     overscroll-behavior-y:auto !important;
   }
-  body:has(#appContainer #documents.section.active #documentUploadView[style*="display: block"]) {
+  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) {
     min-height:100dvh !important;
     padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  body:has(#appContainer #documents.section.active #documentUploadView[style*="display: block"]) #appContainer,
-  body:has(#appContainer #documents.section.active #documentUploadView[style*="display: block"]) #appContainer > .container {
+  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer,
+  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer > .container {
     display:block !important;
     width:100% !important;
     height:auto !important;
@@ -12994,12 +12997,24 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
   #appContainer #documents.section.active,
   #appContainer #documents.section.active > .card,
-  #appContainer #documents.section.active #documentUploadView {
+  #appContainer #documents.section.active #documentSavedView[style*="display: block"] {
     display:block !important;
     height:auto !important;
     min-height:0 !important;
     max-height:none !important;
     overflow:visible !important;
+  }
+  /* Keep the saved list's existing left-right scrolling unchanged. */
+  #appContainer #documents.section.active #documentListScroll {
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-x:auto !important;
+    overflow-y:visible !important;
+    touch-action:pan-x pan-y !important;
+  }
+  #appContainer #documents.section.active #documentSavedView {
+    touch-action:pan-x pan-y !important;
   }
 }
 </style>
