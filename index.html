@@ -13067,6 +13067,36 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 
+/* Mobile only: restore native touch interaction for every file chooser and document navigation action. */
+@media (max-width:700px) {
+  input[type="file"] {
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    position:relative !important;
+    z-index:20 !important;
+    pointer-events:auto !important;
+    touch-action:manipulation !important;
+    -webkit-appearance:button !important;
+    appearance:auto !important;
+  }
+  #documents #documentUploadView,
+  #documents #documentUploadView .document-form-row-3,
+  #documents #documentUploadView .form-group,
+  #documents #documentUploadView input[type="file"],
+  #documents .document-form-actions,
+  #documents .document-form-actions button,
+  #documentSavedNavButton {
+    pointer-events:auto !important;
+    touch-action:manipulation !important;
+  }
+  #documents .document-form-actions button,
+  #documentSavedNavButton {
+    position:relative !important;
+    z-index:20 !important;
+  }
+}
+
 /* Year-wise income/expense list: scroll vertically on both mobile and desktop. */
 #appContainer #financeReportView #financeReportContent .finance-year-expense-items {
     max-height:65vh !important;
