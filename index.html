@@ -7441,6 +7441,7 @@ body:has(#agroFishIntroView.active)::after {
             button.disabled = true;
             status.textContent = 'ডকুমেন্ট আপলোড ও সংরক্ষণ হচ্ছে...';
 
+            try {
             const { data: existingRows, error: existingError } = await supabaseClient
                 .from('documents').select('id,title,file_path').eq('owner_id', currentUser.id);
             if (existingError) {
@@ -7453,7 +7454,10 @@ body:has(#agroFishIntroView.active)::after {
             const replacedRows = (existingRows || []).filter(row => savedDocumentUploadFormatKey(row) === newIdentity);
 
             const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(filePath, file);
+            const mobileUploadOptions = window.matchMedia('(max-width: 700px)').matches
+                ? { contentType: file.type || 'application/octet-stream' }
+                : undefined;
+            const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(filePath, file, mobileUploadOptions);
             if (uploadError) {
                 console.error('Document upload error:', uploadError);
                 status.textContent = 'আপলোড ব্যর্থ: ' + uploadError.message;
@@ -7503,6 +7507,11 @@ body:has(#agroFishIntroView.active)::after {
             document.getElementById('documentUploadView').style.display = 'block';
             if (!status.textContent.startsWith('নতুন ফাইল সংরক্ষিত হয়েছে')) status.textContent = '';
             await loadDocuments();
+            } catch (uploadException) {
+                console.error('Document upload request exception:', uploadException);
+                status.textContent = 'আপলোড সম্পন্ন করা যায়নি: ' + (uploadException && uploadException.message ? uploadException.message : 'ইন্টারনেট সংযোগ বা সার্ভার সমস্যার কারণে অনুরোধ ব্যর্থ হয়েছে।');
+                button.disabled = false;
+            }
         }
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
