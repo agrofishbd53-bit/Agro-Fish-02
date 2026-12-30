@@ -3324,7 +3324,7 @@ body:has(#agroFishIntroView.active)::after {
                                 <span>মার্ক</span>
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger">ডিলিট</button>
                                 <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="padding:8px 14px;white-space:nowrap">গাছপালা</button>
-                                <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="padding:8px 14px;white-space:nowrap;display:none">অন্যান্য</button>
+                                <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="padding:8px 14px;white-space:nowrap">অন্যান্য</button>
                             </div>
                         </div>
                         <div id="documentListScroll">
@@ -7330,9 +7330,8 @@ body:has(#agroFishIntroView.active)::after {
                 selectAll.indeterminate = false;
             }
             if (plantButton) plantButton.textContent = 'গাছপালা';
-            const hasOtherDocuments = documents.some(d => documentIsOtherTitle(getDocumentDetails(d)));
             if (otherButton) {
-                otherButton.style.display = hasOtherDocuments ? '' : 'none';
+                otherButton.style.display = '';
                 otherButton.textContent = 'অন্যান্য';
             }
             const ordered = [...documents].sort((a,b) => {
