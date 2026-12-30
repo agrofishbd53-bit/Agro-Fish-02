@@ -11530,27 +11530,18 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
         margin-left:0 !important;
     }
 }
-/* Desktop: place the three evenly spaced category buttons above the table,
-   centered in the span between the Animal ID and Edit columns. */
+/* Desktop: keep all three category buttons together immediately after Delete. */
 @media (min-width:701px) {
     #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
-        position:relative !important;
         gap:8px !important;
     }
-    #appContainer #documentSavedView #documentAnimalViewButton {
-        position:absolute !important;
-        left:68% !important;
-        margin:0 !important;
-    }
-    #appContainer #documentSavedView #documentPlantViewButton {
-        position:absolute !important;
-        left:calc(68% + 92px) !important;
-        margin:0 !important;
-    }
+    #appContainer #documentSavedView #documentAnimalViewButton,
+    #appContainer #documentSavedView #documentPlantViewButton,
     #appContainer #documentSavedView #documentOtherViewButton {
-        position:absolute !important;
-        left:calc(68% + 184px) !important;
+        position:static !important;
+        left:auto !important;
         margin:0 !important;
+        flex:0 0 auto !important;
     }
 }
 </style>
