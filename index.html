@@ -4333,7 +4333,7 @@ body:has(#agroFishIntroView.active)::after {
                             saveFile.textContent = 'পরিবর্তন সেভ';
                         }
                     };
-                } else if (isMobileFileView && extension === 'pdf') {
+                } else if (extension === 'pdf') {
                     body.style.cssText += 'display:block;overflow:auto;padding:8px;box-sizing:border-box;';
                     body.replaceChildren();
                     status.textContent = 'PDF-এর লেখা তৈরি হচ্ছে...';
