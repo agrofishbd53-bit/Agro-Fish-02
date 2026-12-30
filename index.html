@@ -3326,7 +3326,7 @@ body:has(#agroFishIntroView.active)::after {
                             <div class="document-selection-actions" style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0;padding:0;min-width:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px;flex:0 0 20px;margin:0">
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger" style="flex:0 0 auto;white-space:nowrap">ডিলিট</button>
-                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">পশুপাখি</button>
+                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">পশু-পাখি</button>
                                 <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">গাছপালা</button>
                                 <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">অন্যান্য</button>
                             </div>
@@ -7342,7 +7342,7 @@ body:has(#agroFishIntroView.active)::after {
                 baseTrail.push({ id:'documentNavButton', label:'ডকুমেন্ট আপলোড' });
                 baseTrail.push({ id:'documentSavedNavButton', label:'সংরক্ষণ' });
             }
-            if (documentListMode === 'animals') baseTrail.push({ id:'documentAnimalsCategory', label:'পশুপাখি' });
+            if (documentListMode === 'animals') baseTrail.push({ id:'documentAnimalsCategory', label:'পশু-পাখি' });
             else if (documentListMode === 'plants') baseTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
             else if (documentListMode === 'others') baseTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
             agroFishPageTrail = baseTrail;
@@ -7377,7 +7377,7 @@ body:has(#agroFishIntroView.active)::after {
                 selectAll.checked = false;
                 selectAll.indeterminate = false;
             }
-            if (animalButton) { animalButton.style.display = ''; animalButton.textContent = 'পশুপাখি'; }
+            if (animalButton) { animalButton.style.display = ''; animalButton.textContent = 'পশু-পাখি'; }
             if (plantButton) plantButton.textContent = 'গাছপালা';
             if (otherButton) {
                 otherButton.style.display = '';
@@ -8316,7 +8316,7 @@ body:has(#agroFishIntroView.active)::after {
                 await showSavedDocuments(mode);
                 if (savedTrail.length) {
                     agroFishPageTrail = savedTrail.filter(item => item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory');
-                    if (mode === 'animals') agroFishPageTrail.push({ id:'documentAnimalsCategory', label:'পশুপাখি' });
+                    if (mode === 'animals') agroFishPageTrail.push({ id:'documentAnimalsCategory', label:'পশু-পাখি' });
                     else if (mode === 'plants') agroFishPageTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
                     else if (mode === 'others') agroFishPageTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
                     renderAppBreadcrumb();
