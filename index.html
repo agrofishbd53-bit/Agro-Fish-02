@@ -7372,6 +7372,25 @@ body:has(#agroFishIntroView.active)::after {
             field.style.borderColor = '';
             field.style.boxShadow = '';
         }
+        function documentUploadFormatKey(fileName, mimeType) {
+            const normalizedName = agroFishNormalizeDuplicateText(fileName || '');
+            const dot = normalizedName.lastIndexOf('.');
+            const extension = dot >= 0 ? normalizedName.slice(dot + 1) : '';
+            const baseName = dot > 0 ? normalizedName.slice(0, dot) : normalizedName;
+            let format = extension;
+            if (['xls','xlsx','xlsm','xlsb','ods','csv'].includes(extension)) format = 'spreadsheet';
+            else if (['doc','docx','docm','odt','rtf'].includes(extension)) format = 'word';
+            else if (extension === 'pdf') format = 'pdf';
+            else if (['mp4','m4v','mov','avi','mkv','webm','wmv','mpeg','mpg','3gp'].includes(extension)) format = 'video';
+            else if (['jpg','jpeg','png','gif','webp','bmp','tif','tiff','svg','heic','heif'].includes(extension)) format = 'image';
+            else if (!extension && mimeType) format = String(mimeType).split('/')[0].toLowerCase();
+            return baseName + '|' + format;
+        }
+        function savedDocumentUploadFormatKey(row) {
+            const details = getDocumentDetails(row);
+            const fileName = details.fileName || String(row.file_path || '').split('/').pop() || '';
+            return documentUploadFormatKey(fileName, '');
+        }
         async function uploadDocument() {
             const titleInput = document.getElementById('docTitle');
             const fileInput = document.getElementById('docFile');
@@ -7401,6 +7420,17 @@ body:has(#agroFishIntroView.active)::after {
             button.disabled = true;
             status.textContent = 'ডকুমেন্ট আপলোড ও সংরক্ষণ হচ্ছে...';
 
+            const { data: existingRows, error: existingError } = await supabaseClient
+                .from('documents').select('id,title,file_path').eq('owner_id', currentUser.id);
+            if (existingError) {
+                console.error('Existing document lookup error:', existingError);
+                status.textContent = 'আগের ডকুমেন্ট যাচাই করা যায়নি: ' + existingError.message;
+                button.disabled = false;
+                return;
+            }
+            const newIdentity = documentUploadFormatKey(file.name, file.type);
+            const replacedRows = (existingRows || []).filter(row => savedDocumentUploadFormatKey(row) === newIdentity);
+
             const filePath = currentUser.id + '/document_' + Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
             const { error: uploadError } = await supabaseClient.storage.from('agro-fish-documents').upload(filePath, file);
             if (uploadError) {
@@ -7412,29 +7442,46 @@ body:has(#agroFishIntroView.active)::after {
 
             const details = { __agroFishDocument: true, documentDate, name, animalId, category, type, note, fileName: file.name };
             const documentPayload = { title: JSON.stringify(details), file_path: filePath, owner_id: currentUser.id };
-            const documentSaveResult = await agroFishSaveOnce('documents', documentPayload, () => supabaseClient.from('documents').insert([documentPayload]));
-            if (documentSaveResult.duplicate) {
-                await supabaseClient.storage.from('agro-fish-documents').remove([filePath]);
-                status.textContent = 'এই একই ডকুমেন্টের তথ্য আগে থেকেই সংরক্ষিত আছে। ডাবল ডকুমেন্ট যোগ করা হয়নি।';
-                button.disabled = false;
-                return;
-            }
-            const { error: saveError } = documentSaveResult;
-
-            if (saveError) {
+            const { data: insertedRows, error: saveError } = await supabaseClient
+                .from('documents').insert([documentPayload]).select('id');
+            if (saveError || !insertedRows || !insertedRows.length) {
                 console.error('Document save error:', saveError);
                 const { error: cleanupError } = await supabaseClient.storage.from('agro-fish-documents').remove([filePath]);
                 if (cleanupError) console.error('Uploaded file cleanup error:', cleanupError);
-                status.textContent = 'সংরক্ষণে সমস্যা: ' + saveError.message;
+                status.textContent = 'সংরক্ষণে সমস্যা: ' + (saveError ? saveError.message : 'নতুন ডকুমেন্টের রেকর্ড নিশ্চিত করা যায়নি');
                 button.disabled = false;
                 return;
+            }
+
+            if (replacedRows.length) {
+                const replacedIds = replacedRows.map(row => row.id);
+                const { error: deleteError } = await supabaseClient.from('documents')
+                    .delete().eq('owner_id', currentUser.id).in('id', replacedIds);
+                if (deleteError) {
+                    console.error('Previous matching document records could not be replaced:', deleteError);
+                    await supabaseClient.from('documents').delete().eq('id', insertedRows[0].id).eq('owner_id', currentUser.id);
+                    const { error: rollbackStorageError } = await supabaseClient.storage.from('agro-fish-documents').remove([filePath]);
+                    if (rollbackStorageError) console.error('New upload rollback cleanup error:', rollbackStorageError);
+                    status.textContent = 'আগের একই নাম ও ফরম্যাটের ডকুমেন্ট প্রতিস্থাপন করা যায়নি: ' + deleteError.message;
+                    button.disabled = false;
+                    return;
+                }
+                const oldPaths = replacedRows.map(row => row.file_path).filter(Boolean);
+                if (oldPaths.length) {
+                    const { error: removeError } = await supabaseClient.storage.from('agro-fish-documents').remove(oldPaths);
+                    if (removeError) {
+                        console.error('Previous matching document files could not be removed:', removeError);
+                        status.textContent = 'নতুন ফাইল সংরক্ষিত হয়েছে, তবে আগের ফাইলের স্টোরেজ কপি সরানো যায়নি: ' + removeError.message;
+                    }
+                }
             }
 
             ['docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
             button.disabled = false;
             document.getElementById('documentSavedView').style.display = 'none';
             document.getElementById('documentUploadView').style.display = 'block';
-            status.textContent = '';
+            if (!status.textContent.startsWith('নতুন ফাইল সংরক্ষিত হয়েছে')) status.textContent = '';
+            await loadDocuments();
         }
         async function viewDocument(id) {
             const row = documents.find(item => String(item.id) === String(id));
