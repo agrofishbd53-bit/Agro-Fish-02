@@ -12971,12 +12971,13 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 <style id="mobile-saved-documents-vertical-page-scroll">
 @media (max-width:700px) {
-  /* Match the monthly saved-record page: the page itself scrolls vertically. */
+  /* Saved documents use the document page itself for vertical scrolling. */
   html:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]),
   body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) {
     width:100% !important;
     height:auto !important;
     min-height:100% !important;
+    max-height:none !important;
     overflow-x:hidden !important;
     overflow-y:auto !important;
     -webkit-overflow-scrolling:touch !important;
@@ -12986,12 +12987,21 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     min-height:100dvh !important;
     padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer,
+  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer {
+    display:block !important;
+    position:static !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:100dvh !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
   body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer > .container {
     display:block !important;
     width:100% !important;
     height:auto !important;
-    min-height:100dvh !important;
+    min-height:0 !important;
+    max-height:none !important;
     overflow:visible !important;
     padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
@@ -12999,22 +13009,29 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   #appContainer #documents.section.active > .card,
   #appContainer #documents.section.active #documentSavedView[style*="display: block"] {
     display:block !important;
+    flex:none !important;
     height:auto !important;
     min-height:0 !important;
     max-height:none !important;
     overflow:visible !important;
   }
-  /* Keep the saved list's existing left-right scrolling unchanged. */
+  /* Preserve horizontal swipe; the list grows vertically with its contents. */
   #appContainer #documents.section.active #documentListScroll {
+    display:block !important;
+    width:100% !important;
     height:auto !important;
     min-height:0 !important;
     max-height:none !important;
     overflow-x:auto !important;
-    overflow-y:visible !important;
+    overflow-y:hidden !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-x:contain !important;
     touch-action:pan-x pan-y !important;
   }
-  #appContainer #documents.section.active #documentSavedView {
+  #appContainer #documents.section.active #documentSavedView,
+  #appContainer #documents.section.active #documentList {
     touch-action:pan-x pan-y !important;
+    max-height:none !important;
   }
 }
 </style>
