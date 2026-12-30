@@ -8311,12 +8311,13 @@ body:has(#agroFishIntroView.active)::after {
             // Restore saved documents and the selected category without carrying a stale filter into the main Saved page.
             if (savedSubView === 'documentSavedView' && (saved === 'documentSavedNavButton' || savedTrail.some(item => item.id === 'documentSavedNavButton'))) {
                 const savedMode = localStorage.getItem('agroFish02DocumentListMode') || 'general';
-                const mode = ['general','plants','others'].includes(savedMode) ? savedMode : 'general';
+                const mode = ['general','animals','plants','others'].includes(savedMode) ? savedMode : 'general';
                 showDocumentUpload();
                 await showSavedDocuments(mode);
                 if (savedTrail.length) {
                     agroFishPageTrail = savedTrail.filter(item => item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory');
-                    if (mode === 'plants') agroFishPageTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
+                    if (mode === 'animals') agroFishPageTrail.push({ id:'documentAnimalsCategory', label:'পশুপাখি' });
+                    else if (mode === 'plants') agroFishPageTrail.push({ id:'documentPlantsCategory', label:'গাছপালা' });
                     else if (mode === 'others') agroFishPageTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
                     renderAppBreadcrumb();
                     setPageBack(null, true);
