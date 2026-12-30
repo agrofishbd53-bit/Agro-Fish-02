@@ -7389,7 +7389,7 @@ body:has(#agroFishIntroView.active)::after {
         function savedDocumentUploadFormatKey(row) {
             const details = getDocumentDetails(row);
             const fileName = details.fileName || String(row.file_path || '').split('/').pop() || '';
-            return documentUploadFormatKey(fileName, '');
+            return documentUploadFormatKey(fileName, details.fileMimeType || '');
         }
         async function uploadDocument() {
             const titleInput = document.getElementById('docTitle');
@@ -7440,7 +7440,7 @@ body:has(#agroFishIntroView.active)::after {
                 return;
             }
 
-            const details = { __agroFishDocument: true, documentDate, name, animalId, category, type, note, fileName: file.name };
+            const details = { __agroFishDocument: true, documentDate, name, animalId, category, type, note, fileName: file.name, fileMimeType: file.type || '' };
             const documentPayload = { title: JSON.stringify(details), file_path: filePath, owner_id: currentUser.id };
             const { data: insertedRows, error: saveError } = await supabaseClient
                 .from('documents').insert([documentPayload]).select('id');
