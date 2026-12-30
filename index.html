@@ -3326,9 +3326,9 @@ body:has(#agroFishIntroView.active)::after {
                             <div class="document-selection-actions" style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0;padding:0;min-width:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px;flex:0 0 20px;margin:0">
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger" style="flex:0 0 auto;white-space:nowrap">ডিলিট</button>
-                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap;background:#14532d;border-color:#14532d;color:#fff">পশুপাখি</button>
-                                <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap;background:#14532d;border-color:#14532d;color:#fff">গাছপালা</button>
-                                <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap;background:#14532d;border-color:#14532d;color:#fff">অন্যান্য</button>
+                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">পশুপাখি</button>
+                                <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">গাছপালা</button>
+                                <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">অন্যান্য</button>
                             </div>
                         </div>
                         <div id="documentListScroll">
@@ -11513,6 +11513,16 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
         overscroll-behavior:contain !important;
         touch-action:pan-x pan-y !important;
     }
+}
+</style>
+
+<style id="saved-documents-animal-button-spacing">
+/* Keep the previous btn-success colors; move only the animal category button on desktop. */
+@media (min-width:701px) {
+    #appContainer #documentSavedView #documentAnimalViewButton { margin-left:300px !important; }
+}
+@media (max-width:700px) {
+    #appContainer #documentSavedView #documentAnimalViewButton { margin-left:0 !important; }
 }
 </style>
 </body>
