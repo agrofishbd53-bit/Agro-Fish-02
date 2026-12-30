@@ -12971,62 +12971,75 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 <style id="mobile-saved-documents-vertical-page-scroll">
 @media (max-width:700px) {
-  /* Saved documents use the document page itself for vertical scrolling. */
-  html:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]),
-  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) {
+  /* Keep the app viewport fixed; the saved-document list itself gets the vertical scroll area. */
+  html, body {
     width:100% !important;
-    height:auto !important;
-    min-height:100% !important;
-    max-height:none !important;
-    overflow-x:hidden !important;
-    overflow-y:auto !important;
-    -webkit-overflow-scrolling:touch !important;
-    overscroll-behavior-y:auto !important;
-  }
-  body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) {
-    min-height:100dvh !important;
-    padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
   }
   body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer {
-    display:block !important;
-    position:static !important;
+    display:flex !important;
+    flex-direction:column !important;
     width:100% !important;
-    height:auto !important;
-    min-height:100dvh !important;
-    max-height:none !important;
-    overflow:visible !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    max-height:100dvh !important;
+    overflow:hidden !important;
   }
   body:has(#appContainer #documents.section.active #documentSavedView[style*="display: block"]) #appContainer > .container {
-    display:block !important;
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
     width:100% !important;
-    height:auto !important;
+    height:0 !important;
     min-height:0 !important;
     max-height:none !important;
-    overflow:visible !important;
-    padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow:hidden !important;
   }
-  #appContainer #documents.section.active,
-  #appContainer #documents.section.active > .card,
+  #appContainer #documents.section.active {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer #documents.section.active > .card {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:hidden !important;
+  }
   #appContainer #documents.section.active #documentSavedView[style*="display: block"] {
-    display:block !important;
-    flex:none !important;
-    height:auto !important;
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
     min-height:0 !important;
     max-height:none !important;
-    overflow:visible !important;
+    overflow:hidden !important;
   }
-  /* Preserve horizontal swipe; the list grows vertically with its contents. */
-  #appContainer #documents.section.active #documentListScroll {
+  #appContainer #documents.section.active #documentSavedView > .document-list-toolbar {
+    flex:0 0 auto !important;
+  }
+  #appContainer #documents.section.active #documentSavedView #documentListScroll {
     display:block !important;
+    flex:1 1 0 !important;
     width:100% !important;
-    height:auto !important;
+    height:0 !important;
     min-height:0 !important;
     max-height:none !important;
     overflow-x:auto !important;
-    overflow-y:hidden !important;
+    overflow-y:scroll !important;
     -webkit-overflow-scrolling:touch !important;
     overscroll-behavior-x:contain !important;
+    overscroll-behavior-y:contain !important;
     touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
   }
   #appContainer #documents.section.active #documentSavedView,
   #appContainer #documents.section.active #documentList {
