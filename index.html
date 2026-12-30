@@ -13047,4 +13047,14 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     max-height:none !important;
   }
 }
+
+/* One shared scroll surface is used by general, plants, and other saved-document categories. */
+@media (max-width:700px) {
+  #appContainer #documents.section.active #documentSavedView[style*="display: block"] #documentListScroll {
+    overflow-x:auto !important;
+    overflow-y:scroll !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+  }
+}
 </style>
