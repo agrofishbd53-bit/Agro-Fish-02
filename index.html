@@ -13200,3 +13200,43 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     box-sizing:border-box !important;
 }
 </style>
+
+<style id="saved-document-category-buttons-final-desktop-mobile">
+/* Mobile: equal gaps between category buttons; move the whole group right of Delete. */
+@media (max-width:700px) {
+  #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
+    gap:8px !important;
+    column-gap:8px !important;
+    row-gap:8px !important;
+  }
+  #appContainer #documentSavedView #documentAnimalViewButton {
+    margin-left:12px !important;
+    margin-right:0 !important;
+    position:static !important;
+    left:auto !important;
+  }
+  #appContainer #documentSavedView #documentPlantViewButton,
+  #appContainer #documentSavedView #documentOtherViewButton {
+    margin-left:0 !important;
+    margin-right:0 !important;
+    position:static !important;
+    left:auto !important;
+  }
+}
+/* Desktop: all three category buttons directly beside one another, with no gaps. */
+@media (min-width:701px) {
+  #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
+    gap:0 !important;
+    column-gap:0 !important;
+    row-gap:0 !important;
+  }
+  #appContainer #documentSavedView #documentAnimalViewButton,
+  #appContainer #documentSavedView #documentPlantViewButton,
+  #appContainer #documentSavedView #documentOtherViewButton {
+    margin:0 !important;
+    position:static !important;
+    left:auto !important;
+  }
+}
+</style>
+
