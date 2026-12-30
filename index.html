@@ -7254,7 +7254,13 @@ body:has(#agroFishIntroView.active)::after {
 
         // DOCUMENT UPLOAD AND SAVE
         async function showSavedDocuments() {
-            documentListMode = 'general';
+            try {
+                const savedMode = localStorage.getItem('agroFish02DocumentListMode');
+                documentListMode = ['general','plants','others'].includes(savedMode) ? savedMode : 'general';
+                localStorage.setItem('agroFish02CurrentSubView', 'documentSavedView');
+            } catch (_) {
+                if (!['general','plants','others'].includes(documentListMode)) documentListMode = 'general';
+            }
             setPageBack(function() { showDocumentUpload(); }, false);
             selectNavButton(document.getElementById('documentSavedNavButton'));
             document.getElementById('documentUploadView').style.display = 'none';
@@ -7262,6 +7268,7 @@ body:has(#agroFishIntroView.active)::after {
             await loadDocuments();
         }
         function showDocumentUpload() {
+            try { localStorage.removeItem('agroFish02CurrentSubView'); } catch (_) {}
             showSection('documents', document.getElementById('documentNavButton'));
             setPageBack(function() { goHome(); }, false);
             document.getElementById('documentSavedView').style.display = 'none';
@@ -7303,21 +7310,19 @@ body:has(#agroFishIntroView.active)::after {
             });
         }
         function documentContainsPlantWord(info) {
-            const searchableText = [info.name, info.animalId, info.category, info.type, info.note, info.fileName]
-                .filter(value => value != null)
-                .join(' ')
-                .toLocaleLowerCase();
-            return searchableText.includes('গাছ');
+            return String(info.category || '').trim() === 'গাছপালা';
         }
         function documentIsOtherTitle(info) {
             return String(info.category || '').trim() === 'অন্যান্য';
         }
         function toggleDocumentPlantView() {
             documentListMode = documentListMode === 'plants' ? 'general' : 'plants';
+            try { localStorage.setItem('agroFish02DocumentListMode', documentListMode); } catch (_) {}
             renderDocuments();
         }
         function toggleDocumentOtherView() {
             documentListMode = documentListMode === 'others' ? 'general' : 'others';
+            try { localStorage.setItem('agroFish02DocumentListMode', documentListMode); } catch (_) {}
             renderDocuments();
         }
         function renderDocuments() {
@@ -7344,7 +7349,7 @@ body:has(#agroFishIntroView.active)::after {
                 const isPlantDocument = documentContainsPlantWord(info);
                 if (documentListMode === 'plants') return isPlantDocument;
                 if (documentListMode === 'others') return documentIsOtherTitle(info);
-                return !isPlantDocument;
+                return !isPlantDocument && !documentIsOtherTitle(info);
             });
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
@@ -8221,6 +8226,18 @@ body:has(#agroFishIntroView.active)::after {
             const yearMatch = targetId.match(/^feedPurchaseYear-(\d{4})$/);
             const monthMatch = targetId.match(/^feedPurchaseMonth-(\d{4})-(\d{1,2})$/);
             const archivedMatch = targetId === 'feedPurchaseArchivedYears';
+
+            // Restore the saved-documents list and its selected category after refresh.
+            if (savedSubView === 'documentSavedView' && saved === 'documentSavedNavButton') {
+                showDocumentUpload();
+                await showSavedDocuments();
+                if (savedTrail.length) {
+                    agroFishPageTrail = savedTrail;
+                    renderAppBreadcrumb();
+                    setPageBack(null, true);
+                }
+                return;
+            }
 
             // Restore the monthly-feed saved-purchases page itself after refresh.
             if (savedSubView === 'monthlyFeedSavedView') {
