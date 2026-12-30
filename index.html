@@ -3220,7 +3220,7 @@ body:has(#agroFishIntroView.active)::after {
                             <div class="animal-status-form-grid">
                                 <div class="form-group"><label>প্রাণীর আইডি নম্বর *</label><div style="display:flex;gap:4px"><input type="text" id="animalStatusIdSearch" required placeholder="আইডি নম্বর লিখুন" style="min-width:0;width:0;flex:1" oninput="document.getElementById('animalStatusRecord').value='';document.getElementById('animalStatusCurrentLabel').textContent=''"><button type="button" class="btn btn-success" style="padding:8px 9px;white-space:nowrap" onclick="searchAnimalStatusRecord()">সার্চ</button></div><input type="hidden" id="animalStatusRecord"></div>
                                 <div class="form-group"><label>অবস্থা *</label><input type="text" id="animalStatusChoice" list="animalStatusChoiceOptions" required placeholder="অবস্থা লিখুন বা বাছুন"><datalist id="animalStatusChoiceOptions"><option value="এখন আছে"><option value="মারা গেছে"><option value="হারিয়ে গেছে"><option value="চুরি হয়ে গেছে"><option value="নিজেরা খেয়েছি"><option value="ফিরে এসেছে"><option value="অন্যকে দিয়েছি"><option value="অন্যান্য"></datalist></div>
-                                <div class="form-group"><label>ঘটনার তারিখ *</label><input type="date" id="animalStatusDate" lang="en" required onfocus="if(!this.value)this.value=localDateValue()"></div>
+                                <div class="form-group"><label>ঘটনার তারিখ *</label><input type="text" id="animalStatusDate" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required></div>
                                 <div class="form-group"><label>বিবরণ / কারণ</label><textarea id="animalStatusNote" rows="2" placeholder="কী কারণে, কোথায় বা কী হয়েছে সংক্ষেপে লিখুন"></textarea></div>
                             </div>
                             <div id="animalStatusCurrentLabel" style="margin:0 0 10px;color:#555;font-size:13px"></div>
@@ -4476,7 +4476,7 @@ body:has(#agroFishIntroView.active)::after {
         }
         function showAnimalEntry() {
             const statusDateField = document.getElementById('animalStatusDate');
-            if (statusDateField && !statusDateField.value) statusDateField.value = localDateValue();
+            if (statusDateField && !statusDateField.value) statusDateField.value = formatAnimalStatusDate(localDateValue());
             document.body.classList.remove('animal-list-mode');
             // Re-activate the Animal Add section as well as its form card.
             // On refresh the breadcrumb can restore correctly while the section
@@ -4508,7 +4508,7 @@ body:has(#agroFishIntroView.active)::after {
             if (section) section.scrollIntoView({behavior:'smooth',block:'start'});
             document.getElementById('animalStatusRecord').value = '';
             document.getElementById('animalStatusIdSearch').value = '';
-            document.getElementById('animalStatusDate').value = localDateValue();
+            document.getElementById('animalStatusDate').value = formatAnimalStatusDate(localDateValue());
             document.getElementById('animalStatusChoice').value = '';
             document.getElementById('animalStatusNote').value = '';
             document.getElementById('animalStatusCurrentLabel').textContent = '';
@@ -4553,10 +4553,11 @@ body:has(#agroFishIntroView.active)::after {
             const record = records.find(item => String(item.id) === String(id));
             if (!record) return alert('আগে আইডি নম্বর লিখে সার্চ করুন');
             const status = String(document.getElementById('animalStatusChoice').value || '').trim();
-            const date = document.getElementById('animalStatusDate').value;
+            const enteredDate = String(document.getElementById('animalStatusDate').value || '').trim();
+            const date = parseAnimalStatusDate(enteredDate);
             const meta = getAnimalMeta(record);
             const note = String(document.getElementById('animalStatusNote').value || '').trim();
-            if (!status || !date) return alert('অবস্থা ও ঘটনার তারিখ লিখুন');
+            if (!status || !date) return alert('অবস্থা লিখুন এবং ঘটনার তারিখ DD/MM/YYYY ফরম্যাটে সঠিকভাবে দিন');
             if (!Array.isArray(meta.statusEvents)) meta.statusEvents = [];
             // Preserve the original default state as the first history entry.
             if (!meta.statusEvents.some(item => item.isInitial === true)) {
@@ -6217,6 +6218,18 @@ body:has(#agroFishIntroView.active)::after {
         function localDateValue() {
             const now = new Date();
             return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        }
+        function formatAnimalStatusDate(isoDate) {
+            const parts = String(isoDate || '').split('-');
+            return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : '';
+        }
+        function parseAnimalStatusDate(displayDate) {
+            const match = String(displayDate || '').match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);
+            if (!match) return '';
+            const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+            const check = new Date(year, month - 1, day);
+            if (check.getFullYear() !== year || check.getMonth() !== month - 1 || check.getDate() !== day) return '';
+            return String(year).padStart(4, '0') + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
         }
         function setNewReceiptSerial() {
             const serialField = document.getElementById('receiptSerial');
