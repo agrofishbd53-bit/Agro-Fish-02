@@ -4101,7 +4101,7 @@ body:has(#agroFishIntroView.active)::after {
                     document.head.appendChild(script);
                 });
                 if (/^(docx|doc|rtf)$/.test(extension)) {
-                    body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;height:100%;min-height:0;';
+                    body.style.cssText += 'display:block;overflow:hidden;padding:0;box-sizing:border-box;background:#f3f4f6;height:auto;min-height:0;flex:1;';
                     status.textContent = 'Word সম্পাদনা ব্যবস্থা লোড হচ্ছে...';
                     const [wordLibraryResult, response] = await Promise.all([
                         loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount),
@@ -4125,7 +4125,8 @@ body:has(#agroFishIntroView.active)::after {
                         document.fonts.load('16px "Noto Sans Bengali"').catch(() => {});
                     }
                     const editorHost = document.createElement('div');
-                    editorHost.style.cssText = 'display:block;width:100%;height:100%;min-height:420px;max-width:100%;overflow:hidden;background:#fff;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-synthesis:none;';
+                    const mobileWordHeight = Math.max(320, body.clientHeight || overlay.clientHeight - top.offsetHeight - 40);
+                    editorHost.style.cssText = 'display:block;width:100%;height:' + (isMobileFileView ? mobileWordHeight + 'px' : '100%') + ';min-height:' + (isMobileFileView ? mobileWordHeight + 'px' : '420px') + ';max-width:100%;overflow:hidden;background:#fff;font-family:"Noto Sans Bengali","Nirmala UI","Vrinda",Arial,sans-serif;font-synthesis:none;';
                     body.replaceChildren(editorHost);
                     let wordEditor = null;
                     let wordChanged = false;
@@ -4169,6 +4170,52 @@ body:has(#agroFishIntroView.active)::after {
                             alert('ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
                         } catch (saveError) {
                             alert(saveError && saveError.message ? saveError.message : 'Word সেভ করা যায়নি');
+                        } finally {
+                            saveFile.disabled = false;
+                            saveFile.textContent = 'পরিবর্তন সেভ';
+                        }
+                    };
+                } else if (isMobileFileView && /^(xlsx|xls)$/.test(extension)) {
+                    body.style.cssText += 'display:block;overflow:auto;padding:0;box-sizing:border-box;color:#222;height:auto;min-height:0;flex:1;touch-action:pan-x pan-y pinch-zoom;';
+                    status.textContent = 'Excel ফাইল তৈরি হচ্ছে...';
+                    const [excelLibraryResult, response] = await Promise.all([
+                        loadPreviewScript('https://cdn.jsdelivr.net/npm/bymoffice@0.1.2/dist/bymoffice.min.js', () => !!window.BymOffice && !!window.BymOffice.mount),
+                        fetch(url)
+                    ]);
+                    if (!response.ok) throw new Error('Excel ফাইল ডাউনলোড করা যায়নি');
+                    const excelBlob = await response.blob();
+                    const excelHost = document.createElement('div');
+                    const mobileExcelHeight = Math.max(320, body.clientHeight || overlay.clientHeight - top.offsetHeight - 40);
+                    excelHost.style.cssText = 'display:block;width:100%;height:' + mobileExcelHeight + 'px;min-height:' + mobileExcelHeight + 'px;max-width:100%;overflow:hidden;background:#fff;';
+                    body.replaceChildren(excelHost);
+                    const excelEditor = await window.BymOffice.mount(excelHost, {
+                        file: excelBlob, locale: 'en', convert: extension === 'xls', toolbar: true,
+                        onNotice: notice => { if (notice && notice.message) status.textContent = notice.message; },
+                        onError: error => { status.textContent = 'Excel সেভে সমস্যা: ' + (error && error.message ? error.message : 'অজানা সমস্যা'); }
+                    });
+                    saveFile.style.display = 'inline-block';
+                    saveFile.textContent = 'পরিবর্তন সেভ';
+                    status.textContent = 'Excel ফাইল দেখুন ও সম্পাদনা করুন।';
+                    saveFile.onclick = async () => {
+                        if (saveFile.disabled) return;
+                        saveFile.disabled = true;
+                        saveFile.textContent = 'সেভ হচ্ছে...';
+                        try {
+                            const record = documents.find(item => String(item.file_path) === String(path));
+                            if (!record) throw new Error('এই Excel ফাইলের সংরক্ষিত ডকুমেন্ট রেকর্ড পাওয়া যায়নি।');
+                            if (!currentUser) throw new Error('সেভ করার আগে লগইন করুন।');
+                            const savedBytes = await excelEditor.save();
+                            const oldName = String(path).split('/').pop() || 'workbook.xlsx';
+                            const outputName = oldName.replace(/\.xls$/i, '.xlsx');
+                            const newPath = currentUser.id + '/document_edit_' + Date.now() + '_' + outputName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const details = getDocumentDetails(record);
+                            const updatedDetails = { ...details, __agroFishDocument: true, lastEditedAt: new Date().toISOString(), editedFormat: 'xlsx' };
+                            const excelOutput = new Blob([savedBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                            await persistEditedDocument(record, path, newPath, excelOutput, updatedDetails);
+                            status.textContent = 'Excel-এর পরিবর্তন সফটওয়্যারে সেভ হয়েছে।';
+                            alert('Excel ফাইলের পরিবর্তন সফটওয়্যারে সেভ হয়েছে।');
+                        } catch (saveError) {
+                            alert(saveError && saveError.message ? saveError.message : 'Excel সেভ করা যায়নি');
                         } finally {
                             saveFile.disabled = false;
                             saveFile.textContent = 'পরিবর্তন সেভ';
@@ -4352,7 +4399,7 @@ body:has(#agroFishIntroView.active)::after {
                             const scale = Math.max(0.1, (body.clientWidth - 16) / base.width);
                             const viewport = page.getViewport({ scale });
                             holder.style.height = Math.ceil(viewport.height + 14) + 'px';
-                            const pixelRatio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+                            const pixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
                             const renderViewport = page.getViewport({ scale: scale * pixelRatio });
                             const canvas = document.createElement('canvas');
                             canvas.width = Math.ceil(renderViewport.width);
@@ -4434,7 +4481,7 @@ body:has(#agroFishIntroView.active)::after {
                     }
                 }
                 // Keep pinch zoom and scrolling available for every in-app file preview, including Word and images.
-                if (isMobileFileView && /^(pdf|xlsx|xls|txt|csv|json|xml|html|htm|md|docx|doc|rtf|jpg|jpeg|png|gif|webp|bmp|svg|heic)$/.test(extension)) {
+                if (isMobileFileView && !/^(xlsx|xls|docx|doc|rtf)$/.test(extension) && /^(pdf|txt|csv|json|xml|html|htm|md|jpg|jpeg|png|gif|webp|bmp|svg|heic)$/.test(extension)) {
                     const stage = document.createElement('div');
                     stage.style.cssText = 'position:relative;display:block;transform-origin:top left;width:100%;min-width:100%;';
                     while (body.firstChild) stage.appendChild(body.firstChild);
