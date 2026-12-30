@@ -12878,6 +12878,12 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   #appContainer #documents.section.active #documentSavedView > .document-list-toolbar {
     flex:0 0 auto !important;
   }
+  /* Allow vertical finger gestures on the saved-documents parent as well as the inner list. */
+  #appContainer #documents.section.active #documentSavedView {
+    touch-action:pan-x pan-y !important;
+    overflow-x:hidden !important;
+    overflow-y:hidden !important;
+  }
   #appContainer #documents.section.active #documentSavedView #documentListScroll {
     display:block !important;
     flex:1 1 0 !important;
