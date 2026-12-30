@@ -7335,11 +7335,17 @@ body:has(#agroFishIntroView.active)::after {
             return title === 'পশুপাখি';
         }
         function updateDocumentCategoryBreadcrumb() {
-            const baseTrail = agroFishPageTrail.filter(item =>
-                item.id !== 'documentAnimalsCategory' && item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory'
-            );
-            if (!baseTrail.some(item => item.id === 'documentSavedNavButton')) {
+            const categoryIds = ['documentAnimalsCategory','documentPlantsCategory','documentOthersCategory'];
+            const seen = new Set();
+            const baseTrail = agroFishPageTrail.filter(item => {
+                if (!item || categoryIds.includes(item.id) || seen.has(item.id)) return false;
+                seen.add(item.id);
+                return true;
+            });
+            if (!baseTrail.some(item => item.id === 'documentNavButton')) {
                 baseTrail.push({ id:'documentNavButton', label:'ডকুমেন্ট আপলোড' });
+            }
+            if (!baseTrail.some(item => item.id === 'documentSavedNavButton')) {
                 baseTrail.push({ id:'documentSavedNavButton', label:'সংরক্ষণ' });
             }
             if (documentListMode === 'animals') baseTrail.push({ id:'documentAnimalsCategory', label:'পশু-পাখি' });
@@ -8314,8 +8320,20 @@ body:has(#agroFishIntroView.active)::after {
                 const mode = ['general','animals','plants','others'].includes(savedMode) ? savedMode : 'general';
                 showDocumentUpload();
                 await showSavedDocuments(mode);
-                if (savedTrail.length) {
-                    agroFishPageTrail = savedTrail.filter(item => item.id !== 'documentPlantsCategory' && item.id !== 'documentOthersCategory');
+                {
+                    const categoryIds = ['documentAnimalsCategory','documentPlantsCategory','documentOthersCategory'];
+                    const seen = new Set();
+                    agroFishPageTrail = savedTrail.filter(item => {
+                        if (!item || categoryIds.includes(item.id) || seen.has(item.id)) return false;
+                        seen.add(item.id);
+                        return true;
+                    });
+                    if (!agroFishPageTrail.some(item => item.id === 'documentNavButton')) {
+                        agroFishPageTrail.push({ id:'documentNavButton', label:'ডকুমেন্ট আপলোড' });
+                    }
+                    if (!agroFishPageTrail.some(item => item.id === 'documentSavedNavButton')) {
+                        agroFishPageTrail.push({ id:'documentSavedNavButton', label:'সংরক্ষণ' });
+                    }
                     if (mode === 'animals') agroFishPageTrail.push({ id:'documentAnimalsCategory', label:'পশু-পাখি' });
                     else if (mode === 'plants') agroFishPageTrail.push({ id:'documentPlantsCategory', label:'গাছ-পালা' });
                     else if (mode === 'others') agroFishPageTrail.push({ id:'documentOthersCategory', label:'অন্যান্য' });
