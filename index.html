@@ -13258,3 +13258,33 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
+
+<style id="saved-document-desktop-toolbar-spacing-only">
+/* Desktop only: keep a small gap after Mark and at least 20px between action/category buttons. */
+@media (min-width:701px) {
+  #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
+    gap:0 !important;
+    column-gap:0 !important;
+    row-gap:0 !important;
+  }
+  #appContainer #documentSavedView #selectAllDocuments {
+    margin-right:5px !important;
+  }
+  #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions > button[onclick="deleteSelectedDocuments()"] {
+    margin-left:0 !important;
+    margin-right:20px !important;
+  }
+  #appContainer #documentSavedView #documentAnimalViewButton {
+    margin-left:0 !important;
+    margin-right:20px !important;
+  }
+  #appContainer #documentSavedView #documentPlantViewButton {
+    margin-left:0 !important;
+    margin-right:20px !important;
+  }
+  #appContainer #documentSavedView #documentOtherViewButton {
+    margin-left:0 !important;
+    margin-right:0 !important;
+  }
+}
+</style>
