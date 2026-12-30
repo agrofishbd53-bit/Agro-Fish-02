@@ -7363,7 +7363,9 @@ body:has(#agroFishIntroView.active)::after {
                 const isPlantDocument = documentContainsPlantWord(info);
                 if (documentListMode === 'plants') return isPlantDocument;
                 if (documentListMode === 'others') return documentIsOtherTitle(info);
-                return !isPlantDocument && !documentIsOtherTitle(info);
+                // The main "সংরক্ষণ" view shows every saved document, including
+                // documents assigned to the separate "গাছপালা" and "অন্যান্য" views.
+                return true;
             });
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
@@ -11302,6 +11304,132 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
     top:0 !important;
     z-index:40 !important;
     background:#fff !important;
+}
+</style>
+
+
+<style id="document-saved-single-scroll-and-mobile-breadcrumb">
+/* Document saved page: one vertical scroll owner, with the toolbar kept outside it. */
+#appContainer #documents.section.active {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documents.section.active > .card {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView[style*="display: block"] {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView .document-list-toolbar {
+    position:relative !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+    overflow:visible !important;
+    background:#fff !important;
+    z-index:30 !important;
+}
+#appContainer #documentSavedView #documentListScroll {
+    position:relative !important;
+    display:block !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    max-width:100% !important;
+    max-height:none !important;
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView #documentList {
+    display:block !important;
+    width:max-content !important;
+    min-width:100% !important;
+    max-width:none !important;
+    max-height:none !important;
+    overflow:visible !important;
+    box-sizing:border-box !important;
+}
+#appContainer #documentSavedView .document-list-header,
+#appContainer #documentSavedView #documentList .document-item-grid {
+    width:max-content !important;
+    min-width:919px !important;
+    max-width:none !important;
+}
+#appContainer #documentSavedView .document-list-header {
+    position:sticky !important;
+    top:0 !important;
+    z-index:20 !important;
+    background:#f8f9fa !important;
+}
+@media (max-width:700px) {
+    /* The breadcrumb path (including গাছপালা/অন্যান্য) remains swipe-scrollable on phones. */
+    #appContainer #appBreadcrumb.app-breadcrumb {
+        display:flex !important;
+        flex:0 0 auto !important;
+        flex-wrap:nowrap !important;
+        justify-content:flex-start !important;
+        align-items:center !important;
+        width:100% !important;
+        min-width:0 !important;
+        max-width:100% !important;
+        overflow-x:auto !important;
+        overflow-y:hidden !important;
+        white-space:nowrap !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior-x:contain !important;
+        touch-action:pan-x !important;
+        scrollbar-width:thin !important;
+        box-sizing:border-box !important;
+    }
+    #appContainer #appBreadcrumb .breadcrumb-home,
+    #appContainer #appBreadcrumb .breadcrumb-item,
+    #appContainer #appBreadcrumb .breadcrumb-separator {
+        flex:0 0 auto !important;
+        white-space:nowrap !important;
+    }
+    /* Keep the same single records viewport on mobile; only its horizontal axis is swiped. */
+    #appContainer #documentSavedView[style*="display: block"] {
+        overflow:hidden !important;
+    }
+    #appContainer #documentSavedView #documentListScroll {
+        flex:1 1 0 !important;
+        height:0 !important;
+        min-height:0 !important;
+        max-height:none !important;
+        overflow-x:auto !important;
+        overflow-y:auto !important;
+        touch-action:pan-x pan-y !important;
+    }
 }
 </style>
 
