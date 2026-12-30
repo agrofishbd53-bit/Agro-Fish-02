@@ -12784,3 +12784,49 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
     }
 }
 </style>
+
+
+<style id="document-mobile-vertical-scroll-final">
+@media (max-width:700px) {
+  /* Give the mobile saved-document list a real bounded height.
+     Preserve horizontal scrolling and enable vertical scrolling for any number of rows. */
+  #appContainer #documents.section.active {
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+  }
+  #appContainer #documents.section.active > .card {
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  #appContainer #documentSavedView[style*="display: block"] {
+    display:flex !important;
+    flex-direction:column !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+  #appContainer #documentSavedView #documentListScroll {
+    display:block !important;
+    flex:0 0 auto !important;
+    width:100% !important;
+    height:calc(100dvh - 340px) !important;
+    min-height:180px !important;
+    max-height:calc(100dvh - 240px) !important;
+    overflow-x:auto !important;
+    overflow-y:scroll !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-x:contain !important;
+    overscroll-behavior-y:contain !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+  }
+  #appContainer #documentSavedView #documentList {
+    overflow:visible !important;
+    max-height:none !important;
+  }
+}
+</style>
