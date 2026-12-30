@@ -3326,7 +3326,7 @@ body:has(#agroFishIntroView.active)::after {
                             <div class="document-selection-actions" style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:12px;margin:0;padding:0;min-width:0">
                                 <input type="checkbox" id="selectAllDocuments" aria-label="সব ডকুমেন্ট মার্ক করুন" onchange="selectAllDocuments(this.checked)" style="width:20px;height:20px;flex:0 0 20px;margin:0">
                                 <button type="button" onclick="deleteSelectedDocuments()" class="btn btn-danger" style="flex:0 0 auto;white-space:nowrap">ডিলিট</button>
-                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">পশুপাখি</button>
+                                <button type="button" id="documentAnimalViewButton" onclick="toggleDocumentAnimalView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">পশু-পাখি</button>
                                 <button type="button" id="documentPlantViewButton" onclick="toggleDocumentPlantView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">গাছপালা</button>
                                 <button type="button" id="documentOtherViewButton" onclick="toggleDocumentOtherView()" class="btn btn-success" style="flex:0 0 auto;padding:8px 14px;white-space:nowrap">অন্যান্য</button>
                             </div>
@@ -11517,12 +11517,41 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 </style>
 
 <style id="saved-documents-animal-button-spacing">
-/* Keep the previous btn-success colors; move only the animal category button on desktop. */
-@media (min-width:701px) {
-    #appContainer #documentSavedView #documentAnimalViewButton { margin-left:300px !important; }
-}
+/* Mobile: move the three category buttons together and keep every gap equal. */
 @media (max-width:700px) {
-    #appContainer #documentSavedView #documentAnimalViewButton { margin-left:0 !important; }
+    #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
+        gap:8px !important;
+    }
+    #appContainer #documentSavedView #documentAnimalViewButton {
+        margin-left:10px !important;
+    }
+    #appContainer #documentSavedView #documentPlantViewButton,
+    #appContainer #documentSavedView #documentOtherViewButton {
+        margin-left:0 !important;
+    }
+}
+/* Desktop: place the three evenly spaced category buttons above the table,
+   centered in the span between the Animal ID and Edit columns. */
+@media (min-width:701px) {
+    #appContainer #documentSavedView .document-list-toolbar > .document-selection-actions {
+        position:relative !important;
+        gap:8px !important;
+    }
+    #appContainer #documentSavedView #documentAnimalViewButton {
+        position:absolute !important;
+        left:68% !important;
+        margin:0 !important;
+    }
+    #appContainer #documentSavedView #documentPlantViewButton {
+        position:absolute !important;
+        left:calc(68% + 92px) !important;
+        margin:0 !important;
+    }
+    #appContainer #documentSavedView #documentOtherViewButton {
+        position:absolute !important;
+        left:calc(68% + 184px) !important;
+        margin:0 !important;
+    }
 }
 </style>
 </body>
