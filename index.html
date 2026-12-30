@@ -7363,9 +7363,9 @@ body:has(#agroFishIntroView.active)::after {
                 const isPlantDocument = documentContainsPlantWord(info);
                 if (documentListMode === 'plants') return isPlantDocument;
                 if (documentListMode === 'others') return documentIsOtherTitle(info);
-                // The main "সংরক্ষণ" view shows every saved document, including
-                // documents assigned to the separate "গাছপালা" and "অন্যান্য" views.
-                return true;
+                // Keep the main "সংরক্ষণ" list separate from the dedicated
+                // "গাছপালা" and "অন্যান্য" category lists.
+                return !isPlantDocument && !documentIsOtherTitle(info);
             });
             div.style.marginTop = '0px';
             div.innerHTML = ordered.map(d => {
@@ -11433,6 +11433,37 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+
+<style id="document-saved-mobile-vertical-scroll-fix">
+@media (max-width:700px) {
+    /* Mobile: let the saved-document list scroll vertically and horizontally
+       inside one bounded viewport, without trapping the page itself. */
+    #appContainer #documents.section.active {
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #documents.section.active > .card {
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #documentSavedView[style*="display: block"] {
+        min-height:0 !important;
+        overflow:hidden !important;
+    }
+    #appContainer #documentSavedView #documentListScroll {
+        display:block !important;
+        flex:1 1 auto !important;
+        height:auto !important;
+        min-height:120px !important;
+        max-height:calc(100dvh - 245px) !important;
+        overflow-x:auto !important;
+        overflow-y:auto !important;
+        -webkit-overflow-scrolling:touch !important;
+        overscroll-behavior:contain !important;
+        touch-action:pan-x pan-y !important;
+    }
+}
+</style>
 </body>
 
 <style id="saved-document-edit-last-column-fix">
