@@ -11184,6 +11184,17 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+
+<style id="saved-documents-sticky-toolbar">
+/* Keep the saved-documents title and its action controls visible while the list scrolls. */
+#appContainer #documentSavedView > .document-list-toolbar {
+    position:sticky !important;
+    top:0 !important;
+    z-index:40 !important;
+    background:#fff !important;
+}
+</style>
+
 </body>
 
 <style id="saved-document-edit-last-column-fix">
