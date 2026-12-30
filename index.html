@@ -8059,15 +8059,25 @@ body:has(#agroFishIntroView.active)::after {
             ).join('');
             host.innerHTML = home + path;
             host.classList.add('visible');
-            // Keep the active page label centered on mobile; smoothly shift the path as pages change.
+            // Center the complete breadcrumb path while it fits; once it grows,
+            // keep the active page label centered and let the path slide horizontally.
             const currentCrumb = host.querySelector('.breadcrumb-item.current');
-            if (currentCrumb) {
-                requestAnimationFrame(() => {
-                    const target = currentCrumb.offsetLeft + currentCrumb.offsetWidth / 2 - host.clientWidth / 2;
+            requestAnimationFrame(() => {
+                const fits = host.scrollWidth <= host.clientWidth + 1;
+                host.style.justifyContent = fits ? 'center' : 'flex-start';
+                if (fits) {
+                    host.scrollTo({ left: 0, behavior: 'auto' });
+                    return;
+                }
+                if (currentCrumb) {
+                    const hostRect = host.getBoundingClientRect();
+                    const crumbRect = currentCrumb.getBoundingClientRect();
+                    const target = host.scrollLeft + crumbRect.left - hostRect.left
+                        + crumbRect.width / 2 - host.clientWidth / 2;
                     const maxScroll = Math.max(0, host.scrollWidth - host.clientWidth);
                     host.scrollTo({ left: Math.max(0, Math.min(maxScroll, target)), behavior: 'smooth' });
-                });
-            }
+                }
+            });
             // Page-level Back buttons inside cards duplicate the single shared Back control.
             document.querySelectorAll('#appContainer .section button').forEach(button => {
                 if (/^(←\s*)?Back$/i.test((button.textContent || '').trim()) && !button.classList.contains('animal-status-back-btn') && button.id !== 'financeReportBackButton') button.style.display = 'none';
@@ -12827,6 +12837,92 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   #appContainer #documentSavedView #documentList {
     overflow:visible !important;
     max-height:none !important;
+  }
+}
+</style>
+
+
+<style id="document-mobile-scroll-and-centered-breadcrumb-final">
+@media (max-width:700px) {
+  /* Mobile saved documents: establish a complete flex-height chain,
+     so the inner list receives the available screen height and can scroll vertically. */
+  #appContainer > .container {
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer #documents.section.active {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer #documents.section.active > .card {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    margin-bottom:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer #documents.section.active #documentSavedView[style*="display: block"] {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:0 !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  #appContainer #documents.section.active #documentSavedView > .document-list-toolbar {
+    flex:0 0 auto !important;
+  }
+  #appContainer #documents.section.active #documentSavedView #documentListScroll {
+    display:block !important;
+    flex:1 1 0 !important;
+    width:100% !important;
+    height:0 !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-x:auto !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior:contain !important;
+    touch-action:pan-x pan-y !important;
+    box-sizing:border-box !important;
+  }
+  #appContainer #documents.section.active #documentSavedView #documentList {
+    width:max-content !important;
+    min-width:100% !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
+
+  /* Breadcrumb path starts centered when short; JS shifts it to the active crumb when long. */
+  #appContainer #appBreadcrumb.app-breadcrumb {
+    display:flex !important;
+    flex:0 0 auto !important;
+    flex-wrap:nowrap !important;
+    justify-content:center !important;
+    align-items:center !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:100% !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    white-space:nowrap !important;
+    -webkit-overflow-scrolling:touch !important;
+    overscroll-behavior-x:contain !important;
+    touch-action:pan-x !important;
+    box-sizing:border-box !important;
+    scroll-behavior:smooth !important;
+  }
+  #appContainer #appBreadcrumb .breadcrumb-home,
+  #appContainer #appBreadcrumb .breadcrumb-item,
+  #appContainer #appBreadcrumb .breadcrumb-separator {
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
   }
 }
 </style>
