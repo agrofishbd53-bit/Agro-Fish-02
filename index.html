@@ -7174,9 +7174,15 @@ body:has(#agroFishIntroView.active)::after {
                     shareButton.textContent = 'রসিদ প্রস্তুত হচ্ছে...';
                     shareButton.disabled = true;
                     shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 14px;background:#15803d;color:#fff;font-size:14px;font-weight:600;z-index:2;';
+                    const closeButton = document.createElement('button');
+                    closeButton.type = 'button';
+                    closeButton.textContent = 'ফিরে যান';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;position:relative;top:36px;z-index:2;';
+                    closeButton.addEventListener('click', () => preview.remove());
                     const toolbarActions = document.createElement('div');
                     toolbarActions.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto;';
                     toolbarActions.appendChild(shareButton);
+                    toolbarActions.appendChild(closeButton);
                     toolbar.appendChild(toolbarActions);
                     let preparedReceiptImage = null;
                     shareButton.addEventListener('click', () => {
