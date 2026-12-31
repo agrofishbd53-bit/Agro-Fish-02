@@ -7325,6 +7325,11 @@ body:has(#agroFishIntroView.active)::after {
                         doc.head.appendChild(mobileReceiptLayout);
                         doc.body.style.width = '350px';
                         doc.body.style.minWidth = '350px';
+                        doc.body.style.maxWidth = '350px';
+                        doc.body.style.overflow = 'visible';
+                        doc.documentElement.style.width = '350px';
+                        doc.documentElement.style.minWidth = '350px';
+                        doc.documentElement.style.maxWidth = '350px';
                         const mobileReceiptHeight = Math.max(receipt.scrollHeight, receipt.offsetHeight, 940);
                         doc.body.style.height = mobileReceiptHeight + 'px';
                         const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
