@@ -3122,7 +3122,7 @@ body:has(#agroFishIntroView.active)::after {
                 <div class="card transaction-history-card">
                     <div class="transaction-history-topbar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
                         <h2>লেনদেন সংরক্ষণ</h2>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-warning" onclick="refreshTransactionHistory()" style="padding:8px 16px;">রিফ্রেশ</button><button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button></div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-warning" onclick="refreshTransactionHistory()" style="padding:8px 16px;">রিফ্রেশ</button><button type="button" id="transactionHistoryBackButton" class="btn btn-warning" onclick="closeTransactionHistory()" style="display:inline-flex;visibility:visible;opacity:1;">← Back</button></div>
                     </div>
                     <div class="transaction-history-search" style="display:flex;gap:8px;margin:10px 0"><input type="search" id="transactionHistorySearch" placeholder="তারিখ, নাম বা ডকুমেন্টের নাম লিখুন..." onkeydown="if(event.key==='Enter')renderTransactionHistory()" style="width:100%;margin:0"><button type="button" class="btn btn-success" onclick="renderTransactionHistory()">সার্চ</button></div>
                     <div class="transaction-history-table-scroll" style="overflow-x:auto">
@@ -7286,6 +7286,8 @@ body:has(#agroFishIntroView.active)::after {
             app.classList.add('transaction-history-focus');
             view.style.display = 'block';
             view.classList.add('active');
+            const backButton = document.getElementById('transactionHistoryBackButton');
+            if (backButton) { backButton.hidden = false; backButton.style.display = 'inline-flex'; backButton.style.visibility = 'visible'; backButton.style.opacity = '1'; }
             if (!isRestore) {
                 try { localStorage.setItem('agroFish02TransactionHistoryOpen', '1'); } catch (_) {}
             }
@@ -13702,3 +13704,4 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+\n<style id="transaction-history-back-button-always-visible">\n#appContainer #transactionHistoryView #transactionHistoryBackButton { display:inline-flex !important; visibility:visible !important; opacity:1 !important; }\n</style>\n
