@@ -11,6 +11,12 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.util.DisplayMetrics;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.content.ClipData;
 import android.util.Base64;
 import android.widget.Toast;
@@ -25,6 +31,32 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
 
+    private void sharePngFile(File imageFile) throws Exception {
+        Uri imageUri = FileProvider.getUriForFile(
+                MainActivity.this,
+                getPackageName() + ".fileprovider",
+                imageFile
+        );
+        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+        sendIntent.setType("image/png");
+        sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+        sendIntent.putExtra(Intent.EXTRA_TITLE, "বিক্রয় রসিদ");
+        sendIntent.setClipData(ClipData.newUri(getContentResolver(), "বিক্রয় রসিদ", imageUri));
+        sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivity(Intent.createChooser(sendIntent, "রসিদ শেয়ার করুন"));
+    }
+
+    private File receiptFile(String fileName) throws Exception {
+        File shareDir = new File(getCacheDir(), "receipt-share");
+        if (!shareDir.exists() && !shareDir.mkdirs()) {
+            throw new IllegalStateException("রসিদের অস্থায়ী ফোল্ডার তৈরি হয়নি");
+        }
+        String safeName = (fileName == null ? "Agro-Fish-Receipt.png" : fileName)
+                .replaceAll("[^A-Za-z0-9._-]", "_");
+        if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+        return new File(shareDir, safeName);
+    }
+
     private class AndroidShareBridge {
         @JavascriptInterface
         public void shareImage(String dataUrl, String fileName) {
@@ -35,38 +67,96 @@ public class MainActivity extends Activity {
                     }
                     String base64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
                     byte[] imageBytes = Base64.decode(base64, Base64.DEFAULT);
-                    File shareDir = new File(getCacheDir(), "receipt-share");
-                    if (!shareDir.exists() && !shareDir.mkdirs()) {
-                        throw new IllegalStateException("রসিদের অস্থায়ী ফোল্ডার তৈরি হয়নি");
-                    }
-                    String safeName = (fileName == null ? "Agro-Fish-Receipt.png" : fileName)
-                            .replaceAll("[^A-Za-z0-9._-]", "_");
-                    if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
-                    File imageFile = new File(shareDir, safeName);
+                    File imageFile = receiptFile(fileName);
                     try (FileOutputStream output = new FileOutputStream(imageFile)) {
                         output.write(imageBytes);
                         output.flush();
                     }
-                    Uri imageUri = FileProvider.getUriForFile(
-                            MainActivity.this,
-                            getPackageName() + ".fileprovider",
-                            imageFile
-                    );
-                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                    sendIntent.setType("image/png");
-                    sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
-                    sendIntent.putExtra(Intent.EXTRA_TITLE, "বিক্রয় রসিদ");
-                    sendIntent.setClipData(ClipData.newUri(
-                            getContentResolver(),
-                            "বিক্রয় রসিদ",
-                            imageUri
-                    ));
-                    sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(sendIntent, "রসিদ শেয়ার করুন"));
+                    sharePngFile(imageFile);
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this,
                             "রসিদ শেয়ার করা যায়নি: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareReceiptHtml(String html, String fileName) {
+            runOnUiThread(() -> {
+                if (html == null || html.length() < 100) {
+                    Toast.makeText(MainActivity.this, "রসিদের তথ্য পাওয়া যায়নি", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    final WebView renderer = new WebView(MainActivity.this);
+                    renderer.setBackgroundColor(Color.WHITE);
+                    renderer.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+                    WebSettings renderSettings = renderer.getSettings();
+                    renderSettings.setJavaScriptEnabled(true);
+                    renderSettings.setDomStorageEnabled(true);
+                    renderSettings.setDefaultTextEncodingName("UTF-8");
+                    renderSettings.setLoadsImagesAutomatically(true);
+                    final int density = Math.max(1, Math.round(getResources().getDisplayMetrics().density));
+                    final int renderWidthPx = 800 * density;
+                    FrameLayout.LayoutParams renderParams = new FrameLayout.LayoutParams(renderWidthPx, 1200 * density);
+                    renderer.setTranslationX(-renderWidthPx - 20);
+                    addContentView(renderer, renderParams);
+                    renderer.setWebViewClient(new WebViewClient() {
+                        @Override
+                        public void onPageFinished(WebView view, String url) {
+                            view.evaluateJavascript(
+                                    "(function(){return Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,document.querySelector('.receipt')?document.querySelector('.receipt').scrollHeight:0,1000);})()",
+                                    result -> {
+                                        try {
+                                            int cssHeight = 1200;
+                                            try { cssHeight = Integer.parseInt(result.replaceAll("[^0-9]", "")); } catch (Exception ignored) {}
+                                            cssHeight = Math.max(1000, Math.min(cssHeight + 24, 5000));
+                                            int renderHeightPx = cssHeight * density;
+                                            view.measure(
+                                                    View.MeasureSpec.makeMeasureSpec(renderWidthPx, View.MeasureSpec.EXACTLY),
+                                                    View.MeasureSpec.makeMeasureSpec(renderHeightPx, View.MeasureSpec.EXACTLY)
+                                            );
+                                            view.layout(0, 0, renderWidthPx, renderHeightPx);
+                                            view.setVerticalScrollBarEnabled(false);
+                                            view.setHorizontalScrollBarEnabled(false);
+                                            Bitmap bitmap = Bitmap.createBitmap(renderWidthPx, renderHeightPx, Bitmap.Config.ARGB_8888);
+                                            Canvas canvas = new Canvas(bitmap);
+                                            canvas.drawColor(Color.WHITE);
+                                            view.draw(canvas);
+                                            File imageFile = receiptFile(fileName);
+                                            try (FileOutputStream output = new FileOutputStream(imageFile)) {
+                                                bitmap.compress(Bitmap.CompressFormat.PNG, 100, output);
+                                                output.flush();
+                                            }
+                                            bitmap.recycle();
+                                            ((ViewGroup) renderer.getParent()).removeView(renderer);
+                                            renderer.destroy();
+                                            sharePngFile(imageFile);
+                                        } catch (Exception renderError) {
+                                            try {
+                                                if (renderer.getParent() instanceof ViewGroup) {
+                                                    ((ViewGroup) renderer.getParent()).removeView(renderer);
+                                                }
+                                                renderer.destroy();
+                                            } catch (Exception ignored) {}
+                                            Toast.makeText(MainActivity.this,
+                                                    "রসিদের পরিষ্কার ছবি তৈরি করা যায়নি: " + renderError.getMessage(),
+                                                    Toast.LENGTH_LONG).show();
+                                        }
+                                    }
+                            );
+                        }
+                    });
+                    renderer.loadDataWithBaseURL(
+                            "https://agrofishbd53-bit.github.io/Agro-Fish-02/",
+                            html,
+                            "text/html",
+                            "UTF-8",
+                            null
+                    );
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "রসিদ প্রস্তুত করা যায়নি: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             });
         }
