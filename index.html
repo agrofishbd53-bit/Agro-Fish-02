@@ -7266,10 +7266,10 @@ body:has(#agroFishIntroView.active)::after {
                                 exportContainer.remove();
                             } catch (pdfError) {
                                 console.error('Receipt PDF preparation error:', pdfError);
-                                shareButton.disabled = false;
-                                shareButton.textContent = 'PDF সংরক্ষণ';
+                                shareButton.disabled = true;
+                                shareButton.textContent = 'PDF তৈরি হয়নি';
                                 shareButton.style.background = '#b45309';
-                                shareButton.onclick = () => alert('PDF তৈরি করা যায়নি: ' + (pdfError.message || 'আবার চেষ্টা করুন'));
+                                alert('রসিদ PDF তৈরি করা যায়নি: ' + (pdfError.message || 'আবার চেষ্টা করুন'));
                             }
                         })();
                     };
