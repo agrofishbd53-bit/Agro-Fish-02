@@ -56,6 +56,11 @@ public class MainActivity extends Activity {
                     sendIntent.setType("image/png");
                     sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
                     sendIntent.putExtra(Intent.EXTRA_TITLE, "বিক্রয় রসিদ");
+                    sendIntent.setClipData(ClipData.newUri(
+                            getContentResolver(),
+                            "বিক্রয় রসিদ",
+                            imageUri
+                    ));
                     sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(sendIntent, "রসিদ শেয়ার করুন"));
                 } catch (Exception e) {
