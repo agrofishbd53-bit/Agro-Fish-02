@@ -7179,7 +7179,7 @@ body:has(#agroFishIntroView.active)::after {
                     const mobileViewportHeight = Math.max(1, window.innerHeight || document.documentElement.clientHeight || screen.height);
                     preview.style.cssText = 'position:fixed;inset:0;width:100vw;height:' + mobileViewportHeight + 'px;min-height:' + mobileViewportHeight + 'px;max-height:' + mobileViewportHeight + 'px;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
                     const topSpace = document.createElement('div');
-                    topSpace.style.cssText = 'height:48px;min-height:48px;flex:0 0 48px;background:#fff;';
+                    topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;background:#fff;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:flex-start;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
                     const shareButton = document.createElement('button');
