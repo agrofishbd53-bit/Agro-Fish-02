@@ -7187,18 +7187,19 @@ body:has(#agroFishIntroView.active)::after {
                     toolbarActions.appendChild(closeButton);
                     toolbar.appendChild(toolbarActions);
                     let preparedReceiptImage = null;
+                    let shareReceiptHtml = receiptHtml;
                     shareButton.addEventListener('click', () => {
-                        if (!preparedReceiptImage) {
-                            alert('রসিদের ছবি এখনো তৈরি হয়নি। একটু অপেক্ষা করে আবার চাপুন।');
-                            return;
-                        }
                         const receiptFileName = 'Agro-Fish-Receipt-' + String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_') + '.png';
                         if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
                             try {
-                                window.AndroidShare.shareReceiptHtml(receiptHtml, receiptFileName);
+                                window.AndroidShare.shareReceiptHtml(shareReceiptHtml, receiptFileName);
                             } catch (error) {
                                 alert('অ্যান্ড্রয়েডে রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
                             }
+                            return;
+                        }
+                        if (!preparedReceiptImage) {
+                            alert('রসিদের ছবি এখনো তৈরি হয়নি। একটু অপেক্ষা করে আবার চাপুন।');
                             return;
                         }
                         if (window.AndroidShare && typeof window.AndroidShare.shareImage === 'function' && preparedReceiptImage) {
@@ -7239,6 +7240,9 @@ body:has(#agroFishIntroView.active)::after {
                         const fixedLayout = doc.createElement('style');
                         fixedLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important;transform:translateY(34px)!important}.small{bottom:-60px!important}.logo{width:70px!important;height:70px!important}.details{grid-template-columns:1fr 1fr!important}.topline{flex-direction:row!important}.totals{width:58%!important}.items th,.items td{padding:9px 7px!important;font-size:13px!important}';
                         doc.head.appendChild(fixedLayout);
+                        const shareDocument = doc.documentElement.cloneNode(true);
+                        shareDocument.body.style.cssText = 'margin:0;width:800px;min-width:800px;background:#fff;';
+                        shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
                         const footer = receipt.querySelector('.small');
                         const footerHeight = footer ? footer.offsetHeight : 0;
                         const footerBottom = receipt.offsetHeight + 60 + footerHeight + 24;
@@ -7252,10 +7256,16 @@ body:has(#agroFishIntroView.active)::after {
                         let receiptZoom = 1;
                         let pinchStartDistance = 0;
                         let pinchStartZoom = 1;
+                        let receiptPanX = 0;
+                        let receiptPanY = 0;
+                        let panStartX = 0;
+                        let panStartY = 0;
+                        let panOriginX = 0;
+                        let panOriginY = 0;
                         const applyReceiptZoom = () => {
                             const zoomedScale = scale * receiptZoom;
-                            const zoomedOffset = (viewer.clientWidth - 760 * zoomedScale) / 2;
-                            doc.body.style.transform = 'translateX(' + zoomedOffset + 'px) translateY(40px) scale(' + zoomedScale + ')';
+                            const centeredX = (viewer.clientWidth - 760 * zoomedScale) / 2;
+                            doc.body.style.transform = 'translateX(' + (centeredX + receiptPanX) + 'px) translateY(' + (40 + receiptPanY) + 'px) scale(' + zoomedScale + ')';
                         };
                         const touchDistance = touches => {
                             const dx = touches[0].clientX - touches[1].clientX;
@@ -7266,12 +7276,22 @@ body:has(#agroFishIntroView.active)::after {
                             if (event.touches.length === 2) {
                                 pinchStartDistance = touchDistance(event.touches);
                                 pinchStartZoom = receiptZoom;
+                            } else if (event.touches.length === 1 && receiptZoom > 1.02) {
+                                panStartX = event.touches[0].clientX;
+                                panStartY = event.touches[0].clientY;
+                                panOriginX = receiptPanX;
+                                panOriginY = receiptPanY;
                             }
                         }, { passive: true });
                         doc.addEventListener('touchmove', event => {
                             if (event.touches.length === 2 && pinchStartDistance > 0) {
                                 event.preventDefault();
                                 receiptZoom = Math.max(0.65, Math.min(3, pinchStartZoom * touchDistance(event.touches) / pinchStartDistance));
+                                applyReceiptZoom();
+                            } else if (event.touches.length === 1 && receiptZoom > 1.02) {
+                                event.preventDefault();
+                                receiptPanX = panOriginX + event.touches[0].clientX - panStartX;
+                                receiptPanY = panOriginY + event.touches[0].clientY - panStartY;
                                 applyReceiptZoom();
                             }
                         }, { passive: false });
