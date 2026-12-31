@@ -7740,14 +7740,20 @@ body:has(#agroFishIntroView.active)::after {
             const app = document.getElementById('appContainer');
             const nav = document.getElementById('mainNav');
             if (!app || !nav) return;
-            // One click always returns from an inner page to the clean Home page.
-            // The Home submenu can be opened only after Home is already visible.
+            // From an inner page, one tap returns to Home. On Home itself,
+            // preserve the original double-tap gesture for opening its submenu.
             if (!app.classList.contains('home-view')) {
                 lastHomeButtonTapAt = 0;
                 goHome();
                 return;
             }
-            toggleHomeIdentitySummary();
+            const now = Date.now();
+            if (now - lastHomeButtonTapAt <= 450) {
+                lastHomeButtonTapAt = 0;
+                toggleHomeIdentitySummary();
+            } else {
+                lastHomeButtonTapAt = now;
+            }
         }
 
         function toggleHomeIdentitySummary() {
