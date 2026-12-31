@@ -7429,11 +7429,14 @@ body:has(#agroFishIntroView.active)::after {
                                 alert('রসিদের PDF তৈরি করা যায়নি: ' + (imageError.message || 'আবার চেষ্টা করুন'));
                             }
                         })();
-                    };viewer.srcdoc = receiptHtml;
+                    };
+                    // Mount the mobile preview first so viewerStage has its real phone width and height
+                    // when the iframe loads and computes the initial full-receipt fit scale.
                     preview.appendChild(topSpace);
                     preview.appendChild(toolbar);
                     preview.appendChild(viewerStage);
                     document.body.appendChild(preview);
+                    viewer.srcdoc = receiptHtml;
                     if (window.AndroidShare && typeof window.AndroidShare.setReceiptPreviewActive === 'function') {
                         window.AndroidShare.setReceiptPreviewActive(true);
                     }
