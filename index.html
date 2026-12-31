@@ -7368,7 +7368,6 @@ body:has(#agroFishIntroView.active)::after {
                         }
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
                         shareButton.disabled = !nativeReceiptShare && !preparedReceiptPdf;
-                        applyReceiptZoom();
                         if (window.AndroidShare && typeof window.AndroidShare.setReceiptPreviewActive === 'function') {
                             window.AndroidShare.setReceiptPreviewActive(true);
                         }
