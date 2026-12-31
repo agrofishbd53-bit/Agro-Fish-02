@@ -7182,8 +7182,14 @@ body:has(#agroFishIntroView.active)::after {
                             // Android APK: use the native PDF/share bridge already provided by MainActivity.
                             // This creates a real PDF file and opens Android's share chooser.
                             if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
+                                // Add PDF-only space below the receipt so its address and contact line
+                                // sit lower and remain fully inside the shared PDF page.
+                                const apkReceiptHtml = receiptHtml.replace(
+                                    '</head>',
+                                    '<style id="apk-receipt-footer-space">.receipt::after{content:"";display:block;height:90px!important;}</style></head>'
+                                );
                                 AndroidShare.shareReceiptHtml(
-                                    receiptHtml,
+                                    apkReceiptHtml,
                                     'বিক্রয়-রশিদ-' + (v.receiptSerial || 'receipt')
                                 );
                                 return;
