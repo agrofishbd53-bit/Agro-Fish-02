@@ -8172,7 +8172,7 @@ body:has(#agroFishIntroView.active)::after {
             else if (id === 'salesReceiptNavButton') await showSalesReceipt();
             else if (id === 'receiptSavedNavButton') { await showSalesReceipt(); await showSavedSalesReceipts(); }
             else if (id === 'documentNavButton') showDocumentUpload();
-            else if (id === 'documentSavedNavButton') { showDocumentUpload(); await showSavedDocuments(); }
+            else if (id === 'documentSavedNavButton') { documentListMode = 'general'; showDocumentUpload(); await showSavedDocuments('general'); }
             else if (id === 'monthlyFeedNavButton') showMonthlyFeed();
             else if (id === 'monthlyFeedRecordNavButton') { showMonthlyFeed(); showFeedPurchaseRecord(); }
             else if (id === 'monthlyFeedSavedNavButton') { showMonthlyFeed(); await showSavedMonthlyFeed(); }
