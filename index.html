@@ -7189,10 +7189,10 @@ body:has(#agroFishIntroView.active)::after {
                     let preparedReceiptImage = null;
                     let shareReceiptHtml = receiptHtml;
                     shareButton.addEventListener('click', () => {
-                        const receiptFileName = 'Agro-Fish-Receipt-' + String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_') + '.png';
-                        if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
+                        const receiptFileName = 'Agro-Fish-Receipt-' + String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_') + '.pdf';
+                        if (window.AndroidShare && typeof window.AndroidShare.shareReceiptPdf === 'function') {
                             try {
-                                window.AndroidShare.shareReceiptHtml(shareReceiptHtml, receiptFileName);
+                                window.AndroidShare.shareReceiptPdf(shareReceiptHtml, receiptFileName);
                             } catch (error) {
                                 alert('অ্যান্ড্রয়েডে রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
                             }
@@ -7227,9 +7227,72 @@ body:has(#agroFishIntroView.active)::after {
                             alert('এই ব্রাউজারে সরাসরি ছবি শেয়ার সমর্থিত নয়।');
                         }
                     });
+                    const viewerStage = document.createElement('div');
+                    viewerStage.style.cssText = 'position:relative;display:block;width:100%;flex:1;min-height:0;overflow:hidden;background:#fff;touch-action:none;overscroll-behavior:none;';
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
-                    viewer.style.cssText = 'display:block;width:100%;height:auto;border:0;background:#fff;flex:1;min-height:0;';
+                    viewer.style.cssText = 'position:absolute;left:0;top:0;width:760px;height:940px;border:0;background:#fff;transform-origin:top left;pointer-events:none;touch-action:none;';
+                    viewerStage.appendChild(viewer);
+                    let receiptZoom = 1;
+                    let receiptBaseScale = 1;
+                    let receiptContentHeight = 940;
+                    let receiptPanX = 0;
+                    let receiptPanY = 0;
+                    let pinchStartDistance = 0;
+                    let pinchStartZoom = 1;
+                    let panStartX = 0;
+                    let panStartY = 0;
+                    let panOriginX = 0;
+                    let panOriginY = 0;
+                    const touchDistance = touches => {
+                        const dx = touches[0].clientX - touches[1].clientX;
+                        const dy = touches[0].clientY - touches[1].clientY;
+                        return Math.sqrt(dx * dx + dy * dy);
+                    };
+                    const applyReceiptZoom = () => {
+                        const scaledWidth = 760 * receiptBaseScale * receiptZoom;
+                        const scaledHeight = receiptContentHeight * receiptBaseScale * receiptZoom;
+                        const minX = Math.min(0, viewerStage.clientWidth - scaledWidth);
+                        const maxX = Math.max(0, viewerStage.clientWidth - scaledWidth);
+                        const minY = Math.min(0, viewerStage.clientHeight - scaledHeight);
+                        const maxY = Math.max(0, viewerStage.clientHeight - scaledHeight);
+                        const x = Math.max(minX, Math.min(maxX, (viewerStage.clientWidth - scaledWidth) / 2 + receiptPanX));
+                        const y = Math.max(minY, Math.min(maxY, (viewerStage.clientHeight - scaledHeight) / 2 + receiptPanY));
+                        viewer.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (receiptBaseScale * receiptZoom) + ')';
+                    };
+                    viewerStage.addEventListener('touchstart', event => {
+                        if (event.touches.length === 2) {
+                            pinchStartDistance = touchDistance(event.touches);
+                            pinchStartZoom = receiptZoom;
+                        } else if (event.touches.length === 1 && receiptZoom > 1.01) {
+                            panStartX = event.touches[0].clientX;
+                            panStartY = event.touches[0].clientY;
+                            panOriginX = receiptPanX;
+                            panOriginY = receiptPanY;
+                        }
+                    }, { passive: true });
+                    viewerStage.addEventListener('touchmove', event => {
+                        if (event.touches.length === 2 && pinchStartDistance > 0) {
+                            event.preventDefault();
+                            receiptZoom = Math.max(0.65, Math.min(4, pinchStartZoom * touchDistance(event.touches) / pinchStartDistance));
+                            applyReceiptZoom();
+                        } else if (event.touches.length === 1 && receiptZoom > 1.01) {
+                            event.preventDefault();
+                            receiptPanX = panOriginX + event.touches[0].clientX - panStartX;
+                            receiptPanY = panOriginY + event.touches[0].clientY - panStartY;
+                            applyReceiptZoom();
+                        }
+                    }, { passive: false });
+                    viewerStage.addEventListener('touchend', event => {
+                        if (event.touches.length < 2) pinchStartDistance = 0;
+                        if (event.touches.length === 1 && receiptZoom > 1.01) {
+                            panStartX = event.touches[0].clientX;
+                            panStartY = event.touches[0].clientY;
+                            panOriginX = receiptPanX;
+                            panOriginY = receiptPanY;
+                        }
+                    }, { passive: true });
+                    viewerStage.addEventListener('touchcancel', () => { pinchStartDistance = 0; }, { passive: true });
                     viewer.onload = function() {
                         const doc = viewer.contentDocument;
                         if (!doc) return;
@@ -7252,56 +7315,17 @@ body:has(#agroFishIntroView.active)::after {
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
                         const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
-                        doc.body.style.transformOrigin = 'top left';
-                        let receiptZoom = 1;
-                        let pinchStartDistance = 0;
-                        let pinchStartZoom = 1;
-                        let receiptPanX = 0;
-                        let receiptPanY = 0;
-                        let panStartX = 0;
-                        let panStartY = 0;
-                        let panOriginX = 0;
-                        let panOriginY = 0;
-                        const applyReceiptZoom = () => {
-                            const zoomedScale = scale * receiptZoom;
-                            const centeredX = (viewer.clientWidth - 760 * zoomedScale) / 2;
-                            doc.body.style.transform = 'translateX(' + (centeredX + receiptPanX) + 'px) translateY(' + (40 + receiptPanY) + 'px) scale(' + zoomedScale + ')';
-                        };
-                        const touchDistance = touches => {
-                            const dx = touches[0].clientX - touches[1].clientX;
-                            const dy = touches[0].clientY - touches[1].clientY;
-                            return Math.sqrt(dx * dx + dy * dy);
-                        };
-                        doc.addEventListener('touchstart', event => {
-                            if (event.touches.length === 2) {
-                                pinchStartDistance = touchDistance(event.touches);
-                                pinchStartZoom = receiptZoom;
-                            } else if (event.touches.length === 1 && receiptZoom > 1.02) {
-                                panStartX = event.touches[0].clientX;
-                                panStartY = event.touches[0].clientY;
-                                panOriginX = receiptPanX;
-                                panOriginY = receiptPanY;
-                            }
-                        }, { passive: true });
-                        doc.addEventListener('touchmove', event => {
-                            if (event.touches.length === 2 && pinchStartDistance > 0) {
-                                event.preventDefault();
-                                receiptZoom = Math.max(0.65, Math.min(3, pinchStartZoom * touchDistance(event.touches) / pinchStartDistance));
-                                applyReceiptZoom();
-                            } else if (event.touches.length === 1 && receiptZoom > 1.02) {
-                                event.preventDefault();
-                                receiptPanX = panOriginX + event.touches[0].clientX - panStartX;
-                                receiptPanY = panOriginY + event.touches[0].clientY - panStartY;
-                                applyReceiptZoom();
-                            }
-                        }, { passive: false });
-                        doc.addEventListener('touchend', event => {
-                            if (event.touches.length < 2) pinchStartDistance = 0;
-                        }, { passive: true });
-                        doc.body.style.transform = 'translateX(' + centeredOffset + 'px) translateY(40px) scale(' + scale + ')';
-                        const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
+                        receiptContentHeight = contentHeight;
+                        receiptBaseScale = scale;
+                        viewer.style.height = contentHeight + 'px';
+                        viewer.style.width = '760px';
+                        const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptPdf === 'function';
+                        applyReceiptZoom();
                         shareButton.disabled = !nativeReceiptShare;
-                        if (nativeReceiptShare) shareButton.style.background = '#15803d';
+                        if (nativeReceiptShare) {
+                            shareButton.disabled = false;
+                            shareButton.style.background = '#15803d';
+                        }
                         if (!nativeReceiptShare) (async () => {
                             try {
                                 const exportContainer = doc.createElement('div');
@@ -7366,7 +7390,7 @@ body:has(#agroFishIntroView.active)::after {
                     };viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
                     preview.appendChild(toolbar);
-                    preview.appendChild(viewer);
+                    preview.appendChild(viewerStage);
                     document.body.appendChild(preview);
                 } else {
                     const frame = document.createElement('iframe');
