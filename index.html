@@ -7169,6 +7169,25 @@ body:has(#agroFishIntroView.active)::after {
                     topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
+                    const sharePdfButton = document.createElement('button');
+                    sharePdfButton.type = 'button';
+                    sharePdfButton.textContent = 'PDF / শেয়ার';
+                    sharePdfButton.style.cssText = 'border:0;border-radius:6px;padding:8px 14px;background:#15803d;color:#fff;font-size:15px;font-weight:600;position:relative;z-index:2;';
+                    sharePdfButton.addEventListener('click', () => {
+                        const pdfFrame = document.createElement('iframe');
+                        pdfFrame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+                        pdfFrame.setAttribute('aria-hidden', 'true');
+                        pdfFrame.onload = function() {
+                            const printWindow = pdfFrame.contentWindow;
+                            if (!printWindow) return;
+                            printWindow.onafterprint = () => pdfFrame.remove();
+                            printWindow.focus();
+                            printWindow.print();
+                        };
+                        pdfFrame.srcdoc = receiptHtml;
+                        document.body.appendChild(pdfFrame);
+                    });
+                    toolbar.appendChild(sharePdfButton);
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
