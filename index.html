@@ -3555,6 +3555,16 @@ body:has(#agroFishIntroView.active)::after {
                     <div class="summary-card"><h3>প্রাণী ধরন অনুযায়ী</h3><div id="typeBreakdown" class="summary-shortcut-list"></div></div>
                     <div class="summary-card"><h3>স্বাস্থ্য অবস্থা</h3><div id="healthBreakdown" class="summary-shortcut-list"></div></div>
                     <button type="button" class="summary-card summary-shortcut summary-finance-shortcut" onclick="openSummaryFinanceFilter()"><h3>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়</h3><p>হিসাব দেখতে চাপ দিন</p></button>
+                    <button type="button" class="summary-card summary-shortcut" id="openRecycleBinButton" onclick="openRecycleBin()">রিসাইকেল বিন</button>
+                    <div id="recycleBinView" style="display:none;margin-top:12px">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+                            <button type="button" onclick="closeRecycleBin()">ব্যাক</button>
+                            <input type="checkbox" id="recycleSelectAll" aria-label="সব আইটেম নির্বাচন" onchange="toggleRecycleSelection(this.checked)">
+                            <button type="button" onclick="deleteMarkedRecycleItems()">ডিলিট</button>
+                            <button type="button" onclick="restoreMarkedRecycleItems()">ফেরত</button>
+                        </div>
+                        <div id="recycleBinList"></div>
+                    </div>
                 </div>
             </div>
 
@@ -4623,8 +4633,8 @@ body:has(#agroFishIntroView.active)::after {
             const ids = Array.from(document.querySelectorAll('.saved-animal-select:checked')).map(box => box.value);
             if (!ids.length) { alert('ডিলিট করার জন্য প্রাণী নির্বাচন করুন।'); return; }
             if (!confirm('নির্বাচিত ' + ids.length + 'টি প্রাণীর তথ্য মুছে ফেলতে চান?')) return;
-            const { error } = await supabaseClient.from('animals').delete().in('id', ids);
-            if (error) { alert('মুছে ফেলতে ব্যর্থ: ' + error.message); return; }
+            const { error } = await moveRowsToRecycleBin('animals', ids, 'প্রাণী তালিকা');
+            if (error) { alert('রিসাইকেল বিনে পাঠানো যায়নি: ' + error.message); return; }
             document.getElementById('selectAllSavedAnimals').checked = false;
             await loadData();
             renderRecords();
@@ -4956,6 +4966,57 @@ body:has(#agroFishIntroView.active)::after {
                 '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'health\', ' + JSON.stringify(health).replace(/"/g, '&quot;') + ')">' + documentText(health) + ': ' + count + '</button>').join('');
         }
 
+        async function moveRowsToRecycleBin(table, ids, sourcePage) {
+            const uniqueIds=[...new Set((ids||[]).map(String))]; if(!uniqueIds.length)return {error:new Error('কোনো আইটেম নির্বাচন করা হয়নি')};
+            const {data,error}=await supabaseClient.from(table).select('*').in('id',uniqueIds); if(error)return {error};
+            if(!data?.length)return {error:new Error('নির্বাচিত তথ্য পাওয়া যায়নি')};
+            const entries=data.map(row=>{
+                const details=table==='documents'?getDocumentDetails(row):{};
+                const name=table==='animals'?(row.name||row.animal_name||'প্রাণীর তথ্য'):table==='documents'?(details.fileName||details.name||row.title||'ডকুমেন্ট'):(row.description||row.category||'হিসাবের রেকর্ড');
+                const date=table==='animals'?(getAnimalMeta(row).date||row.created_at):table==='documents'?(details.documentDate||row.created_at):(row.transaction_date||row.created_at);
+                return {owner_id:currentUser.id,source_table:table,source_page:sourcePage,item_name:String(name),item_date:date?String(date).slice(0,10):null,record_data:row,storage_bucket:table==='documents'&&row.file_path?'agro-fish-documents':null,storage_path:table==='documents'?(row.file_path||null):null};
+            });
+            const {data:archived,error:archiveError}=await supabaseClient.from('recycle_bin').insert(entries).select('id'); if(archiveError)return {error:archiveError};
+            const {error:deleteError}=await supabaseClient.from(table).delete().in('id',data.map(row=>row.id));
+            if(deleteError){if(archived?.length)await supabaseClient.from('recycle_bin').delete().in('id',archived.map(x=>x.id));return {error:deleteError};}
+            return {data};
+        }
+        function openRecycleBin(){
+            const card=document.querySelector('#summary > .card'); if(card)Array.from(card.children).forEach(n=>{if(n.id!=='recycleBinView')n.style.display='none';});
+            const v=document.getElementById('recycleBinView');if(v)v.style.display='block';
+            try{localStorage.setItem('agroFish02CurrentSubView','recycleBin');localStorage.setItem('agroFish02CurrentView','summaryNavButton');}catch(_){}
+            loadRecycleBin();
+        }
+        function closeRecycleBin(){
+            const card=document.querySelector('#summary > .card');if(card)Array.from(card.children).forEach(n=>{if(n.id!=='recycleBinView')n.style.display='';});
+            const v=document.getElementById('recycleBinView');if(v)v.style.display='none';
+            try{localStorage.removeItem('agroFish02CurrentSubView');localStorage.setItem('agroFish02CurrentView','summaryNavButton');}catch(_){}
+        }
+        function toggleRecycleSelection(checked){document.querySelectorAll('.recycle-item-mark').forEach(b=>b.checked=checked);}
+        async function loadRecycleBin(){
+            const host=document.getElementById('recycleBinList');if(!host)return;host.textContent='লোড হচ্ছে...';
+            const {data,error}=await supabaseClient.from('recycle_bin').select('*').order('deleted_at',{ascending:false});
+            if(error){host.textContent='রিসাইকেল বিন লোড করা যায়নি: '+error.message;return;}
+            const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            host.innerHTML=!data?.length?'<p>রিসাইকেল বিন খালি</p>':data.map(r=>'<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #ddd"><input type="checkbox" class="recycle-item-mark" value="'+esc(r.id)+'"><div><strong>'+esc(r.item_name)+'</strong><div>তারিখ: '+esc(r.item_date||'-')+'</div><div>কোথা থেকে: '+esc(r.source_page)+'</div><div>ডিলিটের সময়: '+esc(new Date(r.deleted_at).toLocaleString('en-GB'))+'</div></div></div>').join('');
+            const all=document.getElementById('recycleSelectAll');if(all)all.checked=false;
+        }
+        async function restoreMarkedRecycleItems(){
+            const ids=[...document.querySelectorAll('.recycle-item-mark:checked')].map(b=>b.value);if(!ids.length)return alert('ফেরত দেওয়ার জন্য আইটেম মার্ক করুন');
+            const {data,error}=await supabaseClient.from('recycle_bin').select('*').in('id',ids);if(error)return alert('তথ্য লোড করা যায়নি: '+error.message);
+            for(const item of data||[]){
+                const {error:re}=await supabaseClient.from(item.source_table).insert([item.record_data]);
+                if(re)return alert('ফেরত দেওয়া যায়নি: '+re.message+'। আইটেম রিসাইকেল বিনেই থাকবে।');
+                const {error:de}=await supabaseClient.from('recycle_bin').delete().eq('id',item.id);if(de)return alert('ফেরত হয়েছে, তবে রিসাইকেল বিনের কপি সরানো যায়নি: '+de.message);
+            }
+            await loadRecycleBin();
+        }
+        async function deleteMarkedRecycleItems(){
+            const ids=[...document.querySelectorAll('.recycle-item-mark:checked')].map(b=>b.value);if(!ids.length)return alert('স্থায়ীভাবে ডিলিট করার জন্য আইটেম মার্ক করুন');
+            if(!confirm('মার্ক করা আইটেমগুলো স্থায়ীভাবে ডিলিট করতে চান?'))return;
+            const {error}=await supabaseClient.from('recycle_bin').delete().in('id',ids);if(error)return alert('স্থায়ীভাবে ডিলিট করা যায়নি: '+error.message);await loadRecycleBin();
+        }
+
         // Refresh only the live data used by the Summary page when it is opened.
         async function openSummaryPage(button) {
             showSection('summary', button);
@@ -5183,8 +5244,8 @@ body:has(#agroFishIntroView.active)::after {
             const ids = [...document.querySelectorAll('#financeBody .finance-mark:checked')].map(input => input.value);
             if (!ids.length) return alert('ডিলিট করার জন্য লেনদেন মার্ক করুন');
             if (!confirm('মার্ক করা লেনদেনগুলো ডিলিট করতে চান?')) return;
-            const { error } = await supabaseClient.from('transactions').delete().in('id', ids);
-            if (error) return alert('ডিলিট ব্যর্থ: ' + error.message);
+            const { error } = await moveRowsToRecycleBin('transactions', ids, 'আয়-ব্যয় হিসাব');
+            if (error) return alert('রিসাইকেল বিনে পাঠানো যায়নি: ' + error.message);
             const selectAll = document.getElementById('selectAllFinance');
             if (selectAll) selectAll.checked = false;
             await loadFinance();
@@ -5955,8 +6016,8 @@ body:has(#agroFishIntroView.active)::after {
         async function deleteSelectedFeedPurchaseRecords() {
             const ids = [...document.querySelectorAll('#feedPurchaseRecordSavedList .feed-purchase-record-mark:checked')].map(input => input.value);
             if (!ids.length || !confirm('মার্ক করা খাবার কেনার রেকর্ডগুলো ডিলিট করতে চান?')) return;
-            const {error} = await supabaseClient.from('transactions').delete().in('id', ids);
-            if (error) return alert('রেকর্ড ডিলিট করা যায়নি: ' + error.message);
+            const {error} = await moveRowsToRecycleBin('transactions', ids, 'খাবার কেনা সংরক্ষণ');
+            if (error) return alert('রিসাইকেল বিনে পাঠানো যায়নি: ' + error.message);
             await loadSavedFeedPurchaseRecords();
         }
         function autoMonthlyFeedUnit(quantityInput) {
@@ -6092,8 +6153,8 @@ body:has(#agroFishIntroView.active)::after {
         async function deleteSelectedMonthlyFeed() {
             const ids = [...document.querySelectorAll('#monthlyFeedSavedList .monthly-feed-mark:checked')].map(input => input.value);
             if (!ids.length || !confirm('মার্ক করা খাবার কেনার তথ্যগুলো ডিলিট করতে চান?')) return;
-            const {error} = await supabaseClient.from('transactions').delete().in('id',ids);
-            if (error) return;
+            const {error} = await moveRowsToRecycleBin('transactions', ids, 'মাসিক খাবার ব্যবস্থাপনা');
+            if (error) { alert('রিসাইকেল বিনে পাঠানো যায়নি: '+error.message); return; }
             await loadSavedMonthlyFeed();
         }
         async function editMonthlyFeedPurchase(id) {
@@ -6824,8 +6885,8 @@ body:has(#agroFishIntroView.active)::after {
             const ids = [...document.querySelectorAll('#salesReceiptBody .receipt-mark:checked')].map(input => input.value);
             if (!ids.length) return alert('ডিলিট করার জন্য রশিদ মার্ক করুন');
             if (!confirm('মার্ক করা রশিদগুলো ডিলিট করতে চান?')) return;
-            const { error } = await supabaseClient.from('transactions').delete().in('id', ids);
-            if (error) return alert('রশিদ ডিলিট ব্যর্থ: ' + error.message);
+            const { error } = await moveRowsToRecycleBin('transactions', ids, 'বিক্রয় রশিদ');
+            if (error) return alert('রিসাইকেল বিনে পাঠানো যায়নি: ' + error.message);
             await loadFinance();
             renderSalesReceipts();
         }
@@ -7688,11 +7749,7 @@ body:has(#agroFishIntroView.active)::after {
             if (!confirm('মার্ক করা ডকুমেন্টগুলো ডিলিট করতে চান?')) return;
             for (const id of ids) {
                 const row = documents.find(item => String(item.id) === String(id));
-                if (row?.file_path) {
-                    const { error: storageError } = await supabaseClient.storage.from('agro-fish-documents').remove([row.file_path]);
-                    if (storageError) console.error('Storage delete error:', storageError);
-                }
-                const { error } = await supabaseClient.from('documents').delete().eq('id', id);
+                const { error } = await moveRowsToRecycleBin('documents', [id], 'ডকুমেন্ট আপলোড');
                 if (error) {
                     alert('ডিলিট ব্যর্থ: ' + error.message);
                     await loadDocuments();
@@ -8308,6 +8365,12 @@ body:has(#agroFishIntroView.active)::after {
                     );
                 }
             } catch (_) {}
+            if (savedSubView === 'recycleBin') {
+                goHome();
+                await openSummaryPage(document.getElementById('summaryNavButton'));
+                openRecycleBin();
+                return;
+            }
             if (savedSubView === 'agroFishIntro') {
                 goHome();
                 const nav = document.getElementById('mainNav');
@@ -8668,7 +8731,7 @@ body:has(#agroFishIntroView.active)::after {
 
         async function deleteRecord(id) {
             if (!confirm('মুছে ফেলতে চান?')) return;
-            const { error } = await supabaseClient.from('animals').delete().eq('id', id);
+            const { error } = await moveRowsToRecycleBin('animals', [id], 'প্রাণী তালিকা');
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
@@ -8727,7 +8790,7 @@ body:has(#agroFishIntroView.active)::after {
 
         async function deleteFinance(id) {
             if (!confirm('মুছে ফেলতে চান?')) return;
-            const { error } = await supabaseClient.from('transactions').delete().eq('id', id);
+            const { error } = await moveRowsToRecycleBin('transactions', [id], 'আয়-ব্যয় হিসাব');
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
@@ -8740,14 +8803,7 @@ body:has(#agroFishIntroView.active)::after {
             const { data: doc, error: fetchError } = await supabaseClient.from('documents').select('file_path').eq('id', id).single();
             if (fetchError) { console.error(fetchError); }
 
-            if (doc && doc.file_path) {
-                const { error: storageError } = await supabaseClient.storage
-                    .from('agro-fish-documents')
-                    .remove([doc.file_path]);
-                if (storageError) { console.error('Storage delete error:', storageError); }
-            }
-
-            const { error } = await supabaseClient.from('documents').delete().eq('id', id);
+            const { error } = await moveRowsToRecycleBin('documents', [id], 'ডকুমেন্ট আপলোড');
             if (error) {
                 alert('মুছে ফেলতে ব্যর্থ: ' + error.message);
                 return;
