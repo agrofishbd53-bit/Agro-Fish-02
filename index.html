@@ -7737,20 +7737,17 @@ body:has(#agroFishIntroView.active)::after {
 
         let lastHomeButtonTapAt = 0;
         function handleHomeButtonClick() {
-            const now = Date.now();
-            if (now - lastHomeButtonTapAt > 650) {
-                lastHomeButtonTapAt = now;
-                return;
-            }
-            lastHomeButtonTapAt = 0;
             const app = document.getElementById('appContainer');
             const nav = document.getElementById('mainNav');
             if (!app || !nav) return;
-            if (!app.classList.contains('home-view')) goHome();
-            const currentNav = document.getElementById('mainNav');
-            if (currentNav && !currentNav.classList.contains('identity-summary-menu-open')) {
-                toggleHomeIdentitySummary();
+            // One click always returns from an inner page to the clean Home page.
+            // The Home submenu can be opened only after Home is already visible.
+            if (!app.classList.contains('home-view')) {
+                lastHomeButtonTapAt = 0;
+                goHome();
+                return;
             }
+            toggleHomeIdentitySummary();
         }
 
         function toggleHomeIdentitySummary() {
@@ -7985,7 +7982,7 @@ body:has(#agroFishIntroView.active)::after {
                 monthlyFeedApp.classList.remove('monthly-feed-mobile-mode');
                 monthlyFeedApp.style.removeProperty('--monthly-feed-viewport-height');
             }
-            document.body.classList.remove('monthly-feed-saved-mode', 'receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial');
+            document.body.classList.remove('monthly-feed-saved-mode', 'receipt-saved-mode', 'receipt-entry-mode', 'receipt-actions-lifted', 'receipt-price-entered', 'receipt-product-active', 'receipt-entry-initial');
             const app = document.getElementById('appContainer');
             if (app) {
                 app.classList.remove('identity-page-mobile-lift');
