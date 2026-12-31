@@ -7179,6 +7179,15 @@ body:has(#agroFishIntroView.active)::after {
                         shareButton.textContent = 'PDF তৈরি হচ্ছে...';
                         let pdfFrame;
                         try {
+                            // Android APK: use the native PDF/share bridge already provided by MainActivity.
+                            // This creates a real PDF file and opens Android's share chooser.
+                            if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
+                                AndroidShare.shareReceiptHtml(
+                                    receiptHtml,
+                                    'বিক্রয়-রশিদ-' + (v.receiptSerial || 'receipt')
+                                );
+                                return;
+                            }
                             if (!window.html2pdf) {
                                 await new Promise((resolve, reject) => {
                                     if (window.html2pdf) { resolve(); return; }
