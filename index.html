@@ -6838,20 +6838,12 @@ body:has(#agroFishIntroView.active)::after {
                     '<td>' + cell(v.receiptNid) + '</td>' +
                     '<td>' + lastEditValue(row.extra_data && row.extra_data.__lastEditedAt) + '</td>' +
                     '<td><button type="button" class="btn btn-warning" style="padding:5px 10px" aria-label="এডিট" title="এডিট" data-edit-receipt-id="' + cell(row.id) + '">✏️</button></td>' +
-                    '<td><button type="button" class="btn btn-info" style="padding:5px 10px" aria-label="প্রিন্ট" title="প্রিন্ট" data-print-receipt-id="' + cell(row.id) + '">🖨️</button>' +
-                    (window.matchMedia('(max-width: 700px)').matches ? ' <button type="button" class="btn btn-success" style="padding:5px 10px" aria-label="শেয়ার" title="শেয়ার" data-share-receipt-id="' + cell(row.id) + '">শেয়ার</button>' : '') +
-                    '</td>' +
+                    '<td><button type="button" class="btn btn-info" style="padding:5px 10px" aria-label="প্রিন্ট" title="প্রিন্ট" data-print-receipt-id="' + cell(row.id) + '">🖨️</button></td>' +
                 '</tr>';
             }).join('') || '<tr><td colspan="22">কোনো সংরক্ষিত রশিদ নেই।</td></tr>';
             tbody.onclick = function(event) {
                 const editButton = event.target.closest('button[data-edit-receipt-id]');
                 if (editButton) { editSalesReceipt(editButton.getAttribute('data-edit-receipt-id')); return; }
-                const shareButton = event.target.closest('button[data-share-receipt-id]');
-                if (shareButton) {
-                    const shareRow = financeData.find(item => String(item.id) === String(shareButton.getAttribute('data-share-receipt-id')));
-                    if (shareRow) printSalesReceipt(getSalesReceiptDetails(shareRow), true);
-                    return;
-                }
                 const button = event.target.closest('button[data-print-receipt-id]');
                 if (!button) return;
                 const row = financeData.find(item => String(item.id) === String(button.getAttribute('data-print-receipt-id')));
@@ -6983,7 +6975,7 @@ body:has(#agroFishIntroView.active)::after {
             calculateReceiptTotal();
             showSalesReceiptEntry();
         }
-        async function printSalesReceipt(receiptData, shareOnly = false) {
+        async function printSalesReceipt(receiptData) {
             const v = receiptData || receiptValues();
             const items = Array.isArray(v.receiptItems) ? v.receiptItems.slice(0, 10) : [];
             const escapeHtml = value => String(value === undefined || value === null || value === '' ? '-' : value)
@@ -7168,64 +7160,6 @@ body:has(#agroFishIntroView.active)::after {
                 if (words) words.innerHTML = '<b>কথায় টাকা:</b> <span class="amount">' + escapeHtml(amountWords) + '</span>';
 
                 const receiptHtml = '<!doctype html>' + parsed.documentElement.outerHTML;
-                if (shareOnly) {
-                    if (!window.matchMedia('(max-width: 700px)').matches) return;
-                    const shareFrame = document.createElement('iframe');
-                    shareFrame.style.cssText = 'position:fixed;left:-99999px;top:0;width:800px;height:1200px;border:0;visibility:hidden;';
-                    document.body.appendChild(shareFrame);
-                    try {
-                        await new Promise((resolve, reject) => {
-                            shareFrame.onload = resolve;
-                            shareFrame.srcdoc = receiptHtml;
-                        });
-                        const shareDoc = shareFrame.contentDocument;
-                        if (!shareDoc) throw new Error('রসিদ তৈরি করা যায়নি');
-                        const receiptElement = shareDoc.querySelector('.receipt');
-                        if (!receiptElement) throw new Error('রসিদের অংশ পাওয়া যায়নি');
-                        shareDoc.documentElement.style.cssText = 'width:800px;overflow:visible;';
-                        shareDoc.body.style.cssText = 'width:800px;margin:0;background:#fff;overflow:visible;';
-                        const shareLayout = shareDoc.createElement('style');
-                        shareLayout.textContent = '.receipt{width:760px!important;max-width:760px!important;min-height:940px!important;margin:0!important;padding:20px 26px!important;transform:none!important}.small{bottom:-60px!important}';
-                        shareDoc.head.appendChild(shareLayout);
-                        await new Promise((resolve, reject) => {
-                            const library = shareDoc.createElement('script');
-                            library.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-                            library.onload = resolve;
-                            library.onerror = () => reject(new Error('PDF তৈরির লাইব্রেরি লোড করা যায়নি'));
-                            shareDoc.head.appendChild(library);
-                        });
-                        if (typeof shareFrame.contentWindow.html2pdf !== 'function') throw new Error('PDF তৈরি করা যাচ্ছে না');
-                        const serialForFile = String(v.receiptSerial || 'receipt').replace(/[^\w০-৯-]/g, '_');
-                        const fileName = 'Agro-Fish-Receipt-' + serialForFile + '.pdf';
-                        const pdfBlob = await shareFrame.contentWindow.html2pdf()
-                            .set({ margin: [8, 8, 8, 8], filename: fileName, image: { type: 'jpeg', quality: 0.98 },
-                                html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 800 },
-                                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                                pagebreak: { mode: ['css', 'legacy'] } })
-                            .from(receiptElement).outputPdf('blob');
-                        const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-                        if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                            try {
-                                await navigator.share({ files: [pdfFile], title: 'বিক্রয় রসিদ', text: 'Agro Fish BD 02 বিক্রয় রসিদ' });
-                            } catch (shareError) {
-                                if (shareError.name !== 'AbortError') throw shareError;
-                            }
-                        } else {
-                            const downloadUrl = URL.createObjectURL(pdfBlob);
-                            const downloadLink = document.createElement('a');
-                            downloadLink.href = downloadUrl;
-                            downloadLink.download = fileName;
-                            document.body.appendChild(downloadLink);
-                            downloadLink.click();
-                            downloadLink.remove();
-                            setTimeout(() => URL.revokeObjectURL(downloadUrl), 60000);
-                            alert('এই ব্রাউজারে সরাসরি PDF শেয়ার সমর্থিত নয়। PDF সংরক্ষণ হয়েছে; সেটি মোবাইলের Share অপশন থেকে পাঠাতে পারবেন।');
-                        }
-                    } finally {
-                        shareFrame.remove();
-                    }
-                    return;
-                }
                 if (window.matchMedia('(max-width: 700px)').matches) {
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
@@ -7235,12 +7169,45 @@ body:has(#agroFishIntroView.active)::after {
                     topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
+                    const shareButton = document.createElement('button');
+                    shareButton.type = 'button';
+                    shareButton.textContent = 'রসিদ প্রস্তুত হচ্ছে...';
+                    shareButton.disabled = true;
+                    shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 14px;background:#15803d;color:#fff;font-size:14px;font-weight:600;z-index:2;';
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
-                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;margin-left:auto;position:relative;top:36px;z-index:2;';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;position:relative;top:36px;z-index:2;';
                     closeButton.addEventListener('click', () => preview.remove());
-                    toolbar.appendChild(closeButton);
+                    const toolbarActions = document.createElement('div');
+                    toolbarActions.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto;';
+                    toolbarActions.appendChild(shareButton);
+                    toolbarActions.appendChild(closeButton);
+                    toolbar.appendChild(toolbarActions);
+                    let preparedReceiptPdf = null;
+                    shareButton.addEventListener('click', () => {
+                        if (!preparedReceiptPdf) return;
+                        if (navigator.share && navigator.canShare && navigator.canShare({ files: [preparedReceiptPdf] })) {
+                            const sharePromise = navigator.share({
+                                files: [preparedReceiptPdf],
+                                title: 'বিক্রয় রসিদ',
+                                text: 'Agro Fish BD 02 বিক্রয় রসিদ'
+                            });
+                            sharePromise.catch(error => {
+                                if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
+                            });
+                        } else {
+                            const fileUrl = URL.createObjectURL(preparedReceiptPdf);
+                            const downloadLink = document.createElement('a');
+                            downloadLink.href = fileUrl;
+                            downloadLink.download = preparedReceiptPdf.name;
+                            document.body.appendChild(downloadLink);
+                            downloadLink.click();
+                            downloadLink.remove();
+                            setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+                            alert('এই ব্রাউজারে সরাসরি PDF শেয়ার সমর্থিত নয়। PDF সংরক্ষণ হয়েছে; মোবাইলের ফাইল থেকে শেয়ার করুন।');
+                        }
+                    });
                     const viewer = document.createElement('iframe');
                     viewer.title = 'বিক্রয় রশিদ প্রিভিউ';
                     viewer.style.cssText = 'display:block;width:100%;height:auto;border:0;background:#fff;flex:1;min-height:0;';
@@ -7264,6 +7231,47 @@ body:has(#agroFishIntroView.active)::after {
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
                         const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
                         doc.body.style.transform = 'translateX(' + centeredOffset + 'px) translateY(40px) scale(' + scale + ')';
+                        (async () => {
+                            try {
+                                const exportContainer = doc.createElement('div');
+                                exportContainer.style.cssText = 'position:absolute;left:-10000px;top:0;width:800px;background:#fff;';
+                                const exportReceipt = receipt.cloneNode(true);
+                                exportReceipt.style.cssText += ';width:760px!important;max-width:760px!important;min-height:940px!important;height:auto!important;margin:0!important;padding:20px 26px!important;transform:none!important;overflow:visible!important;';
+                                exportContainer.appendChild(exportReceipt);
+                                doc.body.appendChild(exportContainer);
+                                await new Promise((resolve, reject) => {
+                                    const library = doc.createElement('script');
+                                    library.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                                    library.onload = resolve;
+                                    library.onerror = () => reject(new Error('PDF তৈরির ব্যবস্থা লোড করা যায়নি'));
+                                    doc.head.appendChild(library);
+                                });
+                                if (typeof viewer.contentWindow.html2pdf !== 'function') throw new Error('PDF তৈরির ব্যবস্থা পাওয়া যায়নি');
+                                const safeSerial = String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_');
+                                const fileName = 'Agro-Fish-Receipt-' + safeSerial + '.pdf';
+                                const blob = await viewer.contentWindow.html2pdf()
+                                    .set({
+                                        margin: [8, 8, 8, 8],
+                                        image: { type: 'jpeg', quality: 0.98 },
+                                        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 800 },
+                                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                                        pagebreak: { mode: ['css', 'legacy'] }
+                                    })
+                                    .from(exportReceipt)
+                                    .outputPdf('blob');
+                                preparedReceiptPdf = new File([blob], fileName, { type: 'application/pdf' });
+                                shareButton.disabled = false;
+                                shareButton.textContent = 'শেয়ার';
+                                shareButton.style.background = '#15803d';
+                                exportContainer.remove();
+                            } catch (pdfError) {
+                                console.error('Receipt PDF preparation error:', pdfError);
+                                shareButton.disabled = false;
+                                shareButton.textContent = 'PDF সংরক্ষণ';
+                                shareButton.style.background = '#b45309';
+                                shareButton.onclick = () => alert('PDF তৈরি করা যায়নি: ' + (pdfError.message || 'আবার চেষ্টা করুন'));
+                            }
+                        })();
                     };
                     viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
