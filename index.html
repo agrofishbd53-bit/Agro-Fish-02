@@ -7159,7 +7159,7 @@ body:has(#agroFishIntroView.active)::after {
                 const words = parsed.querySelector('.words');
                 if (words) words.innerHTML = '<b>কথায় টাকা:</b> <span class="amount">' + escapeHtml(amountWords) + '</span>';
 
-                // Mobile receipt: print the requested bold reference number beneath the receipt content.
+                const receiptHtml = '<!doctype html>' + parsed.documentElement.outerHTML;
                 if (window.matchMedia('(max-width: 700px)').matches) {
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
