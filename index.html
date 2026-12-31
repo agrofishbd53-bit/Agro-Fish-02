@@ -7186,26 +7186,33 @@ body:has(#agroFishIntroView.active)::after {
                     toolbar.appendChild(toolbarActions);
                     let preparedReceiptImage = null;
                     shareButton.addEventListener('click', () => {
-                        if (!preparedReceiptImage) return;
+                        if (!preparedReceiptImage) {
+                            alert('রসিদের ছবি এখনো তৈরি হয়নি। একটু অপেক্ষা করে আবার চাপুন।');
+                            return;
+                        }
+                        if (window.AndroidShare && typeof window.AndroidShare.shareImage === 'function') {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                                try {
+                                    window.AndroidShare.shareImage(String(reader.result), preparedReceiptImage.name);
+                                } catch (error) {
+                                    alert('অ্যান্ড্রয়েডে রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
+                                }
+                            };
+                            reader.onerror = () => alert('রসিদের ছবি পড়া যায়নি। আবার চেষ্টা করুন।');
+                            reader.readAsDataURL(preparedReceiptImage);
+                            return;
+                        }
                         if (navigator.share && navigator.canShare && navigator.canShare({ files: [preparedReceiptImage] })) {
-                            const sharePromise = navigator.share({
+                            navigator.share({
                                 files: [preparedReceiptImage],
                                 title: 'বিক্রয় রসিদ',
                                 text: 'Agro Fish BD 02 বিক্রয় রসিদ'
-                            });
-                            sharePromise.catch(error => {
+                            }).catch(error => {
                                 if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
                             });
                         } else {
-                            const fileUrl = URL.createObjectURL(preparedReceiptImage);
-                            const downloadLink = document.createElement('a');
-                            downloadLink.href = fileUrl;
-                            downloadLink.download = preparedReceiptImage.name;
-                            document.body.appendChild(downloadLink);
-                            downloadLink.click();
-                            downloadLink.remove();
-                            setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
-                            alert('এই ব্রাউজারে সরাসরি ছবি শেয়ার সমর্থিত নয়। রসিদের PNG ছবি সংরক্ষণ হয়েছে; মোবাইলের ফাইল থেকে শেয়ার করুন।');
+                            alert('এই ব্রাউজারে সরাসরি ছবি শেয়ার সমর্থিত নয়।');
                         }
                     });
                     const viewer = document.createElement('iframe');
