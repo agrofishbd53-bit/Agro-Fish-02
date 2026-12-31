@@ -7169,6 +7169,78 @@ body:has(#agroFishIntroView.active)::after {
                     topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
+                    const shareButton = document.createElement('button');
+                    shareButton.type = 'button';
+                    shareButton.textContent = 'শেয়ার';
+                    shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#15803d;color:#fff;font-size:15px;font-weight:600;position:relative;z-index:2;';
+                    shareButton.addEventListener('click', async () => {
+                        const originalText = shareButton.textContent;
+                        shareButton.disabled = true;
+                        shareButton.textContent = 'PDF তৈরি হচ্ছে...';
+                        let pdfFrame;
+                        try {
+                            if (!window.html2pdf) {
+                                await new Promise((resolve, reject) => {
+                                    const existing = document.querySelector('script[data-receipt-pdf-library]');
+                                    if (existing) {
+                                        existing.addEventListener('load', resolve, {once:true});
+                                        existing.addEventListener('error', reject, {once:true});
+                                        if (window.html2pdf) resolve();
+                                        return;
+                                    }
+                                    const script = document.createElement('script');
+                                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                                    script.async = true;
+                                    script.setAttribute('data-receipt-pdf-library', 'true');
+                                    script.onload = resolve;
+                                    script.onerror = () => reject(new Error('PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।'));
+                                    document.head.appendChild(script);
+                                });
+                            }
+                            if (!window.html2pdf) throw new Error('PDF তৈরি করার ব্যবস্থা চালু হয়নি।');
+                            pdfFrame = document.createElement('iframe');
+                            pdfFrame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;';
+                            document.body.appendChild(pdfFrame);
+                            pdfFrame.srcdoc = receiptHtml;
+                            await new Promise((resolve, reject) => {
+                                pdfFrame.onload = resolve;
+                                setTimeout(() => reject(new Error('রশিদ প্রস্তুত হতে সময় লাগছে। আবার চেষ্টা করুন।')), 12000);
+                            });
+                            const pdfDoc = pdfFrame.contentDocument;
+                            const pdfReceipt = pdfDoc && pdfDoc.querySelector('.receipt');
+                            if (!pdfReceipt) throw new Error('রশিদের তথ্য পাওয়া যায়নি।');
+                            pdfReceipt.style.transform = 'none';
+                            pdfReceipt.style.margin = '0';
+                            const pdfBlob = await window.html2pdf().set({
+                                margin: 0,
+                                filename: 'বিক্রয়-রশিদ-' + (v.receiptSerial || 'receipt') + '.pdf',
+                                image: {type:'jpeg',quality:0.98},
+                                html2canvas: {scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},
+                                jsPDF: {unit:'mm',format:'a4',orientation:'portrait'}
+                            }).from(pdfReceipt).outputPdf('blob');
+                            const pdfFile = new File([pdfBlob], 'বিক্রয়-রশিদ-' + (v.receiptSerial || 'receipt') + '.pdf', {type:'application/pdf'});
+                            if (navigator.share && (!navigator.canShare || navigator.canShare({files:[pdfFile]}))) {
+                                await navigator.share({files:[pdfFile],title:'বিক্রয় রশিদ',text:'বিক্রয় রশিদ PDF'});
+                            } else {
+                                const url = URL.createObjectURL(pdfBlob);
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.download = pdfFile.name;
+                                document.body.appendChild(link);
+                                link.click();
+                                link.remove();
+                                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                                alert('PDF ডাউনলোড হয়েছে। ফাইলটি খুলে WhatsApp, Messenger বা ইমেইলে শেয়ার করুন।');
+                            }
+                        } catch (error) {
+                            if (error && error.name !== 'AbortError') alert('PDF শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন।'));
+                        } finally {
+                            if (pdfFrame) pdfFrame.remove();
+                            shareButton.disabled = false;
+                            shareButton.textContent = originalText;
+                        }
+                    });
+                    toolbar.appendChild(shareButton);
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
