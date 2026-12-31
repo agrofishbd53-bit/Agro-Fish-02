@@ -7297,7 +7297,7 @@ body:has(#agroFishIntroView.active)::after {
                         receiptPanY = Number(panY) || 0;
                         applyReceiptZoom();
                     };
-                    viewer.onload = function() {
+                    viewer.onload = async function() {
                         const doc = viewer.contentDocument;
                         if (!doc) return;
                         const receipt = doc.querySelector('.receipt');
@@ -7307,13 +7307,25 @@ body:has(#agroFishIntroView.active)::after {
                         const fixedLayout = doc.createElement('style');
                         fixedLayout.textContent = '.receipt{box-sizing:border-box!important;width:760px!important;max-width:760px!important;min-width:760px!important;min-height:940px!important;height:auto!important;margin:0!important;padding:20px 26px 34px!important;transform:none!important;overflow:visible!important}.small{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;margin:28px 0 0!important;width:100%!important;white-space:normal!important;display:grid!important;justify-items:center!important;gap:6px!important}.small-contact{flex-wrap:wrap!important;white-space:normal!important;gap:8px 18px!important}.logo{width:70px!important;height:70px!important}.details{width:100%!important;grid-template-columns:1fr 1fr!important}.topline{width:100%!important;flex-direction:row!important}.totals{width:58%!important}.items{width:100%!important;table-layout:fixed!important}.items th,.items td{box-sizing:border-box!important;padding:9px 5px!important;font-size:13px!important;overflow-wrap:anywhere!important;word-break:break-word!important}.words{max-width:100%!important;white-space:normal!important;flex-wrap:wrap!important;overflow-wrap:anywhere!important}.receipt>*{max-width:100%!important;}';
                         doc.head.appendChild(fixedLayout);
-                        // The footer is already inside the receipt's measured height.
-                        // Do not add it a second time; that made the preview scale against
-                        // an artificially oversized page and left the receipt looking clipped.
+                        // Wait until the receipt's fonts, images and injected layout styles
+                        // have finished affecting its real height before calculating the fit.
+                        if (doc.fonts && doc.fonts.ready) {
+                            try { await doc.fonts.ready; } catch (error) {}
+                        }
+                        await Promise.all(Array.from(doc.images || []).map(img => {
+                            if (img.complete) return Promise.resolve();
+                            return new Promise(resolve => {
+                                img.addEventListener('load', resolve, { once: true });
+                                img.addEventListener('error', resolve, { once: true });
+                            });
+                        }));
+                        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                        const receiptRect = receipt.getBoundingClientRect();
                         const contentHeight = Math.ceil(Math.max(
                             receipt.scrollHeight,
                             receipt.offsetHeight,
-                            receipt.getBoundingClientRect().height,
+                            receiptRect.height,
+                            receiptRect.bottom,
                             940
                         ));
                         doc.body.style.height = contentHeight + 'px';
@@ -7326,15 +7338,22 @@ body:has(#agroFishIntroView.active)::after {
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
                         // Mobile preview only: restore the earlier receipt presentation.
                         // Keep the original receipt layout; do not change the share document or share action.
-                        const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
-                        const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
-                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
                         receiptBaseWidth = 760;
                         receiptContentHeight = contentHeight;
-                        receiptBaseScale = scale;
                         viewer.style.height = contentHeight + 'px';
                         viewer.style.width = '760px';
-                        applyReceiptZoom();
+                        const fitReceiptToScreen = () => {
+                            const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
+                            const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
+                            receiptBaseScale = Math.min(availableWidth / receiptBaseWidth, availableHeight / receiptContentHeight) * 0.96;
+                            applyReceiptZoom();
+                        };
+                        fitReceiptToScreen();
+                        if (window.__agroFishReceiptFitHandler) {
+                            window.removeEventListener('resize', window.__agroFishReceiptFitHandler);
+                        }
+                        window.__agroFishReceiptFitHandler = fitReceiptToScreen;
+                        window.addEventListener('resize', fitReceiptToScreen, { passive: true });
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
                         shareButton.disabled = !nativeReceiptShare && !preparedReceiptPdf;
                         if (window.AndroidShare && typeof window.AndroidShare.setReceiptPreviewActive === 'function') {
