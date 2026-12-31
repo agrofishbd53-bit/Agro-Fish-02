@@ -7311,10 +7311,9 @@ body:has(#agroFishIntroView.active)::after {
                         const shareDocument = doc.documentElement.cloneNode(true);
                         shareDocument.body.style.cssText = 'margin:0;width:800px;min-width:800px;height:' + contentHeight + 'px;background:#fff;';
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
-                        const availableWidth = Math.max(1, viewer.clientWidth - 12);
-                        const availableHeight = Math.max(1, viewer.clientHeight - 16);
+                        const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
+                        const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
-                        const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
                         receiptContentHeight = contentHeight;
                         receiptBaseScale = scale;
                         viewer.style.height = contentHeight + 'px';
