@@ -7398,7 +7398,8 @@ body:has(#agroFishIntroView.active)::after {
                                 pdf.addImage(imageData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
                                 const pdfBlob = pdf.output('blob');
                                 if (!pdfBlob || pdfBlob.size < 500) throw new Error('PDF ফাইল তৈরি সম্পূর্ণ হয়নি');
-                                preparedReceiptPdf = new File([pdfBlob], 'Agro-Fish-Receipt-' + safeSerial + '.pdf', { type: 'application/pdf' });
+                                const safeSerialForPdf = String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_');
+                                preparedReceiptPdf = new File([pdfBlob], 'Agro-Fish-Receipt-' + safeSerialForPdf + '.pdf', { type: 'application/pdf' });
                                 shareButton.disabled = false;
                                 shareButton.textContent = 'শেয়ার';
                                 shareButton.style.background = '#15803d';
