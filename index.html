@@ -13663,3 +13663,42 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+
+
+<style id="saved-documents-heading-spacing-both-platforms">
+/* Keep every saved-document heading and its matching value in a separate, readable column. */
+#appContainer #documentSavedView .document-list-header,
+#appContainer #documentSavedView #documentList .document-item-grid {
+  display:grid !important;
+  column-gap:18px !important;
+  row-gap:0 !important;
+  width:max-content !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+#appContainer #documentSavedView #documentList .document-item {
+  width:max-content !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+@media (min-width:701px) {
+  #appContainer #documentSavedView .document-list-header,
+  #appContainer #documentSavedView #documentList .document-item-grid {
+    grid-template-columns:38px 100px 150px 190px 180px 160px 145px 180px 130px 80px !important;
+    min-width:1515px !important;
+  }
+  #appContainer #documentSavedView #documentList .document-item {
+    min-width:1515px !important;
+  }
+}
+@media (max-width:700px) {
+  #appContainer #documentSavedView .document-list-header,
+  #appContainer #documentSavedView #documentList .document-item-grid {
+    grid-template-columns:38px 100px 150px 190px 180px 160px 145px 180px 130px 52px !important;
+    min-width:1487px !important;
+  }
+  #appContainer #documentSavedView #documentList .document-item {
+    min-width:1487px !important;
+  }
+}
+</style>
