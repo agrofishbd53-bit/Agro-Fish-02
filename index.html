@@ -13561,3 +13561,54 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
+
+
+<style id="agrofish-mobile-auth-pull-refresh">
+@media (max-width:700px) {
+  html:has(#authContainer:not(.hidden)),
+  body:has(#authContainer:not(.hidden)) {
+    overscroll-behavior-y:auto !important;
+  }
+}
+</style>
+<script id="agrofish-mobile-auth-pull-refresh-script">
+(() => {
+  let startY = 0;
+  let startX = 0;
+  let armed = false;
+  let refreshing = false;
+  const authIsVisible = () => {
+    if (!window.matchMedia || !window.matchMedia('(max-width:700px)').matches) return false;
+    const auth = document.getElementById('authContainer');
+    const app = document.getElementById('appContainer');
+    return !!auth && !auth.classList.contains('hidden') && (!app || app.classList.contains('hidden'));
+  };
+  document.addEventListener('touchstart', event => {
+    if (!authIsVisible() || event.touches.length !== 1 || window.scrollY > 0) {
+      armed = false;
+      return;
+    }
+    const target = event.target;
+    if (target && target.closest && target.closest('input,textarea,select,button,a,[contenteditable="true"]')) {
+      armed = false;
+      return;
+    }
+    startY = event.touches[0].clientY;
+    startX = event.touches[0].clientX;
+    armed = true;
+  }, {passive:true});
+  document.addEventListener('touchmove', event => {
+    if (!armed || refreshing || !authIsVisible() || event.touches.length !== 1) return;
+    const dy = event.touches[0].clientY - startY;
+    const dx = Math.abs(event.touches[0].clientX - startX);
+    if (dy > 110 && dx < 65 && window.scrollY <= 0) {
+      refreshing = true;
+      armed = false;
+      window.location.reload();
+    }
+  }, {passive:true});
+  const reset = () => { armed = false; startY = 0; startX = 0; };
+  document.addEventListener('touchend', reset, {passive:true});
+  document.addEventListener('touchcancel', reset, {passive:true});
+})();
+</script>
