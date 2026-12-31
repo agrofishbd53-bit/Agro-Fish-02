@@ -7195,9 +7195,73 @@ body:has(#agroFishIntroView.active)::after {
                         doc.body.style.height = contentHeight + 'px';
                         const availableWidth = Math.max(1, viewer.clientWidth - 12);
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
-                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
-                        const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
-                        doc.body.style.transform = 'translateX(' + centeredOffset + 'px) translateY(40px) scale(' + scale + ')';
+                        let receiptScale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
+                        receiptScale = Math.max(0.2, Math.min(3, receiptScale));
+                        let receiptX = Math.max(0, (viewer.clientWidth - 760 * receiptScale) / 2);
+                        let receiptY = 40;
+                        const pointers = new Map();
+                        let dragStart = null;
+                        let pinchStart = null;
+                        const applyReceiptView = () => {
+                            doc.body.style.transform = 'translate(' + receiptX + 'px,' + receiptY + 'px) scale(' + receiptScale + ')';
+                        };
+                        const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+                        const midpoint = (a, b) => ({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+                        doc.documentElement.style.touchAction = 'none';
+                        doc.body.style.touchAction = 'none';
+                        doc.addEventListener('pointerdown', event => {
+                            event.preventDefault();
+                            try { doc.documentElement.setPointerCapture(event.pointerId); } catch (_) {}
+                            pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+                            if (pointers.size === 1) {
+                                dragStart = {x:event.clientX,y:event.clientY,baseX:receiptX,baseY:receiptY};
+                                pinchStart = null;
+                            } else if (pointers.size === 2) {
+                                const points = [...pointers.values()];
+                                pinchStart = {distance:Math.max(1,distance(points[0],points[1])),scale:receiptScale,mid:midpoint(points[0],points[1]),x:receiptX,y:receiptY};
+                                dragStart = null;
+                            }
+                        }, {passive:false});
+                        doc.addEventListener('pointermove', event => {
+                            if (!pointers.has(event.pointerId)) return;
+                            event.preventDefault();
+                            pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+                            if (pointers.size >= 2 && pinchStart) {
+                                const points = [...pointers.values()];
+                                const mid = midpoint(points[0],points[1]);
+                                const nextScale = Math.max(0.35,Math.min(3,pinchStart.scale * distance(points[0],points[1]) / pinchStart.distance));
+                                const ratio = nextScale / pinchStart.scale;
+                                receiptX = mid.x - (pinchStart.mid.x - pinchStart.x) * ratio;
+                                receiptY = mid.y - (pinchStart.mid.y - pinchStart.y) * ratio;
+                                receiptScale = nextScale;
+                            } else if (pointers.size === 1 && dragStart) {
+                                receiptX = dragStart.baseX + event.clientX - dragStart.x;
+                                receiptY = dragStart.baseY + event.clientY - dragStart.y;
+                            }
+                            applyReceiptView();
+                        }, {passive:false});
+                        const finishPointer = event => {
+                            pointers.delete(event.pointerId);
+                            pinchStart = null;
+                            dragStart = null;
+                            if (pointers.size === 1) {
+                                const remaining = [...pointers.entries()][0];
+                                dragStart = {x:remaining[1].x,y:remaining[1].y,baseX:receiptX,baseY:receiptY};
+                            }
+                        };
+                        doc.addEventListener('pointerup', finishPointer);
+                        doc.addEventListener('pointercancel', finishPointer);
+                        doc.addEventListener('wheel', event => {
+                            event.preventDefault();
+                            const factor = Math.exp(-event.deltaY * 0.002);
+                            const nextScale = Math.max(0.35,Math.min(3,receiptScale * factor));
+                            const ratio = nextScale / receiptScale;
+                            receiptX = event.clientX - (event.clientX - receiptX) * ratio;
+                            receiptY = event.clientY - (event.clientY - receiptY) * ratio;
+                            receiptScale = nextScale;
+                            applyReceiptView();
+                        }, {passive:false});
+                        applyReceiptView();
                     };
                     viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
