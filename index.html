@@ -11755,7 +11755,8 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 </style>
 
 <style>
-/* Transaction history focus: retain the app header and hide every other page control/content. */
+/* Transaction history focus: hide the permanent app header and all navigation; show only transaction history. */
+#appContainer.transaction-history-focus > .header,
 #appContainer.transaction-history-focus #mainNav,
 #appContainer.transaction-history-focus #appBreadcrumb,
 #appContainer.transaction-history-focus .container > *:not(#transactionHistoryView) {
