@@ -241,7 +241,7 @@
             .document-item-grid > div::before { display:block; margin-bottom:3px; color:#555; font-size:10px; font-weight:700; }
             .document-item-grid > div:nth-child(11)::before { content:"তারিখ"; }
             .document-item-grid > div:nth-child(12)::before { content:"ডকুমেন্টের নাম"; }
-            .document-item-grid > div:nth-child(13)::before { content:"ডকুমেন্টের/প্রাণীর আইডি"; }
+            .document-item-grid > div:nth-child(13)::before { content:"ডকুমেন্ট / প্রাণীর আইডি"; }
             .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্ট শিরোনাম"; }
             .document-item-grid > div:nth-child(15)::before { content:"ডকুমেন্টের ধরন"; }
             .document-item-grid > div:nth-child(17)::before { content:"বিবরণ বা নোট"; }
@@ -3306,7 +3306,7 @@ body:has(#agroFishIntroView.active)::after {
                     <div id="documentUploadView">
                         <div class="document-form-row-3">
                             <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
-                            <div class="form-group"><label>ডকুমেন্টের/প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="ডকুমেন্টের/প্রাণীর আইডি নম্বর লিখুন"></div>
+                            <div class="form-group"><label>ডকুমেন্ট / প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="ডকুমেন্ট / প্রাণীর আইডি নম্বর লিখুন"></div>
                             <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="হাঁস"><option value="মুরগি"><option value="ভেড়া"><option value="খরগোশ"><option value="কালো সোলজার ফ্লাই"><option value="পশু-পাখি"><option value="গাছ-পালা"><option value="অন্যান্য"></datalist></div>
                         </div>
                         <div class="document-form-row-3">
@@ -3333,7 +3333,7 @@ body:has(#agroFishIntroView.active)::after {
                         </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
-                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্টের/প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
+                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্ট / প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
                             </div>
                             <div id="documentList" class="document-list" style="margin-top:0"></div>
                         </div>
@@ -3348,7 +3348,7 @@ body:has(#agroFishIntroView.active)::after {
                                         <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="documentEditName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
                                     </div>
                                     <div class="finance-form-row">
-                                        <div class="form-group"><label>ডকুমেন্টের/প্রাণীর আইডি</label><input type="text" id="documentEditAnimalId" placeholder="ডকুমেন্টের/প্রাণীর আইডি নম্বর লিখুন"></div>
+                                        <div class="form-group"><label>ডকুমেন্ট / প্রাণীর আইডি</label><input type="text" id="documentEditAnimalId" placeholder="ডকুমেন্ট / প্রাণীর আইডি নম্বর লিখুন"></div>
                                         <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="documentEditCategory" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" required></div>
                                     </div>
                                     <div class="finance-form-row">
@@ -7536,7 +7536,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div class="document-mark-cell" data-label="মার্ক চিহ্ন"><input type="checkbox" class="document-mark" value="' + id + '" aria-label="ডকুমেন্ট মার্ক" style="width:20px;height:20px;flex:0 0 auto"></div>' +
                         '<div data-label="তারিখ">' + date + '</div>' +
                         '<div data-label="ডকুমেন্টের নাম">' + documentText(info.name || '-') + '</div>' +
-                        '<div data-label="ডকুমেন্টের/প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
+                        '<div data-label="ডকুমেন্ট / প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
                         '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
                         '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
                         '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
@@ -8654,7 +8654,7 @@ body:has(#agroFishIntroView.active)::after {
             documents.forEach(row => {
                 const info=getDocumentDetails(row), date=info.documentDate || row.created_at || '';
                 add('document',date,info.name || info.category || 'ডকুমেন্ট',
-                    'ডকুমেন্টের/প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info},row.id);
+                    'ডকুমেন্ট / প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info},row.id);
             });
             financeData.forEach(row => {
                 if (isSalesReceipt(row)) {
@@ -8895,7 +8895,7 @@ body:has(#agroFishIntroView.active)::after {
                     'তথ্যের ধরন':'ডকুমেন্ট',
                     'তারিখ':record.created_at || '',
                     'ডকুমেন্টের নাম':info.name || '',
-                    'ডকুমেন্টের/প্রাণীর আইডি':info.animalId || '',
+                    'ডকুমেন্ট / প্রাণীর আইডি':info.animalId || '',
                     'ডকুমেন্ট শিরোনাম':info.category || '',
                     'ডকুমেন্টের ধরন':info.type || '',
                     'ডকুমেন্ট আপলোড করা ফাইল':info.fileName || record.file_path || '',
