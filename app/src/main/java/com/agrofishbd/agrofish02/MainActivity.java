@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void shareReceiptHtml(String html, String fileName) {
+        public void shareReceiptPdf(String html, String fileName) {
             runOnUiThread(() -> {
                 if (html == null || html.length() < 100) {
                     showShareError("রসিদের তথ্য পাওয়া যায়নি");
