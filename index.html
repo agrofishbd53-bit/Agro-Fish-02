@@ -7319,9 +7319,12 @@ body:has(#agroFishIntroView.active)::after {
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
                         const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
                         const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
-                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.78;
+                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.60;
                         receiptContentHeight = contentHeight;
                         receiptBaseScale = scale;
+                        receiptZoom = 1;
+                        receiptPanX = 0;
+                        receiptPanY = 0;
                         viewer.style.height = contentHeight + 'px';
                         viewer.style.width = '760px';
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
