@@ -7318,29 +7318,54 @@ body:has(#agroFishIntroView.active)::after {
                         printStyle.textContent = '@page{size:8.333in ' + (contentHeight / 96 + 0.5) + 'in;margin:0}html,body{overflow:visible!important}';
                         shareDocument.head.appendChild(printStyle);
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
-                        // Mobile preview only: preserve the original 760px receipt layout and scale the COMPLETE page to the phone viewport.
-                        // Do not reflow or resize receipt contents; the share document above remains untouched.
+                        // Mobile preview only: keep the receipt's original layout and fit its measured full bounds.
+                        // The preview stage is mounted before srcdoc is assigned; defer measurement until layout is complete.
                         doc.body.style.width = '760px';
                         doc.body.style.minWidth = '760px';
-                        doc.body.style.maxWidth = '760px';
+                        doc.body.style.maxWidth = 'none';
+                        doc.body.style.height = 'auto';
                         doc.body.style.overflow = 'visible';
                         doc.documentElement.style.width = '760px';
                         doc.documentElement.style.minWidth = '760px';
-                        doc.documentElement.style.maxWidth = '760px';
-                        const mobileReceiptHeight = Math.max(contentHeight, receipt.scrollHeight, receipt.offsetHeight, 940);
-                        doc.body.style.height = mobileReceiptHeight + 'px';
-                        const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
-                        const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
-                        const receiptWidth = 760;
-                        receiptBaseWidth = receiptWidth;
-                        const scale = Math.min(availableWidth / receiptWidth, availableHeight / mobileReceiptHeight);
-                        receiptContentHeight = mobileReceiptHeight;
-                        receiptBaseScale = scale;
-                        receiptZoom = 1;
-                        receiptPanX = 0;
-                        receiptPanY = 0;
-                        viewer.style.height = mobileReceiptHeight + 'px';
-                        viewer.style.width = receiptWidth + 'px';
+                        doc.documentElement.style.maxWidth = 'none';
+                        const fitReceiptToMobileStage = () => {
+                            const stageWidth = viewerStage.clientWidth;
+                            const stageHeight = viewerStage.clientHeight;
+                            if (!stageWidth || !stageHeight) return;
+                            const receiptRect = receipt.getBoundingClientRect();
+                            let rightEdge = Math.max(receipt.scrollWidth, receipt.offsetWidth, receiptRect.width, 760);
+                            let bottomEdge = Math.max(receipt.scrollHeight, receipt.offsetHeight, receiptRect.height, 940);
+                            receipt.querySelectorAll('*').forEach(element => {
+                                const bounds = element.getBoundingClientRect();
+                                rightEdge = Math.max(rightEdge, bounds.right - receiptRect.left);
+                                bottomEdge = Math.max(bottomEdge, bounds.bottom - receiptRect.top);
+                            });
+                            const fullReceiptWidth = Math.ceil(rightEdge);
+                            const fullReceiptHeight = Math.ceil(bottomEdge);
+                            doc.body.style.width = fullReceiptWidth + 'px';
+                            doc.body.style.minWidth = fullReceiptWidth + 'px';
+                            doc.body.style.height = fullReceiptHeight + 'px';
+                            doc.documentElement.style.width = fullReceiptWidth + 'px';
+                            doc.documentElement.style.height = fullReceiptHeight + 'px';
+                            receiptBaseWidth = fullReceiptWidth;
+                            receiptContentHeight = fullReceiptHeight;
+                            viewer.style.width = fullReceiptWidth + 'px';
+                            viewer.style.height = fullReceiptHeight + 'px';
+                            const availableWidth = Math.max(1, stageWidth - 16);
+                            const availableHeight = Math.max(1, stageHeight - 16);
+                            receiptBaseScale = Math.min(availableWidth / fullReceiptWidth, availableHeight / fullReceiptHeight);
+                            receiptZoom = 1;
+                            receiptPanX = 0;
+                            receiptPanY = 0;
+                            applyReceiptZoom();
+                        };
+                        requestAnimationFrame(() => requestAnimationFrame(fitReceiptToMobileStage));
+                        if (typeof ResizeObserver !== 'undefined') {
+                            const receiptStageObserver = new ResizeObserver(() => fitReceiptToMobileStage());
+                            receiptStageObserver.observe(viewerStage);
+                        } else {
+                            window.addEventListener('resize', fitReceiptToMobileStage);
+                        }
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
                         shareButton.disabled = !nativeReceiptShare && !preparedReceiptPdf;
                         applyReceiptZoom();
