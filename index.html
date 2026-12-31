@@ -7248,14 +7248,34 @@ body:has(#agroFishIntroView.active)::after {
                                 exportReceipt.style.cssText += ';width:760px!important;max-width:760px!important;min-height:940px!important;height:auto!important;margin:0!important;padding:20px 26px!important;transform:none!important;overflow:visible!important;';
                                 exportContainer.appendChild(exportReceipt);
                                 doc.body.appendChild(exportContainer);
-                                await new Promise((resolve, reject) => {
-                                    const library = doc.createElement('script');
-                                    library.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-                                    library.onload = resolve;
-                                    library.onerror = () => reject(new Error('রসিদের ছবি তৈরির ব্যবস্থা লোড করা যায়নি'));
-                                    doc.head.appendChild(library);
-                                });
-                                if (typeof viewer.contentWindow.html2canvas !== 'function') throw new Error('রসিদের ছবি তৈরির ব্যবস্থা পাওয়া যায়নি');
+                                const imageLibraryUrls = [
+                                    'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+                                    'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+                                    'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+                                ];
+                                let imageLibraryLoaded = false;
+                                for (const libraryUrl of imageLibraryUrls) {
+                                    try {
+                                        await new Promise((resolve, reject) => {
+                                            const library = doc.createElement('script');
+                                            library.src = libraryUrl;
+                                            library.onload = resolve;
+                                            library.onerror = () => {
+                                                library.remove();
+                                                reject(new Error('ছবি তৈরির লাইব্রেরি লোড হয়নি'));
+                                            };
+                                            doc.head.appendChild(library);
+                                            setTimeout(() => reject(new Error('ছবি তৈরির লাইব্রেরি লোড হতে সময় শেষ')), 12000);
+                                        });
+                                        if (typeof viewer.contentWindow.html2canvas === 'function') {
+                                            imageLibraryLoaded = true;
+                                            break;
+                                        }
+                                    } catch (libraryError) {
+                                        console.warn('Receipt image library fallback:', libraryUrl, libraryError);
+                                    }
+                                }
+                                if (!imageLibraryLoaded) throw new Error('ইন্টারনেট থেকে রসিদের ছবি তৈরির ব্যবস্থা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
                                 const canvas = await viewer.contentWindow.html2canvas(exportReceipt, {
                                     scale: 2,
                                     useCORS: true,
