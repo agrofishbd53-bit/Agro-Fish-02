@@ -8298,7 +8298,16 @@ body:has(#agroFishIntroView.active)::after {
                 return;
             }
 
-            if (saved === 'homeNavButton' && !savedTrail.length) {
+            // Home is the authoritative page state. Never restore an inner page or
+            // stale subview/trail when the saved current page is Home.
+            if (saved === 'homeNavButton') {
+                try {
+                    localStorage.removeItem('agroFish02CurrentSubView');
+                    localStorage.removeItem('agroFish02PageTrail');
+                    localStorage.removeItem('agroFish02DocumentListMode');
+                    localStorage.removeItem('agroFish02FinanceReportPage');
+                    localStorage.removeItem('agroFish02FinanceReportYear');
+                } catch (_) {}
                 goHome();
                 if (savedHomeSubmenuOpen) toggleHomeIdentitySummary();
                 return;
