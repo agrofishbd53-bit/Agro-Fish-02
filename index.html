@@ -3122,7 +3122,7 @@ body:has(#agroFishIntroView.active)::after {
                 <div class="card transaction-history-card">
                     <div class="transaction-history-topbar" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
                         <h2>লেনদেন সংরক্ষণ</h2>
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-success" onclick="refreshTransactionHistory()">রিফ্রেশ</button><button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button></div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-warning" onclick="refreshTransactionHistory()" style="padding:8px 16px;">রিফ্রেশ</button><button type="button" class="btn btn-warning" onclick="closeTransactionHistory()">← Back</button></div>
                     </div>
                     <div class="transaction-history-search" style="display:flex;gap:8px;margin:10px 0"><input type="search" id="transactionHistorySearch" placeholder="তারিখ, নাম বা ডকুমেন্টের নাম লিখুন..." onkeydown="if(event.key==='Enter')renderTransactionHistory()" style="width:100%;margin:0"><button type="button" class="btn btn-success" onclick="renderTransactionHistory()">সার্চ</button></div>
                     <div class="transaction-history-table-scroll" style="overflow-x:auto">
@@ -7266,19 +7266,10 @@ body:has(#agroFishIntroView.active)::after {
             balanceElement.style.color = balance < 0 ? '#dc3545' : balance > 0 ? '#198754' : '#1e3c72';
             document.getElementById('dashboardTransactions').textContent = combinedRows.length.toLocaleString('en-US');
         }
-        async function refreshTransactionHistory() {
-            const button = document.querySelector('#transactionHistoryView .transaction-history-topbar .btn-success');
-            if (button) { button.disabled = true; button.textContent = 'রিফ্রেশ হচ্ছে...'; }
-            try {
-                const { data, error } = await supabaseClient.from('transactions').select('*');
-                if (error) throw error;
-                if (data) financeData = data;
-                renderTransactionHistory();
-            } catch (error) {
-                console.error('Transaction history refresh failed:', error);
-            } finally {
-                if (button) { button.disabled = false; button.textContent = 'রিফ্রেশ'; }
-            }
+        function refreshTransactionHistory() {
+            // Keep transaction history as the active view after a full page refresh.
+            try { localStorage.setItem('agroFish02TransactionHistoryOpen', '1'); } catch (_) {}
+            location.reload();
         }
         function closeTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
@@ -11755,14 +11746,16 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 </style>
 
 <style>
-/* Transaction history focus: hide the permanent app header and all navigation; show only transaction history. */
-#appContainer.transaction-history-focus > .header,
+/* Transaction history focus: hide the permanent app header and every other page control/content. */
+#appContainer.transaction-history-focus .header,
+#appContainer.transaction-history-focus .top-actions,
+#appContainer.transaction-history-focus .brand-group,
 #appContainer.transaction-history-focus #mainNav,
 #appContainer.transaction-history-focus #appBreadcrumb,
 #appContainer.transaction-history-focus .container > *:not(#transactionHistoryView) {
     display: none !important;
 }
-#appContainer.transaction-history-focus .container > #transactionHistoryView {
+#appContainer.transaction-history-focus #transactionHistoryView {
     display: block !important;
 }
 </style>
