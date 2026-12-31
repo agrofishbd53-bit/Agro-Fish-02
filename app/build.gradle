@@ -13,3 +13,5 @@ android {
 dependencies {
     implementation 'androidx.core:core:1.15.0'
 }
+
+// Rebuild APK to test the latest live mobile receipt preview from GitHub Pages.
