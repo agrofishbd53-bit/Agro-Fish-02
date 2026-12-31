@@ -4,14 +4,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
-import android.print.PageRange;
-import android.print.PrintAttributes;
-import android.print.PrintDocumentAdapter;
-import android.print.PrintDocumentInfo;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,17 +14,19 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.graphics.Color;
+import android.graphics.pdf.PdfDocument;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.content.ClipData;
-import android.util.Toast;
+import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
@@ -246,86 +243,48 @@ public class MainActivity extends Activity {
     }
 
     private void createAndShareReceiptPdf(WebView renderer, String fileName, int cssHeight) throws IOException {
+        int density = Math.max(1, Math.round(getResources().getDisplayMetrics().density));
+        int widthPx = 800 * density;
+        int heightPx = cssHeight * density;
+        renderer.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        renderer.setVerticalScrollBarEnabled(false);
+        renderer.setHorizontalScrollBarEnabled(false);
+        renderer.measure(
+                View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+        );
+        renderer.layout(0, 0, widthPx, heightPx);
+
+        int pageWidth = 600;
+        int pageHeight = Math.max(750, (int) Math.ceil(cssHeight * 0.75d));
+        PdfDocument pdf = new PdfDocument();
+        PdfDocument.Page page = pdf.startPage(
+                new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create()
+        );
+        android.graphics.Canvas canvas = page.getCanvas();
+        canvas.drawColor(Color.WHITE);
+        float pointsPerPixel = 0.75f / density;
+        canvas.scale(pointsPerPixel, pointsPerPixel);
+        renderer.draw(canvas);
+        pdf.finishPage(page);
+
         File pdfFile = receiptFile(fileName, ".pdf");
-        int pageHeightMils = Math.max(12000, Math.min(60000, (cssHeight * 10000 / 96) + 250));
-        PrintAttributes attributes = new PrintAttributes.Builder()
-                .setMediaSize(new PrintAttributes.MediaSize(
-                        "AGRO_FISH_RECEIPT", "Agro Fish Receipt", 8333, pageHeightMils))
-                .setResolution(new PrintAttributes.Resolution(
-                        "AGRO_FISH_300DPI", "Receipt 300 DPI", 300, 300))
-                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
-                .build();
+        try (FileOutputStream output = new FileOutputStream(pdfFile)) {
+            pdf.writeTo(output);
+            output.flush();
+        } finally {
+            pdf.close();
+            removeRenderer(renderer);
+        }
 
-        PrintDocumentAdapter adapter = renderer.createPrintDocumentAdapter("Agro Fish BD 02 Receipt");
-        adapter.onLayout(null, attributes, new CancellationSignal(),
-                new PrintDocumentAdapter.LayoutResultCallback() {
-                    @Override
-                    public void onLayoutFinished(PrintDocumentInfo info, boolean changed) {
-                        ParcelFileDescriptor descriptor = null;
-                        try {
-                            descriptor = ParcelFileDescriptor.open(
-                                    pdfFile,
-                                    ParcelFileDescriptor.MODE_CREATE
-                                            | ParcelFileDescriptor.MODE_TRUNCATE
-                                            | ParcelFileDescriptor.MODE_READ_WRITE
-                            );
-                            ParcelFileDescriptor finalDescriptor = descriptor;
-                            adapter.onWrite(new PageRange[]{PageRange.ALL_PAGES},
-                                    finalDescriptor,
-                                    new CancellationSignal(),
-                                    new PrintDocumentAdapter.WriteResultCallback() {
-                                        @Override
-                                        public void onWriteFinished(PageRange[] pages) {
-                                            closeDescriptor(finalDescriptor);
-                                            removeRenderer(renderer);
-                                            try {
-                                                if (!pdfFile.exists() || pdfFile.length() < 500) {
-                                                    throw new IOException("PDF ফাইলটি সম্পূর্ণ তৈরি হয়নি");
-                                                }
-                                                shareFile(pdfFile, "application/pdf", "বিক্রয় রসিদ PDF");
-                                            } catch (Exception e) {
-                                                showShareError("PDF শেয়ার করা যায়নি: " + e.getMessage());
-                                            }
-                                        }
-
-                                        @Override
-                                        public void onWriteFailed(CharSequence error) {
-                                            closeDescriptor(finalDescriptor);
-                                            removeRenderer(renderer);
-                                            showShareError("PDF লেখা যায়নি: " + error);
-                                        }
-
-                                        @Override
-                                        public void onWriteCancelled() {
-                                            closeDescriptor(finalDescriptor);
-                                            removeRenderer(renderer);
-                                            showShareError("PDF তৈরি বাতিল হয়েছে");
-                                        }
-                                    });
-                        } catch (Exception e) {
-                            if (descriptor != null) closeDescriptor(descriptor);
-                            removeRenderer(renderer);
-                            showShareError("PDF ফাইল তৈরি করা যায়নি: " + e.getMessage());
-                        }
-                    }
-
-                    @Override
-                    public void onLayoutFailed(CharSequence error) {
-                        removeRenderer(renderer);
-                        showShareError("রসিদের PDF বিন্যাস তৈরি হয়নি: " + error);
-                    }
-
-                    @Override
-                    public void onLayoutCancelled() {
-                        removeRenderer(renderer);
-                        showShareError("PDF বিন্যাস বাতিল হয়েছে");
-                    }
-                }, null);
-    }
-
-    private void closeDescriptor(ParcelFileDescriptor descriptor) {
-        try { descriptor.close(); } catch (Exception ignored) { }
+        if (!pdfFile.exists() || pdfFile.length() < 500) {
+            throw new IOException("PDF ফাইলটি সম্পূর্ণ তৈরি হয়নি");
+        }
+        try {
+            shareFile(pdfFile, "application/pdf", "বিক্রয় রসিদ PDF");
+        } catch (Exception e) {
+            throw new IOException("PDF শেয়ার করা যায়নি: " + e.getMessage(), e);
+        }
     }
 
     private void removeRenderer(WebView renderer) {
