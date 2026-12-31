@@ -8373,6 +8373,15 @@ body:has(#agroFishIntroView.active)::after {
                 }
             } catch (_) {}
 
+            // Transaction history is a temporary full-screen view. Restore it
+            // before any saved-page branch can call goHome() and replace it.
+            try {
+                if (localStorage.getItem('agroFish02TransactionHistoryOpen') === '1') {
+                    await showTransactionHistory(true);
+                    return;
+                }
+            } catch (_) {}
+
             let saved = 'homeNavButton';
             let savedSubView = '';
             let savedHomeSubmenuOpen = false;
