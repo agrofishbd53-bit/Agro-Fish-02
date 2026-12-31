@@ -13531,9 +13531,16 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 
 <style id="transaction-history-mobile-actions-right">
 @media (max-width:700px) {
+  #appContainer #transactionHistoryView .transaction-history-topbar {
+    flex-wrap:nowrap !important;
+  }
+  #appContainer #transactionHistoryView .transaction-history-topbar h2 {
+    white-space:nowrap !important;
+  }
   #appContainer #transactionHistoryView .transaction-history-topbar > div {
     margin-left:auto !important;
     justify-content:flex-end !important;
+    flex-wrap:nowrap !important;
   }
 }
 </style>
