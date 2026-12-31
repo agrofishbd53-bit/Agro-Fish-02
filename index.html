@@ -4984,12 +4984,19 @@ body:has(#agroFishIntroView.active)::after {
         function openRecycleBin(){
             const card=document.querySelector('#summary > .card'); if(card)Array.from(card.children).forEach(n=>{if(n.id!=='recycleBinView')n.style.display='none';});
             const v=document.getElementById('recycleBinView');if(v)v.style.display='block';
+            const last=agroFishPageTrail[agroFishPageTrail.length-1];
+            if(!last || last.id!=='recycleBinView') agroFishPageTrail.push({id:'recycleBinView',label:'রিসাইকেল বিন'});
+            renderAppBreadcrumb();
+            setPageBack(null,true);
             try{localStorage.setItem('agroFish02CurrentSubView','recycleBin');localStorage.setItem('agroFish02CurrentView','summaryNavButton');}catch(_){}
             loadRecycleBin();
         }
         function closeRecycleBin(){
             const card=document.querySelector('#summary > .card');if(card)Array.from(card.children).forEach(n=>{if(n.id!=='recycleBinView')n.style.display='';});
             const v=document.getElementById('recycleBinView');if(v)v.style.display='none';
+            if(agroFishPageTrail[agroFishPageTrail.length-1]?.id==='recycleBinView') agroFishPageTrail.pop();
+            renderAppBreadcrumb();
+            setPageBack(null,true);
             try{localStorage.removeItem('agroFish02CurrentSubView');localStorage.setItem('agroFish02CurrentView','summaryNavButton');}catch(_){}
         }
         function toggleRecycleSelection(checked){document.querySelectorAll('.recycle-item-mark').forEach(b=>b.checked=checked);}
@@ -8162,6 +8169,13 @@ body:has(#agroFishIntroView.active)::after {
                         feedPurchaseSelectedMonth = null;
                         renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
                     }
+                } else if (id === 'recycleBinView') {
+                    await openSummaryPage(document.getElementById('summaryNavButton'));
+                    agroFishPageTrail = targetTrail;
+                    openRecycleBin();
+                } else if (id === 'summaryNavButton' && document.getElementById('recycleBinView')?.style.display === 'block') {
+                    closeRecycleBin();
+                    await openAgroFishPage(id, false);
                 } else {
                     await openAgroFishPage(id, false);
                 }
