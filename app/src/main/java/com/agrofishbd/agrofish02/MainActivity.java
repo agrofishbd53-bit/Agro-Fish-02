@@ -96,6 +96,16 @@ public class MainActivity extends Activity {
             if (!receiptPreviewActive) return false;
             receiptScaleDetector.onTouchEvent(event);
 
+            if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
+                int remaining = event.getActionIndex() == 0 ? 1 : 0;
+                if (remaining < event.getPointerCount()) {
+                    lastPanX = event.getX(remaining);
+                    lastPanY = event.getY(remaining);
+                }
+                receiptPanning = false;
+                return true;
+            }
+
             if (event.getPointerCount() >= 2) {
                 receiptPanning = false;
                 return true;
@@ -107,15 +117,6 @@ public class MainActivity extends Activity {
                     lastPanY = event.getY();
                     receiptPanning = false;
                     return false;
-
-                case MotionEvent.ACTION_POINTER_UP:
-                    int remaining = event.getActionIndex() == 0 ? 1 : 0;
-                    if (remaining < event.getPointerCount()) {
-                        lastPanX = event.getX(remaining);
-                        lastPanY = event.getY(remaining);
-                    }
-                    receiptPanning = false;
-                    return true;
 
                 case MotionEvent.ACTION_MOVE:
                     if (receiptZoom > 1.02f && event.getPointerCount() == 1) {
