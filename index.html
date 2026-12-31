@@ -7205,7 +7205,11 @@ body:has(#agroFishIntroView.active)::after {
                             .from(receiptElement).outputPdf('blob');
                         const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
                         if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-                            await navigator.share({ files: [pdfFile], title: 'বিক্রয় রসিদ', text: 'Agro Fish BD 02 বিক্রয় রসিদ' });
+                            try {
+                                await navigator.share({ files: [pdfFile], title: 'বিক্রয় রসিদ', text: 'Agro Fish BD 02 বিক্রয় রসিদ' });
+                            } catch (shareError) {
+                                if (shareError.name !== 'AbortError') throw shareError;
+                            }
                         } else {
                             const downloadUrl = URL.createObjectURL(pdfBlob);
                             const downloadLink = document.createElement('a');
