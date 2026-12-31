@@ -3547,6 +3547,18 @@ body:has(#agroFishIntroView.active)::after {
             <div id="summary" class="section">
                 <div class="card">
                     <h2>সারসংক্ষেপ</h2>
+                    <div class="summary-card">
+                        <h3>সারসংক্ষেপের কাজ কী?</h3>
+                        <p>এই পৃষ্ঠায় অ্যাপে সংরক্ষিত তথ্যের গুরুত্বপূর্ণ হিসাব এক জায়গায় সংক্ষেপে দেখা যায়। এখানে দেখানো সংখ্যা ও হিসাব সংরক্ষিত রেকর্ড থেকে স্বয়ংক্রিয়ভাবে তৈরি হয়।</p>
+                        <ul>
+                            <li><strong>মোট রেকর্ড:</strong> যোগ করা মোট প্রাণীর রেকর্ডের সংখ্যা।</li>
+                            <li><strong>সক্রিয় রেকর্ড:</strong> যেসব প্রাণীর বর্তমান অবস্থা “আছে”।</li>
+                            <li><strong>নিষ্ক্রিয় রেকর্ড:</strong> যেসব প্রাণীর বর্তমান অবস্থা “আছে” নয়, যেমন বিক্রি হয়েছে, মারা গেছে বা হারিয়ে গেছে।</li>
+                            <li><strong>প্রাণীর ধরন ও স্বাস্থ্য:</strong> ধরন এবং স্বাস্থ্য অনুযায়ী কতটি রেকর্ড আছে।</li>
+                            <li><strong>পূর্ববর্তী ৩০ দিনের আয়-ব্যয়:</strong> ওই সময়ের সংরক্ষিত আয় ও ব্যয়ের হিসাব।</li>
+                        </ul>
+                        <p>সংখ্যার ঘর বা আয়-ব্যয়ের অংশে চাপ দিলে সংশ্লিষ্ট সংরক্ষিত বিস্তারিত রেকর্ড দেখা যাবে।</p>
+                    </div>
                     <div class="stats-grid">
                         <button type="button" class="stat-card summary-shortcut" onclick="openSummaryAnimalFilter('all','')"><h3 id="summaryTotalRecords">0</h3><p>মোট রেকর্ড</p></button>
                         <button type="button" class="stat-card summary-shortcut" onclick="openSummaryAnimalFilter('status','Active')"><h3 id="summaryActive">0</h3><p>সক্রিয় রেকর্ড</p></button>
@@ -3937,7 +3949,11 @@ body:has(#agroFishIntroView.active)::after {
             if (filter) {
                 displayRecords = displayRecords.filter(r => {
                     const meta = getAnimalMeta(r);
-                    if (filter.kind === 'status') return String(r.status || '') === filter.value;
+                    if (filter.kind === 'status') {
+                        const status = String(meta.status || r.status || 'আছে').trim();
+                        const active = status === 'আছে' || status.toLowerCase() === 'active';
+                        return filter.value === 'Active' ? active : !active;
+                    }
                     if (filter.kind === 'type') return String(getAnimalType(r) || '') === filter.value;
                     if (filter.kind === 'health') return String(meta.health || r.health || '') === filter.value;
                     return true;
@@ -4933,8 +4949,13 @@ body:has(#agroFishIntroView.active)::after {
             document.getElementById('totalFish').textContent = records.filter(r => getAnimalType(r) === 'Fish' || getAnimalType(r) === 'মাছ').length;
 
             document.getElementById('summaryTotalRecords').textContent = records.length;
-            document.getElementById('summaryActive').textContent = records.filter(r => r.status === 'Active').length;
-            document.getElementById('summaryInactive').textContent = records.filter(r => r.status === 'Inactive').length;
+            const isSummaryAnimalActive = r => {
+                const meta = getAnimalMeta(r);
+                const status = String(meta.status || r.status || 'আছে').trim();
+                return status === 'আছে' || status.toLowerCase() === 'active';
+            };
+            document.getElementById('summaryActive').textContent = records.filter(isSummaryAnimalActive).length;
+            document.getElementById('summaryInactive').textContent = records.filter(r => !isSummaryAnimalActive(r)).length;
 
             const typeCounts = {};
             records.forEach(r => { const type = getAnimalType(r) || 'অনির্দিষ্ট'; typeCounts[type] = (typeCounts[type] || 0) + 1; });
