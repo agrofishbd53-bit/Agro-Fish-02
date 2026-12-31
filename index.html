@@ -7613,8 +7613,7 @@ body:has(#agroFishIntroView.active)::after {
 
             if (replacedRows.length) {
                 const replacedIds = replacedRows.map(row => row.id);
-                const { error: deleteError } = await supabaseClient.from('documents')
-                    .delete().eq('owner_id', currentUser.id).in('id', replacedIds);
+                const { error: deleteError } = await moveRowsToRecycleBin('documents', replacedIds, 'ডকুমেন্ট আপলোড');
                 if (deleteError) {
                     console.error('Previous matching document records could not be replaced:', deleteError);
                     await supabaseClient.from('documents').delete().eq('id', insertedRows[0].id).eq('owner_id', currentUser.id);
@@ -7624,14 +7623,7 @@ body:has(#agroFishIntroView.active)::after {
                     button.disabled = false;
                     return;
                 }
-                const oldPaths = replacedRows.map(row => row.file_path).filter(Boolean);
-                if (oldPaths.length) {
-                    const { error: removeError } = await supabaseClient.storage.from('agro-fish-documents').remove(oldPaths);
-                    if (removeError) {
-                        console.error('Previous matching document files could not be removed:', removeError);
-                        status.textContent = 'নতুন ফাইল সংরক্ষিত হয়েছে, তবে আগের ফাইলের স্টোরেজ কপি সরানো যায়নি: ' + removeError.message;
-                    }
-                }
+                // Previous document files remain in storage while their records are in the recycle bin.
             }
 
             ['docName','docAnimalId','docTitle','docType','docNote','docFile'].forEach(id => document.getElementById(id).value = '');
