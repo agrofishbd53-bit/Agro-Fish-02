@@ -3561,7 +3561,7 @@ body:has(#agroFishIntroView.active)::after {
                             <input type="checkbox" id="recycleSelectAll" aria-label="সব আইটেম নির্বাচন" onchange="toggleRecycleSelection(this.checked)">
                             <button type="button" class="recycle-delete-button" onclick="deleteMarkedRecycleItems()">ডিলিট</button>
                             <button type="button" class="recycle-restore-button" onclick="restoreMarkedRecycleItems()">ফেরত</button>
-                            <button type="button" class="recycle-back-button" onclick="closeRecycleBin()">ব্যাক</button>
+                            <button type="button" class="recycle-back-button" onclick="closeRecycleBin()">← Back</button>
                         </div>
                         <div id="recycleBinList"></div>
                     </div>
@@ -13401,7 +13401,7 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 <style id="recycle-bin-responsive-styles">
 /* Recycle Bin appearance: shared responsive rules for desktop and mobile */
 #appContainer #openRecycleBinButton {
- background:#8B0000 !important;border-color:#8B0000 !important;color:#fff !important;
+ background:#ff0000 !important;border-color:#ff0000 !important;color:#fff !important;
  font-size:clamp(17px,2.2vw,21px) !important;min-height:54px !important;padding:14px 20px !important;
 }
 #appContainer #recycleBinView .recycle-bin-toolbar {
@@ -13412,8 +13412,9 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
  min-height:50px !important;padding:12px 22px !important;border-radius:8px !important;
 }
 #appContainer #recycleBinView .recycle-back-button {
- background:#D26900 !important;border:1px solid #D26900 !important;color:#fff !important;
- margin-left:auto !important;
+ background:#f59e0b !important;border:0 !important;color:#fff !important;
+ padding:9px 18px !important;font-size:inherit !important;
+ margin-left:auto !important;box-shadow:0 1px 4px rgba(0,0,0,.12) !important;
 }
 #appContainer #recycleBinView .recycle-delete-button {
  background:#D00000 !important;border:1px solid #D00000 !important;color:#fff !important;
