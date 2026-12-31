@@ -7184,12 +7184,12 @@ body:has(#agroFishIntroView.active)::after {
                     toolbarActions.appendChild(shareButton);
                     toolbarActions.appendChild(closeButton);
                     toolbar.appendChild(toolbarActions);
-                    let preparedReceiptPdf = null;
+                    let preparedReceiptImage = null;
                     shareButton.addEventListener('click', () => {
-                        if (!preparedReceiptPdf) return;
-                        if (navigator.share && navigator.canShare && navigator.canShare({ files: [preparedReceiptPdf] })) {
+                        if (!preparedReceiptImage) return;
+                        if (navigator.share && navigator.canShare && navigator.canShare({ files: [preparedReceiptImage] })) {
                             const sharePromise = navigator.share({
-                                files: [preparedReceiptPdf],
+                                files: [preparedReceiptImage],
                                 title: 'বিক্রয় রসিদ',
                                 text: 'Agro Fish BD 02 বিক্রয় রসিদ'
                             });
@@ -7197,15 +7197,15 @@ body:has(#agroFishIntroView.active)::after {
                                 if (error.name !== 'AbortError') alert('রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
                             });
                         } else {
-                            const fileUrl = URL.createObjectURL(preparedReceiptPdf);
+                            const fileUrl = URL.createObjectURL(preparedReceiptImage);
                             const downloadLink = document.createElement('a');
                             downloadLink.href = fileUrl;
-                            downloadLink.download = preparedReceiptPdf.name;
+                            downloadLink.download = preparedReceiptImage.name;
                             document.body.appendChild(downloadLink);
                             downloadLink.click();
                             downloadLink.remove();
                             setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
-                            alert('এই ব্রাউজারে সরাসরি PDF শেয়ার সমর্থিত নয়। PDF সংরক্ষণ হয়েছে; মোবাইলের ফাইল থেকে শেয়ার করুন।');
+                            alert('এই ব্রাউজারে সরাসরি ছবি শেয়ার সমর্থিত নয়। PDF সংরক্ষণ হয়েছে; মোবাইলের ফাইল থেকে শেয়ার করুন।');
                         }
                     });
                     const viewer = document.createElement('iframe');
@@ -7241,39 +7241,38 @@ body:has(#agroFishIntroView.active)::after {
                                 doc.body.appendChild(exportContainer);
                                 await new Promise((resolve, reject) => {
                                     const library = doc.createElement('script');
-                                    library.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                                    library.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
                                     library.onload = resolve;
-                                    library.onerror = () => reject(new Error('PDF তৈরির ব্যবস্থা লোড করা যায়নি'));
+                                    library.onerror = () => reject(new Error('রসিদের ছবি তৈরির ব্যবস্থা লোড করা যায়নি'));
                                     doc.head.appendChild(library);
                                 });
-                                if (typeof viewer.contentWindow.html2pdf !== 'function') throw new Error('PDF তৈরির ব্যবস্থা পাওয়া যায়নি');
+                                if (typeof viewer.contentWindow.html2canvas !== 'function') throw new Error('রসিদের ছবি তৈরির ব্যবস্থা পাওয়া যায়নি');
+                                const canvas = await viewer.contentWindow.html2canvas(exportReceipt, {
+                                    scale: 2,
+                                    useCORS: true,
+                                    backgroundColor: '#ffffff',
+                                    windowWidth: 800,
+                                    width: 760,
+                                    height: Math.max(exportReceipt.scrollHeight, 940)
+                                });
+                                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                                if (!blob) throw new Error('রসিদের ছবি সংরক্ষণ করা যায়নি');
                                 const safeSerial = String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_');
-                                const fileName = 'Agro-Fish-Receipt-' + safeSerial + '.pdf';
-                                const blob = await viewer.contentWindow.html2pdf()
-                                    .set({
-                                        margin: [8, 8, 8, 8],
-                                        image: { type: 'jpeg', quality: 0.98 },
-                                        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 800 },
-                                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                                        pagebreak: { mode: ['css', 'legacy'] }
-                                    })
-                                    .from(exportReceipt)
-                                    .outputPdf('blob');
-                                preparedReceiptPdf = new File([blob], fileName, { type: 'application/pdf' });
+                                const fileName = 'Agro-Fish-Receipt-' + safeSerial + '.png';
+                                preparedReceiptImage = new File([blob], fileName, { type: 'image/png' });
                                 shareButton.disabled = false;
                                 shareButton.textContent = 'শেয়ার';
                                 shareButton.style.background = '#15803d';
                                 exportContainer.remove();
-                            } catch (pdfError) {
-                                console.error('Receipt PDF preparation error:', pdfError);
+                            } catch (imageError) {
+                                console.error('Receipt image preparation error:', imageError);
                                 shareButton.disabled = true;
-                                shareButton.textContent = 'PDF তৈরি হয়নি';
+                                shareButton.textContent = 'ছবি তৈরি হয়নি';
                                 shareButton.style.background = '#b45309';
-                                alert('রসিদ PDF তৈরি করা যায়নি: ' + (pdfError.message || 'আবার চেষ্টা করুন'));
+                                alert('রসিদের ছবি তৈরি করা যায়নি: ' + (imageError.message || 'আবার চেষ্টা করুন'));
                             }
                         })();
-                    };
-                    viewer.srcdoc = receiptHtml;
+                    };viewer.srcdoc = receiptHtml;
                     preview.appendChild(topSpace);
                     preview.appendChild(toolbar);
                     preview.appendChild(viewer);
