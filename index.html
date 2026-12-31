@@ -7186,7 +7186,7 @@ body:has(#agroFishIntroView.active)::after {
                                 // sit lower and remain fully inside the shared PDF page.
                                 const apkReceiptHtml = receiptHtml.replace(
                                     '</head>',
-                                    '<style id="apk-receipt-footer-space">.receipt::after{content:"";display:block;height:90px!important;}</style></head>'
+                                    '<style id="apk-receipt-footer-space">.receipt{margin-bottom:160px!important}.small{bottom:-100px!important}</style></head>'
                                 );
                                 AndroidShare.shareReceiptHtml(
                                     apkReceiptHtml,
