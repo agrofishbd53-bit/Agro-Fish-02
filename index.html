@@ -7190,9 +7190,9 @@ body:has(#agroFishIntroView.active)::after {
                     let shareReceiptHtml = receiptHtml;
                     shareButton.addEventListener('click', () => {
                         const receiptFileName = 'Agro-Fish-Receipt-' + String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_') + '.pdf';
-                        if (window.AndroidShare && typeof window.AndroidShare.shareReceiptPdf === 'function') {
+                        if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
                             try {
-                                window.AndroidShare.shareReceiptPdf(shareReceiptHtml, receiptFileName);
+                                window.AndroidShare.shareReceiptHtml(shareReceiptHtml, receiptFileName);
                             } catch (error) {
                                 alert('অ্যান্ড্রয়েডে রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
                             }
@@ -7295,8 +7295,11 @@ body:has(#agroFishIntroView.active)::after {
                         receiptBaseScale = scale;
                         viewer.style.height = contentHeight + 'px';
                         viewer.style.width = '760px';
-                        const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptPdf === 'function';
+                        const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
                         applyReceiptZoom();
+                        if (window.AndroidShare && typeof window.AndroidShare.setReceiptPreviewActive === 'function') {
+                            window.AndroidShare.setReceiptPreviewActive(true);
+                        }
                         shareButton.disabled = !nativeReceiptShare;
                         if (nativeReceiptShare) {
                             shareButton.disabled = false;
