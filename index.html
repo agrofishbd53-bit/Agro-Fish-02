@@ -8084,9 +8084,6 @@ body:has(#agroFishIntroView.active)::after {
         }
 
         function goHome() {
-            const transactionFocusApp = document.getElementById('appContainer');
-            if (transactionFocusApp) transactionFocusApp.classList.remove('transaction-history-focus');
-            try { localStorage.removeItem('agroFish02TransactionHistoryOpen'); } catch (_) {}
             document.body.classList.remove('identity-subview-open');
             ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => { const button=document.getElementById(id); if(button) button.classList.remove('identity-subview-selected'); });
             const monthlyFeedApp = document.getElementById('appContainer');
@@ -8371,7 +8368,6 @@ body:has(#agroFishIntroView.active)::after {
                     localStorage.removeItem('agroFish02CurrentSubView');
                     localStorage.removeItem('agroFish02HomeSubmenuOpen');
                     localStorage.removeItem('agroFish02PageTrail');
-                    localStorage.removeItem('agroFish02TransactionHistoryOpen');
                     goHome();
                     return;
                 }
