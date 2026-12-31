@@ -7172,7 +7172,7 @@ body:has(#agroFishIntroView.active)::after {
                     const shareButton = document.createElement('button');
                     shareButton.type = 'button';
                     shareButton.textContent = 'শেয়ার';
-                    shareButton.disabled = true;
+                    shareButton.disabled = !(window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function');
                     shareButton.style.cssText = 'border:0;border-radius:6px;padding:8px 14px;background:#15803d;color:#fff;font-size:14px;font-weight:600;z-index:2;';
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
@@ -7260,6 +7260,40 @@ body:has(#agroFishIntroView.active)::after {
                         const y = Math.max(minY, Math.min(maxY, (viewerStage.clientHeight - scaledHeight) / 2 + receiptPanY));
                         viewer.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (receiptBaseScale * receiptZoom) + ')';
                     };
+                    let lastTouchPoint = null;
+                    viewerStage.addEventListener('touchstart', event => {
+                        if (event.touches.length === 2) {
+                            event.preventDefault();
+                            pinchStartDistance = touchDistance(event.touches);
+                            pinchStartZoom = receiptZoom;
+                            lastTouchPoint = null;
+                        } else if (event.touches.length === 1) {
+                            lastTouchPoint = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+                        }
+                    }, { passive: false });
+                    viewerStage.addEventListener('touchmove', event => {
+                        if (event.touches.length === 2) {
+                            event.preventDefault();
+                            const distance = touchDistance(event.touches);
+                            if (pinchStartDistance > 0) {
+                                receiptZoom = Math.max(1, Math.min(4, pinchStartZoom * distance / pinchStartDistance));
+                                applyReceiptZoom();
+                            }
+                        } else if (event.touches.length === 1 && receiptZoom > 1.02 && lastTouchPoint) {
+                            event.preventDefault();
+                            const point = event.touches[0];
+                            receiptPanX += point.clientX - lastTouchPoint.x;
+                            receiptPanY += point.clientY - lastTouchPoint.y;
+                            lastTouchPoint = { x: point.clientX, y: point.clientY };
+                            applyReceiptZoom();
+                        }
+                    }, { passive: false });
+                    const resetReceiptTouch = () => {
+                        pinchStartDistance = 0;
+                        lastTouchPoint = null;
+                    };
+                    viewerStage.addEventListener('touchend', resetReceiptTouch, { passive: true });
+                    viewerStage.addEventListener('touchcancel', resetReceiptTouch, { passive: true });
                     window.__agroFishReceiptTransform = (zoom, panX, panY) => {
                         receiptZoom = Math.max(1, Math.min(4, Number(zoom) || 1));
                         receiptPanX = Number(panX) || 0;
@@ -7290,12 +7324,13 @@ body:has(#agroFishIntroView.active)::after {
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
                         const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
                         const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
-                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
+                        const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.82;
                         receiptContentHeight = contentHeight;
                         receiptBaseScale = scale;
                         viewer.style.height = contentHeight + 'px';
                         viewer.style.width = '760px';
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
+                        shareButton.disabled = !nativeReceiptShare && !preparedReceiptImage;
                         applyReceiptZoom();
                         if (window.AndroidShare && typeof window.AndroidShare.setReceiptPreviewActive === 'function') {
                             window.AndroidShare.setReceiptPreviewActive(true);
