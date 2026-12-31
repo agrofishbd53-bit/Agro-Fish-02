@@ -7200,12 +7200,14 @@ body:has(#agroFishIntroView.active)::after {
                             if (!window.html2pdf) throw new Error('PDF তৈরি করার ব্যবস্থা চালু হয়নি।');
                             pdfFrame = document.createElement('iframe');
                             pdfFrame.style.cssText = 'position:fixed;left:-10000px;top:0;width:900px;height:1200px;border:0;';
-                            document.body.appendChild(pdfFrame);
-                            pdfFrame.srcdoc = receiptHtml;
-                            await new Promise((resolve, reject) => {
+                            const frameReady = new Promise((resolve, reject) => {
                                 pdfFrame.onload = resolve;
+                                pdfFrame.onerror = () => reject(new Error('রশিদ প্রস্তুত করা যায়নি।'));
                                 setTimeout(() => reject(new Error('রশিদ প্রস্তুত হতে সময় লাগছে। আবার চেষ্টা করুন।')), 12000);
                             });
+                            document.body.appendChild(pdfFrame);
+                            pdfFrame.srcdoc = receiptHtml;
+                            await frameReady;
                             const pdfDoc = pdfFrame.contentDocument;
                             const pdfReceipt = pdfDoc && pdfDoc.querySelector('.receipt');
                             if (!pdfReceipt) throw new Error('রশিদের তথ্য পাওয়া যায়নি।');
