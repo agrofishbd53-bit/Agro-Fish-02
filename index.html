@@ -7192,7 +7192,16 @@ body:has(#agroFishIntroView.active)::after {
                             alert('রসিদের ছবি এখনো তৈরি হয়নি। একটু অপেক্ষা করে আবার চাপুন।');
                             return;
                         }
-                        if (window.AndroidShare && typeof window.AndroidShare.shareImage === 'function') {
+                        const receiptFileName = 'Agro-Fish-Receipt-' + String(v.receiptSerial || 'receipt').replace(/[^\\w০-৯-]/g, '_') + '.png';
+                        if (window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function') {
+                            try {
+                                window.AndroidShare.shareReceiptHtml(receiptHtml, receiptFileName);
+                            } catch (error) {
+                                alert('অ্যান্ড্রয়েডে রসিদ শেয়ার করা যায়নি: ' + (error.message || 'আবার চেষ্টা করুন'));
+                            }
+                            return;
+                        }
+                        if (window.AndroidShare && typeof window.AndroidShare.shareImage === 'function' && preparedReceiptImage) {
                             const reader = new FileReader();
                             reader.onload = () => {
                                 try {
@@ -7239,8 +7248,41 @@ body:has(#agroFishIntroView.active)::after {
                         const availableHeight = Math.max(1, viewer.clientHeight - 16);
                         const scale = Math.min(availableWidth / 760, availableHeight / contentHeight) * 0.96;
                         const centeredOffset = Math.max(0, (viewer.clientWidth - 760 * scale) / 2);
+                        doc.body.style.transformOrigin = 'top left';
+                        let receiptZoom = 1;
+                        let pinchStartDistance = 0;
+                        let pinchStartZoom = 1;
+                        const applyReceiptZoom = () => {
+                            const zoomedScale = scale * receiptZoom;
+                            const zoomedOffset = (viewer.clientWidth - 760 * zoomedScale) / 2;
+                            doc.body.style.transform = 'translateX(' + zoomedOffset + 'px) translateY(40px) scale(' + zoomedScale + ')';
+                        };
+                        const touchDistance = touches => {
+                            const dx = touches[0].clientX - touches[1].clientX;
+                            const dy = touches[0].clientY - touches[1].clientY;
+                            return Math.sqrt(dx * dx + dy * dy);
+                        };
+                        doc.addEventListener('touchstart', event => {
+                            if (event.touches.length === 2) {
+                                pinchStartDistance = touchDistance(event.touches);
+                                pinchStartZoom = receiptZoom;
+                            }
+                        }, { passive: true });
+                        doc.addEventListener('touchmove', event => {
+                            if (event.touches.length === 2 && pinchStartDistance > 0) {
+                                event.preventDefault();
+                                receiptZoom = Math.max(0.65, Math.min(3, pinchStartZoom * touchDistance(event.touches) / pinchStartDistance));
+                                applyReceiptZoom();
+                            }
+                        }, { passive: false });
+                        doc.addEventListener('touchend', event => {
+                            if (event.touches.length < 2) pinchStartDistance = 0;
+                        }, { passive: true });
                         doc.body.style.transform = 'translateX(' + centeredOffset + 'px) translateY(40px) scale(' + scale + ')';
-                        (async () => {
+                        const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
+                        shareButton.disabled = !nativeReceiptShare;
+                        if (nativeReceiptShare) shareButton.style.background = '#15803d';
+                        if (!nativeReceiptShare) (async () => {
                             try {
                                 const exportContainer = doc.createElement('div');
                                 exportContainer.style.cssText = 'position:absolute;left:-10000px;top:0;width:800px;background:#fff;';
