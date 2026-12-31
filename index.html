@@ -242,7 +242,7 @@
             .document-item-grid > div:nth-child(11)::before { content:"তারিখ"; }
             .document-item-grid > div:nth-child(12)::before { content:"ডকুমেন্টের নাম"; }
             .document-item-grid > div:nth-child(13)::before { content:"ডকুমেন্ট / প্রাণীর আইডি"; }
-            .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্ট শিরোনাম"; }
+            .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্টের শিরোনাম"; }
             .document-item-grid > div:nth-child(15)::before { content:"ডকুমেন্টের ধরন"; }
             .document-item-grid > div:nth-child(17)::before { content:"বিবরণ বা নোট"; }
             .document-item-grid > div:nth-child(18)::before { content:"সর্বশেষ এডিট"; }
@@ -911,7 +911,7 @@
             #documentSavedView .document-item-grid > div:nth-child(11)::before { content:"তারিখ"; }
             #documentSavedView .document-item-grid > div:nth-child(12)::before { content:"ডকুমেন্টের নাম"; }
             #documentSavedView .document-item-grid > div:nth-child(13)::before { content:"প্রাণীর আইডি"; }
-            #documentSavedView .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্ট শিরোনাম"; }
+            #documentSavedView .document-item-grid > div:nth-child(14)::before { content:"ডকুমেন্টের শিরোনাম"; }
             #documentSavedView .document-item-grid > div:nth-child(15)::before { content:"ডকুমেন্টের ধরন"; }
             #documentSavedView .document-item-grid > button:nth-child(16) { grid-column:1; }
             #documentSavedView .document-item-grid > button:nth-child(18) { grid-column:2; width:auto; justify-self:start; }
@@ -3307,10 +3307,10 @@ body:has(#agroFishIntroView.active)::after {
                         <div class="document-form-row-3">
                             <div class="form-group"><label>ডকুমেন্টের নাম</label><input type="text" id="docName" placeholder="ডকুমেন্টের নাম লিখুন"></div>
                             <div class="form-group"><label>ডকুমেন্ট / প্রাণীর আইডি</label><input type="text" id="docAnimalId" placeholder="ডকুমেন্ট / প্রাণীর আইডি নম্বর লিখুন"></div>
-                            <div class="form-group"><label>ডকুমেন্ট শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="হাঁস"><option value="মুরগি"><option value="ভেড়া"><option value="খরগোশ"><option value="কালো সোলজার ফ্লাই"><option value="পশু-পাখি"><option value="গাছ-পালা"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>ডকুমেন্টের শিরোনাম <span style="color:red">*</span></label><input type="text" id="docTitle" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" oninput="clearDocumentRequiredMark(this)"><datalist id="docTitleOptions"><option value="কবুতর"><option value="গরু"><option value="ছাগল"><option value="হাঁস-মুরগি"><option value="কোয়েল পাখি"><option value="মাছ"><option value="ভেড়া"><option value="খরগোশ"><option value="কালো সোলজার ফ্লাই"><option value="পশু-পাখি"><option value="গাছ-পালা"><option value="অন্যান্য"></datalist></div>
                         </div>
                         <div class="document-form-row-3">
-                            <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="রোগ-চিকিৎসা"><option value="রোপণ/বপন"><option value="ক্রয়"><option value="বিক্রয়"><option value="পরিবহন"><option value="লাইসেন্স"><option value="পালন"><option value="অন্যান্য"></datalist></div>
+                            <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="docType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"><datalist id="docTypeOptions"><option value="রোগ-চিকিৎসা"><option value="রোপণ / বপন"><option value="লালন-পালন"><option value="ক্রয়-বিক্রয়"></datalist></div>
                             <div class="form-group"><label>ডকুমেন্ট আপলোড করুন <span style="color:red">*</span></label><input type="file" id="docFile" accept="*/*" onchange="clearDocumentRequiredMark(this)"></div>
                             <div class="form-group"><label>বিবরণ / নোট</label><textarea id="docNote" rows="1" placeholder="ডকুমেন্ট সম্পর্কে বিবরণ বা নোট লিখুন"></textarea></div>
                         </div>
@@ -3333,7 +3333,7 @@ body:has(#agroFishIntroView.active)::after {
                         </div>
                         <div id="documentListScroll">
                             <div class="document-list-header" aria-hidden="true">
-                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্ট / প্রাণীর আইডি</b><b>ডকুমেন্ট শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
+                                <b>মার্ক চিহ্ন</b><b>তারিখ</b><b>ডকুমেন্টের নাম</b><b>ডকুমেন্ট / প্রাণীর আইডি</b><b>ডকুমেন্টের শিরোনাম</b><b>ডকুমেন্টের ধরন</b><b>ডকুমেন্ট আপলোড</b><b>বিবরণ বা নোট</b><b>সর্বশেষ এডিট</b><b>এডিট</b>
                             </div>
                             <div id="documentList" class="document-list" style="margin-top:0"></div>
                         </div>
@@ -3349,7 +3349,7 @@ body:has(#agroFishIntroView.active)::after {
                                     </div>
                                     <div class="finance-form-row">
                                         <div class="form-group"><label>ডকুমেন্ট / প্রাণীর আইডি</label><input type="text" id="documentEditAnimalId" placeholder="ডকুমেন্ট / প্রাণীর আইডি নম্বর লিখুন"></div>
-                                        <div class="form-group"><label>ডকুমেন্ট শিরোনাম</label><input type="text" id="documentEditCategory" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" required></div>
+                                        <div class="form-group"><label>ডকুমেন্টের শিরোনাম</label><input type="text" id="documentEditCategory" list="docTitleOptions" placeholder="প্রাণীর ধরন নির্বাচন বা লিখুন" required></div>
                                     </div>
                                     <div class="finance-form-row">
                                         <div class="form-group"><label>ডকুমেন্টের ধরণ</label><input type="text" id="documentEditType" list="docTypeOptions" placeholder="যেমন: চিকিৎসা, ক্রয়, বিক্রয়"></div>
@@ -7537,7 +7537,7 @@ body:has(#agroFishIntroView.active)::after {
                         '<div data-label="তারিখ">' + date + '</div>' +
                         '<div data-label="ডকুমেন্টের নাম">' + documentText(info.name || '-') + '</div>' +
                         '<div data-label="ডকুমেন্ট / প্রাণীর আইডি">' + documentText(info.animalId || '-') + '</div>' +
-                        '<div data-label="ডকুমেন্ট শিরোনাম">' + documentText(info.category || '-') + '</div>' +
+                        '<div data-label="ডকুমেন্টের শিরোনাম">' + documentText(info.category || '-') + '</div>' +
                         '<div data-label="ডকুমেন্টের ধরন">' + documentText(info.type || '-') + '</div>' +
                         '<div class="document-file-action" data-label="ডকুমেন্ট আপলোড"><button type="button" class="btn btn-primary" style="padding:5px 10px;white-space:nowrap" onclick="viewDocument(this.dataset.documentId)" data-document-id="' + id + '">ফাইলগুলো দেখুন</button></div>' +
                         '<div data-label="বিবরণ বা নোট" style="white-space:pre-wrap;text-align:left">' + documentText(info.note || '-') + '</div>' +
@@ -7709,7 +7709,7 @@ body:has(#agroFishIntroView.active)::after {
                 if (!row) throw new Error('ডকুমেন্ট পাওয়া যায়নি');
                 const info = getDocumentDetails(row);
                 const category = document.getElementById('documentEditCategory').value.trim();
-                if (!category) throw new Error('ডকুমেন্ট শিরোনাম খালি রাখা যাবে না');
+                if (!category) throw new Error('ডকুমেন্টের শিরোনাম খালি রাখা যাবে না');
 
                 const fileInput = document.getElementById('documentEditFile');
                 const newFile = fileInput.files && fileInput.files[0];
@@ -8654,7 +8654,7 @@ body:has(#agroFishIntroView.active)::after {
             documents.forEach(row => {
                 const info=getDocumentDetails(row), date=info.documentDate || row.created_at || '';
                 add('document',date,info.name || info.category || 'ডকুমেন্ট',
-                    'ডকুমেন্ট / প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্ট শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info},row.id);
+                    'ডকুমেন্ট / প্রাণীর আইডি: '+(info.animalId||'')+' | ডকুমেন্টের শিরোনাম: '+(info.category||'')+' | ধরণ: '+(info.type||'')+' | ফাইলের নাম: '+(info.fileName||'')+' | নোট: '+(info.note||''),{...row,...info},row.id);
             });
             financeData.forEach(row => {
                 if (isSalesReceipt(row)) {
@@ -8856,7 +8856,7 @@ body:has(#agroFishIntroView.active)::after {
                 'সংখ্যা','ওজন / পরিমাণ','ক্রয়ের উৎস','ক্রয় মূল্য','লিঙ্গ','স্বাস্থ্য',
                 'টিকা ও চিকিৎসার তথ্য','ঘর / শেড / পুকুর নম্বর','প্রাণীর বর্তমান অবস্থা',
                 'বিক্রির তারিখ','বিক্রয় মূল্য','অতিবাহিত সময় / বয়স','প্রাণীর ছবি / ফাইল',
-                'ডকুমেন্টের নাম','ডকুমেন্ট শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
+                'ডকুমেন্টের নাম','ডকুমেন্টের শিরোনাম','ডকুমেন্টের ধরন','ডকুমেন্ট আপলোড করা ফাইল',
                 'ডকুমেন্ট ফাইলের পথ','আয় / ব্যয়ের ধরন','টাকার পরিমাণ','পেমেন্ট পদ্ধতি','প্রাতিষ্ঠানিক নাম','বিবরণ','বিভাগ'
             ];
             const csvCell = value => {
@@ -8896,7 +8896,7 @@ body:has(#agroFishIntroView.active)::after {
                     'তারিখ':record.created_at || '',
                     'ডকুমেন্টের নাম':info.name || '',
                     'ডকুমেন্ট / প্রাণীর আইডি':info.animalId || '',
-                    'ডকুমেন্ট শিরোনাম':info.category || '',
+                    'ডকুমেন্টের শিরোনাম':info.category || '',
                     'ডকুমেন্টের ধরন':info.type || '',
                     'ডকুমেন্ট আপলোড করা ফাইল':info.fileName || record.file_path || '',
                     'ডকুমেন্ট ফাইলের পথ':record.file_path || ''
