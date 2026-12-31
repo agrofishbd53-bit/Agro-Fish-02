@@ -7299,23 +7299,29 @@ body:has(#agroFishIntroView.active)::after {
                         receiptContentHeight = contentHeight;
                         viewer.style.height = contentHeight + 'px';
                         viewer.style.width = '760px';
+                        let receiptFitFrame = 0;
                         const fitReceiptToScreen = () => {
-                            const viewportHeight = window.visualViewport && window.visualViewport.height
-                                ? window.visualViewport.height
-                                : (window.innerHeight || document.documentElement.clientHeight || screen.height);
-                            preview.style.height = viewportHeight + 'px';
-                            preview.style.minHeight = viewportHeight + 'px';
-                            preview.style.maxHeight = viewportHeight + 'px';
-                            const stageWidth = viewerStage.clientWidth;
-                            const stageHeight = viewerStage.clientHeight;
-                            if (!stageWidth || !stageHeight || !receiptContentHeight) {
-                                requestAnimationFrame(fitReceiptToScreen);
-                                return;
-                            }
-                            const availableWidth = Math.max(1, stageWidth - 12);
-                            const availableHeight = Math.max(1, stageHeight - 16);
-                            receiptBaseScale = Math.min(availableWidth / receiptBaseWidth, availableHeight / receiptContentHeight);
-                            applyReceiptZoom();
+                            if (receiptFitFrame) cancelAnimationFrame(receiptFitFrame);
+                            receiptFitFrame = requestAnimationFrame(() => {
+                                receiptFitFrame = 0;
+                                const visual = window.visualViewport;
+                                const viewportHeight = Math.max(1, visual && visual.height
+                                    ? visual.height
+                                    : (window.innerHeight || document.documentElement.clientHeight || screen.height));
+                                const viewportTop = visual && Number.isFinite(visual.offsetTop) ? visual.offsetTop : 0;
+                                preview.style.top = viewportTop + 'px';
+                                preview.style.bottom = 'auto';
+                                preview.style.height = viewportHeight + 'px';
+                                preview.style.minHeight = viewportHeight + 'px';
+                                preview.style.maxHeight = viewportHeight + 'px';
+                                const stageWidth = viewerStage.clientWidth;
+                                const stageHeight = viewerStage.clientHeight;
+                                if (!stageWidth || !stageHeight || !receiptContentHeight) return;
+                                const availableWidth = Math.max(1, stageWidth - 12);
+                                const availableHeight = Math.max(1, stageHeight - 16);
+                                receiptBaseScale = Math.min(availableWidth / receiptBaseWidth, availableHeight / receiptContentHeight);
+                                applyReceiptZoom();
+                            });
                         };
                         requestAnimationFrame(() => requestAnimationFrame(fitReceiptToScreen));
                         if (window.__agroFishReceiptFitHandler) {
@@ -7323,12 +7329,22 @@ body:has(#agroFishIntroView.active)::after {
                         }
                         if (window.visualViewport && window.__agroFishReceiptViewportHandler) {
                             window.visualViewport.removeEventListener('resize', window.__agroFishReceiptViewportHandler);
+                            window.visualViewport.removeEventListener('scroll', window.__agroFishReceiptViewportHandler);
+                        }
+                        if (window.__agroFishReceiptStageObserver) {
+                            window.__agroFishReceiptStageObserver.disconnect();
                         }
                         window.__agroFishReceiptFitHandler = fitReceiptToScreen;
                         window.__agroFishReceiptViewportHandler = fitReceiptToScreen;
                         window.addEventListener('resize', fitReceiptToScreen, { passive: true });
                         if (window.visualViewport) {
                             window.visualViewport.addEventListener('resize', fitReceiptToScreen, { passive: true });
+                            window.visualViewport.addEventListener('scroll', fitReceiptToScreen, { passive: true });
+                        }
+                        if (typeof ResizeObserver !== 'undefined') {
+                            window.__agroFishReceiptStageObserver = new ResizeObserver(fitReceiptToScreen);
+                            window.__agroFishReceiptStageObserver.observe(preview);
+                            window.__agroFishReceiptStageObserver.observe(viewerStage);
                         }
                         const nativeReceiptShare = window.AndroidShare && typeof window.AndroidShare.shareReceiptHtml === 'function';
                         shareButton.disabled = !nativeReceiptShare && !preparedReceiptPdf;
