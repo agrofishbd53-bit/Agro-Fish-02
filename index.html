@@ -8239,7 +8239,8 @@ body:has(#agroFishIntroView.active)::after {
         function setPageBack(action, visible) {
             pageBackAction = action || function() { goHome(); };
             const bar = document.getElementById('sectionBackbar');
-            if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1);
+            const current = agroFishPageTrail[agroFishPageTrail.length - 1];
+            if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1 && current?.id !== 'recycleBinView');
         }
         async function goBackPage() {
             const currentDocumentCategory = agroFishPageTrail[agroFishPageTrail.length - 1];
