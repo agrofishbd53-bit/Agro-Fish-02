@@ -8146,6 +8146,21 @@ body:has(#agroFishIntroView.active)::after {
             if (bar) bar.classList.toggle('visible', agroFishPageTrail.length > 1);
         }
         async function goBackPage() {
+            const currentDocumentCategory = agroFishPageTrail[agroFishPageTrail.length - 1];
+            if (currentDocumentCategory && ['documentAnimalsCategory','documentPlantsCategory','documentOthersCategory'].includes(currentDocumentCategory.id)) {
+                documentListMode = 'general';
+                try { localStorage.setItem('agroFish02DocumentListMode', 'general'); } catch (_) {}
+                if (agroFishPageTrail.length > 1) agroFishPageTrail.pop();
+                const savedDocumentsView = document.getElementById('documentSavedView');
+                const documentUploadView = document.getElementById('documentUploadView');
+                if (savedDocumentsView) savedDocumentsView.style.display = 'block';
+                if (documentUploadView) documentUploadView.style.display = 'none';
+                renderDocuments();
+                renderAppBreadcrumb();
+                setPageBack(null, true);
+                try { localStorage.setItem('agroFish02CurrentSubView', 'documentSavedView'); } catch (_) {}
+                return;
+            }
             if (agroFishPageTrail.length > 1 && agroFishPageTrail.some(item => item.id === 'feedPurchaseRecordSavedView')) {
                 await navigateAppBreadcrumb(agroFishPageTrail.length - 2);
                 return;
