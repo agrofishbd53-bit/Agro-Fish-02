@@ -7164,11 +7164,11 @@ body:has(#agroFishIntroView.active)::after {
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
                     preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
-                    preview.style.cssText = 'position:fixed;inset:22px 0 auto 0;height:calc(100dvh - 22px);max-height:calc(100dvh - 22px);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
+                    preview.style.cssText = 'position:fixed;inset:48px 0 auto 0;height:calc(100dvh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
                     const topSpace = document.createElement('div');
                     topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
                     const toolbar = document.createElement('div');
-                    toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
+                    toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:flex-start;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
                     const shareButton = document.createElement('button');
                     shareButton.type = 'button';
                     shareButton.textContent = 'শেয়ার';
@@ -7177,10 +7177,10 @@ body:has(#agroFishIntroView.active)::after {
                     const closeButton = document.createElement('button');
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
-                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;z-index:2;';
+                    closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;z-index:2;margin-left:auto;';
                     closeButton.addEventListener('click', () => preview.remove());
                     const toolbarActions = document.createElement('div');
-                    toolbarActions.style.cssText = 'display:flex;align-items:center;justify-content:space-between;width:100%;gap:32px;margin:0;';
+                    toolbarActions.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;margin:0;';
                     toolbarActions.appendChild(shareButton);
                     toolbarActions.appendChild(closeButton);
                     toolbar.appendChild(toolbarActions);
