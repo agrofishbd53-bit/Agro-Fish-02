@@ -9,13 +9,63 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.graphics.Color;
 import android.content.ClipData;
+import android.util.Base64;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+
+    private class AndroidShareBridge {
+        @JavascriptInterface
+        public void shareImage(String dataUrl, String fileName) {
+            runOnUiThread(() -> {
+                try {
+                    if (dataUrl == null || !dataUrl.startsWith("data:image/png;base64,")) {
+                        throw new IllegalArgumentException("রসিদের ছবির ডেটা সঠিক নয়");
+                    }
+                    String base64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                    byte[] imageBytes = Base64.decode(base64, Base64.DEFAULT);
+                    File shareDir = new File(getCacheDir(), "receipt-share");
+                    if (!shareDir.exists() && !shareDir.mkdirs()) {
+                        throw new IllegalStateException("রসিদের অস্থায়ী ফোল্ডার তৈরি হয়নি");
+                    }
+                    String safeName = (fileName == null ? "Agro-Fish-Receipt.png" : fileName)
+                            .replaceAll("[^A-Za-z0-9._-]", "_");
+                    if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+                    File imageFile = new File(shareDir, safeName);
+                    try (FileOutputStream output = new FileOutputStream(imageFile)) {
+                        output.write(imageBytes);
+                        output.flush();
+                    }
+                    Uri imageUri = FileProvider.getUriForFile(
+                            MainActivity.this,
+                            getPackageName() + ".fileprovider",
+                            imageFile
+                    );
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("image/png");
+                    sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri);
+                    sendIntent.putExtra(Intent.EXTRA_TITLE, "বিক্রয় রসিদ");
+                    sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(sendIntent, "রসিদ শেয়ার করুন"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                            "রসিদ শেয়ার করা যায়নি: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +86,7 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        webView.addJavascriptInterface(new AndroidShareBridge(), "AndroidShare");
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
@@ -75,7 +126,6 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != FILE_CHOOSER_REQUEST_CODE) return;
-
         if (filePathCallback == null) return;
 
         Uri[] results = null;
