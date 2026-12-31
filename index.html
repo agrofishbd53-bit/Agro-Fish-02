@@ -13444,3 +13444,25 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 
+
+<!-- Suppress native popups outside Recycle Bin only; leave Recycle Bin behavior unchanged. -->
+<script id="suppress-popups-outside-recycle-bin">
+(function () {
+  const nativeAlert = window.alert.bind(window);
+  const nativeConfirm = window.confirm.bind(window);
+  function isRecycleBinOpen() {
+    const view = document.getElementById('recycleBinView');
+    if (!view || view.hidden) return false;
+    const style = window.getComputedStyle(view);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+  window.alert = function () {
+    if (isRecycleBinOpen()) return nativeAlert.apply(window, arguments);
+    return undefined;
+  };
+  window.confirm = function () {
+    if (isRecycleBinOpen()) return nativeConfirm.apply(window, arguments);
+    return true;
+  };
+})();
+</script>
