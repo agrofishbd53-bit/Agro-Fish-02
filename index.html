@@ -7230,6 +7230,7 @@ body:has(#agroFishIntroView.active)::after {
                     viewerStage.appendChild(viewer);
                     let receiptZoom = 1;
                     let receiptBaseScale = 1;
+                    let receiptBaseWidth = 760;
                     let receiptContentHeight = 940;
                     let receiptPanX = 0;
                     let receiptPanY = 0;
@@ -7245,7 +7246,7 @@ body:has(#agroFishIntroView.active)::after {
                         return Math.sqrt(dx * dx + dy * dy);
                     };
                     const applyReceiptZoom = () => {
-                        const scaledWidth = 760 * receiptBaseScale * receiptZoom;
+                        const scaledWidth = receiptBaseWidth * receiptBaseScale * receiptZoom;
                         const scaledHeight = receiptContentHeight * receiptBaseScale * receiptZoom;
                         const minX = Math.min(0, viewerStage.clientWidth - scaledWidth);
                         const maxX = Math.max(0, viewerStage.clientWidth - scaledWidth);
@@ -7319,7 +7320,8 @@ body:has(#agroFishIntroView.active)::after {
                         shareReceiptHtml = '<!doctype html>' + shareDocument.outerHTML;
                         const availableWidth = Math.max(1, viewerStage.clientWidth - 12);
                         const availableHeight = Math.max(1, viewerStage.clientHeight - 16);
-                        const receiptWidth = Math.max(1, receipt.getBoundingClientRect().width);
+                        const receiptWidth = Math.max(1, receipt.scrollWidth, receipt.offsetWidth, doc.body.scrollWidth);
+                        receiptBaseWidth = receiptWidth;
                         const scale = Math.min(availableWidth / receiptWidth, availableHeight / contentHeight) * 0.96;
                         receiptContentHeight = contentHeight;
                         receiptBaseScale = scale;
