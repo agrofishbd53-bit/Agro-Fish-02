@@ -3710,6 +3710,7 @@ body:has(#agroFishIntroView.active)::after {
             }
             try {
                 await restoreSavedView();
+                await restoreTransactionHistoryIfNeeded();
             } catch (error) {
                 console.error('Agro Fish page restoration error:', error);
             }
@@ -3758,6 +3759,7 @@ body:has(#agroFishIntroView.active)::after {
                         showApp();
                         await loadData();
                         await restoreSavedView();
+                await restoreTransactionHistoryIfNeeded();
                     } else {
                         isSignUp = false;
                         document.getElementById('authToggleLink').textContent = 'নতুন একাউন্ট তৈরি করুন';
@@ -3773,6 +3775,7 @@ body:has(#agroFishIntroView.active)::after {
                     showApp();
                     await loadData();
                     await restoreSavedView();
+                await restoreTransactionHistoryIfNeeded();
                 }
             } catch (error) {
                 status.style.color = '#b00020';
@@ -7265,19 +7268,33 @@ body:has(#agroFishIntroView.active)::after {
         }
         function closeTransactionHistory() {
             const view = document.getElementById('transactionHistoryView');
+            const app = document.getElementById('appContainer');
+            if (app) app.classList.remove('transaction-history-focus');
             if (view) { view.style.display = 'none'; view.classList.remove('active'); }
+            try { localStorage.removeItem('agroFish02TransactionHistoryOpen'); } catch (_) {}
         }
-        async function showTransactionHistory() {
+        async function showTransactionHistory(isRestore = false) {
             const view = document.getElementById('transactionHistoryView');
-            if (!view) return;
-            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            const app = document.getElementById('appContainer');
+            if (!view || !app) return;
+            // Keep the current page and its active section unchanged underneath.
+            app.classList.add('transaction-history-focus');
             view.style.display = 'block';
             view.classList.add('active');
-            document.getElementById('appContainer').classList.add('home-view');
+            if (!isRestore) {
+                try { localStorage.setItem('agroFish02TransactionHistoryOpen', '1'); } catch (_) {}
+            }
             // Refresh only the shared data used by the Home transaction list.
             const { data, error } = await supabaseClient.from('transactions').select('*');
             if (!error && data) financeData = data;
             renderTransactionHistory();
+        }
+        async function restoreTransactionHistoryIfNeeded() {
+            try {
+                if (localStorage.getItem('agroFish02TransactionHistoryOpen') === '1') {
+                    await showTransactionHistory(true);
+                }
+            } catch (_) {}
         }
         async function openTransactionSource(kind, id) {
             closeTransactionHistory();
@@ -8067,6 +8084,9 @@ body:has(#agroFishIntroView.active)::after {
         }
 
         function goHome() {
+            const transactionFocusApp = document.getElementById('appContainer');
+            if (transactionFocusApp) transactionFocusApp.classList.remove('transaction-history-focus');
+            try { localStorage.removeItem('agroFish02TransactionHistoryOpen'); } catch (_) {}
             document.body.classList.remove('identity-subview-open');
             ['identitySummaryHomeButton','humanAsHomeButton','monokalsarHomeButton'].forEach(id => { const button=document.getElementById(id); if(button) button.classList.remove('identity-subview-selected'); });
             const monthlyFeedApp = document.getElementById('appContainer');
@@ -8351,6 +8371,7 @@ body:has(#agroFishIntroView.active)::after {
                     localStorage.removeItem('agroFish02CurrentSubView');
                     localStorage.removeItem('agroFish02HomeSubmenuOpen');
                     localStorage.removeItem('agroFish02PageTrail');
+                    localStorage.removeItem('agroFish02TransactionHistoryOpen');
                     goHome();
                     return;
                 }
@@ -11714,6 +11735,17 @@ body.animal-list-mode #appContainer > .container > #sectionBackbar {
 }
 </style>
 
+<style>
+/* Transaction history focus: retain the app header and hide every other page control/content. */
+#appContainer.transaction-history-focus #mainNav,
+#appContainer.transaction-history-focus #appBreadcrumb,
+#appContainer.transaction-history-focus .container > *:not(#transactionHistoryView) {
+    display: none !important;
+}
+#appContainer.transaction-history-focus .container > #transactionHistoryView {
+    display: block !important;
+}
+</style>
 </body>
 
 <style id="saved-document-edit-last-column-fix">
