@@ -3061,7 +3061,7 @@ body:has(#agroFishIntroView.active)::after {
             <button id="monthlyFeedNavButton" onclick="showMonthlyFeed()">মাসিক খাবার ব্যবস্থাপনা</button>
             <button id="monthlyFeedSavedNavButton" class="is-hidden" onclick="showSavedMonthlyFeed()">খাবার কেনা সংরক্ষণ</button>
             <button id="salesReceiptNavButton" onclick="showSalesReceipt()">বিক্রয় রশিদ</button>
-            <button id="summaryNavButton" onclick="showSection('summary',this)">সারসংক্ষেপ</button>
+            <button id="summaryNavButton" onclick="openSummaryPage(this)">সারসংক্ষেপ</button>
             <button id="csvNavButton" ondblclick="exportCSV(this)">CSV রিপোর্ট</button>
             <button id="addRecordNavButton" onclick="showSection('addRecord',this)">প্রাণী যোগ</button>
             <button id="animalListNavButton" class="is-hidden" onclick="showSavedAnimals()">প্রাণী তালিকা</button>
@@ -4954,6 +4954,27 @@ body:has(#agroFishIntroView.active)::after {
             records.forEach(r => { const meta = getAnimalMeta(r); const health = meta.health || r.health || 'অনির্দিষ্ট'; healthCounts[health] = (healthCounts[health] || 0) + 1; });
             document.getElementById('healthBreakdown').innerHTML = Object.entries(healthCounts).map(([health, count]) =>
                 '<button type="button" class="summary-shortcut-row" onclick="openSummaryAnimalFilter(\'health\', ' + JSON.stringify(health).replace(/"/g, '&quot;') + ')">' + documentText(health) + ': ' + count + '</button>').join('');
+        }
+
+        // Refresh only the live data used by the Summary page when it is opened.
+        async function openSummaryPage(button) {
+            showSection('summary', button);
+            const [animalResult, transactionResult] = await Promise.all([
+                supabaseClient.from('animals').select('*').order('created_at', { ascending: false }),
+                supabaseClient.from('transactions').select('*')
+            ]);
+            if (animalResult.error || transactionResult.error) {
+                console.error('সারসংক্ষেপের তথ্য রিফ্রেশে সমস্যা:', animalResult.error || transactionResult.error);
+                return;
+            }
+            records = Array.isArray(animalResult.data) ? animalResult.data.sort((a,b) => {
+                const da=getAnimalMeta(a).date || (a.created_at||'').slice(0,10);
+                const db=getAnimalMeta(b).date || (b.created_at||'').slice(0,10);
+                return db.localeCompare(da) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            }) : [];
+            financeData = Array.isArray(transactionResult.data) ? transactionResult.data : [];
+            updateStats();
+            updateFinanceStats();
         }
 
         // LOAD TRANSACTIONS (finance)
@@ -8206,7 +8227,7 @@ body:has(#agroFishIntroView.active)::after {
             else if (id === 'feedPurchaseRecordSavedView') { showMonthlyFeed(); await showSavedFeedPurchaseRecords(); }
             else if (id.startsWith('feedPurchaseYear-')) renderFeedPurchaseMonthPicker(Number(id.slice('feedPurchaseYear-'.length)));
             else if (id.startsWith('feedPurchaseMonth-')) { const parts=id.split('-'); renderFeedPurchaseMonthView(Number(parts[1]),Number(parts[2])); }
-            else if (id === 'summaryNavButton') showSection('summary', byId(id));
+            else if (id === 'summaryNavButton') await openSummaryPage(byId(id));
             else if (id === 'csvNavButton') goHome();
             else goHome();
             if (fromBack) { renderAppBreadcrumb(); setPageBack(null, true); }
