@@ -7164,9 +7164,9 @@ body:has(#agroFishIntroView.active)::after {
                     const preview = document.createElement('div');
                     preview.setAttribute('role', 'dialog');
                     preview.setAttribute('aria-label', 'বিক্রয় রশিদ');
-                    preview.style.cssText = 'position:fixed;inset:48px 0 auto 0;height:calc(100dvh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
+                    preview.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;max-height:100dvh;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom);z-index:99999;background:#fff;display:flex;flex-direction:column;overflow:hidden;';
                     const topSpace = document.createElement('div');
-                    topSpace.style.cssText = 'height:0;min-height:0;flex:0 0 0;';
+                    topSpace.style.cssText = 'height:48px;min-height:48px;flex:0 0 48px;background:#fff;';
                     const toolbar = document.createElement('div');
                     toolbar.style.cssText = 'height:54px;min-height:54px;display:flex;align-items:center;justify-content:flex-start;padding:6px 18px;background:#f3f4f6;border-bottom:1px solid #ddd;gap:8px;';
                     const shareButton = document.createElement('button');
@@ -7178,7 +7178,9 @@ body:has(#agroFishIntroView.active)::after {
                     closeButton.type = 'button';
                     closeButton.textContent = 'ফিরে যান';
                     closeButton.style.cssText = 'border:0;border-radius:6px;padding:8px 16px;background:#1e3c72;color:#fff;font-size:15px;font-weight:600;z-index:2;margin-left:auto;';
-                    closeButton.addEventListener('click', () => preview.remove());
+                    const previousBodyOverflow = document.body.style.overflow;
+                    document.body.style.overflow = 'hidden';
+                    closeButton.addEventListener('click', () => { preview.remove(); document.body.style.overflow = previousBodyOverflow; });
                     const toolbarActions = document.createElement('div');
                     toolbarActions.style.cssText = 'display:flex;align-items:center;width:100%;gap:0;margin:0;';
                     toolbarActions.appendChild(shareButton);
