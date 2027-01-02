@@ -5834,7 +5834,7 @@ body:has(#agroFishIntroView.active)::after {
             box.innerHTML = 'লোড হচ্ছে...';
             const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
             if (error) { box.textContent = 'রেকর্ড লোড করা যায়নি: '+error.message; return; }
-            feedPurchaseSavedRecords = (data||[]).filter(row=>row.extra_data && row.extra_data.__feedPurchaseRecord===true);
+            feedPurchaseSavedRecords = (data||[]).filter(row=>row.extra_data && (row.extra_data.__feedPurchaseRecord===true || row.extra_data.__monthlyFeedPurchase===true) && row.extra_data.monthlyFeed);
             if (feedPurchaseSelectedYear && feedPurchaseSelectedMonth) renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
             else if (feedPurchaseSelectedYear) renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
             else renderFeedPurchaseYearPicker();
@@ -5986,7 +5986,7 @@ body:has(#agroFishIntroView.active)::after {
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','block','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
-            const chronologicalRecords=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>feedPurchaseRecordDate(a).localeCompare(feedPurchaseRecordDate(b))||new Date(a.created_at||0)-new Date(b.created_at||0));
+            const chronologicalRecords=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>feedPurchaseRecordDate(a).localeCompare(feedPurchaseRecordDate(b))||new Date(a.created_at||0)-new Date(b.created_at||0)||String(a.id||'').localeCompare(String(b.id||'')));
             const ordinalById=new Map(chronologicalRecords.map((row,index)=>[String(row.id),index+1]));
             const records=[...chronologicalRecords].reverse();
             const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
