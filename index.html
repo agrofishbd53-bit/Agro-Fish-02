@@ -5834,7 +5834,7 @@ body:has(#agroFishIntroView.active)::after {
             box.innerHTML = 'লোড হচ্ছে...';
             const {data,error} = await supabaseClient.from('transactions').select('*').eq('category','মাসিক খাবার ব্যবস্থাপনা').order('transaction_date',{ascending:false}).order('created_at',{ascending:false});
             if (error) { box.textContent = 'রেকর্ড লোড করা যায়নি: '+error.message; return; }
-            feedPurchaseSavedRecords = (data||[]).filter(row=>row.extra_data && (row.extra_data.__feedPurchaseRecord===true || row.extra_data.__monthlyFeedPurchase===true) && row.extra_data.monthlyFeed);
+            feedPurchaseSavedRecords = (data||[]).filter(row=>row.extra_data && row.extra_data.__feedPurchaseRecord===true);
             if (feedPurchaseSelectedYear && feedPurchaseSelectedMonth) renderFeedPurchaseMonthView(feedPurchaseSelectedYear,feedPurchaseSelectedMonth);
             else if (feedPurchaseSelectedYear) renderFeedPurchaseMonthPicker(feedPurchaseSelectedYear);
             else renderFeedPurchaseYearPicker();
@@ -5939,11 +5939,6 @@ body:has(#agroFishIntroView.active)::after {
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=Number(month);
             feedPurchaseLastVisitedMonthKey=String(feedPurchaseSelectedYear)+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
-            try {
-                localStorage.setItem('agroFish02CurrentView','monthlyFeedNavButton');
-                localStorage.setItem('agroFish02CurrentSubView','feedPurchaseRecordSavedView');
-                localStorage.setItem('agroFish02FeedPurchaseSelectedMonth',feedPurchaseLastVisitedMonthKey);
-            } catch (_) {}
             // Render the selected month's records first. Breadcrumb rendering must never
             // prevent the actual month contents from appearing on mobile.
             try {
@@ -5986,9 +5981,7 @@ body:has(#agroFishIntroView.active)::after {
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','block','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
             const monthKey=String(year)+'-'+String(month).padStart(2,'0');
-            const chronologicalRecords=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>feedPurchaseRecordDate(a).localeCompare(feedPurchaseRecordDate(b))||new Date(a.created_at||0)-new Date(b.created_at||0)||String(a.id||'').localeCompare(String(b.id||'')));
-            const ordinalById=new Map(chronologicalRecords.map((row,index)=>[String(row.id),index+1]));
-            const records=[...chronologicalRecords].reverse();
+            const records=feedPurchaseSavedRecords.filter(row=>feedPurchaseRecordYearMonth(row)===monthKey).sort((a,b)=>feedPurchaseRecordDate(b).localeCompare(feedPurchaseRecordDate(a))||new Date(b.created_at||0)-new Date(a.created_at||0));
             const esc=value=>String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
             const cards=records.map((entry,index)=>{
                 const info=entry.extra_data?.monthlyFeed||{};
@@ -6000,41 +5993,47 @@ body:has(#agroFishIntroView.active)::after {
                 const total=Number(entry.amount||0);
                 const date=feedPurchaseRecordDate(entry);
                 const animalType=info.animalType||'কবুতর';
-                return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(ordinalById.get(String(entry.id)))+'</strong></label><b style="flex:1;text-align:center;color:#B8860B;font-weight:800">'+esc(animalType)+'</b><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>'+(info.isMedicine===true?'খাবার / ওষুধের নাম':'খাবারের নাম')+'</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td class="feed-record-total-box" colspan="2"><strong>মোট পরিমাণ:</strong><span>'+esc(quantityText)+'</span></td><td class="feed-record-total-box" colspan="2"><strong>সর্বমোট টাকা:</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></td></tr></tfoot></table></div>';
+                return '<div class="feed-record-saved-card" data-feed-record-id="'+esc(entry.id)+'"><div class="feed-record-saved-title"><label style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="feed-purchase-record-mark" value="'+esc(entry.id)+'" aria-label="খাবার কেনার রেকর্ড মার্ক করুন" style="width:17px;height:17px"><strong>'+feedRecordOrdinal(index+1)+'</strong></label><b style="flex:1;text-align:center;color:#B8860B;font-weight:800">'+esc(animalType)+'</b><span>তারিখ: '+esc(feedRecordDateLabel(date))+'</span></div><table class="feed-record-saved-table"><thead><tr><th>'+(info.isMedicine===true?'খাবার / ওষুধের নাম':'খাবারের নাম')+'</th><th>পরিমাণ</th><th>প্রতি দাম</th><th>মোট টাকা</th></tr></thead><tbody>'+body+'</tbody><tfoot><tr><td class="feed-record-total-box" colspan="2"><strong>মোট পরিমাণ:</strong><span>'+esc(quantityText)+'</span></td><td class="feed-record-total-box" colspan="2"><strong>সর্বমোট টাকা:</strong><span>৳'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span></td></tr></tfoot></table></div>';
             });
             const annualSummary=renderFeedPurchaseAnnualSummary(year);
-            let quickNav=document.getElementById('feedPurchaseRecordQuickNav');
-            if(!quickNav) {
-                quickNav=document.createElement('div');
-                quickNav.id='feedPurchaseRecordQuickNav';
-                quickNav.className='feed-record-quick-nav';
-                const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
-                if(sticky) sticky.appendChild(quickNav);
+            if (window.matchMedia('(min-width:701px)').matches) {
+                const quickNav=document.getElementById('feedPurchaseRecordQuickNav');
+                if(quickNav) quickNav.style.display='none';
+                box.innerHTML=(cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
+            } else {
+                let quickNav=document.getElementById('feedPurchaseRecordQuickNav');
+                if(!quickNav) {
+                    quickNav=document.createElement('div');
+                    quickNav.id='feedPurchaseRecordQuickNav';
+                    quickNav.className='feed-record-quick-nav';
+                    const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
+                    if(sticky) sticky.appendChild(quickNav);
+                }
+                const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
+                let selectedRecordId='';
+                try { selectedRecordId=localStorage.getItem(selectedKey)||''; } catch(_) {}
+                let selectedIndex=records.findIndex(row=>String(row.id)===selectedRecordId);
+                if(selectedIndex<0 && records.length) selectedIndex=0;
+                if(selectedIndex>=0) {
+                    selectedRecordId=String(records[selectedIndex].id);
+                    try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {}
+                }
+                quickNav.innerHTML=records.map((entry,index)=>'<button type="button" class="feed-period-button feed-record-quick-button'+(index===selectedIndex?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(index+1)+'</button>').join('');
+                quickNav.style.display=records.length?'flex':'none';
+                quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
+                    const nextId=String(button.dataset.feedRecordId);
+                    try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
+                    quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
+                    box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
+                        card.style.display=card.dataset.feedRecordId===nextId?'':'none';
+                    });
+                }));
+                const mobileCards=cards.map((card,index)=>index===selectedIndex?card:card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"'));
+                box.innerHTML=(mobileCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
+                /* Keep all records in the DOM so bulk marking and deletion still work. */
+                box.style.setProperty('display','block','important');
+                box.style.setProperty('min-height','0','important');
             }
-            const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
-            let selectedRecordId='';
-            try { selectedRecordId=localStorage.getItem(selectedKey)||''; } catch(_) {}
-            if(!records.some(row=>String(row.id)===selectedRecordId)) selectedRecordId=records.length?String(records[0].id):'';
-            if(selectedRecordId) { try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {} }
-            quickNav.innerHTML=records.map(entry=>'<button type="button" class="feed-period-button feed-record-quick-button'+(String(entry.id)===selectedRecordId?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(ordinalById.get(String(entry.id)))+' · '+esc(feedRecordDateLabel(feedPurchaseRecordDate(entry)))+'</button>').join('');
-            quickNav.style.setProperty('display',records.length?'flex':'none','important');
-            quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
-                const nextId=String(button.dataset.feedRecordId);
-                try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
-                quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
-                box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
-                    card.style.setProperty('display',card.dataset.feedRecordId===nextId?'block':'none','important');
-                });
-            }));
-            const selectedCards=cards.map(card=>{
-                const match=card.match(/data-feed-record-id="([^"]+)"/);
-                const id=match?match[1]:'';
-                return id===selectedRecordId?card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:block"'):card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"');
-            });
-            box.innerHTML=(selectedCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
-            box.style.setProperty('display','block','important');
-            box.style.setProperty('visibility','visible','important');
-            box.style.setProperty('min-height','0','important');
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
         function renderFeedPurchaseAnnualSummary(year) {
@@ -13895,33 +13894,22 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>
 \n<style id="transaction-history-back-button-always-visible">\n#appContainer #transactionHistoryView #transactionHistoryBackButton { display:inline-flex !important; visibility:visible !important; opacity:1 !important; }\n
-/* Shared record navigation for desktop and mobile monthly-feed views. */
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav {
-    display:flex !important;
-    flex-direction:row !important;
-    flex-wrap:wrap !important;
-    align-items:center !important;
-    justify-content:flex-start !important;
-    gap:8px !important;
-    width:100% !important;
-    min-height:34px !important;
-    margin:8px 0 6px !important;
-    padding:4px 0 !important;
-    overflow:visible !important;
-    visibility:visible !important;
-}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button {
-    flex:0 0 auto;
-    min-height:32px;
-    padding:6px 10px;
-    font-size:13px;
-    font-weight:700;
-}
+/* Mobile-only quick navigation for individual saved monthly-feed records. */
 @media (max-width:700px) {
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:6px;
+        width:100%;
+        margin:7px 0 2px;
+    }
     #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button {
+        flex:0 0 auto;
         min-height:30px;
         padding:5px 9px;
         font-size:12px;
+        font-weight:700;
     }
 }
 </style>\n
