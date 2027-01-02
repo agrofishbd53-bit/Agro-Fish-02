@@ -6005,25 +6005,17 @@ body:has(#agroFishIntroView.active)::after {
                 if(sticky) sticky.appendChild(quickNav);
             }
             const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
-            let selectedRecordId='';
-            try { selectedRecordId=localStorage.getItem(selectedKey)||''; } catch(_) {}
-            let selectedIndex=records.findIndex(row=>String(row.id)===selectedRecordId);
-            if(selectedIndex<0 && records.length) selectedIndex=0;
-            if(selectedIndex>=0) {
-                selectedRecordId=String(records[selectedIndex].id);
-                try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {}
-            }
-            quickNav.innerHTML=records.map((entry,index)=>'<button type="button" class="feed-period-button feed-record-quick-button'+(index===selectedIndex?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(records.length-index)+' রেকর্ড</button>').join('');
-            quickNav.style.display=records.length?'flex':'none';
+            let selectedIndex=-1;
+            quickNav.innerHTML=records.map((entry,index)=>'<span class="feed-record-nav-item"><button type="button" class="feed-period-button feed-record-quick-button" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(records.length-index)+'</button><span class="feed-record-nav-date">'+esc(feedRecordDateLabel(feedPurchaseRecordDate(entry)))+'</span></span>').join('');
+            quickNav.style.display=records.length?'grid':'none';
             quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
                 const nextId=String(button.dataset.feedRecordId);
-                try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
                 quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
                 box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
                     card.style.display=card.dataset.feedRecordId===nextId?'':'none';
                 });
             }));
-            const displayedCards=cards.map((card,index)=>index===selectedIndex?card:card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"'));
+            const displayedCards=cards.map(card=>card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"'));
             box.innerHTML=(displayedCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
             /* Keep all records in the DOM so bulk marking and deletion still work. */
             box.style.setProperty('display','block','important');
@@ -13908,6 +13900,9 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>\n
 <style id="monthly-feed-record-nav-all-devices">
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;white-space:normal;box-sizing:border-box}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{flex:0 1 auto;min-width:0;min-height:24px;padding:3px 6px;font-size:10px;line-height:1.2;font-weight:700;white-space:nowrap;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:6px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;white-space:nowrap}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{flex:0 0 auto;min-width:0;min-height:30px;padding:4px 7px;font-size:14px;line-height:1.2;font-weight:800;white-space:nowrap;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:13px;font-weight:700;white-space:nowrap}
+#monthlyFeed.feed-purchase-record-mode .feed-record-saved-card[style*="display:none"]{display:none!important}
 </style>
