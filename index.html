@@ -5939,6 +5939,11 @@ body:has(#agroFishIntroView.active)::after {
             feedPurchaseSelectedYear=Number(year);
             feedPurchaseSelectedMonth=Number(month);
             feedPurchaseLastVisitedMonthKey=String(feedPurchaseSelectedYear)+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+            try {
+                localStorage.setItem('agroFish02CurrentView','monthlyFeedNavButton');
+                localStorage.setItem('agroFish02CurrentSubView','feedPurchaseRecordSavedView');
+                localStorage.setItem('agroFish02FeedPurchaseSelectedMonth',feedPurchaseLastVisitedMonthKey);
+            } catch (_) {}
             // Render the selected month's records first. Breadcrumb rendering must never
             // prevent the actual month contents from appearing on mobile.
             try {
@@ -6009,30 +6014,26 @@ body:has(#agroFishIntroView.active)::after {
             const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
             let selectedRecordId='';
             try { selectedRecordId=localStorage.getItem(selectedKey)||''; } catch(_) {}
-            let selectedIndex=records.findIndex(row=>String(row.id)===selectedRecordId);
-            if(selectedIndex<0 && records.length) selectedIndex=0;
-            if(selectedIndex>=0) {
-                selectedRecordId=String(records[selectedIndex].id);
-                try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {}
-            }
+            if(!records.some(row=>String(row.id)===selectedRecordId)) selectedRecordId=records.length?String(records[0].id):'';
+            if(selectedRecordId) { try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {} }
             quickNav.innerHTML=records.map(entry=>'<button type="button" class="feed-period-button feed-record-quick-button'+(String(entry.id)===selectedRecordId?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(ordinalById.get(String(entry.id)))+' · '+esc(feedRecordDateLabel(feedPurchaseRecordDate(entry)))+'</button>').join('');
-            quickNav.style.display=records.length?'flex':'none';
+            quickNav.style.setProperty('display',records.length?'flex':'none','important');
             quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
                 const nextId=String(button.dataset.feedRecordId);
                 try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
                 quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
                 box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
-                    card.style.display=card.dataset.feedRecordId===nextId?'':'none';
+                    card.style.setProperty('display',card.dataset.feedRecordId===nextId?'block':'none','important');
                 });
             }));
             const selectedCards=cards.map(card=>{
                 const match=card.match(/data-feed-record-id="([^"]+)"/);
                 const id=match?match[1]:'';
-                return id===selectedRecordId?card:card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"');
+                return id===selectedRecordId?card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:block"'):card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"');
             });
             box.innerHTML=(selectedCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
-            /* Keep all records in the DOM so bulk marking and deletion still work. */
             box.style.setProperty('display','block','important');
+            box.style.setProperty('visibility','visible','important');
             box.style.setProperty('min-height','0','important');
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
         }
@@ -13896,12 +13897,18 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 \n<style id="transaction-history-back-button-always-visible">\n#appContainer #transactionHistoryView #transactionHistoryBackButton { display:inline-flex !important; visibility:visible !important; opacity:1 !important; }\n
 /* Shared record navigation for desktop and mobile monthly-feed views. */
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav {
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:6px;
-    width:100%;
-    margin:7px 0 2px;
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:8px !important;
+    width:100% !important;
+    min-height:34px !important;
+    margin:8px 0 6px !important;
+    padding:4px 0 !important;
+    overflow:visible !important;
+    visibility:visible !important;
 }
 #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button {
     flex:0 0 auto;
