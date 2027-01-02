@@ -3724,13 +3724,22 @@ body:has(#agroFishIntroView.active)::after {
         }
 
         function showAuth() {
-            document.getElementById('authContainer').classList.remove('hidden');
-            document.getElementById('appContainer').classList.add('hidden');
+            const authContainer = document.getElementById('authContainer');
+            const appContainer = document.getElementById('appContainer');
+            // Force-hide the complete app after logout, including areas affected by page-specific !important layout rules.
+            authContainer.classList.remove('hidden');
+            authContainer.style.removeProperty('display');
+            appContainer.classList.add('hidden');
+            appContainer.style.setProperty('display', 'none', 'important');
+            document.body.classList.remove('identity-subview-open', 'animal-list-mode');
+            document.body.style.removeProperty('overflow');
         }
 
         function showApp() {
             document.getElementById('authContainer').classList.add('hidden');
-            document.getElementById('appContainer').classList.remove('hidden');
+            const appContainer = document.getElementById('appContainer');
+            appContainer.style.removeProperty('display');
+            appContainer.classList.remove('hidden');
             if (currentUser) {
                 document.getElementById('welcomeMsg').innerHTML = 'স্বাগতম, <span class="welcome-email">' + (currentUser.email || 'ব্যবহারকারী') + '</span>!';
             }
