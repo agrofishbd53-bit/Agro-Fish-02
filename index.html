@@ -3725,6 +3725,22 @@ body:has(#agroFishIntroView.active)::after {
             }
         }
 
+        function resetAgroFishPageToHomeForNewLogin() {
+            // A fresh login is a new app session: never reopen the last inner page.
+            try {
+                sessionStorage.removeItem('agroFish02SessionStarted');
+                localStorage.setItem('agroFish02CurrentView', 'homeNavButton');
+                localStorage.removeItem('agroFish02CurrentSubView');
+                localStorage.removeItem('agroFish02HomeSubmenuOpen');
+                localStorage.removeItem('agroFish02PageTrail');
+                localStorage.removeItem('agroFish02TransactionHistoryOpen');
+                localStorage.removeItem('agroFish02DocumentListMode');
+                localStorage.removeItem('agroFish02FinanceReportPage');
+                localStorage.removeItem('agroFish02FinanceReportYear');
+                localStorage.removeItem('agroFish02FinanceYearExpenseView');
+            } catch (_) {}
+        }
+
         function showAuth() {
             const authContainer = document.getElementById('authContainer');
             const appContainer = document.getElementById('appContainer');
@@ -3767,6 +3783,7 @@ body:has(#agroFishIntroView.active)::after {
                     status.textContent = data.session ? 'অ্যাকাউন্ট তৈরি হয়েছে এবং লগইন সম্পন্ন।' : 'অ্যাকাউন্ট তৈরি হয়েছে। ইমেইল ভেরিফিকেশন করে তারপর সাইন ইন করুন।';
                     if (data.session) {
                         currentUser = data.user;
+                        resetAgroFishPageToHomeForNewLogin();
                         showApp();
                         await loadData();
                         await restoreSavedView();
@@ -3781,6 +3798,7 @@ body:has(#agroFishIntroView.active)::after {
                     if (error) throw error;
                     if (!data.user) throw new Error('লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
                     currentUser = data.user;
+                    resetAgroFishPageToHomeForNewLogin();
                     status.style.color = '#167a36';
                     status.textContent = 'লগইন সফল।';
                     showApp();
@@ -3807,6 +3825,7 @@ body:has(#agroFishIntroView.active)::after {
         async function handleSignOut() {
             await supabaseClient.auth.signOut();
             currentUser = null;
+            resetAgroFishPageToHomeForNewLogin();
             const passwordField = document.getElementById('authPassword');
             if (passwordField) {
                 passwordField.value = 'Saddam94U@';
