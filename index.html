@@ -6021,11 +6021,16 @@ body:has(#agroFishIntroView.active)::after {
                 quickNav.innerHTML=records.map((entry,index)=>'<button type="button" class="feed-period-button feed-record-quick-button'+(index===selectedIndex?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(index+1)+'</button>').join('');
                 quickNav.style.display=records.length?'flex':'none';
                 quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
-                    try { localStorage.setItem(selectedKey,String(button.dataset.feedRecordId)); } catch(_) {}
-                    renderFeedPurchaseMonthView(year,month);
+                    const nextId=String(button.dataset.feedRecordId);
+                    try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
+                    quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
+                    box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
+                        card.style.display=card.dataset.feedRecordId===nextId?'':'none';
+                    });
                 }));
-                box.innerHTML=(selectedIndex>=0?cards[selectedIndex]:'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
-                /* Mobile shows one selected record at a time; annual totals remain below it. */
+                const mobileCards=cards.map((card,index)=>index===selectedIndex?card:card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"'));
+                box.innerHTML=(mobileCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
+                /* Keep all records in the DOM so bulk marking and deletion still work. */
                 box.style.setProperty('display','block','important');
                 box.style.setProperty('min-height','0','important');
             }
