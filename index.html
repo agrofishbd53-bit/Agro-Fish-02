@@ -5997,11 +5997,35 @@ body:has(#agroFishIntroView.active)::after {
             });
             const annualSummary=renderFeedPurchaseAnnualSummary(year);
             if (window.matchMedia('(min-width:701px)').matches) {
+                const quickNav=document.getElementById('feedPurchaseRecordQuickNav');
+                if(quickNav) quickNav.style.display='none';
                 box.innerHTML=(cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
             } else {
-                box.innerHTML=cards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>';
-                box.insertAdjacentHTML('beforeend',annualSummary);
-                /* On mobile, make the month records and annual totals one vertical scroll list. */
+                let quickNav=document.getElementById('feedPurchaseRecordQuickNav');
+                if(!quickNav) {
+                    quickNav=document.createElement('div');
+                    quickNav.id='feedPurchaseRecordQuickNav';
+                    quickNav.className='feed-record-quick-nav';
+                    const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
+                    if(sticky) sticky.appendChild(quickNav);
+                }
+                const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
+                let selectedRecordId='';
+                try { selectedRecordId=localStorage.getItem(selectedKey)||''; } catch(_) {}
+                let selectedIndex=records.findIndex(row=>String(row.id)===selectedRecordId);
+                if(selectedIndex<0 && records.length) selectedIndex=0;
+                if(selectedIndex>=0) {
+                    selectedRecordId=String(records[selectedIndex].id);
+                    try { localStorage.setItem(selectedKey,selectedRecordId); } catch(_) {}
+                }
+                quickNav.innerHTML=records.map((entry,index)=>'<button type="button" class="feed-period-button feed-record-quick-button'+(index===selectedIndex?' feed-period-selected':'')+'" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(index+1)+'</button>').join('');
+                quickNav.style.display=records.length?'flex':'none';
+                quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
+                    try { localStorage.setItem(selectedKey,String(button.dataset.feedRecordId)); } catch(_) {}
+                    renderFeedPurchaseMonthView(year,month);
+                }));
+                box.innerHTML=(selectedIndex>=0?cards[selectedIndex]:'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
+                /* Mobile shows one selected record at a time; annual totals remain below it. */
                 box.style.setProperty('display','block','important');
                 box.style.setProperty('min-height','0','important');
             }
@@ -13864,4 +13888,23 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
   }
 }
 </style>
-\n<style id="transaction-history-back-button-always-visible">\n#appContainer #transactionHistoryView #transactionHistoryBackButton { display:inline-flex !important; visibility:visible !important; opacity:1 !important; }\n</style>\n
+\n<style id="transaction-history-back-button-always-visible">\n#appContainer #transactionHistoryView #transactionHistoryBackButton { display:inline-flex !important; visibility:visible !important; opacity:1 !important; }\n
+/* Mobile-only quick navigation for individual saved monthly-feed records. */
+@media (max-width:700px) {
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:6px;
+        width:100%;
+        margin:7px 0 2px;
+    }
+    #monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button {
+        flex:0 0 auto;
+        min-height:30px;
+        padding:5px 9px;
+        font-size:12px;
+        font-weight:700;
+    }
+}
+</style>\n
