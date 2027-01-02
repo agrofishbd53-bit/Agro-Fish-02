@@ -6005,15 +6005,31 @@ body:has(#agroFishIntroView.active)::after {
                 if(sticky) sticky.appendChild(quickNav);
             }
             const selectedKey='agroFish02FeedPurchaseSelectedRecord:'+monthKey;
-            let selectedIndex=-1;
-            quickNav.innerHTML=records.map((entry,index)=>'<span class="feed-record-nav-item"><button type="button" class="feed-period-button feed-record-quick-button" data-feed-record-id="'+esc(entry.id)+'">'+feedRecordOrdinal(records.length-index)+'</button><span class="feed-record-nav-date">'+esc(feedRecordDateLabel(feedPurchaseRecordDate(entry)))+'</span></span>').join('');
+            let selectedRecordId='';
+            quickNav.innerHTML=records.map((entry,index)=>'<span class="feed-record-nav-item"><button type="button" class="feed-period-button feed-record-quick-button" data-feed-record-id="'+esc(entry.id)+'"><span class="feed-record-nav-ordinal">'+feedRecordOrdinal(records.length-index)+'</span><span class="feed-record-nav-date">'+esc(feedRecordDateLabel(feedPurchaseRecordDate(entry)))+'</span></button></span>').join('');
             quickNav.style.display=records.length?'grid':'none';
+            const updateFeedRecordBreadcrumb=(label)=>{
+                if(typeof agroFishPageTrail!=='undefined' && agroFishPageTrail.length){
+                    const last=agroFishPageTrail[agroFishPageTrail.length-1];
+                    last.label=label || 'সংরক্ষিত রেকর্ড';
+                    renderAppBreadcrumb();
+                }
+            };
             quickNav.querySelectorAll('button[data-feed-record-id]').forEach(button=>button.addEventListener('click',()=>{
                 const nextId=String(button.dataset.feedRecordId);
-                quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.toggle('feed-period-selected',item===button));
+                const alreadyOpen=button.classList.contains('feed-period-selected');
+                quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.remove('feed-period-selected'));
+                box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{card.style.display='none';});
+                if(alreadyOpen){
+                    updateFeedRecordBreadcrumb('সংরক্ষিত রেকর্ড');
+                    return;
+                }
+                button.classList.add('feed-period-selected');
                 box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
-                    card.style.display=card.dataset.feedRecordId===nextId?'':'none';
+                    if(card.dataset.feedRecordId===nextId) card.style.display='';
                 });
+                const ordinal=button.querySelector('.feed-record-nav-ordinal')?.textContent.trim()||'রেকর্ড';
+                updateFeedRecordBreadcrumb(ordinal);
             }));
             const displayedCards=cards.map(card=>card.replace('<div class="feed-record-saved-card"','<div class="feed-record-saved-card" style="display:none"'));
             box.innerHTML=(displayedCards.join('')||'<div class="feed-period-empty">এই মাসে কোনো রেকর্ড নেই।</div>')+annualSummary;
@@ -13900,10 +13916,11 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>\n
 <style id="monthly-feed-record-nav-all-devices">
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;gap:3px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;box-sizing:border-box}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;white-space:nowrap}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{flex:0 1 auto;min-width:0;min-height:28px;padding:3px 3px;font-size:11px;line-height:1.15;font-weight:800;white-space:nowrap;box-sizing:border-box}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:10px;font-weight:700;white-space:nowrap}
-@media(max-width:700px){#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{justify-content:flex-start;gap:4px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{min-height:30px;padding:4px 6px;font-size:14px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:12px}}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch;gap:4px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{display:block;min-width:0}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;min-height:44px;padding:4px 2px;font-size:13px;line-height:1.2;font-weight:800;white-space:normal;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{display:block;font-size:11px;font-weight:700;white-space:nowrap}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-button.feed-period-selected{outline:2px solid #b8860b;outline-offset:1px}
+@media(max-width:700px){#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{min-height:48px;padding:5px 2px;font-size:14px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:12px}}
 #monthlyFeed.feed-purchase-record-mode .feed-record-saved-card[style*="display:none"]{display:none!important}
 </style>
