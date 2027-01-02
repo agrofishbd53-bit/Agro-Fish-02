@@ -13900,9 +13900,10 @@ body.monthly-feed-saved-mode #appContainer #monthlyFeed #monthlyFeedSavedList > 
 }
 </style>\n
 <style id="monthly-feed-record-nav-all-devices">
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:6px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;box-sizing:border-box}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{display:flex;align-items:center;justify-content:flex-start;gap:5px;min-width:0;white-space:nowrap}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{flex:0 0 auto;min-width:0;min-height:30px;padding:4px 7px;font-size:14px;line-height:1.2;font-weight:800;white-space:nowrap;box-sizing:border-box}
-#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:13px;font-weight:700;white-space:nowrap}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;gap:3px;width:100%;max-width:100%;margin:7px 0 5px;overflow:visible;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{display:flex;align-items:center;justify-content:center;gap:2px;min-width:0;white-space:nowrap}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{flex:0 1 auto;min-width:0;min-height:28px;padding:3px 3px;font-size:11px;line-height:1.15;font-weight:800;white-space:nowrap;box-sizing:border-box}
+#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:10px;font-weight:700;white-space:nowrap}
+@media(max-width:700px){#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-item{justify-content:flex-start;gap:4px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-quick-nav .feed-record-quick-button{min-height:30px;padding:4px 6px;font-size:14px}#monthlyFeed.feed-purchase-record-mode #feedPurchaseRecordStickyHeader .feed-record-nav-date{font-size:12px}}
 #monthlyFeed.feed-purchase-record-mode .feed-record-saved-card[style*="display:none"]{display:none!important}
 </style>
