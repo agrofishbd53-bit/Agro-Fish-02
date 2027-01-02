@@ -5918,12 +5918,10 @@ body:has(#agroFishIntroView.active)::after {
                 markup+='<div class="feed-year-picker-toolbar"><h3 class="feed-period-heading">চলমান চার বছর</h3><button type="button" class="btn btn-info" onclick="openFeedPurchaseArchivedYears()">পুরোনো বছরের রেকর্ড</button></div><div class="feed-record-years-grid">'+yearCards(activeYears)+'</div>';
             }
             yearsBox.innerHTML=markup;
-            // Desktop keeps its original button click behavior.
-            if (!window.matchMedia('(max-width:700px)').matches) {
-                yearsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
-                    button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
-                );
-            }
+            // Bind year/month selection on both mobile and desktop.
+            yearsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
+                button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
+            );
             
             monthsBox.innerHTML=''; list.innerHTML='';
             const selectAll=document.getElementById('selectAllFeedPurchaseRecords'); if(selectAll) selectAll.checked=false;
@@ -5959,12 +5957,10 @@ body:has(#agroFishIntroView.active)::after {
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','none','important');
             if(label) label.textContent='';
             monthsBox.innerHTML='<h3 class="feed-period-heading">'+feedPurchaseSelectedYear.toLocaleString('en-US',{useGrouping:false})+' সালের মাস নির্বাচন করুন</h3><div class="feed-period-grid">'+feedPurchaseMonthNames.map((name,index)=>{const key=String(feedPurchaseSelectedYear)+'-'+String(index+1).padStart(2,'0');const selectedClass=key===feedPurchaseLastVisitedMonthKey?' feed-period-selected':'';return '<button type="button" class="feed-period-button'+selectedClass+'" data-feed-year="'+feedPurchaseSelectedYear+'" data-feed-month="'+(index+1)+'">'+name+'</button>';}).join('')+'</div>';
-            // Desktop keeps its original button click behavior.
-            if (!window.matchMedia('(max-width:700px)').matches) {
-                monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
-                    button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
-                );
-            }
+            // Bind month selection on both mobile and desktop.
+            monthsBox.querySelectorAll('button[data-feed-year][data-feed-month]').forEach(button=>
+                button.addEventListener('click',()=>selectFeedPurchaseMonth(Number(button.dataset.feedYear),Number(button.dataset.feedMonth)))
+            );
             
             list.innerHTML='';
         }
