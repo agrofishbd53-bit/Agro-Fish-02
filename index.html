@@ -6021,9 +6021,11 @@ body:has(#agroFishIntroView.active)::after {
                 quickNav.querySelectorAll('button[data-feed-record-id]').forEach(item=>item.classList.remove('feed-period-selected'));
                 box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{card.style.display='none';});
                 if(alreadyOpen){
+                    try { localStorage.removeItem(selectedKey); } catch(_) {}
                     updateFeedRecordBreadcrumb('সংরক্ষিত রেকর্ড');
                     return;
                 }
+                try { localStorage.setItem(selectedKey,nextId); } catch(_) {}
                 button.classList.add('feed-period-selected');
                 box.querySelectorAll('.feed-record-saved-card[data-feed-record-id]').forEach(card=>{
                     if(card.dataset.feedRecordId===nextId) card.style.display='';
@@ -8715,6 +8717,22 @@ body:has(#agroFishIntroView.active)::after {
                     feedPurchaseSelectedYear = Number(monthMatch[1]);
                     feedPurchaseSelectedMonth = Number(monthMatch[2]);
                     renderFeedPurchaseMonthView(feedPurchaseSelectedYear, feedPurchaseSelectedMonth);
+                    const monthKey=String(feedPurchaseSelectedYear)+'-'+String(feedPurchaseSelectedMonth).padStart(2,'0');
+                    let selectedRecordId='';
+                    try { selectedRecordId=localStorage.getItem('agroFish02FeedPurchaseSelectedRecord:'+monthKey)||''; } catch(_) {}
+                    if(selectedRecordId){
+                        const quickNav=document.getElementById('feedPurchaseRecordQuickNav');
+                        const selectedButton=quickNav?.querySelector('button[data-feed-record-id="'+CSS.escape(selectedRecordId)+'"]');
+                        if(selectedButton){
+                            selectedButton.classList.add('feed-period-selected');
+                            const selectedCard=document.querySelector('#feedPurchaseRecordSavedList .feed-record-saved-card[data-feed-record-id="'+CSS.escape(selectedRecordId)+'"]');
+                            if(selectedCard) selectedCard.style.display='';
+                            const ordinal=selectedButton.querySelector('.feed-record-nav-ordinal')?.textContent.trim()||'রেকর্ড';
+                            if(savedTrail.length) savedTrail[savedTrail.length-1].label=ordinal;
+                        } else {
+                            try { localStorage.removeItem('agroFish02FeedPurchaseSelectedRecord:'+monthKey); } catch(_) {}
+                        }
+                    }
                 } else if (archivedMatch) {
                     renderFeedPurchaseYearPicker(true);
                 } else {
