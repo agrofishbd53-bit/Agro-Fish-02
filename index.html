@@ -5898,7 +5898,9 @@ body:has(#agroFishIntroView.active)::after {
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const list=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
             if(!yearsBox||!monthsBox||!actions||!list) return;
+            if(sticky) sticky.style.setProperty('display','none','important');
             yearsBox.style.display='block'; monthsBox.style.display='none'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','none','important');
             if(label) label.textContent='';
@@ -5952,6 +5954,8 @@ body:has(#agroFishIntroView.active)::after {
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const list=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
+            if(sticky) sticky.style.setProperty('display','none','important');
             yearsBox.style.display='none'; monthsBox.style.display='block'; actions.style.setProperty('display','none','important'); list.style.setProperty('display','none','important');
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','none','important');
             if(label) label.textContent='';
@@ -6007,6 +6011,8 @@ body:has(#agroFishIntroView.active)::after {
             const actions=document.querySelector('#feedPurchaseRecordSavedView .finance-saved-actions');
             const box=document.getElementById('feedPurchaseRecordSavedList');
             const label=document.getElementById('feedPurchaseRecordMonthLabel');
+            const sticky=document.getElementById('feedPurchaseRecordStickyHeader');
+            if(sticky) sticky.style.setProperty('display','block','important');
             yearsBox.style.setProperty('display','none','important'); monthsBox.style.setProperty('display','none','important'); actions.style.setProperty('display','flex','important'); box.style.setProperty('display','grid','important'); box.style.setProperty('visibility','visible','important'); box.style.setProperty('min-height','40px','important');
             const savedHeading=document.getElementById('feedPurchaseRecordSavedHeading'); if(savedHeading) savedHeading.style.setProperty('display','block','important');
             if(label) label.textContent=feedPurchaseMonthNames[month-1]+' '+year.toLocaleString('en-US',{useGrouping:false});
